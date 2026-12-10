@@ -22,12 +22,23 @@
   pre { background: #F6F7F9; border-radius: 8px; padding: 12px; font-size: 12px; white-space: pre-wrap; margin: 0; }
   img.test { max-width: 100%; border: 1px solid #E3E6EB; border-radius: 6px; }
   iframe { width: 100%; height: 360px; border: 1px solid #E3E6EB; border-radius: 6px; }
+  .ann { border: 1px solid #E3E6EB; border-radius: 10px; padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+  .ann .meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 12px; color: #5A6270; }
+  .ann .chip { background: #E4E9FB; color: #1F3BA6; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .ann h3 { margin: 0; font-size: 20px; line-height: 1.3; }
+  .ann h4 { margin: 6px 0 0; font-size: 15px; }
+  .ann ol, .ann ul { margin: 0; padding-left: 22px; font-size: 14px; line-height: 1.7; color: #2B3038; }
+  .ann li { margin: 4px 0; }
+  .ann code { font-family: ui-monospace, monospace; font-size: 12px; background: #F1F2F4; border: 1px solid #E3E6EB; padding: 1px 6px; border-radius: 4px; color: #16191D; }
+  .ann .key { background: #FFF8E6; border: 1px solid #F0D68A; border-radius: 8px; padding: 12px 14px; font-size: 14px; line-height: 1.6; }
+  .ann .key b { display: block; margin-bottom: 4px; }
+  textarea.st { font: inherit; font-size: 13px; line-height: 1.5; padding: 10px 12px; border: 1px solid #CDD2D9; border-radius: 8px; resize: vertical; width: 100%; box-sizing: border-box; }
 </style>
 </head>
 <body>
 <main>
   <h1>RRACT Access Test</h1>
-  <p>Please complete both tests below, then click "Copy results" and send the text back to us.</p>
+  <p>Please complete all tests below, then click "Copy results" and send the text back to us.</p>
 
   <section>
     <h2>Test 1 · Sign in with Google</h2>
@@ -58,6 +69,84 @@
   </section>
 
   <section>
+    <h2>Test 3 · Slides from Google Drive</h2>
+    <p>A slide deck is shown below in two ways. Click "Load slides" and tell us which box shows the slides.</p>
+    <div class="row">
+      <input id="slidesId" size="40" placeholder="Slides or PDF file ID">
+      <button id="btnSlides">Load slides</button>
+    </div>
+    <p class="muted">Method A (Google Slides embed):</p>
+    <iframe id="slidesEmbed" title="Slides embed" hidden allowfullscreen></iframe>
+    <div class="row">
+      <span class="muted" style="font-size:14px">Can you see and flip through the slides in box A?</span>
+      <button id="btnSlidesAYes" class="secondary">Yes</button>
+      <button id="btnSlidesANo" class="secondary">No</button>
+    </div>
+    <p class="muted">Method B (Drive preview):</p>
+    <iframe id="slidesPreview" title="Drive preview of slides" hidden></iframe>
+    <div class="row">
+      <span class="muted" style="font-size:14px">Can you see the slides in box B?</span>
+      <button id="btnSlidesBYes" class="secondary">Yes</button>
+      <button id="btnSlidesBNo" class="secondary">No</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Test 4 · Announcement and SeaTalk</h2>
+    <p>How an announcement looks inside RRACT, plus a SeaTalk message that links back to it.</p>
+
+    <article class="ann">
+      <div class="meta">
+        <span class="chip">SOP Update</span>
+        <span>ANN-1210 · v1 · Effective 12/10</span>
+      </div>
+      <h3>Auto Seller Compensation | RR Internal Process (New Workflow)</h3>
+      <p>We have updated the Partial RR Item Compensation flow (Review cases) and the related Judgment Codes. The new version will be effective on 12/10.</p>
+
+      <h4>Updated section</h4>
+      <ul>
+        <li>Auto Seller Compensation | RR Internal Process_New Workflow for Function Launch: <a href="https://reurl.cc/KqkR3e" target="_blank" rel="noopener">https://reurl.cc/KqkR3e</a></li>
+      </ul>
+
+      <h4>What changed</h4>
+      <ol>
+        <li><b>Partial RR Item Compensation (Review cases)</b>
+          <ul>
+            <li>Amount can be calculated: escalate to VM team to record the compensation party (<code>Pe454</code>), then refund the buyer (manually compensated by VM/SPX, <code>Ju516</code>).</li>
+            <li>Amount cannot be calculated: request proof from the seller (<code>Ds212</code> / <code>Pe225</code>).
+              <ul>
+                <li>If the seller provides the amount, escalate to VM team (<code>Pe454</code>) and refund the buyer (<code>Ju516</code>).</li>
+                <li>If the seller does not respond within SLA or provides invalid information, process via RRR.</li>
+              </ul>
+            </li>
+          </ul>
+        </li>
+        <li><b>Judgment code for Dispute cases:</b> <code>Ju516</code> changes to <code>DJu516</code> (Review cases remain <code>Ju516</code>).</li>
+        <li><b>Judgment Reason:</b> "Logistics errors/damage/wrong package/lost" changes to "3PL lost/ damage" (select forward or reverse logistics accordingly).</li>
+      </ol>
+
+      <div class="key">
+        <b>Key point</b>
+        For Review cases, if the amount can be calculated, escalate to VM directly. If not, request proof from the seller first. For Dispute cases, use <code>DJu516</code>.
+      </div>
+
+      <p>The previous version will be removed from the handout. Please share this update with the team and follow the updated version when handling cases. Thank you!</p>
+    </article>
+
+    <h2 style="margin-top:8px">SeaTalk message</h2>
+    <p class="muted" style="font-size:13px">Short notice only. The full content and the acknowledgement questions stay in RRACT.</p>
+    <textarea id="stText" class="st" rows="9"></textarea>
+    <label class="muted" style="font-size:13px;display:flex;flex-direction:column;gap:6px">SeaTalk webhook URL (test only, not saved)
+      <input id="stWebhook" placeholder="https://openapi.seatalk.io/webhook/group/...">
+    </label>
+    <div class="row">
+      <button id="btnSeaTalk">Send to SeaTalk</button>
+      <button id="btnStCopy" class="secondary">Copy message</button>
+    </div>
+    <div id="stResult" class="result muted">Not sent yet</div>
+  </section>
+
+  <section>
     <h2>Results</h2>
     <pre id="report"></pre>
     <button id="btnCopy">Copy results</button>
@@ -70,13 +159,15 @@
 
   // ===== Settings: paste from Firebase console (Project settings > Your apps > Web app) =====
   const FIREBASE_CONFIG = {
-    apiKey: "AIzaSyD0QretFEZYH75gm6aeZqgqTBs2mGMbROo",
-    authDomain: "rract-28d2e.firebaseapp.com",
-    projectId: "rract-28d2e",
-    appId: "1:535168251778:web:a619d5455ceadac4aec19b"
+    apiKey: "PASTE_HERE",
+    authDomain: "PASTE_HERE",
+    projectId: "PASTE_HERE",
+    appId: "PASTE_HERE"
   };
   // Default test image: Drive file ID of a picture in the sharedoc@ folder
-  const DEFAULT_FILE_ID = "1MHQao21yWZxnuLCbJcgFhqqaR8fwterH";
+  const DEFAULT_FILE_ID = "PASTE_FILE_ID_HERE";
+  // Default test slides: Google Slides file ID (or an uploaded PPTX / PDF) in the sharedoc@ folder
+  const DEFAULT_SLIDES_ID = "PASTE_SLIDES_ID_HERE";
   // ==========================================================================================
 
   const app = initializeApp(FIREBASE_CONFIG);
@@ -92,7 +183,10 @@
     email: "",
     login_error: "",
     image_thumbnail: "not tested",
-    image_preview: "not tested"
+    image_preview: "not tested",
+    slides_embed: "not tested",
+    slides_preview: "not tested",
+    seatalk_send: "not tested"
   };
 
   const elLogin = document.getElementById("loginResult");
@@ -100,6 +194,8 @@
   const elReport = document.getElementById("report");
   const elFileId = document.getElementById("fileId");
   elFileId.value = DEFAULT_FILE_ID;
+  const elSlidesId = document.getElementById("slidesId");
+  elSlidesId.value = DEFAULT_SLIDES_ID;
 
   function showReport() {
     elReport.textContent = JSON.stringify(result, null, 2);
@@ -164,6 +260,57 @@
 
   document.getElementById("btnFrameYes").onclick = () => { result.image_preview = "pass (user confirmed)"; showReport(); };
   document.getElementById("btnFrameNo").onclick = () => { result.image_preview = "fail (user reported)"; showReport(); };
+
+  document.getElementById("btnSlides").onclick = () => {
+    const id = elSlidesId.value.trim();
+    if (!id) return;
+
+    const embed = document.getElementById("slidesEmbed");
+    embed.hidden = false;
+    embed.src = "https://docs.google.com/presentation/d/" + encodeURIComponent(id) + "/embed?start=false&loop=false";
+
+    const preview = document.getElementById("slidesPreview");
+    preview.hidden = false;
+    preview.src = "https://drive.google.com/file/d/" + encodeURIComponent(id) + "/preview";
+  };
+
+  document.getElementById("btnSlidesAYes").onclick = () => { result.slides_embed = "pass (user confirmed)"; showReport(); };
+  document.getElementById("btnSlidesANo").onclick = () => { result.slides_embed = "fail (user reported)"; showReport(); };
+  document.getElementById("btnSlidesBYes").onclick = () => { result.slides_preview = "pass (user confirmed)"; showReport(); };
+  document.getElementById("btnSlidesBNo").onclick = () => { result.slides_preview = "fail (user reported)"; showReport(); };
+
+  const ANN_URL = location.origin + location.pathname + "#ANN-1210";
+  const elStText = document.getElementById("stText");
+  elStText.value =
+    "[SOP Update] Effective 12/10: Auto Seller Compensation | RR Internal Process (New Workflow)\n\n" +
+    "Partial RR Item Compensation (Review cases) and related Judgment Codes are updated.\n" +
+    "Key point: Review cases - amount can be calculated, escalate to VM directly; if not, request proof from the seller first. Dispute cases use DJu516.\n\n" +
+    "Read the full update and answer 2 questions to acknowledge by 12/12:\n" + ANN_URL;
+
+  document.getElementById("btnStCopy").onclick = async () => {
+    await navigator.clipboard.writeText(elStText.value);
+    document.getElementById("btnStCopy").textContent = "Copied";
+  };
+
+  document.getElementById("btnSeaTalk").onclick = async () => {
+    const url = document.getElementById("stWebhook").value.trim();
+    const elSt = document.getElementById("stResult");
+    if (!url) {
+      setStatus(elSt, "Please paste a webhook URL first", false);
+      return;
+    }
+    const payload = { tag: "text", text: { content: elStText.value } };
+    try {
+      // no-cors: the browser can send but cannot read SeaTalk's reply
+      await fetch(url, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(payload) });
+      result.seatalk_send = "request sent, check the group";
+      setStatus(elSt, "Request sent. Check the SeaTalk group to confirm it arrived.", true);
+    } catch (err) {
+      result.seatalk_send = "fail: " + err.message;
+      setStatus(elSt, "Send failed: " + err.message, false);
+    }
+    showReport();
+  };
 
   document.getElementById("btnCopy").onclick = async () => {
     await navigator.clipboard.writeText(elReport.textContent);
