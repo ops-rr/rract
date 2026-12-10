@@ -39,6 +39,17 @@
   .toolbar button.accent { color: #2747C9; border-color: #2747C9; font-weight: 600; }
   textarea.md { font-family: ui-monospace, monospace; font-size: 13px; line-height: 1.6; padding: 12px; border: 1px solid #CDD2D9; border-radius: 8px; resize: vertical; min-height: 520px; width: 100%; box-sizing: border-box; }
   .drive-box { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; background: #F8F9FB; border: 1px solid #E3E6EB; border-radius: 8px; padding: 10px; }
+  [hidden] { display: none !important; }
+  /* Editor content uses the same look as the published announcement */
+  .toastui-editor-contents { font-family: system-ui, sans-serif; font-size: 14px; line-height: 1.7; color: #2B3038; }
+  .toastui-editor-contents h1, .toastui-editor-contents h2, .toastui-editor-contents h3 { font-size: 15px; font-weight: 700; color: #16191D; border-bottom: none; margin: 14px 0 4px; padding: 0; line-height: 1.4; }
+  .toastui-editor-contents p { margin: 0 0 10px; }
+  .toastui-editor-contents ul, .toastui-editor-contents ol { padding-left: 22px; }
+  .toastui-editor-contents code { font-family: ui-monospace, monospace; font-size: 12px; color: #16191D; background: #F1F2F4; border: 1px solid #E3E6EB; border-radius: 4px; padding: 1px 6px; }
+  .toastui-editor-contents a { color: #2747C9; }
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid #E3E6EB; }
+  .tabs button { background: none; color: #5A6270; border: none; border-bottom: 2px solid transparent; border-radius: 0; padding: 8px 14px; }
+  .tabs button.on { color: #16191D; border-bottom-color: #2747C9; }
   .att-list { display: flex; flex-direction: column; gap: 6px; }
   .att-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; background: #F8F9FB; border: 1px solid #E3E6EB; border-radius: 8px; padding: 6px 6px 6px 12px; }
   .att-row button { padding: 5px 10px; font-size: 12px; }
@@ -111,8 +122,12 @@
     <h2>Test 4 · Announcement and SeaTalk</h2>
     <p>How an announcement looks inside RRACT, plus a SeaTalk message that links back to it.</p>
 
+    <div class="tabs">
+      <button id="tabEdit" class="on">Edit</button>
+      <button id="tabPreview">Preview as agent</button>
+    </div>
     <div class="editor-grid">
-      <div class="editor-col">
+      <div class="editor-col" id="paneEdit">
         <label class="muted" style="font-size:13px;display:flex;flex-direction:column;gap:6px">Title
           <input id="annTitle" value="Auto Seller Compensation | RR Internal Process (New Workflow)">
         </label>
@@ -134,8 +149,7 @@
         <div class="muted" style="font-size:13px">Attachments (shown after the text)</div>
         <div id="attList" class="att-list"></div>
       </div>
-      <div class="editor-col">
-        <div class="muted" style="font-size:13px">Live preview (what agents see)</div>
+      <div class="editor-col" id="panePreview" hidden>
         <article class="ann" id="annPreview"></article>
       </div>
     </div>
@@ -169,15 +183,15 @@
 
   // ===== Settings: paste from Firebase console (Project settings > Your apps > Web app) =====
   const FIREBASE_CONFIG = {
-    apiKey: "AIzaSyD0QretFEZYH75gm6aeZqgqTBs2mGMbROo",
-    authDomain: "rract-28d2e.firebaseapp.com",
-    projectId: "rract-28d2e",
-    appId: "1:535168251778:web:a619d5455ceadac4aec19b"
+    apiKey: "PASTE_HERE",
+    authDomain: "PASTE_HERE",
+    projectId: "PASTE_HERE",
+    appId: "PASTE_HERE"
   };
   // Default test image: Drive file ID of a picture in the sharedoc@ folder
-  const DEFAULT_FILE_ID = "1MHQao21yWZxnuLCbJcgFhqqaR8fwterH";
+  const DEFAULT_FILE_ID = "PASTE_FILE_ID_HERE";
   // Default test slides: Google Slides file ID (or an uploaded PPTX / PDF) in the sharedoc@ folder
-  const DEFAULT_SLIDES_ID = "1f2C4l4wf2_Vx9jiXZr1l3D7P0JSggzdePiK2rvtnKEo";
+  const DEFAULT_SLIDES_ID = "PASTE_SLIDES_ID_HERE";
   // ==========================================================================================
 
   const app = initializeApp(FIREBASE_CONFIG);
@@ -474,7 +488,7 @@
 
   editor = new toastui.Editor({
     el: document.getElementById("editor"),
-    height: "560px",
+    height: "640px",
     initialEditType: "wysiwyg",
     previewStyle: "tab",
     hideModeSwitch: false,
@@ -490,6 +504,16 @@
   });
   elTitle.addEventListener("input", renderPreview);
   renderPreview();
+
+  function showTab(preview) {
+    document.getElementById("paneEdit").hidden = preview;
+    document.getElementById("panePreview").hidden = !preview;
+    document.getElementById("tabEdit").classList.toggle("on", !preview);
+    document.getElementById("tabPreview").classList.toggle("on", preview);
+    if (preview) renderPreview();
+  }
+  document.getElementById("tabEdit").onclick = () => showTab(false);
+  document.getElementById("tabPreview").onclick = () => showTab(true);
 
   document.getElementById("btnStCopy").onclick = async () => {
     await navigator.clipboard.writeText(elStText.value);
