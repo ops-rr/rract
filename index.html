@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RRACT Access Test</title>
+<style>
+  body { margin: 0; font-family: system-ui, sans-serif; background: #F4F5F7; color: #16191D; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 20px; display: flex; flex-direction: column; gap: 20px; }
+  section { background: #fff; border: 1px solid #E3E6EB; border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+  h1 { margin: 0; font-size: 22px; }
+  h2 { margin: 0; font-size: 16px; }
+  p { margin: 0; font-size: 14px; line-height: 1.6; color: #3B424C; }
+  button { font: inherit; font-size: 14px; font-weight: 600; padding: 10px 16px; border-radius: 8px; border: none; background: #2747C9; color: #fff; cursor: pointer; align-self: flex-start; }
+  button.secondary { background: #fff; color: #16191D; border: 1px solid #CDD2D9; }
+  input { font: inherit; font-size: 14px; padding: 9px 12px; border: 1px solid #CDD2D9; border-radius: 8px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .result { font-size: 14px; font-weight: 600; }
+  .pass { color: #14632F; }
+  .fail { color: #A11D1D; }
+  .muted { color: #5A6270; font-weight: 400; }
+  pre { background: #F6F7F9; border-radius: 8px; padding: 12px; font-size: 12px; white-space: pre-wrap; margin: 0; }
+  img.test { max-width: 100%; border: 1px solid #E3E6EB; border-radius: 6px; }
+  iframe { width: 100%; height: 360px; border: 1px solid #E3E6EB; border-radius: 6px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>RRACT Access Test</h1>
+  <p>Please complete both tests below, then click "Copy results" and send the text back to us.</p>
+
+  <section>
+    <h2>Test 1 · Sign in with Google</h2>
+    <p>Click the button and sign in with your work Google account.</p>
+    <div class="row">
+      <button id="btnLogin">Sign in with Google</button>
+      <button id="btnLogout" class="secondary">Sign out</button>
+    </div>
+    <div id="loginResult" class="result muted">Not tested yet</div>
+  </section>
+
+  <section>
+    <h2>Test 2 · Image from Google Drive</h2>
+    <p>The image below is loaded from a shared Drive folder. Click "Load image" and tell us whether you can see it.</p>
+    <div class="row">
+      <input id="fileId" size="40" placeholder="Drive file ID">
+      <button id="btnImage">Load image</button>
+    </div>
+    <div id="imgResult" class="result muted">Not tested yet</div>
+    <img id="testImg" class="test" alt="Drive test image" hidden>
+    <p class="muted">Second method (Drive preview):</p>
+    <iframe id="testFrame" title="Drive preview" hidden></iframe>
+    <div class="row">
+      <span class="muted" style="font-size:14px">Can you see the picture in the box above?</span>
+      <button id="btnFrameYes" class="secondary">Yes</button>
+      <button id="btnFrameNo" class="secondary">No</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Results</h2>
+    <pre id="report"></pre>
+    <button id="btnCopy">Copy results</button>
+  </section>
+</main>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+  // ===== Settings: paste from Firebase console (Project settings > Your apps > Web app) =====
+  const FIREBASE_CONFIG = {
+    apiKey: "PASTE_HERE",
+    authDomain: "PASTE_HERE",
+    projectId: "PASTE_HERE",
+    appId: "PASTE_HERE"
+  };
+  // Default test image: Drive file ID of a picture in the sharedoc@ folder
+  const DEFAULT_FILE_ID = "PASTE_FILE_ID_HERE";
+  // ==========================================================================================
+
+  const app = initializeApp(FIREBASE_CONFIG);
+  const auth = getAuth(app);
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: "select_account" });
+
+  const result = {
+    test_time: new Date().toISOString(),
+    browser: navigator.userAgent,
+    page: location.href,
+    login: "not tested",
+    email: "",
+    login_error: "",
+    image_thumbnail: "not tested",
+    image_preview: "not tested"
+  };
+
+  const elLogin = document.getElementById("loginResult");
+  const elImg = document.getElementById("imgResult");
+  const elReport = document.getElementById("report");
+  const elFileId = document.getElementById("fileId");
+  elFileId.value = DEFAULT_FILE_ID;
+
+  function showReport() {
+    elReport.textContent = JSON.stringify(result, null, 2);
+  }
+
+  function setStatus(el, text, ok) {
+    el.textContent = text;
+    el.className = "result " + (ok ? "pass" : "fail");
+  }
+
+  onAuthStateChanged(auth, (user) => {
+    if (user) {
+      result.login = "pass";
+      result.email = user.email || "(no email returned)";
+      setStatus(elLogin, "Signed in as " + result.email, !!user.email);
+    }
+    showReport();
+  });
+
+  document.getElementById("btnLogin").onclick = async () => {
+    try {
+      await signInWithPopup(auth, provider);
+    } catch (err) {
+      result.login = "fail";
+      result.login_error = err.code + " " + err.message;
+      setStatus(elLogin, "Sign-in failed: " + err.code, false);
+      showReport();
+    }
+  };
+
+  document.getElementById("btnLogout").onclick = async () => {
+    await signOut(auth);
+    result.login = "not tested";
+    result.email = "";
+    elLogin.textContent = "Signed out";
+    elLogin.className = "result muted";
+    showReport();
+  };
+
+  document.getElementById("btnImage").onclick = () => {
+    const id = elFileId.value.trim();
+    if (!id) return;
+
+    const img = document.getElementById("testImg");
+    img.hidden = false;
+    img.onload = () => {
+      result.image_thumbnail = "pass";
+      setStatus(elImg, "Image loaded", true);
+      showReport();
+    };
+    img.onerror = () => {
+      result.image_thumbnail = "fail";
+      setStatus(elImg, "Image did not load", false);
+      showReport();
+    };
+    img.src = "https://drive.google.com/thumbnail?id=" + encodeURIComponent(id) + "&sz=w1600";
+
+    const frame = document.getElementById("testFrame");
+    frame.hidden = false;
+    frame.src = "https://drive.google.com/file/d/" + encodeURIComponent(id) + "/preview";
+  };
+
+  document.getElementById("btnFrameYes").onclick = () => { result.image_preview = "pass (user confirmed)"; showReport(); };
+  document.getElementById("btnFrameNo").onclick = () => { result.image_preview = "fail (user reported)"; showReport(); };
+
+  document.getElementById("btnCopy").onclick = async () => {
+    await navigator.clipboard.writeText(elReport.textContent);
+    document.getElementById("btnCopy").textContent = "Copied";
+  };
+
+  showReport();
+</script>
+</body>
+</html>
