@@ -39,6 +39,9 @@
   .toolbar button.accent { color: #2747C9; border-color: #2747C9; font-weight: 600; }
   textarea.md { font-family: ui-monospace, monospace; font-size: 13px; line-height: 1.6; padding: 12px; border: 1px solid #CDD2D9; border-radius: 8px; resize: vertical; min-height: 520px; width: 100%; box-sizing: border-box; }
   .drive-box { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; background: #F8F9FB; border: 1px solid #E3E6EB; border-radius: 8px; padding: 10px; }
+  .att-list { display: flex; flex-direction: column; gap: 6px; }
+  .att-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; background: #F8F9FB; border: 1px solid #E3E6EB; border-radius: 8px; padding: 6px 6px 6px 12px; }
+  .att-row button { padding: 5px 10px; font-size: 12px; }
   .ann .slide-wrap { position: relative; }
   .ann .slide-wrap iframe { display: block; }
   .ann .slide-lock { position: absolute; inset: 0; }
@@ -114,14 +117,8 @@
           <input id="annTitle" value="Auto Seller Compensation | RR Internal Process (New Workflow)">
         </label>
         <div class="toolbar">
-          <button data-md="heading">Heading</button>
-          <button data-md="bold">Bold</button>
-          <button data-md="list">List</button>
-          <button data-md="numbered">Numbered</button>
-          <button data-md="code">Code</button>
-          <button data-md="link">Link</button>
           <button data-md="template" class="accent">SOP Update template</button>
-          <button id="btnDriveToggle" class="accent">Insert Drive file</button>
+          <button id="btnDriveToggle" class="accent">Add Drive file</button>
         </div>
         <div id="driveBox" class="drive-box" hidden>
           <select id="driveType">
@@ -131,9 +128,11 @@
           <input id="driveLink" size="30" placeholder="Paste Drive or Slides link">
           <input id="driveStart" size="16" placeholder="Start slide ID (optional)">
           <input id="driveTitle" size="22" placeholder="Text under the file (optional)">
-          <button id="btnDriveInsert">Insert</button>
+          <button id="btnDriveInsert">Add attachment</button>
         </div>
-        <textarea id="mdInput" class="md" spellcheck="false"></textarea>
+        <div id="editor"></div>
+        <div class="muted" style="font-size:13px">Attachments (shown after the text)</div>
+        <div id="attList" class="att-list"></div>
       </div>
       <div class="editor-col">
         <div class="muted" style="font-size:13px">Live preview (what agents see)</div>
@@ -161,7 +160,8 @@
   </section>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<link rel="stylesheet" href="https://uicdn.toast.com/editor/latest/toastui-editor.min.css">
+<script src="https://uicdn.toast.com/editor/latest/toastui-editor-all.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -294,7 +294,7 @@
 
   const ANN_URL = location.origin + location.pathname + "#ANN-1210";
   const elStText = document.getElementById("stText");
-  const elMd = document.getElementById("mdInput");
+  let editor = null;
   const elTitle = document.getElementById("annTitle");
   const elPreview = document.getElementById("annPreview");
 
@@ -333,42 +333,65 @@
   ].join("\n");
 
   // [drive:slides id=XXX start=id.g123 title="..."]  or  [drive:file id=XXX title="..."]
-  const DRIVE_LINE = /^\[drive:(slides|file)\s+([^\]]*)\]\s*$/gm;
+  // The visual editor may escape [ ] and _ when it saves, so allow backslashes here
+  // Attachments are kept as a list (not inside the text), so trainers never see any special syntax
+  const attachments = [];
+  let keyPointText = "";
 
-  function parseAttrs(text) {
-    const attrs = {};
-    const re = /(\w+)=("([^"]*)"|(\S+))/g;
-    let m;
-    while ((m = re.exec(text)) !== null) {
-      attrs[m[1]] = m[3] !== undefined ? m[3] : m[4];
+  function makeEmbed(att) {
+    const box = document.createElement("div");
+    const frame = document.createElement("iframe");
+    if (att.type === "slides") {
+      // rm=minimal hides the slide controls; the clear layer on top stops clicks and keys from changing slides
+      let url = "https://docs.google.com/presentation/d/" + att.id + "/embed?start=false&loop=false&rm=minimal";
+      if (att.start) url += "&slide=" + encodeURIComponent(att.start);
+      frame.src = url;
+      const wrap = document.createElement("div");
+      wrap.className = "slide-wrap";
+      const lock = document.createElement("div");
+      lock.className = "slide-lock";
+      wrap.append(frame, lock);
+      box.appendChild(wrap);
+    } else {
+      frame.src = "https://drive.google.com/file/d/" + att.id + "/preview";
+      box.appendChild(frame);
     }
-    return attrs;
+    if (att.title) {
+      const caption = document.createElement("div");
+      caption.className = "embed-title";
+      caption.textContent = att.title;
+      box.appendChild(caption);
+    }
+    const link = document.createElement("a");
+    link.href = "https://drive.google.com/file/d/" + att.id + "/view";
+    link.className = "embed-fallback";
+    link.textContent = "Open in Drive";
+    box.appendChild(link);
+    return box;
   }
 
   function renderPreview() {
-    const md = elMd.value.replace(DRIVE_LINE, (all, type, rest) => {
-      const a = parseAttrs(rest);
-      return '\n<div class="drive-embed" data-type="' + type + '" data-id="' + (a.id || "") +
-        '" data-start="' + (a.start || "") + '" data-title="' + (a.title || "").replace(/"/g, "") + '"></div>\n';
-    });
-
-    // Markdown to HTML, then remove anything unsafe
-    const html = DOMPurify.sanitize(marked.parse(md));
+    // The editor gives HTML directly; remove anything unsafe before showing it
+    const html = DOMPurify.sanitize(editor.getHTML());
     elPreview.innerHTML =
       '<div class="meta"><span class="chip">SOP Update</span><span>ANN-1210 · v1</span></div>' +
       '<h3></h3>' + html;
     elPreview.querySelector("h3").textContent = elTitle.value;
 
-    // Key point heading gets the highlighted box
-    elPreview.querySelectorAll("h2").forEach((h) => {
+    keyPointText = "";
+    elPreview.querySelectorAll("h1, h2, h3:not(:first-of-type)").forEach((h) => {
+      if (h === elPreview.querySelector("h3")) return;
       if (h.textContent.trim().toLowerCase() === "key point") {
         const box = document.createElement("div");
         box.className = "key";
         const b = document.createElement("b");
         b.textContent = "Key point";
         box.appendChild(b);
-        let next = h.nextElementSibling;
-        if (next && next.tagName === "P") box.appendChild(next);
+        const next = h.nextElementSibling;
+        if (next && next.tagName === "P") {
+          keyPointText = next.textContent.trim();
+          box.appendChild(next);
+        }
         h.replaceWith(box);
       } else {
         const h4 = document.createElement("h4");
@@ -377,90 +400,38 @@
       }
     });
 
-    // Drive embeds are built here, after sanitizing, from a checked file ID only
-    elPreview.querySelectorAll(".drive-embed").forEach((box) => {
-      const id = box.dataset.id;
-      if (!/^[A-Za-z0-9_-]+$/.test(id)) {
-        box.textContent = "Invalid Drive file ID";
-        return;
-      }
-      const frame = document.createElement("iframe");
-      if (box.dataset.type === "slides") {
-        // rm=minimal hides the slide controls; the clear layer on top stops clicks and keys from changing slides
-        let url = "https://docs.google.com/presentation/d/" + id + "/embed?start=false&loop=false&rm=minimal";
-        if (box.dataset.start) url += "&slide=" + encodeURIComponent(box.dataset.start);
-        frame.src = url;
-      } else {
-        frame.src = "https://drive.google.com/file/d/" + id + "/preview";
-      }
-      const link = document.createElement("a");
-      link.href = "https://drive.google.com/file/d/" + id + "/view";
-      link.target = "_blank";
-      link.rel = "noopener";
-      link.className = "embed-fallback";
-      link.textContent = "Open in Drive";
-      const caption = document.createElement("div");
-      caption.className = "embed-title";
-      caption.textContent = box.dataset.title || "";
-      if (box.dataset.type === "slides") {
-        const wrap = document.createElement("div");
-        wrap.className = "slide-wrap";
-        const lock = document.createElement("div");
-        lock.className = "slide-lock";
-        wrap.append(frame, lock);
-        box.replaceChildren(wrap, caption, link);
-      } else {
-        box.replaceChildren(frame, caption, link);
-      }
-    });
-
+    attachments.forEach((att) => elPreview.appendChild(makeEmbed(att)));
     elPreview.querySelectorAll("a").forEach((a) => { a.target = "_blank"; a.rel = "noopener"; });
     buildSeaTalk();
-  }
-
-  function getKeyPoint() {
-    const m = elMd.value.match(/##\s*Key point\s*\n+([\s\S]*?)(\n##|\n\n|$)/i);
-    return m ? m[1].replace(/`/g, "").trim() : "";
   }
 
   function buildSeaTalk() {
     elStText.value =
       "[SOP Update] " + elTitle.value + "\n\n" +
-      (getKeyPoint() ? "Key point: " + getKeyPoint() + "\n\n" : "") +
+      (keyPointText ? "Key point: " + keyPointText + "\n\n" : "") +
       "Read the full update and answer 2 questions to acknowledge by 12/12:\n" + ANN_URL;
   }
 
-  function wrapSelection(before, after, placeholder) {
-    const start = elMd.selectionStart;
-    const end = elMd.selectionEnd;
-    const selected = elMd.value.slice(start, end) || placeholder;
-    elMd.setRangeText(before + selected + after, start, end, "end");
-    elMd.focus();
-    renderPreview();
+  function renderAttachmentList() {
+    const list = document.getElementById("attList");
+    list.replaceChildren();
+    attachments.forEach((att, i) => {
+      const row = document.createElement("div");
+      row.className = "att-row";
+      const label = document.createElement("span");
+      label.textContent = (att.type === "slides" ? "Slides" : "Drive file") + " · " + (att.title || att.id) + (att.start ? " · starts at " + att.start : "");
+      const del = document.createElement("button");
+      del.className = "secondary";
+      del.textContent = "Remove";
+      del.onclick = () => { attachments.splice(i, 1); renderAttachmentList(); renderPreview(); };
+      row.append(label, del);
+      list.appendChild(row);
+    });
   }
 
-  function insertLine(text) {
-    const pos = elMd.selectionStart;
-    const lineStart = elMd.value.lastIndexOf("\n", pos - 1) + 1;
-    elMd.setRangeText(text, lineStart, lineStart, "end");
-    elMd.focus();
-    renderPreview();
-  }
-
-  document.querySelectorAll(".toolbar button[data-md]").forEach((btn) => {
-    btn.onclick = () => {
-      const kind = btn.dataset.md;
-      if (kind === "heading") insertLine("## ");
-      if (kind === "bold") wrapSelection("**", "**", "bold text");
-      if (kind === "list") insertLine("* ");
-      if (kind === "numbered") insertLine("1. ");
-      if (kind === "code") wrapSelection("`", "`", "Ju516");
-      if (kind === "link") wrapSelection("[", "](https://)", "link text");
-      if (kind === "template") {
-        if (!elMd.value.trim() || confirmReplace()) { elMd.value = TEMPLATE_MD; renderPreview(); }
-      }
-    };
-  });
+  document.querySelector('.toolbar button[data-md="template"]').onclick = () => {
+    if (!editor.getMarkdown().trim() || confirmReplace()) { editor.setMarkdown(TEMPLATE_MD); renderPreview(); }
+  };
 
   // inline confirm instead of a browser dialog
   let replaceArmed = false;
@@ -479,24 +450,45 @@
   };
 
   document.getElementById("btnDriveInsert").onclick = () => {
-    const link = document.getElementById("driveLink").value.trim();
+    const elLink = document.getElementById("driveLink");
+    const link = elLink.value.trim();
     const m = link.match(/\/d\/([A-Za-z0-9_-]+)/) || link.match(/^([A-Za-z0-9_-]{20,})$/);
-    if (!m) { document.getElementById("driveLink").value = "Not a Drive link"; return; }
-    const type = document.getElementById("driveType").value;
+    if (!m) { elLink.value = ""; elLink.placeholder = "Not a Drive link, please check"; return; }
     // Start slide: typed value, or taken from a link copied while viewing that slide (#slide=id.xxx)
     const linkSlide = link.match(/#slide=(id\.[A-Za-z0-9_-]+)/);
-    const start = document.getElementById("driveStart").value.trim() || (linkSlide ? linkSlide[1] : "");
-    const title = document.getElementById("driveTitle").value.trim().replace(/"/g, "");
-    let line = "[drive:" + type + " id=" + m[1];
-    if (type === "slides" && start) line += " start=" + start;
-    if (title) line += ' title="' + title + '"';
-    line += "]\n\n";
-    insertLine(line);
+    const startTyped = document.getElementById("driveStart").value.trim();
+    const type = document.getElementById("driveType").value;
+    attachments.push({
+      type: type,
+      id: m[1],
+      start: type === "slides" ? (startTyped || (linkSlide ? linkSlide[1] : "")) : "",
+      title: document.getElementById("driveTitle").value.trim()
+    });
+    elLink.value = "";
+    document.getElementById("driveStart").value = "";
+    document.getElementById("driveTitle").value = "";
+    renderAttachmentList();
+    renderPreview();
   };
 
-  elMd.addEventListener("input", renderPreview);
+
+  editor = new toastui.Editor({
+    el: document.getElementById("editor"),
+    height: "560px",
+    initialEditType: "wysiwyg",
+    previewStyle: "tab",
+    hideModeSwitch: false,
+    usageStatistics: false,
+    extendedAutolinks: true,
+    initialValue: SAMPLE_MD,
+    toolbarItems: [
+      ["heading", "bold", "italic"],
+      ["ul", "ol"],
+      ["code", "link"]
+    ],
+    events: { change: renderPreview }
+  });
   elTitle.addEventListener("input", renderPreview);
-  elMd.value = SAMPLE_MD;
   renderPreview();
 
   document.getElementById("btnStCopy").onclick = async () => {
