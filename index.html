@@ -32,6 +32,9 @@
   .ann code { font-family: ui-monospace, monospace; font-size: 12px; background: #F1F2F4; border: 1px solid #E3E6EB; padding: 1px 6px; border-radius: 4px; color: #16191D; }
   .ann .key { background: #FFF8E6; border: 1px solid #F0D68A; border-radius: 8px; padding: 12px 14px; font-size: 14px; line-height: 1.6; }
   .ann .key b { display: block; margin-bottom: 4px; }
+  .ann .key p { margin: 0 0 6px; }
+  .ann .key p:last-child, .ann .key ul:last-child, .ann .key ol:last-child { margin-bottom: 0; }
+  .ann .key ul, .ann .key ol { margin: 4px 0 0; padding-left: 20px; }
   .editor-grid { display: flex; gap: 16px; flex-wrap: wrap; align-items: stretch; }
   .editor-col { flex: 1 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
   .toolbar { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -183,15 +186,15 @@
 
   // ===== Settings: paste from Firebase console (Project settings > Your apps > Web app) =====
   const FIREBASE_CONFIG = {
-    apiKey: "AIzaSyD0QretFEZYH75gm6aeZqgqTBs2mGMbROo",
-    authDomain: "rract-28d2e.firebaseapp.com",
-    projectId: "rract-28d2e",
-    appId: "1:535168251778:web:a619d5455ceadac4aec19b"
+    apiKey: "PASTE_HERE",
+    authDomain: "PASTE_HERE",
+    projectId: "PASTE_HERE",
+    appId: "PASTE_HERE"
   };
   // Default test image: Drive file ID of a picture in the sharedoc@ folder
-  const DEFAULT_FILE_ID = "13D5nhj61ENu2k270SzyaHaaJyUkN-qsm";
+  const DEFAULT_FILE_ID = "PASTE_FILE_ID_HERE";
   // Default test slides: Google Slides file ID (or an uploaded PPTX / PDF) in the sharedoc@ folder
-  const DEFAULT_SLIDES_ID = "1f2C4l4wf2_Vx9jiXZr1l3D7P0JSggzdePiK2rvtnKEo";
+  const DEFAULT_SLIDES_ID = "PASTE_SLIDES_ID_HERE";
   // ==========================================================================================
 
   const app = initializeApp(FIREBASE_CONFIG);
@@ -220,6 +223,11 @@
   elFileId.value = DEFAULT_FILE_ID;
   const elSlidesId = document.getElementById("slidesId");
   elSlidesId.value = DEFAULT_SLIDES_ID;
+
+  // Tell Google which signed-in account to use (fixes browsers with several Google accounts)
+  function authParam(sep) {
+    return result.email ? sep + "authuser=" + encodeURIComponent(result.email) : "";
+  }
 
   function showReport() {
     elReport.textContent = JSON.stringify(result, null, 2);
@@ -275,11 +283,11 @@
       setStatus(elImg, "Image did not load", false);
       showReport();
     };
-    img.src = "https://drive.google.com/thumbnail?id=" + encodeURIComponent(id) + "&sz=w1600";
+    img.src = "https://drive.google.com/thumbnail?id=" + encodeURIComponent(id) + "&sz=w1600" + authParam("&");
 
     const frame = document.getElementById("testFrame");
     frame.hidden = false;
-    frame.src = "https://drive.google.com/file/d/" + encodeURIComponent(id) + "/preview";
+    frame.src = "https://drive.google.com/file/d/" + encodeURIComponent(id) + "/preview" + authParam("?");
   };
 
   document.getElementById("btnFrameYes").onclick = () => { result.image_preview = "pass (user confirmed)"; showReport(); };
@@ -384,6 +392,8 @@
     return box;
   }
 
+  const KEY_TITLES = ["key point", "key points", "重點"];
+
   function renderPreview() {
     // The editor gives HTML directly; remove anything unsafe before showing it
     const html = DOMPurify.sanitize(editor.getHTML());
@@ -395,17 +405,25 @@
     keyPointText = "";
     elPreview.querySelectorAll("h1, h2, h3:not(:first-of-type)").forEach((h) => {
       if (h === elPreview.querySelector("h3")) return;
-      if (h.textContent.trim().toLowerCase() === "key point") {
+      if (KEY_TITLES.includes(h.textContent.trim().toLowerCase())) {
+        // Everything from the Key point heading up to the next heading goes into the box
         const box = document.createElement("div");
         box.className = "key";
         const b = document.createElement("b");
         b.textContent = "Key point";
         box.appendChild(b);
-        const next = h.nextElementSibling;
-        if (next && next.tagName === "P") {
-          keyPointText = next.textContent.trim();
-          box.appendChild(next);
+        let next = h.nextElementSibling;
+        while (next && !/^H[1-6]$/.test(next.tagName)) {
+          const moving = next;
+          next = next.nextElementSibling;
+          box.appendChild(moving);
         }
+        keyPointText = [...box.children].slice(1).map((el) => {
+          if (el.tagName === "UL" || el.tagName === "OL") {
+            return [...el.querySelectorAll(":scope > li")].map((li) => "- " + li.textContent.trim()).join("\n");
+          }
+          return el.textContent.trim();
+        }).join("\n");
         h.replaceWith(box);
       } else {
         const h4 = document.createElement("h4");
@@ -422,7 +440,7 @@
   function buildSeaTalk() {
     elStText.value =
       "[SOP Update] " + elTitle.value + "\n\n" +
-      (keyPointText ? "Key point: " + keyPointText + "\n\n" : "") +
+      (keyPointText ? "Key point:\n" + keyPointText + "\n\n" : "") +
       "Read the full update and answer 2 questions to acknowledge by 12/12:\n" + ANN_URL;
   }
 
