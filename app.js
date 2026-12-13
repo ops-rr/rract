@@ -56,9 +56,12 @@
       smallSampleNote: '觀察期滿但目標未全部達成（樣本不足），請決定結案、延長觀察或退回。', allMet: '所有成員都達標了，可以送回 TW。', sendLocked: '全部目標達成才能送回 TW。還差：', afterEnd: '。{d} 觀察期滿後也可以送出，會標記「樣本不足」。',
       ridReq: '請填 RID', unsaved: '未儲存', extendBtn: '延長觀察到', monItemsRoute: '這條路徑的 Monitor 觀察項目', monItemsSub: '每位成員分開計算，目標可在範圍內調整', optional: '選填', target: '目標', fixed: '固定',
       monSendRule: '全部目標達成就能送回 TW；觀察期滿還沒達成也可以送，但會標記「樣本不足」由 TW 決定。', minDaysV: '至少 {n} 天', minSampleV: '樣本 ≥ {n}', linkReq: '需附連結',
-      itemCode: '代碼', itemName: '項目名稱', itemType: '類型', adjRange: '起案人可調整範圍', itemExtra: '其他條件', extraTitle: '每日指標：至少幾天達標；比率：最少樣本數', noItems: '這條路徑沒有觀察項目', addItem: '＋ 觀察項目',
+      itemCode: '代碼', itemName: '項目名稱', itemType: '類型', adjRange: '起案時可調整的範圍', itemExtra: '額外條件', extraTitle: '每日指標：至少幾天達標；比率：最少樣本數', noItems: '這條路徑沒有觀察項目', addItem: '＋ 觀察項目',
       monItemsNote: '類型固定在程式裡：案件監控、測驗成績、完成證據、定期回報、每日指標、比率。數值全部手動填寫，沒填的日子顯示為漏填。只有目標數字不同就用可調整範圍，項目不同才開新路徑。',
       act_mon_update: '更新 Monitor', act_comment: '留言', act_extend: '延長觀察',
+      lowest: '最低', highest: '最高', xDaily: '至少幾天達標', xRate: '最少樣本數',
+      adjExplain: '起案人開單時可以在這個範圍內改目標，例如目標 10 筆、範圍 8–15，嚴重的單可以調高到 15。兩格都留空＝目標固定，起案人不能改。',
+      extraExplain: '只有兩種類型需要：「每日指標」要填至少幾天達標（例如觀察 10 天、至少 8 天達標）；「比率」要填最少樣本數（例如至少看 20 筆才算數）。其他類型不用填。',
       appSub: 'RR 輔導追蹤平台', signIn: '請使用公司 Google 帳號登入', signInGoogle: '使用 Google 帳號登入', signOut: '登出', loading: '載入中…',
       previewPick: '預覽模式：選一位示範使用者登入', previewReset: '重設示範資料', previewTag: '預覽',
       navTodo: '我的待辦', navCases: '案件', navNew: '建立案件', navAnn: '公告', navDash: 'Dashboard', navConfig: '設定', soon: '下一輪',
@@ -126,6 +129,9 @@
       itemCode: 'Code', itemName: 'Item', itemType: 'Item type', adjRange: 'Initiator can adjust', itemExtra: 'Extra rule', extraTitle: 'Daily metric: days to meet; Rate: minimum sample', noItems: 'No monitor items on this route', addItem: '+ Monitor item',
       monItemsNote: 'Item types are fixed in code: Case log, Score, Evidence, Periodic report, Daily metric, Rate. All values are entered manually; a missed day shows as missing. Use the adjustable range for different numbers; new route only when the items differ.',
       act_mon_update: 'Monitor update', act_comment: 'Comment', act_extend: 'Monitoring extended',
+      lowest: 'Min', highest: 'Max', xDaily: 'Days to meet', xRate: 'Min sample',
+      adjExplain: 'When opening a case, the initiator can change the target within this range (e.g. target 10, range 8–15). Leave both empty to keep the target fixed.',
+      extraExplain: 'Only two types need it: Daily metric = how many days must meet the target (e.g. 8 of 10 days); Rate = minimum sample size (e.g. at least 20 cases). Other types leave it empty.',
       appSub: 'RR Coaching & Tracking', signIn: 'Sign in with your company Google account', signInGoogle: 'Sign in with Google', signOut: 'Sign out', loading: 'Loading…',
       previewPick: 'Preview: pick a demo user', previewReset: 'Reset demo data', previewTag: 'Preview',
       navTodo: 'My tasks', navCases: 'Cases', navNew: 'New case', navAnn: 'Announcements', navDash: 'Dashboard', navConfig: 'Settings', soon: 'Next round',
@@ -844,11 +850,13 @@
       <div class="tbox"><table class="t" style="min-width:0"><thead><tr><th style="width:12%">${esc(t('itemCode'))}</th><th style="width:22%">${esc(t('itemName'))}</th><th style="width:14%">${esc(t('itemType'))}</th><th style="width:10%">${esc(t('target'))}</th><th style="width:16%">${esc(t('adjRange'))}</th><th style="width:14%">${esc(t('itemExtra'))}</th><th>${esc(t('required'))}</th>${editing ? '<th></th>' : ''}</tr></thead><tbody>
       ${mItems.map((it, i) => editing ? `<tr data-mi2="${i}"><td><input class="in" data-k="id" value="${esc(it.id)}"></td><td><input class="in" data-k="zh" value="${esc(it.name.zh)}" placeholder="中文"><input class="in" data-k="en" value="${esc(it.name.en)}" placeholder="English"></td>
           <td><select class="in" data-k="type">${typeOpts(it.type)}</select></td><td><input class="in num" type="number" data-k="target" value="${it.target}"></td>
-          <td class="nowrap"><input class="in num" type="number" data-k="min" value="${it.min ?? ''}" placeholder="min"> – <input class="in num" type="number" data-k="max" value="${it.max ?? ''}" placeholder="max"></td>
-          <td><input class="in num" type="number" data-k="extra" value="${it.type === 'daily' ? it.minDays || 1 : it.type === 'rate' ? it.minSample || 0 : ''}" title="${esc(t('extraTitle'))}"></td>
+          <td class="nowrap">${it.type === 'evidence' ? '<span class="soft">—</span>' : `<input class="in num" type="number" data-k="min" value="${it.min ?? ''}" placeholder="${esc(t('lowest'))}"> – <input class="in num" type="number" data-k="max" value="${it.max ?? ''}" placeholder="${esc(t('highest'))}">`}</td>
+          <td>${it.type === 'daily' ? `<label class="xl">${esc(t('xDaily'))}<input class="in num" type="number" min="1" data-k="extra" value="${it.minDays || 1}"></label>`
+            : it.type === 'rate' ? `<label class="xl">${esc(t('xRate'))}<input class="in num" type="number" min="0" data-k="extra" value="${it.minSample || 0}"></label>` : '<span class="soft">—</span>'}</td>
           <td><label class="ck"><input type="checkbox" data-k="req" ${it.required !== false ? 'checked' : ''}> ${esc(t('yes'))}</label></td><td><button class="btn sm ghost danger" type="button" data-mdel>${esc(t('remove'))}</button></td></tr>`
         : `<tr><td class="mono">${esc(it.id)}</td><td>${esc(L(it.name))}</td><td>${esc(L(MT()[it.type]))}</td><td>${it.target}${esc(L(MT()[it.type].unit))}</td><td>${it.min == null ? `<span class="soft">${esc(t('fixed'))}</span>` : `${it.min} – ${it.max}`}</td><td>${esc(extra(it)) || '—'}</td><td>${it.required !== false ? esc(t('yes')) : '—'}</td></tr>`).join('') || `<tr><td colspan="8" class="soft">${esc(t('noItems'))}</td></tr>`}
-      </tbody></table></div>${editing ? `<div class="row"><button class="btn sm" type="button" id="addItem">${esc(t('addItem'))}</button></div>` : ''}<p class="note2">${esc(t('monItemsNote'))}</p></section>`;
+      </tbody></table></div>${editing ? `<div class="row"><button class="btn sm" type="button" id="addItem">${esc(t('addItem'))}</button></div>
+      <div class="explain"><div><b>${esc(t('adjRange'))}</b>${COL()}${esc(t('adjExplain'))}</div><div><b>${esc(t('itemExtra'))}</b>${COL()}${esc(t('extraExplain'))}</div></div>` : ''}<p class="note2">${esc(t('monItemsNote'))}</p></section>`;
     const bar = me.isAdmin ? (editing ? `<div class="row"><button class="btn sm" type="button" id="addStep">${esc(t('addStep'))}</button><span class="spacer"></span><span id="rerr" class="small err-text"></span><button class="btn" type="button" id="rCancel">${esc(t('cancel'))}</button><button class="btn primary" type="button" id="rSave">${esc(t('saveRoute'))}</button></div>`
       : `<div class="row"><span class="spacer"></span><button class="btn" type="button" id="rNew">${esc(t('newRoute'))}</button><button class="btn primary" type="button" id="rEdit">${esc(t('editRoute'))}</button></div>`) : '';
     body.innerHTML = `<div class="rpills"><span class="sub" style="margin:0">${esc(t('typeRoute'))}</span>${pills}${isNew ? `<span class="rpill on">${esc(t('newRoute'))}</span>` : ''}</div>
@@ -877,9 +885,9 @@
       if (isNew) r.newKey = $('#rKey', body).value;
       r.monitorItems = $$('[data-mi2]', body).map((tr) => {
         const g = (k) => $(`[data-k=${k}]`, tr); const type = g('type').value;
-        const x = { id: g('id').value.trim(), type, name: { zh: g('zh').value, en: g('en').value }, target: Number(g('target').value) || 0, min: g('min').value === '' ? null : Number(g('min').value), max: g('max').value === '' ? null : Number(g('max').value), required: g('req').checked };
-        if (type === 'daily') x.minDays = Number(g('extra').value) || 1;
-        if (type === 'rate') x.minSample = Number(g('extra').value) || 0;
+        const x = { id: g('id').value.trim(), type, name: { zh: g('zh').value, en: g('en').value }, target: Number(g('target').value) || 0, min: !g('min') || g('min').value === '' ? null : Number(g('min').value), max: !g('max') || g('max').value === '' ? null : Number(g('max').value), required: g('req').checked };
+        if (type === 'daily') x.minDays = g('extra') ? Number(g('extra').value) || 1 : 1;
+        if (type === 'rate') x.minSample = g('extra') ? Number(g('extra').value) || 0 : 0;
         return x;
       });
       return r;
@@ -891,6 +899,7 @@
       $$('[data-mv]', tr).forEach((b) => { b.onclick = () => { read(); const j = i + Number(b.dataset.mv); if (j < 0 || j >= r.steps.length) return; [r.steps[i], r.steps[j]] = [r.steps[j], r.steps[i]]; redraw(); }; });
     });
     if (isNew && r.newKey) $('#rKey', body).value = r.newKey;
+    $$('[data-mi2] [data-k=type]', body).forEach((sel) => sel.addEventListener('change', () => { read(); redraw(); }));
     $$('[data-mi2]', body).forEach((tr) => { $('[data-mdel]', tr).onclick = () => { read(); r.monitorItems.splice(Number(tr.dataset.mi2), 1); redraw(); }; });
     $('#addItem', body).onclick = () => { read(); r.monitorItems.push({ id: 'item' + (r.monitorItems.length + 1), type: 'caselog', name: { zh: '', en: '' }, target: 10, min: null, max: null, required: true }); redraw(); };
     $('#addStep', body).onclick = () => { read(); r.steps.splice(Math.max(r.steps.length - 1, 0), 0, { name: { zh: '', en: '' }, action: 'reply', assignee: 'member_tl', groups: [], due: 3, returnTo: [] }); redraw(); };
