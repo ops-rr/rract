@@ -19,13 +19,21 @@
   let lang = store.get('rract:lang') || '';
   const I18N = {
     zh: {
+      myTurn: '輪到我', me: '我', nMembers: '{a} 人 / {r} 筆 RID', stepOf: '{n} / {m}', casesLead: '你建立、審核、回覆或追蹤的輔導改善案件。',
+      searchL: '搜尋', allTypes: '全部類型', allTags: '全部分類', allSrc: '線上＋線下', tab_mine: '我的待辦', tab_open: '全部進行中', tab_done: '已結束',
+      stMine: '等我處理', stMineSub: '其中 {n} 張逾期', stLate: '逾期', stLateSub: '超過步驟期限', stOpen: '進行中', stOpenSub: '共 {n} 位成員', stClosed: '本月結案', stClosedSub: '{n} 張已改善',
+      role_admin: '管理員', role_staff: 'TW', role_lead: '主管', role_tl: 'TL', role_mgmt: '管理層', role_agent: '專員',
+      replyDone: '已完成回覆', yourReply: '待你回覆', waiting: '等待回覆', opened: '{d} 由 {who} 建立', routeLocked: '路徑 v{v} 已鎖定',
+      factsSub: '整張單共用', membersSub: '每位成員分開填寫', sbLater: '之後', sbDone: '完成', sbNow: '目前', sbNext: '下一步', dueOn: '期限 {d}', mDone: '{a} / {b} 位成員完成',
+      rule_initiator: '啟案人', rule_initiator_sup: '啟案人的主管', rule_member: '成員本人', rule_member_tl: '成員的 TL',
+      saveDraft: '儲存草稿', replyHint: '可以先儲存草稿，之後再回來填；按送出後才算完成。', actions: '其他動作', cancelHint: '整張單不再處理，需填原因',
       appSub: 'RR 輔導追蹤平台', signIn: '請使用公司 Google 帳號登入', signInGoogle: '使用 Google 帳號登入', signOut: '登出', loading: '載入中…',
       previewPick: '預覽模式：選一位示範使用者登入', previewReset: '重設示範資料', previewTag: '預覽',
       navTodo: '我的待辦', navCases: '案件', navNew: '建立案件', navAnn: '公告', navDash: 'Dashboard', navConfig: '設定', soon: '下一輪',
       errTitle: '發生錯誤', reLogin: '登入已失效，請重新登入',
-      todo: '我的待辦', todoEmpty: '目前沒有輪到你處理的案件', cases: '案件', tabOpen: '進行中', tabClosed: '已結束', tabAll: '全部', search: '搜尋單號、標題、成員、RID',
+      todoEmpty: '目前沒有輪到你處理的案件', cases: '案件', tabOpen: '進行中', tabClosed: '已結束', tabAll: '全部', search: '搜尋單號、標題、成員、RID',
       colCase: '案件', colStep: '目前步驟', colWho: '處理人', colDue: '期限', colMembers: '成員', colStatus: '狀態', empty: '沒有案件',
-      overdue: '逾期', dueIn: '剩 {n} 天', dueToday: '今天到期',
+      overdue: '逾期',
       st_open: '進行中', st_closed: '已結案', st_cancelled: '已撤銷', res_improved: '已改善', res_not_improved: '未改善',
       sev_high: '高', sev_medium: '中', sev_low: '低', src_online: '線上', src_offline: '線下',
       // 建立
@@ -33,7 +41,7 @@
       members: '成員與 RID', addMember: '＋ 成員', member: '成員', rids: 'RID（一行一筆或用逗號分隔）', pickAgent: '選擇專員', remove: '移除',
       routePreview: '路徑與處理人', previewHint: '選好路徑和成員後，這裡會顯示每一步交給誰', create: '建立', cancel: '取消', created: '已建立 {id}',
       // 詳情
-      back: '← 案件', facts: '案件內容', initiator: '啟案人', createdAt: '建立時間', steps: '流程', log: '處理紀錄', yourTurn: '輪到你處理',
+      back: '返回案件', facts: '案件內容', initiator: '啟案人', createdAt: '建立時間', steps: '流程', log: '處理紀錄', yourTurn: '輪到你處理',
       waitFor: '等待 {who} 處理', fieldsFor: '{name} 的回覆', caseLevel: '整張單', notFilled: '未填', saved: '已儲存', save: '儲存', submit: '送出',
       approve: '通過', returnTo: '退回到', returnBtn: '退回', note: '備註', reasonReq: '原因（必填）', correction: '要求更正', correctionHint: '判斷沒問題、但單子內容錯了（算錯人、RID 貼錯、情境寫錯），退回啟案人修正',
       resubmit: '修正後重新送出', closeAs: '結案結果', closeBtn: '結案', cancelCase: '撤銷案件', reassign: '改派', reassignTo: '改派給',
@@ -46,19 +54,27 @@
       stepNo: '步驟', stepName: '名稱', action: '動作', assignee: '執行者', groups: '欄位組', due: '期限', days: '{n} 天', retTo: '可退回',
     },
     en: {
+      myTurn: 'My turn', me: 'Me', nMembers: '{a} agents / {r} RIDs', stepOf: '{n} of {m}', casesLead: 'Coaching and improvement cases you start, review, reply to or follow.',
+      searchL: 'Search', allTypes: 'All types', allTags: 'All tags', allSrc: 'Online + Offline', tab_mine: 'My tasks', tab_open: 'All open', tab_done: 'Closed',
+      stMine: 'WAITING ON ME', stMineSub: '{n} overdue', stLate: 'OVERDUE', stLateSub: 'Past the step due date', stOpen: 'OPEN', stOpenSub: '{n} members in total', stClosed: 'CLOSED THIS MONTH', stClosedSub: '{n} improved',
+      role_admin: 'Admin', role_staff: 'TW', role_lead: 'Lead', role_tl: 'TL', role_mgmt: 'Management', role_agent: 'Agent',
+      replyDone: 'Reply complete', yourReply: 'Your reply', waiting: 'Waiting', opened: 'Opened {d} by {who}', routeLocked: 'Route v{v} locked',
+      factsSub: 'filled once for the whole case', membersSub: 'each member is filled separately', sbLater: 'LATER', sbDone: 'DONE', sbNow: 'NOW', sbNext: 'NEXT', dueOn: 'due {d}', mDone: '{a} of {b} members done',
+      rule_initiator: 'Initiator', rule_initiator_sup: "Initiator's supervisor", rule_member: 'Member', rule_member_tl: "Member's TL",
+      saveDraft: 'Save draft', replyHint: 'You can save a draft and come back later. It only counts once you submit.', actions: 'Actions', cancelHint: 'Stop handling this case. A reason is required',
       appSub: 'RR Coaching & Tracking', signIn: 'Sign in with your company Google account', signInGoogle: 'Sign in with Google', signOut: 'Sign out', loading: 'Loading…',
       previewPick: 'Preview: pick a demo user', previewReset: 'Reset demo data', previewTag: 'Preview',
       navTodo: 'My tasks', navCases: 'Cases', navNew: 'New case', navAnn: 'Announcements', navDash: 'Dashboard', navConfig: 'Settings', soon: 'Next round',
       errTitle: 'Something went wrong', reLogin: 'Session expired, please sign in again',
-      todo: 'My tasks', todoEmpty: 'Nothing is waiting for you', cases: 'Cases', tabOpen: 'Open', tabClosed: 'Finished', tabAll: 'All', search: 'Search ID, title, member, RID',
+      todoEmpty: 'Nothing is waiting for you', cases: 'Cases', tabOpen: 'Open', tabClosed: 'Finished', tabAll: 'All', search: 'Search ID, title, member, RID',
       colCase: 'Case', colStep: 'Current step', colWho: 'With', colDue: 'Due', colMembers: 'Members', colStatus: 'Status', empty: 'No cases',
-      overdue: 'Overdue', dueIn: '{n} days left', dueToday: 'Due today',
+      overdue: 'Overdue',
       st_open: 'Open', st_closed: 'Closed', st_cancelled: 'Cancelled', res_improved: 'Improved', res_not_improved: 'Not improved',
       sev_high: 'High', sev_medium: 'Medium', sev_low: 'Low', src_online: 'Online', src_offline: 'Offline',
       newCase: 'New case', type: 'Case type', route: 'Route', title: 'Title', scenario: 'Scenario and correct handling', l2: 'L2 error tags', severity: 'Severity', source: 'Source', sopNode: 'SOP node',
       members: 'Members and RIDs', addMember: '+ Member', member: 'Member', rids: 'RIDs (one per line or comma separated)', pickAgent: 'Choose agent', remove: 'Remove',
       routePreview: 'Route and assignees', previewHint: 'Pick a route and members to see who handles each step', create: 'Create', cancel: 'Cancel', created: '{id} created',
-      back: '← Cases', facts: 'Case details', initiator: 'Initiator', createdAt: 'Created', steps: 'Workflow', log: 'Activity', yourTurn: 'Your turn',
+      back: 'Back to cases', facts: 'Case details', initiator: 'Initiator', createdAt: 'Created', steps: 'Workflow', log: 'Activity', yourTurn: 'Your turn',
       waitFor: 'Waiting for {who}', fieldsFor: 'Reply for {name}', caseLevel: 'Whole case', notFilled: 'Not filled', saved: 'Saved', save: 'Save', submit: 'Submit',
       approve: 'Approve', returnTo: 'Return to', returnBtn: 'Return', note: 'Note', reasonReq: 'Reason (required)', correction: 'Request correction', correctionHint: 'The judgement stands but the case details are wrong (wrong agent, RID or scenario): send back to the initiator',
       resubmit: 'Resubmit', closeAs: 'Result', closeBtn: 'Close case', cancelCase: 'Cancel case', reassign: 'Reassign', reassignTo: 'Reassign to',
@@ -101,12 +117,12 @@
   }
   function shell(active, inner) {
     const a = (k, href, label) => `<a href="${href}" class="${active === k ? 'on' : ''}">${esc(label)}</a>`;
-    const nav = `<nav class="nav">${a('todo', '#/todo', t('navTodo'))}${a('cases', '#/cases', t('navCases'))}${me.internal ? a('new', '#/new', t('navNew')) : ''}
-      <span title="${esc(t('soon'))}">${esc(t('navAnn'))}</span><span title="${esc(t('soon'))}">${esc(t('navDash'))}</span>${me.internal ? a('config', '#/config', t('navConfig')) : ''}</nav>`;
+    const nav = `<nav class="nav">${a('cases', '#/cases', t('navCases'))}<span title="${esc(t('soon'))}">${esc(t('navAnn'))}</span><span title="${esc(t('soon'))}">${esc(t('navDash'))}</span>${me.internal ? a('config', '#/config', t('navConfig')) : ''}</nav>`;
+    const unit = CF && CF.conf.units[me.unit] ? L(CF.conf.units[me.unit]) : me.unit;
     app().innerHTML = `<header class="top">
-        <div class="brandmark"><span class="logo" aria-hidden="true">A</span><span>RRACT</span>${DB().preview ? `<span class="chip warn">${esc(t('previewTag'))}</span>` : ''}</div>
+        <div class="brandmark">RRACT${DB().preview ? `<span class="pill warn">${esc(t('previewTag'))}</span>` : ''}</div>
         ${nav}
-        <div class="right">${langSeg()}<span class="muted hide-sm">${esc(me.name)}</span><button class="btn sm ghost" data-signout title="${esc(me.email)}">${esc(t('signOut'))}</button></div>
+        <div class="right">${langSeg()}<span class="who hide-sm">${esc(me.email)} · ${esc(unit)} · ${esc(t('role_' + me.role))}</span><button class="btn sm ghost" data-signout type="button">${esc(t('signOut'))}</button></div>
       </header><main id="main">${inner}</main>`;
     bindCommon(app());
     return $('#main');
@@ -116,14 +132,21 @@
     el.innerHTML = `<div class="banner err"><b>${esc(t('errTitle'))}</b><br>${esc(e.message || e)}</div>`;
   }
   const spinBox = () => `<div class="empty-state"><span class="spin"></span> ${esc(t('loading'))}</div>`;
-  const stChip = (s) => `<span class="chip ${s.status === 'open' ? 'info' : s.status === 'closed' ? (s.result === 'not_improved' ? 'warn' : 'ok') : ''}">${esc(s.status === 'closed' && s.result ? t('res_' + s.result) : t('st_' + s.status))}</span>`;
-  const sevChip = (v) => `<span class="chip ${v === 'high' ? 'sev-high' : v === 'low' ? '' : 'warn'}">${esc(t('sev_' + v))}</span>`;
-  function dueChip(s) {
+  const isOverdue = (s) => s.status === 'open' && s.due && s.due < Date.now();
+  const isMine = (s) => s.status === 'open' && (s.assignees || []).includes(me.email);
+  /** 狀態標籤（照原型）：逾期、輪到我、進行中、已改善、未改善、已撤銷 */
+  function statusPill(s) {
+    if (s.status === 'open') {
+      if (isOverdue(s)) return `<span class="pill late">${esc(t('overdue'))}</span>`;
+      if (isMine(s)) return `<span class="pill mine">${esc(t('myTurn'))}</span>`;
+      return `<span class="pill">${esc(t('st_open'))}</span>`;
+    }
+    if (s.status === 'closed') return `<span class="pill ${s.result === 'not_improved' ? 'late' : 'done'}">${esc(s.result ? t('res_' + s.result) : t('st_closed'))}</span>`;
+    return `<span class="pill">${esc(t('st_' + s.status))}</span>`;
+  }
+  function dueText(s) {
     if (s.status !== 'open' || !s.due) return '<span class="soft">—</span>';
-    const days = Math.ceil((s.due - Date.now()) / 86400e3);
-    if (days < 0) return `<span class="chip sev-high">${esc(t('overdue'))} ${fmtD(s.due)}</span>`;
-    if (days === 0) return `<span class="chip warn">${esc(t('dueToday'))}</span>`;
-    return `<span class="small">${fmtD(s.due)}</span> <span class="soft small">${esc(t('dueIn', { n: days }))}</span>`;
+    return `<span class="${isOverdue(s) ? 'late-text' : ''}">${fmtD(s.due)}</span>`;
   }
   const tagName = (code) => { const x = CF.conf.tags[code]; return x ? `${code} ${L(x)}` : code; };
 
@@ -186,50 +209,70 @@
     const h = location.hash.replace(/^#\/?/, '').split('?')[0];
     const [page, arg] = h.split('/');
     if (page === 'case' && arg) return viewCase(decodeURIComponent(arg));
-    if (page === 'cases') return viewCases();
     if (page === 'new' && me.internal) return viewNew();
     if (page === 'config' && me.internal) return viewConfig();
-    return viewTodo();
+    return viewCases(page === 'todo' ? 'mine' : '');
   }
   window.addEventListener('hashchange', route);
 
-  // ───────── 清單（待辦、案件共用）─────────
-  function caseRows(rows, showWho) {
+  // ───────── 案件清單（原型 Main：統計卡、分頁、篩選、表格）─────────
+  function caseRows(rows) {
     if (!rows.length) return `<div class="empty-state">${esc(t('empty'))}</div>`;
-    return `<table class="list"><thead><tr><th>${esc(t('colCase'))}</th><th>${esc(t('colMembers'))}</th><th>${esc(t('colStep'))}</th>${showWho ? `<th>${esc(t('colWho'))}</th>` : ''}<th>${esc(t('colDue'))}</th><th>${esc(t('colStatus'))}</th></tr></thead><tbody>
-      ${rows.map((s) => `<tr class="click" data-case="${esc(s.id)}">
-        <td><b class="mono">${esc(s.id)}</b> ${sevChip(s.severity)}<div>${esc(s.title)}</div><div class="small soft">${esc(L(CF.conf.caseTypes[s.type] && CF.conf.caseTypes[s.type].name))}・${esc(L(s.routeName))}・${esc(t('src_' + s.source))}</div></td>
-        <td class="small">${s.memberNames.map(esc).join('<br>')}</td>
-        <td class="small">${s.status === 'open' ? `${s.step}. ${esc(L(s.stepName))}` : '<span class="soft">—</span>'}</td>
-        ${showWho ? `<td class="small">${s.status === 'open' ? s.assigneeNames.map(esc).join('<br>') : '<span class="soft">—</span>'}</td>` : ''}
-        <td>${dueChip(s)}</td><td>${stChip(s)}</td></tr>`).join('')}</tbody></table>`;
+    return `<table class="t"><thead><tr><th style="width:11%">${esc(t('colCase'))}</th><th style="width:27%">${esc(t('title'))}</th><th style="width:12%">${esc(t('type'))}</th><th style="width:11%">${esc(t('colMembers'))}</th><th style="width:16%">${esc(t('colStep'))}</th><th style="width:11%">${esc(t('colWho'))}</th><th style="width:6%">${esc(t('colDue'))}</th><th style="width:6%">${esc(t('colStatus'))}</th></tr></thead><tbody>
+      ${rows.map((s) => {
+        const total = (CF.conf.routes[s.route] || { steps: [] }).steps.length || '?';
+        const who = s.status !== 'open' ? '<span class="soft">—</span>' : isMine(s) ? esc(t('me')) : s.assigneeNames.map(esc).join('<br>');
+        return `<tr class="click" data-case="${esc(s.id)}">
+        <td><a href="#/case/${esc(s.id)}" class="cid">${esc(s.id)}</a></td>
+        <td><div class="ttl">${esc(s.title)}</div><div class="sub">${(s.l2 || []).map((x) => esc(tagName(x))).join('、') || '—'}</div></td>
+        <td>${esc(L(CF.conf.caseTypes[s.type] && CF.conf.caseTypes[s.type].name))}<div class="sub">${esc(t('src_' + s.source))}・${esc(t('sev_' + s.severity))}</div></td>
+        <td>${esc(t('nMembers', { a: s.members.length, r: (s.rids || []).length }))}<div class="sub">${s.memberNames.map(esc).join('、')}</div></td>
+        <td>${s.status === 'open' ? `${esc(t('stepOf', { n: s.step, m: total }))} · ${esc(L(s.stepName))}` : '<span class="soft">—</span>'}</td>
+        <td>${who}</td><td>${dueText(s)}</td><td>${statusPill(s)}</td></tr>`;
+      }).join('')}</tbody></table>`;
   }
-  function bindRows(box) { $$('[data-case]', box).forEach((tr) => tr.addEventListener('click', () => { location.hash = '#/case/' + tr.dataset.case; })); }
+  function bindRows(box) { $$('[data-case]', box).forEach((tr) => tr.addEventListener('click', (e) => { if (e.target.closest('a')) return; location.hash = '#/case/' + tr.dataset.case; })); }
 
-  async function viewTodo() {
-    const main = shell('todo', `<div class="row"><h1>${esc(t('todo'))}</h1></div><div class="card scroll-x" id="box">${spinBox()}</div>`);
-    try {
-      const rows = (await api('c_list')).filter((s) => s.status === 'open' && s.assignees.includes(me.email)).sort((a, b) => (a.due || 9e15) - (b.due || 9e15));
-      $('#box', main).innerHTML = rows.length ? caseRows(rows, false) : `<div class="empty-state">${esc(t('todoEmpty'))}</div>`;
-      bindRows(main);
-    } catch (e) { showError(e, $('#box', main)); }
-  }
-
-  async function viewCases() {
-    const main = shell('cases', `<div class="row"><h1>${esc(t('cases'))}</h1><span class="spacer"></span>
-        <input type="search" id="q" class="search" placeholder="${esc(t('search'))}">
-        <div class="seg" id="tabs"><button type="button" data-tab="open" class="on">${esc(t('tabOpen'))}</button><button type="button" data-tab="done">${esc(t('tabClosed'))}</button><button type="button" data-tab="all">${esc(t('tabAll'))}</button></div></div>
-      <div class="card scroll-x" id="box">${spinBox()}</div>`);
-    let rows = [], tab = 'open';
+  async function viewCases(startTab) {
+    const cf = CF.conf;
+    const main = shell('cases', `<div class="pagehead"><div><h1>${esc(t('cases'))}</h1><p class="lead">${esc(t('casesLead'))}</p></div>
+        ${me.internal ? `<a class="btn primary" href="#/new">${esc(t('newCase'))}</a>` : ''}</div>
+      <div class="stats4" id="stats">${spinBox()}</div>
+      <div class="utabs" id="tabs"></div>
+      <div class="filters">
+        <label>${esc(t('searchL'))}<input type="search" id="q" placeholder="${esc(t('search'))}"></label>
+        <label>${esc(t('type'))}<select id="fType"><option value="">${esc(t('allTypes'))}</option>${Object.entries(cf.caseTypes).map(([k, x]) => `<option value="${esc(k)}">${esc(L(x.name))}</option>`).join('')}</select></label>
+        <label>${esc(t('l2'))}<select id="fL2"><option value="">${esc(t('allTags'))}</option>${Object.entries(cf.tags).map(([k, x]) => `<option value="${esc(k)}">${esc(k)} ${esc(L(x))}</option>`).join('')}</select></label>
+        <label>${esc(t('source'))}<select id="fSrc"><option value="">${esc(t('allSrc'))}</option><option value="online">${esc(t('src_online'))}</option><option value="offline">${esc(t('src_offline'))}</option></select></label>
+      </div>
+      <div class="tbox" id="box">${spinBox()}</div>`);
+    let rows = [], tab = startTab || 'mine';
+    const TABS = { mine: (s) => isMine(s), open: (s) => s.status === 'open', done: (s) => s.status !== 'open' };
     const draw = () => {
-      const q = $('#q', main).value.trim().toLowerCase();
-      const list = rows.filter((s) => (tab === 'all' || (tab === 'open' ? s.status === 'open' : s.status !== 'open')))
+      const q = $('#q', main).value.trim().toLowerCase(), ty = $('#fType', main).value, l2 = $('#fL2', main).value, src = $('#fSrc', main).value;
+      const n = (k) => rows.filter(TABS[k]).length;
+      $('#tabs', main).innerHTML = ['mine', 'open', 'done'].map((k) => `<button type="button" data-tab="${k}" class="${tab === k ? 'on' : ''}">${esc(t('tab_' + k))}${k === 'done' ? '' : ` (${n(k)})`}</button>`).join('');
+      $$('#tabs button', main).forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab; draw(); }));
+      const list = rows.filter(TABS[tab]).filter((s) => (!ty || s.type === ty) && (!l2 || (s.l2 || []).includes(l2)) && (!src || s.source === src))
         .filter((s) => !q || [s.id, s.title].concat(s.memberNames, s.members, s.rids || []).join(' ').toLowerCase().includes(q));
-      $('#box', main).innerHTML = caseRows(list, true); bindRows(main);
+      if (tab === 'mine') list.sort((a, b) => (a.due || 9e15) - (b.due || 9e15));
+      $('#box', main).innerHTML = tab === 'mine' && !list.length && !q ? `<div class="empty-state">${esc(t('todoEmpty'))}</div>` : caseRows(list);
+      bindRows(main);
     };
-    $$('#tabs button', main).forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab; $$('#tabs button', main).forEach((x) => x.classList.toggle('on', x === b)); draw(); }));
-    $('#q', main).addEventListener('input', draw);
-    try { rows = await api('c_list'); draw(); } catch (e) { showError(e, $('#box', main)); }
+    ['#q', '#fType', '#fL2', '#fSrc'].forEach((id) => $(id, main).addEventListener('input', draw));
+    try {
+      rows = await api('c_list');
+      const mine = rows.filter(isMine), late = rows.filter(isOverdue), open = rows.filter((s) => s.status === 'open');
+      const m0 = new Date(); m0.setDate(1); m0.setHours(0, 0, 0, 0);
+      const closedM = rows.filter((s) => s.status === 'closed' && s.closedAt >= m0.getTime());
+      const tile = (k, v, sub, cls) => `<div class="stat"><div class="k">${esc(k)}</div><div class="v ${cls || ''}">${v}</div><div class="s">${esc(sub)}</div></div>`;
+      $('#stats', main).innerHTML = tile(t('stMine'), mine.length, t('stMineSub', { n: mine.filter(isOverdue).length }))
+        + tile(t('stLate'), late.length, t('stLateSub'), late.length ? 'late-text' : '')
+        + tile(t('stOpen'), open.length, t('stOpenSub', { n: open.reduce((a, s) => a + s.members.length, 0) }))
+        + tile(t('stClosed'), closedM.length, t('stClosedSub', { n: closedM.filter((s) => s.result === 'improved').length }));
+      if (tab === 'mine' && !mine.length && open.length) tab = 'open';
+      draw();
+    } catch (e) { showError(e, $('#box', main)); }
   }
 
   // ───────── 建立案件 ─────────
@@ -329,80 +372,107 @@
     const open = c.status === 'open';
     const myTurn = open && d.canAct;
     const mineAll = d.mine.includes('') || d.mine.includes('*') || me.isAdmin;
-    const editMid = (mid) => myTurn && ['reply', 'monitor'].includes(step.action) && (mineAll || d.mine.includes(mid)) && !(c.done || {})[mid];
-    const editCase = myTurn && ['reply', 'monitor', 'check'].includes(step.action) && mineAll && !(c.done || {}).case;
-    // 已經走過的步驟的欄位組（顯示用）：目前這一步之前的所有步驟
-    const shownGroups = uniqGroups(c.snap.steps.filter((s) => s.no <= c.step || c.status !== 'open'));
+    const replyStep = ['reply', 'monitor'].includes(step.action);
+    const editMid = (mid) => myTurn && (replyStep ? (mineAll || d.mine.includes(mid)) && !(c.done || {})[mid] : step.action === 'check' && mineAll);
+    const editCase = myTurn && replyStep && mineAll && !(c.done || {}).case;
+    // 顯示到目前為止走過的步驟的欄位組
+    const shownGroups = uniqGroups(c.snap.steps.filter((s) => s.no <= c.step || !open));
     const stepGroups = new Set(step.groups || []);
     const members = c.members.filter((m) => m.status !== 'removed');
+    const memberCount = (k) => members.filter((m) => (c.done || {})[m.id]).length;
+    const s0 = Object.assign({}, c, { assignees: (c.assignees || []).map((a) => a.email) });
+    const lastReturn = [...d.log].reverse().find((l) => l.act === 'return' || l.act === 'correction');
 
     const caseVals = c.fields.case || {};
     const caseBlock = shownGroups.map((g) => groupBlock(g, 'case', caseVals[g] || {}, editCase && stepGroups.has(g), 'case')).join('');
-    const memberBlocks = members.map((m) => {
+    const tagPills = (c.l2 || []).map((x) => `<span class="pill mine">${esc(tagName(x))}</span>`).join('')
+      + uniq((c.l2 || []).map((x) => (CF.conf.tags[x] || {}).l1)).map((l1) => `<span class="pill">L1 ${esc(L(CF.conf.l1[l1]))}</span>`).join('');
+
+    const memberCards = members.map((m) => {
       const mv = (c.fields.m || {})[m.id] || {};
-      const ed = editMid(m.id) || (myTurn && step.action === 'check' && mineAll);
-      const done = open && (c.done || {})[m.id];
-      return `<div class="card pad mcard"><div class="row"><h2>${esc(uName(m.email))}</h2><span class="small soft">${esc(t('sup'))}${COL()}${esc(uName((CF.users[m.email] || {}).sup))}</span><span class="spacer"></span>${done ? `<span class="chip ok">${esc(t('doneTag'))}</span>` : ''}</div>
-        <div class="rids">${m.rids.map((r) => `<span class="chip mono">${esc(r.rid)}</span>`).join(' ') || '<span class="soft small">—</span>'}</div>
+      const ed = editMid(m.id);
+      const u = CF.users[m.email] || {};
+      const done = (c.done || {})[m.id];
+      const pill = !open || !replyStep ? '' : done ? `<span class="pill done">${esc(t('replyDone'))}</span>` : ed ? `<span class="pill mine">${esc(t('yourReply'))}</span>` : `<span class="pill">${esc(t('waiting'))}</span>`;
+      return `<div class="mcard"><div class="mhead"><div><span class="mname">${esc(u.name || m.email)}</span><span class="sub"> · ${esc(t('sup'))} ${esc(uName(u.sup))}</span></div>${pill}</div>
+        <div class="rids">${m.rids.map((r) => `<span class="rid">RID ${esc(r.rid)}</span>`).join('') || '<span class="soft small">—</span>'}</div>
         ${shownGroups.map((g) => groupBlock(g, 'member', mv[g] || {}, ed && stepGroups.has(g), m.id)).join('')}</div>`;
     }).join('');
 
-    const lastReturn = [...d.log].reverse().find((l) => l.act === 'return' || l.act === 'correction');
-    const actions = myTurn ? actionPanel(c, step) : '';
-    main.innerHTML = `<div class="row"><a href="#/cases" class="small">${esc(t('back'))}</a></div>
-      <div class="row case-h"><h1 class="mono">${esc(c.id)}</h1>${stChip(c)}${sevChip(c.severity)}<span class="chip">${esc(t('src_' + c.source))}</span><span class="spacer"></span>${open ? dueChip(c) : ''}</div>
-      <h2 class="case-title">${esc(c.title)}</h2>
-      <div class="casegrid">
-        <div class="col">
-          ${myTurn ? `<div class="banner info"><b>${esc(t('yourTurn'))}</b>${COL()}${c.step}. ${esc(L(step.name))}${c.step === 1 && lastReturn ? `<div class="small">${esc(t('returnedNote'))}${esc(lastReturn.note)}</div>` : ''}${step.action === 'monitor' ? `<div class="small">${esc(t('monitorSoon'))}</div>` : ''}</div>`
-            : open ? `<div class="banner">${esc(t('waitFor', { who: (c.assignees || []).map((a) => uName(a.email)).join('、') }))}</div>` : ''}
-          <div class="card pad"><h2>${esc(t('facts'))}</h2>
-            <div class="kv2"><div class="k">${esc(t('type'))}</div><div>${esc(L(CF.conf.caseTypes[c.type] && CF.conf.caseTypes[c.type].name))}・${esc(L(c.routeName))}</div>
-              <div class="k">${esc(t('initiator'))}</div><div>${esc(uName(c.initiator))}・${esc(fmtDT(c.createdAt))}</div>
-              <div class="k">${esc(t('l2'))}</div><div>${(c.l2 || []).map((x) => `<span class="chip">${esc(tagName(x))}</span>`).join(' ') || '—'}</div>
-              <div class="k">${esc(t('sopNode'))}</div><div>${esc(c.sopNode || '—')}</div>
-              <div class="k">${esc(t('scenario'))}</div><div>${esc(c.scenario).replace(/\n/g, '<br>')}</div></div>
-            ${caseBlock ? `<div class="case-fields">${caseBlock}</div>` : ''}</div>
-          <form id="ff">${memberBlocks}</form>
-          ${actions}
+    main.innerHTML = `<div><a href="#/cases" class="small">${esc(t('back'))}</a>
+        <div class="dhead2"><h1>${esc(c.id)} · ${esc(c.title)}</h1>${statusPill(s0)}</div>
+        <div class="meta">${esc(L(CF.conf.caseTypes[c.type] && CF.conf.caseTypes[c.type].name))} · ${esc(t('src_' + c.source))} · ${esc(t('severity'))} ${esc(t('sev_' + c.severity))} · ${esc(t('opened', { d: fmtD(c.createdAt), who: uName(c.initiator) }))} · ${esc(t('routeLocked', { v: c.snap.version || 1 }))}${open && c.due ? ` · ${esc(t('colDue'))} <span class="${isOverdue(s0) ? 'late-text' : ''}">${fmtD(c.due)}</span>` : ''}</div></div>
+      <section class="box stepbar-wrap">${stepBar(c, d.log, memberCount())}</section>
+      <div class="cols">
+        <div class="maincol">
+          ${myTurn ? yourStep(c, step, lastReturn) : open ? `<div class="waitbox">${esc(t('waitFor', { who: (c.assignees || []).map((a) => uName(a.email)).join('、') }))}</div>` : ''}
+          <section class="box"><h2>${esc(t('facts'))} <span class="h-sub">${esc(t('factsSub'))}</span></h2>
+            <p class="scen">${esc(c.scenario).replace(/\n/g, '<br>')}</p>
+            <div class="pills">${tagPills}</div>
+            ${c.sopNode ? `<div class="sub">${esc(t('sopNode'))}：${esc(c.sopNode)}</div>` : ''}
+            ${caseBlock ? `<div class="case-fields">${caseBlock}</div>` : ''}</section>
+          <section class="msec"><h2>${esc(t('members'))} <span class="h-sub">${esc(t('membersSub'))}</span></h2><form id="ff">${memberCards}</form></section>
         </div>
-        <div class="col side">
-          <div class="card pad"><h2>${esc(t('steps'))}</h2>${stepList(c)}</div>
-          <div class="card pad"><h2>${esc(t('log'))}</h2>${logList(d.log)}</div>
-        </div>
+        <aside class="sidecol">
+          ${open ? sideActions(c, step) : ''}
+          <section class="box"><h2>${esc(t('log'))}</h2>${logList(d.log)}</section>
+        </aside>
       </div>`;
-    // 整張單的欄位放在案件內容卡片裡，也要一起收進表單
     bindCaseActions(main, c, step);
   }
   function uniqGroups(steps) { const out = []; steps.forEach((s) => (s.groups || []).forEach((g) => { if (!out.includes(g)) out.push(g); })); return out; }
-  function stepList(c) {
-    return `<ol class="tracker">${c.snap.steps.map((s) => {
-      const st = c.status !== 'open' ? 'done' : s.no < c.step ? 'done' : s.no === c.step ? 'now' : '';
-      const who = s.no === c.step && c.status === 'open' ? (c.assignees || []).map((a) => uName(a.email) + (a.actingFor ? `（${t('actingFor', { who: uName(a.actingFor) })}）` : '')).join('、') : '';
-      return `<li class="${st}"><span class="dotn">${s.no}</span><div><b>${esc(L(s.name))}</b>${who ? `<div class="small muted">${esc(who)}</div>` : ''}</div></li>`;
-    }).join('')}</ol>`;
+  const uniq = (a) => [...new Set(a.filter(Boolean))];
+  /** 橫向流程列（原型）：完成・日期 / 現在・期限 / 下一步 / 之後 */
+  function stepBar(c, log, doneN) {
+    const open = c.status === 'open';
+    const members = c.members.filter((m) => m.status !== 'removed').length;
+    const doneAt = (no) => { const l = [...log].reverse().find((x) => x.step === no && ['create', 'approve', 'submit', 'close', 'resubmit'].includes(x.act)); return l ? fmtD(l.at) : ''; };
+    return `<div class="stepbar" style="grid-template-columns:repeat(${c.snap.steps.length},minmax(130px,1fr))">${c.snap.steps.map((s) => {
+      let cls = 'later', k = t('sbLater'), sub = s.due ? t('days', { n: s.due }) : rulePlain(s.assignee);
+      if (!open || s.no < c.step) { cls = 'done'; k = `${t('sbDone')}${doneAt(s.no) ? ' · ' + doneAt(s.no) : ''}`; sub = rulePlain(s.assignee); }
+      else if (s.no === c.step) {
+        cls = 'now'; k = `${t('sbNow')}${c.due ? ' · ' + t('dueOn', { d: fmtD(c.due) }) : ''}`;
+        sub = ['reply', 'monitor'].includes(s.action) && members > 1 ? t('mDone', { a: doneN, b: members }) : (c.assignees || []).map((a) => uName(a.email)).join('、');
+      } else if (s.no === c.step + 1) { cls = 'next'; k = t('sbNext'); }
+      return `<div class="sb ${cls}"><div class="k">${esc(k)}</div><div class="n">${esc(L(s.name))}</div><div class="s">${esc(sub)}</div></div>`;
+    }).join('')}</div>`;
+  }
+  function rulePlain(r) {
+    r = String(r || '');
+    if (r.startsWith('unit:')) return L(CF.conf.units[r.slice(5)]) || r.slice(5);
+    return t('rule_' + r);
   }
   function logList(log) {
     if (!log.length) return '<div class="soft small">—</div>';
-    return `<ul class="logl">${[...log].reverse().map((l) => `<li><div class="small"><b>${esc(t('act_' + l.act))}</b>・${esc(uName(l.by))}${l.actingFor ? `（${esc(t('actingFor', { who: uName(l.actingFor) }))}）` : ''}</div>
-      <div class="small soft">${esc(fmtDT(l.at))}${l.step ? `・${esc(t('stepNo'))} ${l.step}` : ''}</div>${l.note ? `<div class="small">${esc(l.note)}</div>` : ''}</li>`).join('')}</ul>`;
+    return `<div class="logl">${[...log].reverse().map((l) => `<div class="li"><div class="t2">${esc(fmtDT(l.at))} · ${esc(t('stepNo'))} ${l.step}</div>
+      <div><b>${esc(t('act_' + l.act))}</b> · ${esc(uName(l.by))}${l.actingFor ? `（${esc(t('actingFor', { who: uName(l.actingFor) }))}）` : ''}${l.note ? `：${esc(l.note)}` : ''}</div></div>`).join('')}</div>`;
   }
-  function actionPanel(c, step) {
+  /** 輪到我：放在左欄最上面，主要動作都在這裡 */
+  function yourStep(c, step, lastReturn) {
     const retOpts = (step.returnTo || []).map((n) => { const s = c.snap.steps.find((x) => x.no === n); return `<option value="${n}">${n}. ${esc(L(s && s.name))}</option>`; }).join('');
     const parts = [];
-    if (c.step === 1) parts.push(`<button class="btn brand" type="button" data-a="resubmit">${esc(t('resubmit'))}</button>`);
-    if (['reply', 'monitor'].includes(step.action)) parts.push(`<button class="btn" type="button" data-a="save">${esc(t('save'))}</button><button class="btn brand" type="button" data-a="submit">${esc(t('submit'))}</button>`);
-    if (['review', 'check'].includes(step.action)) parts.push(`${step.action === 'check' && (step.groups || []).length ? `<button class="btn" type="button" data-a="save">${esc(t('save'))}</button>` : ''}<button class="btn ok" type="button" data-a="approve">${esc(t('approve'))}</button>`);
-    if (step.action === 'close') parts.push(`<label class="small muted">${esc(t('closeAs'))}</label><select id="res"><option value="improved">${esc(t('res_improved'))}</option><option value="not_improved">${esc(t('res_not_improved'))}</option></select><button class="btn brand" type="button" data-a="close">${esc(t('closeBtn'))}</button>`);
-    const ret = retOpts ? `<div class="row"><label class="small muted">${esc(t('returnTo'))}</label><select id="retTo">${retOpts}</select><button class="btn" type="button" data-a="return">${esc(t('returnBtn'))}</button></div>` : '';
-    const adminRow = me.isAdmin ? `<div class="row"><label class="small muted">${esc(t('reassignTo'))}</label><select id="rsTo">${Object.entries(CF.users).filter(([, u]) => u.active).map(([e, u]) => `<option value="${esc(e)}">${esc(u.name)}</option>`).join('')}</select><button class="btn sm" type="button" data-a="reassign">${esc(t('reassign'))}</button></div>` : '';
-    return `<div class="card pad actbox">
+    if (c.step === 1) parts.push(`<button class="btn primary" type="button" data-a="resubmit">${esc(t('resubmit'))}</button>`);
+    if (['reply', 'monitor'].includes(step.action)) parts.push(`<button class="btn" type="button" data-a="save">${esc(t('saveDraft'))}</button><button class="btn primary" type="button" data-a="submit">${esc(t('submit'))}</button>`);
+    if (['review', 'check'].includes(step.action)) parts.push(`${(step.groups || []).length ? `<button class="btn" type="button" data-a="save">${esc(t('saveDraft'))}</button>` : ''}<button class="btn primary" type="button" data-a="approve">${esc(t('approve'))}</button>`);
+    if (step.action === 'close') parts.push(`<select id="res"><option value="improved">${esc(t('res_improved'))}</option><option value="not_improved">${esc(t('res_not_improved'))}</option></select><button class="btn primary" type="button" data-a="close">${esc(t('closeBtn'))}</button>`);
+    return `<section class="box yourstep"><h2>${esc(t('yourTurn'))} <span class="h-sub">${c.step}. ${esc(L(step.name))}</span></h2>
+      ${c.step === 1 && lastReturn ? `<div class="banner warn">${esc(t('returnedNote'))}${esc(lastReturn.note)}</div>` : ''}
+      ${step.action === 'monitor' ? `<div class="sub">${esc(t('monitorSoon'))}</div>` : ''}
+      ${['reply', 'monitor'].includes(step.action) ? `<div class="sub">${esc(t('replyHint'))}</div>` : ''}
       <textarea id="actNote" rows="2" placeholder="${esc(t('note'))}"></textarea>
-      <div class="row">${parts.join('')}<span class="spacer"></span><span id="aerr" class="small err-text"></span></div>
-      ${ret}
-      ${c.step !== 1 ? `<div class="row"><button class="btn sm" type="button" data-a="correction" title="${esc(t('correctionHint'))}">${esc(t('correction'))}</button>${c.initiator === me.email || me.isAdmin ? `<button class="btn sm danger" type="button" data-a="cancel">${esc(t('cancelCase'))}</button>` : ''}</div>` : ''}
-      ${adminRow}</div>`;
+      <div class="row">${parts.join('')}${retOpts ? `<span class="spacer"></span><select id="retTo">${retOpts}</select><button class="btn" type="button" data-a="return">${esc(t('returnBtn'))}</button>` : ''}</div>
+      <div id="aerr" class="small err-text"></div></section>`;
   }
+  /** 右欄「動作」：要求更正、改派、撤銷（原型 Actions） */
+  function sideActions(c, step) {
+    const items = [];
+    if (c.step !== 1 && (myAssigned(c) || me.isAdmin)) items.push(`<button class="act" type="button" data-a="correction">${esc(t('correction'))}<div>${esc(t('correctionHint'))}</div></button>`);
+    if (me.isAdmin) items.push(`<div class="act"><span>${esc(t('reassign'))}</span><div class="row"><select id="rsTo">${Object.entries(CF.users).filter(([, u]) => u.active).map(([e, u]) => `<option value="${esc(e)}">${esc(u.name)}</option>`).join('')}</select><button class="btn sm" type="button" data-a="reassign">${esc(t('reassign'))}</button></div></div>`);
+    if (c.initiator === me.email || me.isAdmin) items.push(`<button class="act danger" type="button" data-a="cancel">${esc(t('cancelCase'))}<div>${esc(t('cancelHint'))}</div></button>`);
+    if (!items.length) return '';
+    return `<section class="box"><h2>${esc(t('actions'))}</h2><textarea id="sideNote" rows="2" placeholder="${esc(t('reasonReq'))}"></textarea><div class="acts">${items.join('')}</div><div id="aerr2" class="small err-text"></div></section>`;
+  }
+  const myAssigned = (c) => (c.assignees || []).some((a) => a.email === me.email);
   function collectVals(main) {
     const vals = { case: {}, m: {} };
     $$('[name*="|"]', main).forEach((el) => {
@@ -414,8 +484,8 @@
   }
   function bindCaseActions(main, c, step) {
     $$('[data-a]', main).forEach((b) => b.addEventListener('click', async () => {
-      const a = b.dataset.a, note = ($('#actNote', main) || {}).value || '';
-      const err = (m) => { const e = $('#aerr', main); if (e) e.textContent = m; else toast(m); };
+      const a = b.dataset.a, note = ((b.closest('.sidecol') ? $('#sideNote', main) : $('#actNote', main)) || {}).value || '';
+      const err = (m) => { const e = b.closest('.sidecol') ? $('#aerr2', main) : $('#aerr', main); if (e) e.textContent = m; else toast(m); };
       if (a === 'cancel' && !confirm(t('cancelAsk', { id: c.id }))) return;
       $$('[data-a]', main).forEach((x) => { x.disabled = true; });
       try {
