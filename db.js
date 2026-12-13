@@ -175,6 +175,8 @@ const MON_TYPES = {
   daily: { zh: '每日指標', en: 'Daily metric', unit: { zh: '', en: '' } },         // N 天中至少 M 天達標（minDays）
   rate: { zh: '比率', en: 'Rate', unit: { zh: '%', en: '%' } },                    // 最新比率達門檻，且樣本數 ≥ minSample
 };
+// 達標方向：ge＝越高越好（≥ 目標，例如產能、正確率）；le＝越低越好（≤ 目標，例如每天 WJ 筆數、錯誤率）
+const passes = (v, it) => (it.dir === 'le' ? v <= it.target : v >= it.target);
 const dayKey = (ms) => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 /** 一位成員一個項目的狀態：{ met, value, label, wj, missed } */
 function monItemStatus(it, entries, mon, t0) {
@@ -188,12 +190,12 @@ function monItemStatus(it, entries, mon, t0) {
   if (it.type === 'evidence') return { met: !!(last && (last.link || last.note)), value: last ? 1 : 0, label: last ? 'done' : '' , link: last && last.link };
   if (it.type === 'score') return { met: !!last && Number(last.value) >= it.target, value: last ? Number(last.value) : null, label: last ? `${last.value}%` : '' };
   if (it.type === 'rate') {
-    const ok = !!last && Number(last.value) >= it.target && Number(last.sample || 0) >= (it.minSample || 0);
+    const ok = !!last && passes(Number(last.value), it) && Number(last.sample || 0) >= (it.minSample || 0);
     return { met: ok, value: last ? Number(last.value) : null, sample: last ? Number(last.sample || 0) : 0, label: last ? `${last.value}%（n=${last.sample || 0}）` : '' };
   }
   if (it.type === 'daily') {
     const byDay = {}; es.forEach((e) => { byDay[e.date] = Number(e.value); });   // 同一天以最後一筆為準
-    const hit = Object.values(byDay).filter((v) => v >= it.target).length;
+    const hit = Object.values(byDay).filter((v) => passes(v, it)).length;
     const missed = [];
     if (mon && mon.startAt) {
       const end = Math.min(t0, mon.endAt || t0) - DAY;   // 今天還沒結束，不算漏填
@@ -210,14 +212,20 @@ function monStatus(mon, entries, mid, t0) {
   return { items, metN: req.filter((x) => x.st.met).length, total: req.length, met: req.every((x) => x.st.met) };
 }
 /** 起案時把路徑的觀察項目複製到案件上，目標值可在允許範圍內調整 */
-function monSnapshot(route, targets) {
+// 12/13：除了目標，觀察期天數、每日指標的「至少幾天達標」、比率的「最少樣本數」也可以在範圍內調整，避免為了數字不同開很多路徑
+const clampR = (v, def, min, max) => { let x = Number(v); if (!Number.isFinite(x)) x = def; return min != null && max != null ? Math.min(Math.max(x, min), max) : def; };
+const extraKey = (it) => (it.type === 'daily' ? 'minDays' : it.type === 'rate' ? 'minSample' : '');
+function monSnapshot(route, targets, extras, days) {
+  const ms = (route.steps || []).find((s) => s.action === 'monitor');
+  const period = clampR(days, (ms && ms.due) || 14, route.monDaysMin, route.monDaysMax);
   const items = (route.monitorItems || []).map((it) => {
-    let tg = Number((targets || {})[it.id]);
-    if (!Number.isFinite(tg)) tg = it.target;
-    if (it.min != null && it.max != null) tg = Math.min(Math.max(tg, it.min), it.max); else tg = it.target;
-    return Object.assign({}, it, { target: tg });
+    const x = Object.assign({}, it, { target: clampR((targets || {})[it.id], it.target, it.min, it.max) });
+    const k = extraKey(it);
+    if (k) x[k] = clampR((extras || {})[it.id], it[k], it.extraMin, it.extraMax);
+    if (it.type === 'daily' && x.minDays > period) fail(`${it.name.zh}：至少達標天數（${x.minDays}）不能超過觀察期（${period} 天） / days to meet exceed the period`);
+    return x;
   });
-  return items.length ? { items, startAt: 0, endAt: 0, small: false } : null;
+  return items.length ? { items, days: period, startAt: 0, endAt: 0, small: false } : null;
 }
 
 // ───────── 預覽用的示範資料（路徑、L1/L2 都是草案；正式版放 config/main，由 Config Sheet 同步）─────────
@@ -231,7 +239,7 @@ function demoConfig() {
     },
     routes: {
       WJ_STD: { type: 'BPO_WJ', name: { zh: '標準', en: 'Standard' }, version: 1, active: true,
-        disputeDecider: 'unit:TWQA', appealArbiter: '', correctionOwner: 'unit:TWQA',
+        disputeDecider: 'unit:TWQA', appealArbiter: '', correctionOwner: 'unit:TWQA', monDaysMin: 10, monDaysMax: 21,
         monitorItems: [
           { id: 'cases', type: 'caselog', name: { zh: '案件監控', en: 'Case monitoring' }, target: 10, min: 8, max: 15, required: true },
           { id: 'kc', type: 'score', name: { zh: 'Knowledge Check', en: 'Knowledge check' }, target: 80, min: null, max: null, required: true },
@@ -247,7 +255,7 @@ function demoConfig() {
           st(7, 'TW 結案', 'TW Close', 'close', 'initiator', [], 2, [3, 4, 6]),
         ] },
       TW_STD: { type: 'TW_COACH', name: { zh: '標準', en: 'Standard' }, version: 1, active: true,
-        disputeDecider: 'initiator_sup', appealArbiter: '', correctionOwner: '',
+        disputeDecider: 'initiator_sup', appealArbiter: '', correctionOwner: '', monDaysMin: 7, monDaysMax: 14,
         monitorItems: [
           { id: 'cases', type: 'caselog', name: { zh: '案件監控', en: 'Case monitoring' }, target: 5, min: 3, max: 10, required: true },
           { id: 'report', type: 'report', name: { zh: '每日回報', en: 'Daily report' }, target: 3, min: 2, max: 10, required: true },
@@ -436,7 +444,7 @@ function enterStep(c, no, us) {
   if (step.action === 'monitor' && c.monitor) {
     // 觀察期從進到這一步開始；延長觀察時由 extend 設定新的結束日
     if (!c.monitor.startAt) c.monitor.startAt = new Date(new Date().setHours(0, 0, 0, 0)).getTime();
-    if (!c.monitor.endAt || c.monitor.endAt < now()) c.monitor.endAt = c.monitor.startAt + (step.due || 14) * DAY;
+    if (!c.monitor.endAt || c.monitor.endAt < now()) c.monitor.endAt = c.monitor.startAt + (c.monitor.days || step.due || 14) * DAY;
     c.due = c.monitor.endAt;
   }
 }
@@ -517,7 +525,7 @@ const ACTIONS = {
       title: b.title.trim(), scenario: b.scenario.trim(), l2: b.l2 || [], severity: b.severity || 'medium', source: b.source || 'online', sopNode: (b.sopNode || '').trim(),
       initiator: me.email, createdAt: now(), status: 'open', result: '',
       members: ms.map((m, i) => ({ id: 'm' + (i + 1), email: m.email, tlAtCreate: (us[m.email] || {}).sup || '', status: 'active', rids: (m.rids || []).map((x) => String(x).trim()).filter(Boolean).map((rid) => ({ rid, dispute: '' })) })),
-      fields: { case: {}, m: {} }, done: {}, viewers: [], monitor: monSnapshot(r, b.monTargets),
+      fields: { case: {}, m: {} }, done: {}, viewers: [], monitor: monSnapshot(r, b.monTargets, b.monExtras, b.monDays),
     };
     // 先把每一步都試算一次，有違反職責分離或找不到人就擋下
     r.steps.forEach((s) => resolveStep(s, c, us, now()));
@@ -765,12 +773,23 @@ const ACTIONS = {
       const num = (v) => (v === '' || v == null ? null : Number(v));
       const x = { id, type: it.type, name: { zh: it.name.zh.trim(), en: it.name.en.trim() }, target: Number(it.target) || 0, min: num(it.min), max: num(it.max), required: it.required !== false };
       if ((x.min == null) !== (x.max == null) || (x.min != null && !(x.min <= x.target && x.target <= x.max))) fail(`觀察項目 ${id}：可調整範圍要包含目標值 / range must include target`);
+      if (['daily', 'rate'].includes(it.type)) x.dir = it.dir === 'le' ? 'le' : 'ge';
       if (it.type === 'daily') x.minDays = Math.max(1, Number(it.minDays) || 1);
       if (it.type === 'rate') x.minSample = Math.max(0, Number(it.minSample) || 0);
+      const k = extraKey(x);
+      if (k) {
+        x.extraMin = num(it.extraMin); x.extraMax = num(it.extraMax);
+        if ((x.extraMin == null) !== (x.extraMax == null) || (x.extraMin != null && !(x.extraMin <= x[k] && x[k] <= x.extraMax))) fail(`觀察項目 ${id}：額外條件的可調整範圍要包含預設值 / extra range must include the default`);
+      }
       if (it.type === 'evidence') x.evidenceReq = it.evidenceReq !== false;
       return x;
     });
-    const route = { type: r.type, name: { zh: r.name.zh.trim(), en: r.name.en.trim() }, version, active: r.active !== false, monitorItems,
+    // 觀察期天數：預設是 Monitor 步驟的期限，起案時可在範圍內調整
+    const monStep = steps.find((s) => s.action === 'monitor');
+    const dMin = r.monDaysMin === '' || r.monDaysMin == null ? null : Number(r.monDaysMin), dMax = r.monDaysMax === '' || r.monDaysMax == null ? null : Number(r.monDaysMax);
+    if (monStep && ((dMin == null) !== (dMax == null) || (dMin != null && !(dMin <= monStep.due && monStep.due <= dMax)))) fail('觀察期的可調整範圍要包含 Monitor 步驟的期限 / period range must include the monitor step due days');
+    monitorItems.filter((x) => x.type === 'daily').forEach((x) => { const top = dMax != null ? dMax : (monStep ? monStep.due : 0); if ((x.extraMax != null ? x.extraMax : x.minDays) > top && monStep) fail(`觀察項目 ${x.id}：至少達標天數不能超過觀察期 / days to meet exceed the period`); });
+    const route = { type: r.type, name: { zh: r.name.zh.trim(), en: r.name.en.trim() }, version, active: r.active !== false, monitorItems, monDaysMin: dMin, monDaysMax: dMax,
       disputeDecider: r.disputeDecider || '', appealArbiter: r.appealArbiter || '', correctionOwner: r.correctionOwner || '', steps };
     await S.batch([{ op: 'update', path: 'config/main', data: { ['routes.' + key]: route } }]);
     CONF = null;

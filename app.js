@@ -49,7 +49,7 @@
       tagHistory: '這個分類的紀錄', histEmpty: '選了 L2 分類後，這裡會列出同分類的過往案件', pastCases: '同分類的過往案件', repeatWarn: '{who} 之前已經有同分類的輔導紀錄，可以考慮提高嚴重度或改用重複犯錯路徑。',
       annLater: '相關公告和成員的已讀狀態，等公告功能做好後會顯示在這裡。',
       mPeriod: '觀察期', dayOf: '第 {a} 天 / 共 {b} 天', endsOn: '{d} 結束', mLast: '最後更新', smallSample: '樣本不足', mSaveHint: '可以多次儲存，每次儲存 TW 都會立刻看到。',
-      wjN: '期間 {n} 筆 WJ', wj0: '目前沒有 WJ', passAt: '門檻 {n}%', done: '已完成', openLink: '開啟連結', dailyRule: '每天 ≥ {n}，至少 {m} 天', missedN: '漏填 {n} 天', timesTarget: '目標 {n} 次',
+      wjN: '期間 {n} 筆 WJ', wj0: '目前沒有 WJ', passAt: '門檻 {op} {n}%', done: '已完成', openLink: '開啟連結', dailyRule: '每天 {op} {n}，至少 {m} 天', missedN: '漏填 {n} 天', timesTarget: '目標 {n} 次',
       date: '日期', result: '結果', correct: '正確', moreEarlier: '還有 {n} 筆較早的紀錄', addCase: '加入', sampleN: '樣本數', value: '數值', missedDays: '漏填的日子', reportPh: '今天為這位專員做了什麼', lastReport: '上次回報',
       metOf: '{a} / {b} 項達標', targets: '達標', metShort: '達標', staleN: '{n} 天沒更新', comments: '留言', commentsSub: '留言不會改變流程', writeComment: '寫留言給負責的人', postComment: '送出留言',
       mUpdates: '更新紀錄', updNote: '這次更新的摘要（選填）', saveUpdate: '儲存更新', sendTW: '完成並送回 TW', monTitle: 'Monitor 進度', monRO: '唯讀，BPO 每次儲存都會即時更新',
@@ -61,7 +61,12 @@
       act_mon_update: '更新 Monitor', act_comment: '留言', act_extend: '延長觀察',
       lowest: '最低', highest: '最高', xDaily: '至少幾天達標', xRate: '最少樣本數',
       adjExplain: '起案人開單時可以在這個範圍內改目標，例如目標 10 筆、範圍 8–15，嚴重的單可以調高到 15。兩格都留空＝目標固定，起案人不能改。',
-      extraExplain: '只有兩種類型需要：「每日指標」要填至少幾天達標（例如觀察 10 天、至少 8 天達標）；「比率」要填最少樣本數（例如至少看 20 筆才算數）。其他類型不用填。',
+      extraExplain: '只有兩種類型需要：「每日指標」要填至少幾天達標（例如觀察 10 天、至少 8 天達標）；「比率」要填最少樣本數（例如至少看 20 筆才算數）。這個數字也可以設可調整範圍，觀察期天數也一樣，起案時依案件調整，不用為了數字不同開新路徑。',
+      xRange: '起案時可調整', adjShort: '可調', periodL: '觀察期', periodDef: '預設為 Monitor 步驟的期限', dayUnit: '天',
+      dirGe: '≥ 越高越好', dirLe: '≤ 越低越好',
+      th_caselog: '之後的案件逐筆登記 RID、對或錯，達到 N 筆', th_score: '一次測驗的分數，達到門檻', th_evidence: '做完一件事附連結，例如輔導紀錄', th_report: '主管寫文字回報，達到 N 次',
+      th_daily: '每天填一個數字，N 天中有 M 天達標', th_rate: '整段期間一個百分比，例如正確率',
+      typeGuide: '怎麼選類型：要逐筆看後續案件對錯 → 案件監控；考一次試 → 測驗成績；做完某件事附證明 → 完成證據；主管寫進度文字 → 定期回報；每天一個數字（產能、當天 WJ 筆數）→ 每日指標；整段期間一個百分比（正確率）→ 比率。',
       appSub: 'RR 輔導追蹤平台', signIn: '請使用公司 Google 帳號登入', signInGoogle: '使用 Google 帳號登入', signOut: '登出', loading: '載入中…',
       previewPick: '預覽模式：選一位示範使用者登入', previewReset: '重設示範資料', previewTag: '預覽',
       navTodo: '我的待辦', navCases: '案件', navNew: '建立案件', navAnn: '公告', navDash: 'Dashboard', navConfig: '設定', soon: '下一輪',
@@ -119,7 +124,7 @@
       tagHistory: 'History for these tags', histEmpty: 'Pick an L2 tag to see past cases with the same tag', pastCases: 'Past cases with these tags', repeatWarn: '{who} already had coaching for the same tag. Consider raising severity or using the repeat-offender route.',
       annLater: 'Related announcements and members’ read status will show here once announcements are built.',
       mPeriod: 'PERIOD', dayOf: 'Day {a} of {b}', endsOn: 'ends {d}', mLast: 'Last update', smallSample: 'Sample too small', mSaveHint: 'Save as often as needed. Every saved update is visible to TW right away.',
-      wjN: '{n} WJ in period', wj0: '0 WJ so far', passAt: 'pass at {n}%', done: 'Done', openLink: 'Open link', dailyRule: '≥ {n} per day on at least {m} days', missedN: '{n} days missing', timesTarget: 'target {n} times',
+      wjN: '{n} WJ in period', wj0: '0 WJ so far', passAt: 'pass at {op} {n}%', done: 'Done', openLink: 'Open link', dailyRule: '{op} {n} per day on at least {m} days', missedN: '{n} days missing', timesTarget: 'target {n} times',
       date: 'Date', result: 'Result', correct: 'Correct', moreEarlier: '{n} earlier cases', addCase: 'Add case', sampleN: 'Sample size', value: 'Value', missedDays: 'Missing days', reportPh: 'What was done today for this agent', lastReport: 'Last report',
       metOf: '{a} of {b} items met', targets: 'Targets', metShort: 'met', staleN: 'no update for {n} days', comments: 'Comments', commentsSub: 'Comments do not change the step', writeComment: 'Write a comment', postComment: 'Post comment',
       mUpdates: 'Update history', updNote: 'Summary of this update (optional)', saveUpdate: 'Save update', sendTW: 'Complete and send to TW', monTitle: 'Monitor progress', monRO: 'Read only. Updates as BPO saves',
@@ -131,7 +136,12 @@
       act_mon_update: 'Monitor update', act_comment: 'Comment', act_extend: 'Monitoring extended',
       lowest: 'Min', highest: 'Max', xDaily: 'Days to meet', xRate: 'Min sample',
       adjExplain: 'When opening a case, the initiator can change the target within this range (e.g. target 10, range 8–15). Leave both empty to keep the target fixed.',
-      extraExplain: 'Only two types need it: Daily metric = how many days must meet the target (e.g. 8 of 10 days); Rate = minimum sample size (e.g. at least 20 cases). Other types leave it empty.',
+      extraExplain: 'Only two types need it: Daily metric = how many days must meet the target (e.g. 8 of 10 days); Rate = minimum sample size (e.g. at least 20 cases). It can have an adjustable range too, as can the monitoring period, so different numbers never need a new route.',
+      xRange: 'Initiator can adjust', adjShort: 'adjustable', periodL: 'Monitoring period', periodDef: 'defaults to the Monitor step due days', dayUnit: 'days',
+      dirGe: '≥ higher', dirLe: '≤ lower',
+      th_caselog: 'Log each later case (RID, correct or WJ) until N cases', th_score: 'One test score, pass at threshold', th_evidence: 'Attach a link once done, e.g. coaching record', th_report: 'Supervisor writes a text update, N times',
+      th_daily: 'One number per day; met on at least M days', th_rate: 'One percentage for the period, e.g. accuracy',
+      typeGuide: 'Which type: check each later case → Case log; one test → Score; proof that something was done → Evidence; supervisor progress notes → Periodic report; one number per day (output, WJ count that day) → Daily metric; one percentage for the period (accuracy) → Rate.',
       appSub: 'RR Coaching & Tracking', signIn: 'Sign in with your company Google account', signInGoogle: 'Sign in with Google', signOut: 'Sign out', loading: 'Loading…',
       previewPick: 'Preview: pick a demo user', previewReset: 'Reset demo data', previewTag: 'Preview',
       navTodo: 'My tasks', navCases: 'Cases', navNew: 'New case', navAnn: 'Announcements', navDash: 'Dashboard', navConfig: 'Settings', soon: 'Next round',
@@ -395,14 +405,18 @@
     // Monitor 觀察項目：目標值可在路徑設定的範圍內調整（原型 CaseCreate）
     const drawMon = () => {
       const r = cf.routes[st.route]; const items = (r && r.monitorItems) || [];
-      st.monTargets = {};
+      st.monTargets = {}; st.monExtras = {}; st.monDays = null;
+      const ms = r ? r.steps.find((x) => x.action === 'monitor') : null;
       $('#monbox', main).innerHTML = items.length ? `<div class="monbox"><div class="fl">${esc(t('monItemsRoute'))} <span class="h-sub">${esc(t('monItemsSub'))}</span></div>
         <div class="tiles">${items.map((it) => `<div class="tile2"><div class="n">${esc(L(it.name))}</div><div class="sub" style="margin:0">${esc(L(MT()[it.type]))}</div>
           ${it.type === 'evidence' ? `<div class="sub" style="margin:0">${esc(it.required !== false ? t('required') : t('optional'))}</div>`
             : `<label class="tg">${esc(t('target'))} <input class="in num" type="number" data-mt="${esc(it.id)}" value="${it.target}" ${it.min == null ? 'disabled' : `min="${it.min}" max="${it.max}"`}> ${esc(L(MT()[it.type].unit))} <span class="soft">${it.min == null ? esc(t('fixed')) : `(${it.min}–${it.max})`}</span></label>`}
-          ${it.type === 'daily' ? `<div class="sub" style="margin:0">${esc(t('dailyRule', { n: it.target, m: it.minDays || 1 }))}</div>` : ''}</div>`).join('')}</div>
+          ${['daily', 'rate'].includes(it.type) ? `<label class="tg">${esc(t(it.type === 'daily' ? 'xDaily' : 'xRate'))} <input class="in num" type="number" data-mx="${esc(it.id)}" value="${it.type === 'daily' ? it.minDays || 1 : it.minSample || 0}" ${it.extraMin == null ? 'disabled' : `min="${it.extraMin}" max="${it.extraMax}"`}> <span class="soft">${it.extraMin == null ? esc(t('fixed')) : `(${it.extraMin}–${it.extraMax})`}</span></label>` : ''}</div>`).join('')}</div>
+        ${ms ? `<label class="tg">${esc(t('periodL'))} <input class="in num" type="number" id="mDays" value="${ms.due || 14}" ${r.monDaysMin == null ? 'disabled' : `min="${r.monDaysMin}" max="${r.monDaysMax}"`}> ${esc(t('dayUnit'))} <span class="soft">${r.monDaysMin == null ? esc(t('fixed')) : `(${r.monDaysMin}–${r.monDaysMax})`}</span></label>` : ''}
         <div class="sub" style="margin:0">${esc(t('monSendRule'))}</div></div>` : '';
       $$('[data-mt]', main).forEach((el) => el.addEventListener('input', () => { st.monTargets[el.dataset.mt] = Number(el.value); }));
+      $$('[data-mx]', main).forEach((el) => el.addEventListener('input', () => { st.monExtras[el.dataset.mx] = Number(el.value); }));
+      if ($('#mDays', main)) $('#mDays', main).addEventListener('input', (e) => { st.monDays = Number(e.target.value); });
     };
     const drawChain = () => {
       const r = cf.routes[st.route];
@@ -482,7 +496,7 @@
       $('#go', main).disabled = true; $('#nerr', main).textContent = '';
       try {
         const r = await api('c_create', { type: st.type, route: st.route, title: $('#nTitle', main).value, scenario: $('#nScen', main).value, l2: st.l2,
-          severity: $('#nSev', main).value, source: $('#nSrc', main).value, sopNode: $('#nSop', main).value, members: st.members, monTargets: st.monTargets });
+          severity: $('#nSev', main).value, source: $('#nSrc', main).value, sopNode: $('#nSop', main).value, members: st.members, monTargets: st.monTargets, monExtras: st.monExtras, monDays: st.monDays });
         toast(t('created', { id: r.id })); location.hash = '#/case/' + r.id;
       } catch (e) { $('#nerr', main).textContent = e.message; $('#go', main).disabled = false; }
     };
@@ -584,9 +598,9 @@
   function tile(it, st) {
     let v = st.label || '—', sub = '';
     if (it.type === 'caselog') sub = st.wj ? `<span class="late-text">${esc(t('wjN', { n: st.wj }))}</span>` : esc(t('wj0'));
-    else if (it.type === 'score' || it.type === 'rate') sub = esc(t('passAt', { n: it.target })) + (it.type === 'rate' && it.minSample ? ` · n ≥ ${it.minSample}` : '');
+    else if (it.type === 'score' || it.type === 'rate') sub = esc(t('passAt', { op: it.dir === 'le' ? '≤' : '≥', n: it.target })) + (it.type === 'rate' && it.minSample ? ` · n ≥ ${it.minSample}` : '');
     else if (it.type === 'evidence') { v = st.met ? t('done') : '—'; sub = st.link ? `<a href="${esc(st.link)}" target="_blank" rel="noopener">${esc(t('openLink'))}</a>` : ''; }
-    else if (it.type === 'daily') sub = esc(t('dailyRule', { n: it.target, m: it.minDays || 1 })) + (st.missed && st.missed.length ? ` · <span class="late-text">${esc(t('missedN', { n: st.missed.length }))}</span>` : '');
+    else if (it.type === 'daily') sub = esc(t('dailyRule', { op: it.dir === 'le' ? '≤' : '≥', n: it.target, m: it.minDays || 1 })) + (st.missed && st.missed.length ? ` · <span class="late-text">${esc(t('missedN', { n: st.missed.length }))}</span>` : '');
     else if (it.type === 'report') sub = esc(t('timesTarget', { n: it.target }));
     const pct = it.type === 'caselog' || it.type === 'report' ? Math.min(100, Math.round((st.value || 0) / Math.max(1, it.target) * 100)) : null;
     return `<div class="tile ${st.met ? 'met' : ''}"><div class="k">${esc(L(it.name))}</div><div class="v">${esc(v)}</div>${pct != null ? `<div class="bar"><i style="width:${pct}%"></i></div>` : ''}<div class="s">${sub}</div></div>`;
@@ -608,10 +622,10 @@
         <div class="addrow" data-cl="${k}"><label>${esc(t('date'))}<input class="in" type="date" data-x="date" value="${today}"></label><label>RID<input class="in mono" data-x="rid" placeholder="Return ID"></label>
           <label>${esc(t('result'))}<select class="in" data-x="result"><option value="ok">${esc(t('correct'))}</option><option value="wj">WJ</option></select></label><label style="flex:1 1 200px">${esc(t('note'))}<input class="in" data-x="note"></label>
           <button class="btn" type="button" data-addcase>${esc(t('addCase'))}</button></div></div>`;
-      if (it.type === 'score') return `<div class="mblk"><label class="fl">${esc(L(it.name))} <span class="h-sub">${esc(t('passAt', { n: it.target }))}</span><input class="in" type="number" min="0" max="100" data-mv="${k}" data-f="value" style="max-width:160px" placeholder="%"></label></div>`;
-      if (it.type === 'rate') return `<div class="mblk"><div class="fl">${esc(L(it.name))} <span class="h-sub">${esc(t('passAt', { n: it.target }))}${it.minSample ? ` · n ≥ ${it.minSample}` : ''}</span></div><div class="row"><input class="in" type="number" data-mv="${k}" data-f="value" style="max-width:140px" placeholder="%"><input class="in" type="number" data-mv="${k}" data-f="sample" style="max-width:140px" placeholder="${esc(t('sampleN'))}"></div></div>`;
+      if (it.type === 'score') return `<div class="mblk"><label class="fl">${esc(L(it.name))} <span class="h-sub">${esc(t('passAt', { op: it.dir === 'le' ? '≤' : '≥', n: it.target }))}</span><input class="in" type="number" min="0" max="100" data-mv="${k}" data-f="value" style="max-width:160px" placeholder="%"></label></div>`;
+      if (it.type === 'rate') return `<div class="mblk"><div class="fl">${esc(L(it.name))} <span class="h-sub">${esc(t('passAt', { op: it.dir === 'le' ? '≤' : '≥', n: it.target }))}${it.minSample ? ` · n ≥ ${it.minSample}` : ''}</span></div><div class="row"><input class="in" type="number" data-mv="${k}" data-f="value" style="max-width:140px" placeholder="%"><input class="in" type="number" data-mv="${k}" data-f="sample" style="max-width:140px" placeholder="${esc(t('sampleN'))}"></div></div>`;
       if (it.type === 'evidence') return `<div class="mblk"><div class="fl">${esc(L(it.name))}${st.items.find((x) => x.it.id === it.id).st.met ? ` <span class="pill done">${esc(t('done'))}</span>` : ''}</div><div class="row"><input class="in" data-mv="${k}" data-f="link" placeholder="https://" style="flex:1 1 300px"><input class="in" data-mv="${k}" data-f="note" placeholder="${esc(t('note'))}" style="flex:1 1 200px"></div></div>`;
-      if (it.type === 'daily') return `<div class="mblk"><div class="fl">${esc(L(it.name))} <span class="h-sub">${esc(t('dailyRule', { n: it.target, m: it.minDays || 1 }))}</span></div>
+      if (it.type === 'daily') return `<div class="mblk"><div class="fl">${esc(L(it.name))} <span class="h-sub">${esc(t('dailyRule', { op: it.dir === 'le' ? '≤' : '≥', n: it.target, m: it.minDays || 1 }))}</span></div>
         <div class="row"><input class="in" type="date" data-mv="${k}" data-f="date" value="${today}" style="max-width:180px"><input class="in" type="number" data-mv="${k}" data-f="value" style="max-width:140px" placeholder="${esc(t('value'))}"></div>
         ${(() => { const s2 = st.items.find((x) => x.it.id === it.id).st; return s2.missed && s2.missed.length ? `<div class="sub late-text">${esc(t('missedDays'))}${COL()}${s2.missed.map((x) => x.slice(5).replace('-', '/')).join('、')}</div>` : ''; })()}</div>`;
       if (it.type === 'report') return `<div class="mblk"><label class="fl">${esc(L(it.name))} <span class="h-sub">${esc(t('timesTarget', { n: it.target }))}</span><textarea class="in" rows="2" data-mv="${k}" data-f="note" placeholder="${esc(t('reportPh'))}"></textarea></label>
@@ -845,18 +859,24 @@
     // 觀察項目（Spec 4.6）：類型固定，路徑只設定名稱、目標、起案人可調整的範圍
     const mItems = r.monitorItems || [];
     const typeOpts = (sel) => Object.entries(MT()).map(([k, x]) => `<option value="${k}" ${sel === k ? 'selected' : ''}>${esc(L(x))}</option>`).join('');
-    const extra = (it) => (it.type === 'daily' ? t('minDaysV', { n: it.minDays || 1 }) : it.type === 'rate' ? t('minSampleV', { n: it.minSample || 0 }) : it.type === 'evidence' ? (it.evidenceReq !== false ? t('linkReq') : '') : '');
-    const monitor = `<section class="box"><h2>${esc(t('monitorTitle'))} · ${esc(L(r.name) || '—')}</h2>
+    const rng = (a, b) => (a != null && b != null ? `（${t('adjShort')} ${a}–${b}）` : '');
+    const extra = (it) => (it.type === 'daily' ? t('minDaysV', { n: it.minDays || 1 }) + rng(it.extraMin, it.extraMax) : it.type === 'rate' ? t('minSampleV', { n: it.minSample || 0 }) + rng(it.extraMin, it.extraMax) : it.type === 'evidence' ? (it.evidenceReq !== false ? t('linkReq') : '') : '');
+    const monStepR = (r.steps || []).find((s) => s.action === 'monitor');
+    const periodRow = monStepR ? (editing
+      ? `<div class="row"><span class="fl" style="flex-direction:row;align-items:center;gap:8px">${esc(t('periodL'))}${COL()}${esc(t('periodDef'))}</span><span class="sub" style="margin:0">${esc(t('days', { n: monStepR.due || 0 }))}</span><span class="fl" style="flex-direction:row;align-items:center;gap:8px;margin-left:16px">${esc(t('adjRange'))}<input class="in num" type="number" id="pdMin" value="${r.monDaysMin ?? ''}" placeholder="${esc(t('lowest'))}"> – <input class="in num" type="number" id="pdMax" value="${r.monDaysMax ?? ''}" placeholder="${esc(t('highest'))}"></span></div>`
+      : `<div class="sub" style="margin:0">${esc(t('periodL'))}${COL()}${esc(t('days', { n: monStepR.due || 0 }))}${esc(rng(r.monDaysMin, r.monDaysMax))}</div>`) : '';
+    const monitor = `<section class="box"><h2>${esc(t('monitorTitle'))} · ${esc(L(r.name) || '—')}</h2>${periodRow}
       <div class="tbox"><table class="t" style="min-width:0"><thead><tr><th style="width:12%">${esc(t('itemCode'))}</th><th style="width:22%">${esc(t('itemName'))}</th><th style="width:14%">${esc(t('itemType'))}</th><th style="width:10%">${esc(t('target'))}</th><th style="width:16%">${esc(t('adjRange'))}</th><th style="width:14%">${esc(t('itemExtra'))}</th><th>${esc(t('required'))}</th>${editing ? '<th></th>' : ''}</tr></thead><tbody>
       ${mItems.map((it, i) => editing ? `<tr data-mi2="${i}"><td><input class="in" data-k="id" value="${esc(it.id)}"></td><td><input class="in" data-k="zh" value="${esc(it.name.zh)}" placeholder="中文"><input class="in" data-k="en" value="${esc(it.name.en)}" placeholder="English"></td>
-          <td><select class="in" data-k="type">${typeOpts(it.type)}</select></td><td><input class="in num" type="number" data-k="target" value="${it.target}"></td>
+          <td><select class="in" data-k="type">${typeOpts(it.type)}</select><div class="sub">${esc(t('th_' + it.type))}</div></td>
+          <td>${['daily', 'rate'].includes(it.type) ? `<select class="in" data-k="dir" style="margin-bottom:6px"><option value="ge" ${it.dir !== 'le' ? 'selected' : ''}>${esc(t('dirGe'))}</option><option value="le" ${it.dir === 'le' ? 'selected' : ''}>${esc(t('dirLe'))}</option></select>` : ''}${it.type === 'evidence' ? '<span class="soft">—</span>' : `<input class="in num" type="number" data-k="target" value="${it.target}">`}</td>
           <td class="nowrap">${it.type === 'evidence' ? '<span class="soft">—</span>' : `<input class="in num" type="number" data-k="min" value="${it.min ?? ''}" placeholder="${esc(t('lowest'))}"> – <input class="in num" type="number" data-k="max" value="${it.max ?? ''}" placeholder="${esc(t('highest'))}">`}</td>
-          <td>${it.type === 'daily' ? `<label class="xl">${esc(t('xDaily'))}<input class="in num" type="number" min="1" data-k="extra" value="${it.minDays || 1}"></label>`
-            : it.type === 'rate' ? `<label class="xl">${esc(t('xRate'))}<input class="in num" type="number" min="0" data-k="extra" value="${it.minSample || 0}"></label>` : '<span class="soft">—</span>'}</td>
+          <td>${['daily', 'rate'].includes(it.type) ? `<label class="xl">${esc(t(it.type === 'daily' ? 'xDaily' : 'xRate'))}<input class="in num" type="number" min="0" data-k="extra" value="${it.type === 'daily' ? it.minDays || 1 : it.minSample || 0}"></label>
+              <label class="xl">${esc(t('xRange'))}<span class="nowrap"><input class="in num" type="number" data-k="exMin" value="${it.extraMin ?? ''}" placeholder="${esc(t('lowest'))}"> – <input class="in num" type="number" data-k="exMax" value="${it.extraMax ?? ''}" placeholder="${esc(t('highest'))}"></span></label>` : '<span class="soft">—</span>'}</td>
           <td><label class="ck"><input type="checkbox" data-k="req" ${it.required !== false ? 'checked' : ''}> ${esc(t('yes'))}</label></td><td><button class="btn sm ghost danger" type="button" data-mdel>${esc(t('remove'))}</button></td></tr>`
-        : `<tr><td class="mono">${esc(it.id)}</td><td>${esc(L(it.name))}</td><td>${esc(L(MT()[it.type]))}</td><td>${it.target}${esc(L(MT()[it.type].unit))}</td><td>${it.min == null ? `<span class="soft">${esc(t('fixed'))}</span>` : `${it.min} – ${it.max}`}</td><td>${esc(extra(it)) || '—'}</td><td>${it.required !== false ? esc(t('yes')) : '—'}</td></tr>`).join('') || `<tr><td colspan="8" class="soft">${esc(t('noItems'))}</td></tr>`}
+        : `<tr><td class="mono">${esc(it.id)}</td><td>${esc(L(it.name))}</td><td>${esc(L(MT()[it.type]))}</td><td>${it.type === 'evidence' ? '—' : `${['daily', 'rate'].includes(it.type) ? (it.dir === 'le' ? '≤ ' : '≥ ') : ''}${it.target}${esc(L(MT()[it.type].unit))}`}</td><td>${it.min == null ? `<span class="soft">${esc(t('fixed'))}</span>` : `${it.min} – ${it.max}`}</td><td>${esc(extra(it)) || '—'}</td><td>${it.required !== false ? esc(t('yes')) : '—'}</td></tr>`).join('') || `<tr><td colspan="8" class="soft">${esc(t('noItems'))}</td></tr>`}
       </tbody></table></div>${editing ? `<div class="row"><button class="btn sm" type="button" id="addItem">${esc(t('addItem'))}</button></div>
-      <div class="explain"><div><b>${esc(t('adjRange'))}</b>${COL()}${esc(t('adjExplain'))}</div><div><b>${esc(t('itemExtra'))}</b>${COL()}${esc(t('extraExplain'))}</div></div>` : ''}<p class="note2">${esc(t('monItemsNote'))}</p></section>`;
+      <div class="explain"><div>${esc(t('typeGuide'))}</div><div><b>${esc(t('adjRange'))}</b>${COL()}${esc(t('adjExplain'))}</div><div><b>${esc(t('itemExtra'))}</b>${COL()}${esc(t('extraExplain'))}</div></div>` : ''}<p class="note2">${esc(t('monItemsNote'))}</p></section>`;
     const bar = me.isAdmin ? (editing ? `<div class="row"><button class="btn sm" type="button" id="addStep">${esc(t('addStep'))}</button><span class="spacer"></span><span id="rerr" class="small err-text"></span><button class="btn" type="button" id="rCancel">${esc(t('cancel'))}</button><button class="btn primary" type="button" id="rSave">${esc(t('saveRoute'))}</button></div>`
       : `<div class="row"><span class="spacer"></span><button class="btn" type="button" id="rNew">${esc(t('newRoute'))}</button><button class="btn primary" type="button" id="rEdit">${esc(t('editRoute'))}</button></div>`) : '';
     body.innerHTML = `<div class="rpills"><span class="sub" style="margin:0">${esc(t('typeRoute'))}</span>${pills}${isNew ? `<span class="rpill on">${esc(t('newRoute'))}</span>` : ''}</div>
@@ -883,11 +903,13 @@
         returnTo: $('[data-f=ret]', tr).value.split(/[\s,，、]+/).filter(Boolean).map(Number),
       }));
       if (isNew) r.newKey = $('#rKey', body).value;
+      if ($('#pdMin', body)) { r.monDaysMin = $('#pdMin', body).value; r.monDaysMax = $('#pdMax', body).value; }
       r.monitorItems = $$('[data-mi2]', body).map((tr) => {
         const g = (k) => $(`[data-k=${k}]`, tr); const type = g('type').value;
-        const x = { id: g('id').value.trim(), type, name: { zh: g('zh').value, en: g('en').value }, target: Number(g('target').value) || 0, min: !g('min') || g('min').value === '' ? null : Number(g('min').value), max: !g('max') || g('max').value === '' ? null : Number(g('max').value), required: g('req').checked };
+        const x = { id: g('id').value.trim(), type, name: { zh: g('zh').value, en: g('en').value }, target: g('target') ? Number(g('target').value) || 0 : 1, dir: g('dir') ? g('dir').value : 'ge', min: !g('min') || g('min').value === '' ? null : Number(g('min').value), max: !g('max') || g('max').value === '' ? null : Number(g('max').value), required: g('req').checked };
         if (type === 'daily') x.minDays = g('extra') ? Number(g('extra').value) || 1 : 1;
         if (type === 'rate') x.minSample = g('extra') ? Number(g('extra').value) || 0 : 0;
+        if (g('exMin')) { x.extraMin = g('exMin').value === '' ? null : Number(g('exMin').value); x.extraMax = g('exMax').value === '' ? null : Number(g('exMax').value); }
         return x;
       });
       return r;

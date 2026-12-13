@@ -3,12 +3,13 @@
 :root {
   --bg: #F4F5F7; --card: #FFFFFF; --ink: #16191D; --muted: #5A6270; --soft: #8A919C;
   --line: #E3E6EB; --line2: #CDD2D9; --chip: #F1F2F4;
-  --brand: #2747C9; --link: #2747C9; --brand-soft: #E4E9FB; --brand-line: #B9C5F2;
+  /* 配色：照原型，只有藍色換成 #000184（12/13） */
+  --brand: #000184; --brand-hover: #000160; --link: #000184; --brand-soft: #E5E6F5; --brand-line: #B3B5E3;
   --ok: #14632F; --ok-bg: #E3F3E8; --late: #8A3108; --late-bg: #FDEBDD; --late-ink: #B4410A;
-  --err: #B42318; --err-bg: #FDECEC; --info: #1F3BA6; --info-bg: #E4E9FB;
+  --err: #B42318; --err-bg: #FDECEC; --info: #000184; --info-bg: #E5E6F5;
 }
 body { font: 14px/1.6 Inter, 'Noto Sans TC', system-ui, -apple-system, 'Segoe UI', sans-serif; }
-a:hover { color: #1A3399; text-decoration: none; }
+a:hover { color: var(--brand-hover); text-decoration: none; }
 h1 { font-size: 26px; font-weight: 700; }
 h2 { font-size: 16px; font-weight: 600; }
 .err-text { color: var(--err); }
@@ -17,7 +18,7 @@ h2 { font-size: 16px; font-weight: 600; }
 .h-sub { font-weight: 400; color: var(--muted); font-size: 13px; }
 .btn { border-radius: 8px; font-weight: 500; }
 .btn.primary, .btn.brand { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 600; }
-.btn.primary:hover:not(:disabled) { background: #1A3399; border-color: #1A3399; color: #fff; }
+.btn.primary:hover:not(:disabled) { background: var(--brand-hover); border-color: var(--brand-hover); color: #fff; }
 .seg button.on { background: var(--brand); }
 
 /* 狀態標籤 */
@@ -211,3 +212,4 @@ tr.pending td { background: #FFFBEF; }
 .cmt .t2 { font-size: 12px; color: var(--muted); }
 .xl { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
 .explain { background: #F6F7F9; border-radius: 8px; padding: 12px 14px; font-size: 13px; line-height: 1.6; display: flex; flex-direction: column; gap: 6px; color: #3B424C; }
+.box .row .in.num { flex: none; width: 80px; }
