@@ -213,3 +213,14 @@ tr.pending td { background: #FFFBEF; }
 .xl { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
 .explain { background: #F6F7F9; border-radius: 8px; padding: 12px 14px; font-size: 13px; line-height: 1.6; display: flex; flex-direction: column; gap: 6px; color: #3B424C; }
 .box .row .in.num { flex: none; width: 80px; }
+/* 設定頁：觀察項目卡片 */
+.micard { border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; background: #fff; }
+.mihead { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.mihead .in { width: 220px; flex: none; }
+.mihead .ck { margin-left: auto; }
+.mirow { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; font-size: 14px; }
+.mirow .lab { flex: 0 0 110px; color: var(--muted); font-size: 13px; }
+.sent { display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.sent .in.num { width: 80px; flex: none; }
+.sent .in.dir { width: auto; flex: none; }
+.sent .gap { width: 16px; }
