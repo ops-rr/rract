@@ -154,6 +154,11 @@ const FIELDS = {
     { key: 'recur', lv: 'member', type: 'select', req: true, opts: ['none', 'recurred'], name: { zh: '同類再犯', en: 'Recurrence' } },
     { key: 'note', lv: 'member', type: 'text', req: false, name: { zh: '驗證備註', en: 'Verification note' } },
   ] },
+  // 績效輔導用（沒有 QA 判斷可以同意或不同意）
+  PLAN: { name: { zh: '原因與改善計畫', en: 'Cause and plan' }, fields: [
+    { key: 'cause', lv: 'member', type: 'text', req: true, name: { zh: '表現不佳的原因', en: 'Cause of the gap' } },
+    { key: 'plan', lv: 'member', type: 'text', req: true, name: { zh: '改善計畫', en: 'Improvement plan' } },
+  ] },
   // Monitor 第一版先用文字回報；觀察項目（6 種類型）下一輪做（Spec 4.6）
   MONITOR: { name: { zh: '持續追蹤', en: 'Monitor' }, fields: [
     { key: 'update', lv: 'member', type: 'text', req: true, name: { zh: '追蹤結果', en: 'Monitoring result' } },
@@ -163,6 +168,12 @@ const OPT_NAME = {
   agree: { zh: '同意', en: 'Agree' }, partly: { zh: '部分同意', en: 'Partly' }, disagree: { zh: '不同意', en: 'Disagree' },
   none: { zh: '未再犯', en: 'None' }, recurred: { zh: '再犯', en: 'Recurred' },
 };
+
+// ───────── 案件類型：決定建立頁要顯示哪些欄位（12/13）─────────
+// kind：error＝錯誤改善（有來源、SOP 節點、L2、RID）；perf＝績效輔導（WJ 過高、產能太低等，沒有特定的錯誤案件）
+// show：各欄位是否顯示，可在設定頁調整
+const KIND_DEFAULT = { error: { source: true, sopNode: true, l2: true, rids: true }, perf: { source: false, sopNode: false, l2: false, rids: false } };
+const typeShow = (ct) => Object.assign({}, KIND_DEFAULT[(ct && ct.kind) || 'error'], (ct && ct.show) || {});
 
 // ───────── Monitor 觀察項目（Spec 4.6）─────────
 // 類型寫在程式裡；每條路徑在設定頁選要哪些項目、目標值、起案人可以調整的範圍
@@ -213,18 +224,22 @@ function monStatus(mon, entries, mid, t0) {
 }
 /** 起案時把路徑的觀察項目複製到案件上，目標值可在允許範圍內調整 */
 // 12/13：除了目標，觀察期天數、每日指標的「至少幾天達標」、比率的「最少樣本數」也可以在範圍內調整，避免為了數字不同開很多路徑
-const clampR = (v, def, min, max) => { let x = Number(v); if (!Number.isFinite(x)) x = def; return min != null && max != null ? Math.min(Math.max(x, min), max) : def; };
+const clampR = (v, def, min, max) => { let x = v == null || v === '' ? NaN : Number(v); if (!Number.isFinite(x)) x = def;   // 沒填（null）要用預設值，Number(null) 會變成 0
+  return min != null && max != null ? Math.min(Math.max(x, min), max) : def; };
 const extraKey = (it) => (it.type === 'daily' ? 'minDays' : it.type === 'rate' ? 'minSample' : '');
-function monSnapshot(route, targets, extras, days) {
+// required＝這個項目一定要觀察；false＝起案人開單時可以取消（例如路徑有產能和 WJ 兩項，這位專員只需要觀察其中一項）
+function monSnapshot(route, targets, extras, days, off) {
   const ms = (route.steps || []).find((s) => s.action === 'monitor');
   const period = clampR(days, (ms && ms.due) || 14, route.monDaysMin, route.monDaysMax);
-  const items = (route.monitorItems || []).map((it) => {
-    const x = Object.assign({}, it, { target: clampR((targets || {})[it.id], it.target, it.min, it.max) });
+  const skip = new Set((off || []).filter((id) => (route.monitorItems || []).some((it) => it.id === id && it.required === false)));
+  const items = (route.monitorItems || []).filter((it) => !skip.has(it.id)).map((it) => {
+    const x = Object.assign({}, it, { required: true, target: clampR((targets || {})[it.id], it.target, it.min, it.max) });
     const k = extraKey(it);
     if (k) x[k] = clampR((extras || {})[it.id], it[k], it.extraMin, it.extraMax);
     if (it.type === 'daily' && x.minDays > period) fail(`${it.name.zh}：至少達標天數（${x.minDays}）不能超過觀察期（${period} 天） / days to meet exceed the period`);
     return x;
   });
+  if (!items.length && (route.monitorItems || []).length) fail('至少要觀察一個項目 / Keep at least one monitor item');
   return items.length ? { items, days: period, startAt: 0, endAt: 0, small: false } : null;
 }
 
@@ -234,8 +249,9 @@ function demoConfig() {
   const st = (no, zh, en, action, assignee, groups, due, ret) => ({ no, name: { zh, en }, action, assignee, groups: groups || [], due: due || 0, returnTo: ret || [] });
   return {
     caseTypes: {
-      BPO_WJ: { name: { zh: 'BPO WJ', en: 'BPO WJ' }, active: true },
-      TW_COACH: { name: { zh: 'TW 輔導', en: 'TW Coaching' }, active: true },
+      BPO_WJ: { name: { zh: 'BPO WJ', en: 'BPO WJ' }, active: true, kind: 'error', show: KIND_DEFAULT.error },
+      TW_COACH: { name: { zh: 'TW 輔導', en: 'TW Coaching' }, active: true, kind: 'error', show: KIND_DEFAULT.error },
+      PERF: { name: { zh: '績效輔導', en: 'Performance coaching' }, active: true, kind: 'perf', show: KIND_DEFAULT.perf },
     },
     routes: {
       WJ_STD: { type: 'BPO_WJ', name: { zh: '標準', en: 'Standard' }, version: 1, active: true,
@@ -254,6 +270,18 @@ function demoConfig() {
           st(6, '持續追蹤', 'Monitor', 'monitor', 'unit:BPO_MGMT', [], 14),
           st(7, 'TW 結案', 'TW Close', 'close', 'initiator', [], 2, [3, 4, 6]),
         ] },
+      PERF_STD: { type: 'PERF', name: { zh: '標準', en: 'Standard' }, version: 1, active: true,
+        disputeDecider: 'initiator_sup', appealArbiter: '', correctionOwner: '', monDaysMin: 5, monDaysMax: 20,
+        monitorItems: [
+          { id: 'output', type: 'daily', dir: 'ge', name: { zh: '產能', en: 'Productivity' }, target: 100, min: 80, max: 150, minDays: 8, extraMin: 3, extraMax: 20, required: false },
+          { id: 'wj', type: 'daily', dir: 'le', name: { zh: '每日 WJ 筆數', en: 'WJ per day' }, target: 0, min: 0, max: 2, minDays: 8, extraMin: 3, extraMax: 20, required: false },
+        ],
+        steps: [
+          st(1, '建立', 'Create', 'create', 'initiator'),
+          st(2, '組長回覆', 'TL Reply', 'reply', 'member_tl', ['PLAN'], 3),
+          st(3, '持續追蹤', 'Monitor', 'monitor', 'member_tl', [], 10),
+          st(4, '結案', 'Close', 'close', 'initiator', [], 2, [2, 3]),
+        ] },
       TW_STD: { type: 'TW_COACH', name: { zh: '標準', en: 'Standard' }, version: 1, active: true,
         disputeDecider: 'initiator_sup', appealArbiter: '', correctionOwner: '', monDaysMin: 7, monDaysMax: 14,
         monitorItems: [
@@ -263,7 +291,7 @@ function demoConfig() {
         steps: [
           st(1, '建立', 'Create', 'create', 'initiator'),
           st(2, '專員回覆', 'Agent Reply', 'reply', 'member', ['RCA', 'ACTION'], 3),
-          st(3, '組長複核', 'Team Lead Check', 'check', 'member_tl', [], 2, [2]),
+          st(3, '組長審核', 'Team Lead Review', 'review', 'member_tl', [], 2, [2]),   // 組長看自己組員的回覆用「審核」；「複核」留給獨立的人（職責分離）
           st(4, '持續追蹤', 'Monitor', 'monitor', 'member_tl', [], 10),
           st(5, '結案', 'Close', 'close', 'initiator', [], 2, [2, 4]),
         ] },
@@ -486,6 +514,8 @@ const ACTIONS = {
     const r = cf.routes[b.route] || fail('沒有這條路徑 / Route not found');
     const c = { initiator: ME.email, members: (b.members || []).filter((m) => m.email).map((m, i) => ({ id: 'm' + (i + 1), email: m.email })), snap: r };
     const steps = r.steps.map((s) => {
+      // 還沒加成員時，「成員本人」「成員的 TL」這類步驟先不判斷，避免一進頁面就顯示錯誤
+      if (!c.members.length && ['member', 'member_tl'].includes(s.assignee)) return { no: s.no, ok: true, who: [], waitMembers: true };
       try { return { no: s.no, ok: true, who: resolveStep(s, c, us, now()).map((a) => ({ email: a.email, name: (us[a.email] || {}).name || a.email, actingFor: a.actingFor })) }; }
       catch (e) { return { no: s.no, ok: false, err: e.message }; }
     });
@@ -503,7 +533,9 @@ const ACTIONS = {
     const r = cf.routes[b.route];
     if (!r || !r.active || r.type !== b.type) fail('請選擇案件類型和路徑 / Choose a case type and route');
     if (!filled(b.title)) fail('請填標題 / Title is required');
-    if (!filled(b.scenario)) fail('請填錯誤情境與正確做法 / Scenario is required');
+    const show = typeShow(cf.caseTypes[b.type]);
+    if (!filled(b.scenario)) fail('請填內容說明 / Description is required');
+    if (!show.rids) (b.members || []).forEach((m) => { m.rids = []; });
     const ms = (b.members || []).filter((m) => m.email);
     if (!ms.length) fail('至少要有一位成員 / Add at least one member');
     const seen = new Set();
@@ -522,10 +554,10 @@ const ACTIONS = {
     const id = `ACT-${yymm}-${String(n).padStart(3, '0')}`;
     const c = {
       id, type: b.type, route: b.route, routeName: r.name, snap: JSON.parse(JSON.stringify(r)),   // 路徑快照：之後改設定只影響新開的單
-      title: b.title.trim(), scenario: b.scenario.trim(), l2: b.l2 || [], severity: b.severity || 'medium', source: b.source || 'online', sopNode: (b.sopNode || '').trim(),
+      title: b.title.trim(), scenario: b.scenario.trim(), kind: cf.caseTypes[b.type].kind || 'error', l2: show.l2 ? b.l2 || [] : [], severity: b.severity || 'medium', source: show.source ? b.source || 'online' : '', sopNode: show.sopNode ? (b.sopNode || '').trim() : '',
       initiator: me.email, createdAt: now(), status: 'open', result: '',
       members: ms.map((m, i) => ({ id: 'm' + (i + 1), email: m.email, tlAtCreate: (us[m.email] || {}).sup || '', status: 'active', rids: (m.rids || []).map((x) => String(x).trim()).filter(Boolean).map((rid) => ({ rid, dispute: '' })) })),
-      fields: { case: {}, m: {} }, done: {}, viewers: [], monitor: monSnapshot(r, b.monTargets, b.monExtras, b.monDays),
+      fields: { case: {}, m: {} }, done: {}, viewers: [], monitor: monSnapshot(r, b.monTargets, b.monExtras, b.monDays, b.monOff),
     };
     // 先把每一步都試算一次，有違反職責分離或找不到人就擋下
     r.steps.forEach((s) => resolveStep(s, c, us, now()));
@@ -753,7 +785,7 @@ const ACTIONS = {
       if (s.no < steps.length && s.action === 'close') fail(`${nm}：「結案」只能在最後一步 / Close only at the last step`);
       if (!rules.includes(s.assignee)) fail(`${nm}：執行者不正確 / invalid assignee`);
       // 職責分離：複核、結案不能交給成員本人或成員的 TL（Spec 4.4）
-      if (['check', 'close'].includes(s.action) && ['member', 'member_tl'].includes(s.assignee)) fail(`${nm}：複核和結案不能由成員或成員的 TL 執行（職責分離） / Separation of duties`);
+      if (['check', 'close'].includes(s.action) && ['member', 'member_tl'].includes(s.assignee)) fail(`${nm}：「複核」和「結案」要由跟成員無關的人執行（職責分離），不能選「成員本人」或「成員的 TL」。如果這一步是組長看自己組員的回覆，動作請改成「審核」 / Check and Close need someone independent of the members. If a TL reviews their own agent's reply, use Review instead`);
       if (s.action === 'reply' && !s.groups.length) fail(`${nm}：回覆要選至少一個欄位組 / choose a field group`);
       if (s.action === 'monitor' && !s.groups.length && !(r.monitorItems || []).length) fail(`${nm}：追蹤步驟要設定觀察項目 / add monitor items`);
     });
@@ -794,6 +826,21 @@ const ACTIONS = {
     await S.batch([{ op: 'update', path: 'config/main', data: { ['routes.' + key]: route } }]);
     CONF = null;
     return { key, version };
+  },
+
+  /** 案件類型：名稱、類別、建立頁顯示哪些欄位 */
+  cfg_type_save: async (b) => {
+    const me = await whoAmI();
+    if (!me.isAdmin) fail('只有管理員可以修改設定 / Admins only');
+    const key = String(b.key || '').trim().toUpperCase();
+    if (!/^[A-Z0-9_]{2,30}$/.test(key)) fail('類型代碼只能用英文大寫、數字、底線 / Type code: A-Z, 0-9, _');
+    const x = b.type || {};
+    if (!filled(x.name && x.name.zh) || !filled(x.name && x.name.en)) fail('請填類型名稱（中英） / Name (zh/en) required');
+    const kind = x.kind === 'perf' ? 'perf' : 'error';
+    const show = {}; ['source', 'sopNode', 'l2', 'rids'].forEach((k) => { show[k] = !!(x.show || {})[k]; });
+    await S.batch([{ op: 'update', path: 'config/main', data: { ['caseTypes.' + key]: { name: { zh: x.name.zh.trim(), en: x.name.en.trim() }, active: x.active !== false, kind, show } } }]);
+    CONF = null;
+    return { key };
   },
 
   /** 儲存 L1/L2：代碼不能重複、不能刪除（只能停用），避免舊案件的統計對不上 */
@@ -884,7 +931,7 @@ async function api(action, payload) {
   window.RRACT_DB = {
     preview: PREVIEW,
     api,
-    FIELDS, OPT_NAME, MON_TYPES, monStatus, dayKey,
+    FIELDS, OPT_NAME, MON_TYPES, monStatus, dayKey, typeShow, KIND_DEFAULT,
     signIn: async (email) => { try { await S.auth.signIn(email); } catch (e) { throw new Error(friendly(e)); } },
     signOut: () => { ME = null; currentEmail = null; return S.auth.signOut(); },
     onAuth: (cb) => S.auth.onAuth((u) => { ME = null; currentEmail = u ? u.email : null; cb(u); }),

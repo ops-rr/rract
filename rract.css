@@ -224,3 +224,5 @@ tr.pending td { background: #FFFBEF; }
 .sent .in.num { width: 80px; flex: none; }
 .sent .in.dir { width: auto; flex: none; }
 .sent .gap { width: 16px; }
+.tile2.off { opacity: .5; }
+[hidden] { display: none !important; }

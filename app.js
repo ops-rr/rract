@@ -72,7 +72,12 @@
       r_daily1: '每天', r_daily2: '，觀察期內至少', r_daily3: '天做到', r_rate1: '期間比率', r_rate2: '，樣本至少', r_rate3: '筆才算數',
       r_noAdj: '不需要', r_adjTarget: '目標', r_adjDays: '至少天數', r_adjSample: '樣本數', r_blankFixed: '（留空＝固定，起案人不能改）',
       p_def: '預設 {n} 天（就是 Monitor 步驟的期限）', p_adj: '天數',
-      adjExplain2: '「起案時可調整」讓開單的人依案件輕重改數字，例如目標 120、可調 80 到 150。數字不同不用開新路徑，觀察項目不同才需要。',
+      adjExplain2: '「起案時可調整」讓開單的人依案件輕重改數字，例如目標 120、可調 80 到 150。「一定要觀察」不勾的項目，開單時可以取消，例如路徑有產能和 WJ 兩項，這位專員只看產能。所以數字或項目多寡不同都不用開新路徑。',
+      mustWatch: '一定要觀察', mustHint: '不勾＝開單時可以取消這一項', mustShort: '必選', optShort: '可取消', mustCol: '開單時',
+      afterMembers: '加入成員後顯示',
+      secWhy: '輔導原因', scenPerf: '輔導原因與期望', scenPerfPh: '例如：近兩週 WJ 平均每天 3 筆，產能每天約 60 件；期望 WJ 每天 0 筆、產能每天 100 件以上', nPeople: '{a} 人', typesTitle: '案件類型', kindL: '類別', kind_error: '錯誤改善', kind_perf: '績效輔導', showL: '建立時顯示', sh_source: '來源', sh_sopNode: 'SOP 節點', sh_l2: 'L2 分類', sh_rids: 'RID', addType: '＋ 案件類型', typeCode: '類型代碼', typesNote: '錯誤改善：有特定犯錯案件（來源、SOP 節點、L2、RID）。績效輔導：WJ 過高、產能太低等整體表現問題，建立時不需要這些欄位。顯示哪些欄位也可以個別勾選。',
+      edit: '編輯',
+      membersOnly: '成員', memberHistory: '成員過去的輔導', memberHistEmpty: '加入成員後，這裡會列出他們過去的輔導案件', noPast: '沒有過去的案件',
       appSub: 'RR 輔導追蹤平台', signIn: '請使用公司 Google 帳號登入', signInGoogle: '使用 Google 帳號登入', signOut: '登出', loading: '載入中…',
       previewPick: '預覽模式：選一位示範使用者登入', previewReset: '重設示範資料', previewTag: '預覽',
       navTodo: '我的待辦', navCases: '案件', navNew: '建立案件', navAnn: '公告', navDash: 'Dashboard', navConfig: '設定', soon: '下一輪',
@@ -153,7 +158,12 @@
       r_daily1: 'Each day', r_daily2: ', on at least', r_daily3: 'days of the period', r_rate1: 'Period rate', r_rate2: ', with at least', r_rate3: 'samples',
       r_noAdj: 'Not needed', r_adjTarget: 'Target', r_adjDays: 'Days', r_adjSample: 'Samples', r_blankFixed: '(leave empty = fixed)',
       p_def: 'Default {n} days (the Monitor step due days)', p_adj: 'Days',
-      adjExplain2: '"Initiator can adjust" lets the person opening a case change the numbers, e.g. target 120, adjustable 80 to 150. Different numbers never need a new route; only different items do.',
+      adjExplain2: '"Initiator can adjust" lets the person opening a case change the numbers, e.g. target 120, adjustable 80 to 150. Items not marked "Always watched" can be dropped when opening a case, e.g. watch only productivity. So neither different numbers nor fewer items need a new route.',
+      mustWatch: 'Always watched', mustHint: 'Unchecked = the initiator can drop this item when opening a case', mustShort: 'Always', optShort: 'Optional', mustCol: 'At creation',
+      afterMembers: 'shown after adding members',
+      secWhy: 'Why coaching', scenPerf: 'Reason and expectation', scenPerfPh: 'e.g. WJ averaged 3 per day and output about 60 per day over two weeks; expected 0 WJ and 100+ per day', nPeople: '{a} agents', typesTitle: 'Case types', kindL: 'Kind', kind_error: 'Error improvement', kind_perf: 'Performance coaching', showL: 'Shown when creating', sh_source: 'Source', sh_sopNode: 'SOP node', sh_l2: 'L2 tags', sh_rids: 'RIDs', addType: '+ Case type', typeCode: 'Type code', typesNote: 'Error improvement: a specific wrong case (source, SOP node, L2, RIDs). Performance coaching: overall issues such as high WJ or low output, without those fields. Each field can also be toggled.',
+      edit: 'Edit',
+      membersOnly: 'Members', memberHistory: 'Members’ past coaching', memberHistEmpty: 'Add members to see their past cases', noPast: 'No past cases',
       appSub: 'RR Coaching & Tracking', signIn: 'Sign in with your company Google account', signInGoogle: 'Sign in with Google', signOut: 'Sign out', loading: 'Loading…',
       previewPick: 'Preview: pick a demo user', previewReset: 'Reset demo data', previewTag: 'Preview',
       navTodo: 'My tasks', navCases: 'Cases', navNew: 'New case', navAnn: 'Announcements', navDash: 'Dashboard', navConfig: 'Settings', soon: 'Next round',
@@ -317,7 +327,7 @@
         return `<tr class="click" data-case="${esc(s.id)}">
         <td><a href="#/case/${esc(s.id)}" class="cid">${esc(s.id)}</a></td>
         <td><div class="ttl">${esc(s.title)}</div><div class="sub">${(s.l2 || []).map((x) => esc(tagName(x))).join('、') || '—'}</div></td>
-        <td>${esc(L(CF.conf.caseTypes[s.type] && CF.conf.caseTypes[s.type].name))}<div class="sub">${esc(t('src_' + s.source))}・${esc(t('sev_' + s.severity))}</div></td>
+        <td>${esc(L(CF.conf.caseTypes[s.type] && CF.conf.caseTypes[s.type].name))}<div class="sub">${s.source ? esc(t('src_' + s.source)) + '・' : ''}${esc(t('sev_' + s.severity))}</div></td>
         <td>${esc(t('nMembers', { a: s.members.length, r: (s.rids || []).length }))}<div class="sub">${s.memberNames.map(esc).join('、')}</div></td>
         <td>${s.status === 'open' ? `${esc(t('stepOf', { n: s.step, m: total }))} · ${esc(L(s.stepName))}` : '<span class="soft">—</span>'}</td>
         <td>${who}</td><td>${dueText(s)}</td><td>${statusPill(s)}</td></tr>`;
@@ -389,25 +399,39 @@
             <div class="sub" style="margin:0">${esc(t('routeLockNote'))}</div>
             <div class="chain" id="chain"></div>
             <div id="monbox"></div></section>
-          <section class="box"><h2>${esc(t('secWhat'))}</h2>
+          <section class="box"><h2 id="secWhat">${esc(t('secWhat'))}</h2>
             <label class="fl">${esc(t('title'))}<input class="in" id="nTitle" maxlength="80"></label>
-            <label class="fl">${esc(t('scenario'))}<textarea class="in" id="nScen" rows="4"></textarea></label>
-            <div class="g3"><label class="fl">${esc(t('source'))}<select class="in" id="nSrc"><option value="online">${esc(t('src_online'))}</option><option value="offline">${esc(t('src_offline'))}</option></select></label>
+            <label class="fl"><span id="scenL">${esc(t('scenario'))}</span><textarea class="in" id="nScen" rows="4"></textarea></label>
+            <div class="g3"><label class="fl" data-show="source">${esc(t('source'))}<select class="in" id="nSrc"><option value="online">${esc(t('src_online'))}</option><option value="offline">${esc(t('src_offline'))}</option></select></label>
               <label class="fl">${esc(t('severity'))}<select class="in" id="nSev"><option value="high">${esc(t('sev_high'))}</option><option value="medium" selected>${esc(t('sev_medium'))}</option><option value="low">${esc(t('sev_low'))}</option></select></label>
-              <label class="fl">${esc(t('sopNode'))}<input class="in" id="nSop" maxlength="40"></label></div>
-            <div class="fl">${esc(t('l2'))} <span class="h-sub">${esc(t('l2Hint'))}</span>
+              <label class="fl" data-show="sopNode">${esc(t('sopNode'))}<input class="in" id="nSop" maxlength="40"></label></div>
+            <div class="fl" data-show="l2">${esc(t('l2'))} <span class="h-sub">${esc(t('l2Hint'))}</span>
               <div class="tagrow" id="tags"></div><div class="sub" id="l1line" style="margin:0"></div></div></section>
-          <section class="box"><div class="row"><h2>${esc(t('members'))}</h2><span class="spacer"></span><span class="sub" id="mcount" style="margin:0"></span></div>
+          <section class="box"><div class="row"><h2 id="memH">${esc(t('members'))}</h2><span class="spacer"></span><span class="sub" id="mcount" style="margin:0"></span></div>
             <div id="mlist" class="mlist"></div>
             <div class="row"><input class="in" id="mAdd" list="agentList" placeholder="${esc(t('addMemberPh'))}" style="max-width:360px"><datalist id="agentList">${agents.map(([e, u]) => `<option value="${esc(e)}">${esc(u.name)}</option>`).join('')}</datalist><button class="btn" type="button" id="mAddBtn">${esc(t('addMember'))}</button><span id="merr" class="small err-text"></span></div></section>
           <div class="row"><span class="spacer"></span><span id="nerr" class="small err-text"></span><a class="btn" href="#/cases">${esc(t('cancel'))}</a><button class="btn primary" type="button" id="go">${esc(t('submitCase'))}</button></div>
         </div>
         <aside class="sidecol">
-          <section class="box"><h2>${esc(t('tagHistory'))}</h2><div id="hist" class="small"></div></section>
+          <section class="box"><h2 id="histH">${esc(t('tagHistory'))}</h2><div id="hist" class="small"></div></section>
           <section class="box"><h2>${esc(t('routePreview'))}</h2><div id="rp" class="small"></div></section>
         </aside>
       </div>`);
     const u = (e) => CF.users[e] || {};
+    // 案件類型決定要顯示哪些欄位：錯誤改善有來源、SOP 節點、L2、RID；績效輔導沒有
+    const typeShowNow = () => DB().typeShow(cf.caseTypes[st.type]);
+    const applyType = () => {
+      const sh = typeShowNow(), perf = (cf.caseTypes[st.type] || {}).kind === 'perf';
+      $$('[data-show]', main).forEach((el) => { el.hidden = !sh[el.dataset.show]; });
+      $('#secWhat', main).textContent = t(perf ? 'secWhy' : 'secWhat');
+      $('#scenL', main).textContent = t(perf ? 'scenPerf' : 'scenario');
+      $('#nScen', main).placeholder = perf ? t('scenPerfPh') : '';
+      $('#memH', main).textContent = t(sh.rids ? 'members' : 'membersOnly');
+      $('#histH', main).textContent = t(sh.l2 ? 'tagHistory' : 'memberHistory');
+      drawHist();
+      if (!sh.l2) { st.l2 = []; drawTags(); }
+      drawMembers();
+    };
     const fillRoutes = () => {
       const rs = Object.entries(cf.routes).filter(([, r]) => r.active && r.type === st.type);
       $('#nRoute', main).innerHTML = rs.map(([k, r]) => `<option value="${esc(k)}">${esc(L(r.name))} · v${r.version}</option>`).join('');
@@ -417,17 +441,22 @@
     // Monitor 觀察項目：目標值可在路徑設定的範圍內調整（原型 CaseCreate）
     const drawMon = () => {
       const r = cf.routes[st.route]; const items = (r && r.monitorItems) || [];
-      st.monTargets = {}; st.monExtras = {}; st.monDays = null;
+      st.monTargets = {}; st.monExtras = {}; st.monDays = null; st.monOff = [];
       const ms = r ? r.steps.find((x) => x.action === 'monitor') : null;
       $('#monbox', main).innerHTML = items.length ? `<div class="monbox"><div class="fl">${esc(t('monItemsRoute'))} <span class="h-sub">${esc(t('monItemsSub'))}</span></div>
-        <div class="tiles">${items.map((it) => `<div class="tile2"><div class="n">${esc(L(it.name))}</div><div class="sub" style="margin:0">${esc(L(MT()[it.type]))}</div>
-          ${it.type === 'evidence' ? `<div class="sub" style="margin:0">${esc(it.required !== false ? t('required') : t('optional'))}</div>`
+        <div class="tiles">${items.map((it) => `<div class="tile2" data-tile="${esc(it.id)}"><div class="n">${it.required === false ? `<label class="ck"><input type="checkbox" data-mon-on="${esc(it.id)}" checked> ${esc(L(it.name))}</label>` : `${esc(L(it.name))} <span class="pill" style="font-weight:400">${esc(t('mustShort'))}</span>`}</div><div class="sub" style="margin:0">${esc(L(MT()[it.type]))}</div>
+          ${it.type === 'evidence' ? `<div class="sub" style="margin:0">${esc(it.evidenceReq !== false ? t('linkReq') : t('r_evidence'))}</div>`
             : `<label class="tg">${esc(t('target'))} <input class="in num" type="number" data-mt="${esc(it.id)}" value="${it.target}" ${it.min == null ? 'disabled' : `min="${it.min}" max="${it.max}"`}> ${esc(L(MT()[it.type].unit))} <span class="soft">${it.min == null ? esc(t('fixed')) : `(${it.min}–${it.max})`}</span></label>`}
           ${['daily', 'rate'].includes(it.type) ? `<label class="tg">${esc(t(it.type === 'daily' ? 'xDaily' : 'xRate'))} <input class="in num" type="number" data-mx="${esc(it.id)}" value="${it.type === 'daily' ? it.minDays || 1 : it.minSample || 0}" ${it.extraMin == null ? 'disabled' : `min="${it.extraMin}" max="${it.extraMax}"`}> <span class="soft">${it.extraMin == null ? esc(t('fixed')) : `(${it.extraMin}–${it.extraMax})`}</span></label>` : ''}</div>`).join('')}</div>
         ${ms ? `<label class="tg">${esc(t('periodL'))} <input class="in num" type="number" id="mDays" value="${ms.due || 14}" ${r.monDaysMin == null ? 'disabled' : `min="${r.monDaysMin}" max="${r.monDaysMax}"`}> ${esc(t('dayUnit'))} <span class="soft">${r.monDaysMin == null ? esc(t('fixed')) : `(${r.monDaysMin}–${r.monDaysMax})`}</span></label>` : ''}
         <div class="sub" style="margin:0">${esc(t('monSendRule'))}</div></div>` : '';
       $$('[data-mt]', main).forEach((el) => el.addEventListener('input', () => { st.monTargets[el.dataset.mt] = Number(el.value); }));
       $$('[data-mx]', main).forEach((el) => el.addEventListener('input', () => { st.monExtras[el.dataset.mx] = Number(el.value); }));
+      st.monOff = [];
+      $$('[data-mon-on]', main).forEach((el) => el.addEventListener('change', () => {
+        st.monOff = $$('[data-mon-on]', main).filter((x) => !x.checked).map((x) => x.dataset.monOn);
+        $(`[data-tile="${el.dataset.monOn}"]`, main).classList.toggle('off', !el.checked);
+      }));
       if ($('#mDays', main)) $('#mDays', main).addEventListener('input', (e) => { st.monDays = Number(e.target.value); });
     };
     const drawChain = () => {
@@ -444,13 +473,13 @@
       $('#tagAdd', main).onchange = (e) => { if (e.target.value) { st.l2.push(e.target.value); drawTags(); drawHist(); } };
     };
     const drawMembers = () => {
-      $('#mcount', main).textContent = t('nMembers', { a: st.members.length, r: st.members.reduce((n, m) => n + m.rids.length, 0) });
+      $('#mcount', main).textContent = typeShowNow().rids ? t('nMembers', { a: st.members.length, r: st.members.reduce((n, m) => n + m.rids.length, 0) }) : t('nPeople', { a: st.members.length });
       drawing = true;   // 重畫時輸入框會被移除並觸發 blur，這段期間不要再加 RID
       $('#mlist', main).innerHTML = st.members.map((m, i) => {
         const dup = m.rids.filter((r) => pv.ridUsed[r]);
         return `<div class="mrow2 ${dup.length ? 'dup' : ''}" data-mi="${i}"><div class="mrow2-in">
           <div class="who2"><div class="mname">${esc(u(m.email).name || m.email)}</div><div class="sub">${esc(L(cf.units[u(m.email).unit]) || '')} · ${esc(t('sup'))} ${esc(uName(u(m.email).sup) || '—')}</div></div>
-          <div class="ridbox">${m.rids.map((r) => `<span class="rid ${pv.ridUsed[r] ? 'bad' : ''}">RID ${esc(r)}<button type="button" data-rr="${esc(r)}" aria-label="remove">×</button></span>`).join('')}<input class="ridin" placeholder="${esc(t('addRid'))}"></div>
+          <div class="ridbox" ${typeShowNow().rids ? '' : 'hidden'}>${m.rids.map((r) => `<span class="rid ${pv.ridUsed[r] ? 'bad' : ''}">RID ${esc(r)}<button type="button" data-rr="${esc(r)}" aria-label="remove">×</button></span>`).join('')}<input class="ridin" placeholder="${esc(t('addRid'))}"></div>
           <button class="btn sm ghost" type="button" data-mx>${esc(t('remove'))}</button></div>
           ${dup.map((r) => `<div class="duptext">${esc(t('ridInOpen', { r }))} <a href="#/case/${esc(pv.ridUsed[r])}">${esc(pv.ridUsed[r])}</a>${esc(t('ridInOpen2'))}</div>`).join('')}</div>`;
       }).join('') || `<div class="sub" style="margin:0">${esc(t('noMembers'))}</div>`;
@@ -476,6 +505,14 @@
     };
     function drawHist() {
       const box = $('#hist', main);
+      if (!typeShowNow().l2) {
+        // 沒有 L2 的類型（績效輔導）：列出這些成員過去的輔導案件
+        const ms = st.members.map((m) => m.email);
+        if (!ms.length) { box.innerHTML = `<div class="soft">${esc(t('memberHistEmpty'))}</div>`; return; }
+        const rows = past.filter((s) => s.members.some((e) => ms.includes(e))).slice(0, 10);
+        box.innerHTML = rows.map((s) => `<div class="hrow"><a href="#/case/${esc(s.id)}">${esc(s.id)}</a> · ${esc(s.memberNames.join('、'))} · ${esc(s.title)} · ${s.status === 'open' ? esc(t('st_open')) : esc(s.result ? t('res_' + s.result) : t('st_' + s.status))}</div>`).join('') || `<div class="soft">${esc(t('noPast'))}</div>`;
+        return;
+      }
       if (!st.l2.length) { box.innerHTML = `<div class="soft">${esc(t('histEmpty'))}</div>`; return; }
       const rows = past.filter((s) => (s.l2 || []).some((x) => st.l2.includes(x))).slice(0, 8);
       const ms = st.members.map((m) => m.email);
@@ -494,21 +531,21 @@
         if (my !== seq) return;
         const r = cf.routes[st.route];
         $('#rp', main).innerHTML = r.steps.filter((s) => s.no > 1).map((s) => { const p = pv.steps.find((x) => x.no === s.no) || {};
-          return `<div class="hrow"><b>${esc(L(s.name))}</b>${COL()}<span class="${p.ok ? '' : 'err-text'}">${p.ok ? [...new Set(p.who.map((w) => esc(w.name) + (w.actingFor ? `（${esc(t('actingFor', { who: uName(w.actingFor) }))}）` : '')))].join('、') : esc(p.err || '')}</span></div>`; }).join('');
+          return `<div class="hrow"><b>${esc(L(s.name))}</b>${COL()}<span class="${p.ok ? (p.waitMembers ? 'soft' : '') : 'err-text'}">${p.waitMembers ? esc(t('afterMembers')) : p.ok ? [...new Set(p.who.map((w) => esc(w.name) + (w.actingFor ? `（${esc(t('actingFor', { who: uName(w.actingFor) }))}）` : '')))].join('、') : esc(p.err || '')}</span></div>`; }).join('');
         drawMembers(); drawHist();
       } catch (e) { $('#rp', main).textContent = e.message; }
     }
-    $('#nType', main).onchange = (e) => { st.type = e.target.value; fillRoutes(); };
+    $('#nType', main).onchange = (e) => { st.type = e.target.value; applyType(); fillRoutes(); };
     $('#nRoute', main).onchange = (e) => { st.route = e.target.value; drawChain(); drawMon(); refresh(); };
     $('#mAddBtn', main).onclick = addMember;
     $('#mAdd', main).addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addMember(); } });
-    drawTags(); drawMembers(); fillRoutes();
+    drawTags(); drawMembers(); applyType(); fillRoutes();
     api('c_list').then((rows) => { past = rows; drawHist(); }).catch(() => {});
     $('#go', main).onclick = async () => {
       $('#go', main).disabled = true; $('#nerr', main).textContent = '';
       try {
         const r = await api('c_create', { type: st.type, route: st.route, title: $('#nTitle', main).value, scenario: $('#nScen', main).value, l2: st.l2,
-          severity: $('#nSev', main).value, source: $('#nSrc', main).value, sopNode: $('#nSop', main).value, members: st.members, monTargets: st.monTargets, monExtras: st.monExtras, monDays: st.monDays });
+          severity: $('#nSev', main).value, source: $('#nSrc', main).value, sopNode: $('#nSop', main).value, members: st.members, monTargets: st.monTargets, monExtras: st.monExtras, monDays: st.monDays, monOff: st.monOff });
         toast(t('created', { id: r.id })); location.hash = '#/case/' + r.id;
       } catch (e) { $('#nerr', main).textContent = e.message; $('#go', main).disabled = false; }
     };
@@ -567,19 +604,19 @@
       const done = (c.done || {})[m.id];
       const pill = !open || !replyStep || (step.action === 'monitor' && c.monitor) ? '' : done ? `<span class="pill done">${esc(t('replyDone'))}</span>` : ed ? `<span class="pill mine">${esc(t('yourReply'))}</span>` : `<span class="pill">${esc(t('waiting'))}</span>`;
       return `<div class="mcard"><div class="mhead"><div><span class="mname">${esc(u.name || m.email)}</span><span class="sub"> · ${esc(t('sup'))} ${esc(uName(u.sup))}</span></div>${pill}</div>
-        <div class="rids">${m.rids.map((r) => `<span class="rid">RID ${esc(r.rid)}</span>`).join('') || '<span class="soft small">—</span>'}</div>
+        ${m.rids.length || c.kind !== 'perf' ? `<div class="rids">${m.rids.map((r) => `<span class="rid">RID ${esc(r.rid)}</span>`).join('') || '<span class="soft small">—</span>'}</div>` : ''}
         ${shownGroups.map((g) => groupBlock(g, 'member', mv[g] || {}, ed && stepGroups.has(g), m.id)).join('')}</div>`;
     }).join('');
 
     main.innerHTML = `<div><a href="#/cases" class="small">${esc(t('back'))}</a>
         <div class="dhead2"><h1>${esc(c.id)} · ${esc(c.title)}</h1>${statusPill(s0)}</div>
-        <div class="meta">${esc(L(CF.conf.caseTypes[c.type] && CF.conf.caseTypes[c.type].name))} · ${esc(t('src_' + c.source))} · ${esc(t('severity'))} ${esc(t('sev_' + c.severity))} · ${esc(t('opened', { d: fmtD(c.createdAt), who: uName(c.initiator) }))} · ${esc(t('routeLocked', { v: c.snap.version || 1 }))}${open && c.due ? ` · ${esc(t('colDue'))} <span class="${isOverdue(s0) ? 'late-text' : ''}">${fmtD(c.due)}</span>` : ''}</div></div>
+        <div class="meta">${esc(L(CF.conf.caseTypes[c.type] && CF.conf.caseTypes[c.type].name))}${c.source ? ` · ${esc(t('src_' + c.source))}` : ''} · ${esc(t('severity'))} ${esc(t('sev_' + c.severity))} · ${esc(t('opened', { d: fmtD(c.createdAt), who: uName(c.initiator) }))} · ${esc(t('routeLocked', { v: c.snap.version || 1 }))}${open && c.due ? ` · ${esc(t('colDue'))} <span class="${isOverdue(s0) ? 'late-text' : ''}">${fmtD(c.due)}</span>` : ''}</div></div>
       <section class="box stepbar-wrap">${stepBar(c, d.log, memberCount())}</section>
       <div class="cols">
         <div class="maincol">
           ${myTurn && !(step.action === 'monitor' && c.monitor) ? yourStep(c, step, lastReturn) : open && !myTurn ? `<div class="waitbox">${esc(t('waitFor', { who: (c.assignees || []).map((a) => uName(a.email)).join('、') }))}</div>` : ''}
           ${monSection(c, d, step, myTurn)}
-          <section class="box"><h2>${esc(t('facts'))} <span class="h-sub">${esc(t('factsSub'))}</span></h2>
+          <section class="box"><h2>${esc(t('facts'))} <span class="h-sub">${esc(t('factsSub'))}</span></h2>${c.kind === 'perf' ? `<div class="sub" style="margin:0">${esc(t('scenPerf'))}</div>` : ''}
             <p class="scen">${esc(c.scenario).replace(/\n/g, '<br>')}</p>
             <div class="pills">${tagPills}</div>
             ${c.sopNode ? `<div class="sub">${esc(t('sopNode'))}：${esc(c.sopNode)}</div>` : ''}
@@ -900,7 +937,7 @@
     };
     const miCards = mItems.map((it, i) => `<div class="micard" data-mi2="${i}"><input type="hidden" data-k="id" value="${esc(it.id)}">
         <div class="mihead"><b>${esc(t('itemN', { n: i + 1 }))}</b><input class="in" data-k="zh" value="${esc(it.name.zh)}" placeholder="${esc(t('nameZh'))}"><input class="in" data-k="en" value="${esc(it.name.en)}" placeholder="${esc(t('nameEn'))}">
-          <label class="ck"><input type="checkbox" data-k="req" ${it.required !== false ? 'checked' : ''}> ${esc(t('required'))}</label><button class="btn sm ghost danger" type="button" data-mdel>${esc(t('remove'))}</button></div>
+          <label class="ck" title="${esc(t('mustHint'))}"><input type="checkbox" data-k="req" ${it.required !== false ? 'checked' : ''}> ${esc(t('mustWatch'))}</label><button class="btn sm ghost danger" type="button" data-mdel>${esc(t('remove'))}</button></div>
         <div class="mirow"><span class="lab">${esc(t('itemType'))}</span><select class="in" data-k="type" style="width:auto">${typeOpts(it.type)}</select><span class="sub" style="margin:0">${esc(t('th_' + it.type))}</span></div>
         <div class="mirow"><span class="lab">${esc(t('r_rule'))}</span><span class="sent">${ruleLine(it)}</span></div>
         <div class="mirow"><span class="lab">${esc(t('r_adj'))}</span><span class="sent">${adjLine(it)}</span></div></div>`).join('');
@@ -909,7 +946,7 @@
       <div class="row"><button class="btn sm" type="button" id="addItem">${esc(t('addItem'))}</button></div>
       <div class="explain"><div>${esc(t('typeGuide'))}</div><div>${esc(t('adjExplain2'))}</div></div></section>`
       : `<section class="box"><h2>${esc(t('monitorTitle'))} · ${esc(L(r.name) || '—')}</h2>${periodRow}
-      <div class="tbox"><table class="t" style="min-width:0"><thead><tr><th style="width:12%">${esc(t('itemCode'))}</th><th style="width:22%">${esc(t('itemName'))}</th><th style="width:14%">${esc(t('itemType'))}</th><th style="width:10%">${esc(t('target'))}</th><th style="width:16%">${esc(t('adjRange'))}</th><th style="width:14%">${esc(t('itemExtra'))}</th><th>${esc(t('required'))}</th>${editing ? '<th></th>' : ''}</tr></thead><tbody>
+      <div class="tbox"><table class="t" style="min-width:0"><thead><tr><th style="width:12%">${esc(t('itemCode'))}</th><th style="width:22%">${esc(t('itemName'))}</th><th style="width:14%">${esc(t('itemType'))}</th><th style="width:10%">${esc(t('target'))}</th><th style="width:16%">${esc(t('adjRange'))}</th><th style="width:14%">${esc(t('itemExtra'))}</th><th>${esc(t('mustCol'))}</th>${editing ? '<th></th>' : ''}</tr></thead><tbody>
       ${mItems.map((it, i) => editing ? `<tr data-mi2="${i}"><td><input class="in" data-k="id" value="${esc(it.id)}"></td><td><input class="in" data-k="zh" value="${esc(it.name.zh)}" placeholder="中文"><input class="in" data-k="en" value="${esc(it.name.en)}" placeholder="English"></td>
           <td><select class="in" data-k="type">${typeOpts(it.type)}</select><div class="sub">${esc(t('th_' + it.type))}</div></td>
           <td>${['daily', 'rate'].includes(it.type) ? `<select class="in" data-k="dir" style="margin-bottom:6px"><option value="ge" ${it.dir !== 'le' ? 'selected' : ''}>${esc(t('dirGe'))}</option><option value="le" ${it.dir === 'le' ? 'selected' : ''}>${esc(t('dirLe'))}</option></select>` : ''}${it.type === 'evidence' ? '<span class="soft">—</span>' : `<input class="in num" type="number" data-k="target" value="${it.target}">`}</td>
@@ -917,12 +954,12 @@
           <td>${['daily', 'rate'].includes(it.type) ? `<label class="xl">${esc(t(it.type === 'daily' ? 'xDaily' : 'xRate'))}<input class="in num" type="number" min="0" data-k="extra" value="${it.type === 'daily' ? it.minDays || 1 : it.minSample || 0}"></label>
               <label class="xl">${esc(t('xRange'))}<span class="nowrap"><input class="in num" type="number" data-k="exMin" value="${it.extraMin ?? ''}" placeholder="${esc(t('lowest'))}"> – <input class="in num" type="number" data-k="exMax" value="${it.extraMax ?? ''}" placeholder="${esc(t('highest'))}"></span></label>` : '<span class="soft">—</span>'}</td>
           <td><label class="ck"><input type="checkbox" data-k="req" ${it.required !== false ? 'checked' : ''}> ${esc(t('yes'))}</label></td><td><button class="btn sm ghost danger" type="button" data-mdel>${esc(t('remove'))}</button></td></tr>`
-        : `<tr><td class="mono">${esc(it.id)}</td><td>${esc(L(it.name))}</td><td>${esc(L(MT()[it.type]))}</td><td>${it.type === 'evidence' ? '—' : `${['daily', 'rate'].includes(it.type) ? (it.dir === 'le' ? '≤ ' : '≥ ') : ''}${it.target}${esc(L(MT()[it.type].unit))}`}</td><td>${it.min == null ? `<span class="soft">${esc(t('fixed'))}</span>` : `${it.min} – ${it.max}`}</td><td>${esc(extra(it)) || '—'}</td><td>${it.required !== false ? esc(t('yes')) : '—'}</td></tr>`).join('') || `<tr><td colspan="8" class="soft">${esc(t('noItems'))}</td></tr>`}
+        : `<tr><td class="mono">${esc(it.id)}</td><td>${esc(L(it.name))}</td><td>${esc(L(MT()[it.type]))}</td><td>${it.type === 'evidence' ? '—' : `${['daily', 'rate'].includes(it.type) ? (it.dir === 'le' ? '≤ ' : '≥ ') : ''}${it.target}${esc(L(MT()[it.type].unit))}`}</td><td>${it.min == null ? `<span class="soft">${esc(t('fixed'))}</span>` : `${it.min} – ${it.max}`}</td><td>${esc(extra(it)) || '—'}</td><td>${it.required !== false ? esc(t('mustShort')) : `<span class="soft">${esc(t('optShort'))}</span>`}</td></tr>`).join('') || `<tr><td colspan="8" class="soft">${esc(t('noItems'))}</td></tr>`}
       </tbody></table></div>${editing ? `<div class="row"><button class="btn sm" type="button" id="addItem">${esc(t('addItem'))}</button></div>
       <div class="explain"><div>${esc(t('typeGuide'))}</div><div><b>${esc(t('adjRange'))}</b>${COL()}${esc(t('adjExplain'))}</div><div><b>${esc(t('itemExtra'))}</b>${COL()}${esc(t('extraExplain'))}</div></div>` : ''}<p class="note2">${esc(t('monItemsNote'))}</p></section>`;
     const bar = me.isAdmin ? (editing ? `<div class="row"><button class="btn sm" type="button" id="addStep">${esc(t('addStep'))}</button><span class="spacer"></span><span id="rerr" class="small err-text"></span><button class="btn" type="button" id="rCancel">${esc(t('cancel'))}</button><button class="btn primary" type="button" id="rSave">${esc(t('saveRoute'))}</button></div>`
       : `<div class="row"><span class="spacer"></span><button class="btn" type="button" id="rNew">${esc(t('newRoute'))}</button><button class="btn primary" type="button" id="rEdit">${esc(t('editRoute'))}</button></div>`) : '';
-    body.innerHTML = `<div class="rpills"><span class="sub" style="margin:0">${esc(t('typeRoute'))}</span>${pills}${isNew ? `<span class="rpill on">${esc(t('newRoute'))}</span>` : ''}</div>
+    body.innerHTML = `${editing ? '' : `<section class="box" id="typesBox">${typesHtml(null)}</section>`}<div class="rpills"><span class="sub" style="margin:0">${esc(t('typeRoute'))}</span>${pills}${isNew ? `<span class="rpill on">${esc(t('newRoute'))}</span>` : ''}</div>
       ${meta}
       <div class="tbox"><table class="t"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>
       ${bar}
@@ -930,6 +967,7 @@
       ${monitor}${disputes}
       <p class="note2">${esc(t('actionsFixed'))}</p>`;
     $$('[data-rk]', body).forEach((b) => b.addEventListener('click', () => { cfgRoute = b.dataset.rk; cfgRoutes(body, false); }));
+    if (!editing) bindTypes($('#typesBox', body), () => cfgRoutes(body, false));
     if (!me.isAdmin) return;
     if (!editing) {
       $('#rEdit', body).onclick = () => cfgRoutes(body, true);
@@ -975,6 +1013,43 @@
         const res = await api('cfg_route_save', { key: isNew ? r.newKey : cfgRoute, route: r });
         await reloadCfg(); cfgRoute = res.key; toast(t('savedV', { v: res.version })); cfgRoutes(body, false);
       } catch (e) { $('#rerr', body).textContent = e.message; $('#rSave', body).disabled = false; }
+    };
+  }
+
+  // 案件類型（12/13）：類別（錯誤改善／績效輔導）決定建立頁顯示哪些欄位
+  const SHOWK = ['source', 'sopNode', 'l2', 'rids'];
+  function typesHtml(editKey) {
+    const cf = CF.conf;
+    const rows = Object.entries(cf.caseTypes).concat(editKey === '+' ? [['', { name: { zh: '', en: '' }, active: true, kind: 'perf', show: DB().KIND_DEFAULT.perf }]] : []);
+    return `<div class="row"><h2>${esc(t('typesTitle'))}</h2><span class="spacer"></span>${me.isAdmin && !editKey ? `<button class="btn sm" type="button" data-tadd>${esc(t('addType'))}</button>` : ''}</div>
+      <div class="tbox"><table class="t" style="min-width:0"><thead><tr><th style="width:14%">${esc(t('typeCode'))}</th><th style="width:26%">${esc(t('itemName'))}</th><th style="width:16%">${esc(t('kindL'))}</th><th>${esc(t('showL'))}</th><th style="width:10%">${esc(t('colStatus'))}</th><th style="width:10%"></th></tr></thead><tbody>
+      ${rows.map(([k, x]) => { const sh = DB().typeShow(x); const ed = editKey === (k || '+');
+        return ed ? `<tr data-tedit="${esc(k)}"><td>${k ? `<b class="mono">${esc(k)}</b>` : `<input class="in" data-tk="key" placeholder="PERF">`}</td>
+          <td><input class="in" data-tk="zh" value="${esc(x.name.zh)}" placeholder="${esc(t('nameZh'))}"><input class="in" data-tk="en" value="${esc(x.name.en)}" placeholder="${esc(t('nameEn'))}"></td>
+          <td><select class="in" data-tk="kind"><option value="error" ${x.kind !== 'perf' ? 'selected' : ''}>${esc(t('kind_error'))}</option><option value="perf" ${x.kind === 'perf' ? 'selected' : ''}>${esc(t('kind_perf'))}</option></select></td>
+          <td>${SHOWK.map((f) => `<label class="ck" style="display:inline-flex;margin-right:12px"><input type="checkbox" data-ts="${f}" ${sh[f] ? 'checked' : ''}> ${esc(t('sh_' + f))}</label>`).join('')}</td>
+          <td><label class="ck"><input type="checkbox" data-tk="active" ${x.active !== false ? 'checked' : ''}> ${esc(t('enabled'))}</label></td>
+          <td class="nowrap"><button class="btn sm" type="button" data-tcancel>${esc(t('cancel'))}</button> <button class="btn sm primary" type="button" data-tsave>${esc(t('save'))}</button></td></tr>`
+        : `<tr><td class="mono">${esc(k)}</td><td>${esc(L(x.name))}</td><td>${esc(t('kind_' + (x.kind || 'error')))}</td><td>${SHOWK.filter((f) => sh[f]).map((f) => esc(t('sh_' + f))).join('、') || '<span class="soft">—</span>'}</td>
+          <td>${x.active !== false ? `<span class="pill done">${esc(t('enabled'))}</span>` : `<span class="pill">${esc(t('disabled'))}</span>`}</td><td>${me.isAdmin && !editKey ? `<button class="btn sm ghost" type="button" data-tedit-btn="${esc(k)}">${esc(t('edit'))}</button>` : ''}</td></tr>`; }).join('')}
+      </tbody></table></div><span id="terr2" class="small err-text"></span><p class="note2">${esc(t('typesNote'))}</p>`;
+  }
+  function bindTypes(box, done) {
+    if (!box) return;
+    const open = (k) => { box.innerHTML = typesHtml(k); bindTypes(box, done); };
+    $$('[data-tedit-btn]', box).forEach((b) => { b.onclick = () => open(b.dataset.teditBtn); });
+    if ($('[data-tadd]', box)) $('[data-tadd]', box).onclick = () => open('+');
+    const tr = $('[data-tedit]', box); if (!tr) return;
+    // 切換類別時，帶入該類別的預設欄位
+    $('[data-tk=kind]', tr).onchange = (e) => { const d = DB().KIND_DEFAULT[e.target.value]; SHOWK.forEach((f) => { $(`[data-ts=${f}]`, tr).checked = d[f]; }); };
+    $('[data-tcancel]', tr).onclick = () => { box.innerHTML = typesHtml(null); bindTypes(box, done); };
+    $('[data-tsave]', tr).onclick = async () => {
+      const key = tr.dataset.tedit || $('[data-tk=key]', tr).value;
+      const show = {}; SHOWK.forEach((f) => { show[f] = $(`[data-ts=${f}]`, tr).checked; });
+      try {
+        await api('cfg_type_save', { key, type: { name: { zh: $('[data-tk=zh]', tr).value, en: $('[data-tk=en]', tr).value }, kind: $('[data-tk=kind]', tr).value, show, active: $('[data-tk=active]', tr).checked } });
+        await reloadCfg(); toast(t('saved')); done();
+      } catch (e) { $('#terr2', box).textContent = e.message; }
     };
   }
 
