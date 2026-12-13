@@ -1,0 +1,610 @@
+/* RRACT — 資料層（直接讀寫 Firestore）
+ * 對外提供 window.RRACT_DB = { api(action, payload), signIn(email), signOut(), onAuth(cb), preview, FIELDS }
+ * 預覽模式（網址加 ?preview=1）改用瀏覽器記憶體，不連 Firebase；登入畫面可以選要扮演哪位示範使用者。
+ * 架構沿用 RRTP V2 的 db.js：畫面只呼叫 api('動作', 資料)，Firestore 的讀寫都在 ACTIONS 裡。
+ *
+ * 資料放哪裡（2026-12-13）
+ *   config/main          案件類型、路徑（含步驟）、L1/L2、單位、設定：一份文件，登入時讀一次
+ *   config/users         使用者名單（畫面顯示姓名用）：一份文件，登入時讀一次
+ *   users/{email}        每人一份人員文件（單位、角色、主管、在職）：安全規則直接讀它判斷權限，改了立即生效（不用 custom claims）
+ *   cases/{id}           單張案件：成員、RID、回覆欄位、路徑快照都在同一份文件（打開一張單只讀 1 次＋紀錄）
+ *   cases/{id}/log/{x}   動作紀錄（只新增、不修改）
+ *   caseSummaries/{id}   清單用的摘要；viewers 欄位決定誰看得到（BPO 用 array-contains 查自己的）
+ *   meta/counters        流水號
+ */
+const CFG = window.RRACT_CONFIG || {};
+const PREVIEW = /[?&]preview=1/.test(location.search);
+const SDK = 'https://www.gstatic.com/firebasejs/10.14.1/';
+
+// ───────── 儲存層：Firestore 或記憶體，介面相同（和 RRTP 一樣） ─────────
+async function firestoreStore() {
+  const [{ initializeApp }, A, F] = await Promise.all([
+    import(SDK + 'firebase-app.js'), import(SDK + 'firebase-auth.js'), import(SDK + 'firebase-firestore.js'),
+  ]);
+  const app = initializeApp(CFG.firebase);
+  const auth = A.getAuth(app);
+  let db;
+  try { db = F.initializeFirestore(app, { localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) }); }
+  catch (_) { db = F.getFirestore(app); }          // 無痕視窗等不支援本機快取時
+  const ref = (path) => F.doc(db, path);
+  /** Firestore 的 Timestamp 一律轉成毫秒數字，畫面程式不用處理 */
+  const norm = (v) => (v && typeof v.toMillis === 'function' ? v.toMillis() : Array.isArray(v) ? v.map(norm) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, norm(x)])) : v);
+  const toOps = (b, ops) => ops.forEach((o) => {
+    if (o.op === 'set') b.set(ref(o.path), o.data, o.merge ? { merge: true } : {});
+    else if (o.op === 'update') b.update(ref(o.path), o.data);
+    else if (o.op === 'del') b.delete(ref(o.path));
+  });
+  return {
+    async get(path) { const s = await F.getDoc(ref(path)); return s.exists() ? norm(s.data()) : null; },
+    async list(coll) { const s = await F.getDocs(F.collection(db, coll)); return s.docs.map((d) => Object.assign({ id: d.id }, norm(d.data()))); },
+    async query(coll, field, op, value) { const s = await F.getDocs(F.query(F.collection(db, coll), F.where(field, op, value))); return s.docs.map((d) => Object.assign({ id: d.id }, norm(d.data()))); },
+    async batch(ops) { for (let i = 0; i < ops.length; i += 450) { const b = F.writeBatch(db); toOps(b, ops.slice(i, i + 450)); await b.commit(); } },
+    deleteField: () => F.deleteField(),
+    /** 流水號：用交易保證兩個人同時建單也不會拿到同一個號碼 */
+    async nextIds(kind, count) {
+      return F.runTransaction(db, async (tx) => {
+        const r = ref('meta/counters'), s = await tx.get(r);
+        const cur = s.exists() ? Number(s.data()[kind] || 0) : 0;
+        tx.set(r, { [kind]: cur + count }, { merge: true });
+        return cur + 1;
+      });
+    },
+    auth: {
+      signIn: () => A.signInWithPopup(auth, new A.GoogleAuthProvider()),
+      signOut: () => A.signOut(auth),
+      onAuth: (cb) => A.onAuthStateChanged(auth, (u) => cb(u ? { email: String(u.email || '').toLowerCase(), name: u.displayName || '' } : null)),
+    },
+  };
+}
+
+function memoryStore() {
+  const KEY = 'rract:preview-db', UKEY = 'rract:preview-user';
+  let data = {};
+  try { data = JSON.parse(sessionStorage.getItem(KEY) || '{}'); } catch (_) { /* */ }
+  const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(data)); } catch (_) { /* */ } };
+  const DEL = { __del: true };
+  const setPath = (obj, dotted, v) => {
+    const ks = dotted.split('.'); let o = obj;
+    ks.slice(0, -1).forEach((k) => { if (typeof o[k] !== 'object' || o[k] === null) o[k] = {}; o = o[k]; });
+    if (v === DEL) delete o[ks.at(-1)]; else o[ks.at(-1)] = v;
+  };
+  const clone = (o) => (o == null ? null : JSON.parse(JSON.stringify(o)));
+  const deep = (a, b) => { Object.entries(b).forEach(([k, v]) => { if (v && typeof v === 'object' && !Array.isArray(v) && a[k] && typeof a[k] === 'object' && !Array.isArray(a[k])) deep(a[k], v); else a[k] = v; }); return a; };
+  // 和 Firestore 一樣不收 undefined、巢狀陣列（本機預覽就能抓到這類錯誤）
+  const noUndef = (v, path) => {
+    if (v === undefined) throw new Error('Unsupported field value: undefined (found in document ' + path + ')');
+    if (Array.isArray(v) && v.some((x) => Array.isArray(x))) throw new Error('Nested arrays are not supported (found in document ' + path + ')');
+    if (v && typeof v === 'object' && v !== DEL) Object.values(v).forEach((x) => noUndef(x, path));
+  };
+  const apply = (o) => {
+    if (o.op !== 'del') noUndef(o.data, o.path);
+    if (o.op === 'set') data[o.path] = o.merge ? deep(clone(data[o.path] || {}), clone(o.data)) : clone(o.data);
+    else if (o.op === 'update') { if (!data[o.path]) throw new Error('No document to update: ' + o.path); Object.entries(o.data).forEach(([k, v]) => setPath(data[o.path], k, v === DEL ? DEL : clone(v))); }
+    else if (o.op === 'del') delete data[o.path];
+  };
+  let user = null; const subs = [];
+  try { user = JSON.parse(sessionStorage.getItem(UKEY) || 'null'); } catch (_) { /* */ }
+  const setUser = (u) => { user = u; try { sessionStorage.setItem(UKEY, JSON.stringify(u)); } catch (_) { /* */ } subs.forEach((cb) => cb(user)); };
+  return {
+    async get(path) { return clone(data[path] || null); },
+    async list(coll) {
+      const pre = coll + '/';
+      return Object.keys(data).filter((p) => p.startsWith(pre) && !p.slice(pre.length).includes('/')).map((p) => Object.assign({ id: p.slice(pre.length) }, clone(data[p])));
+    },
+    async query(coll, field, op, value) {
+      return (await this.list(coll)).filter((d) => (op === 'array-contains' ? (d[field] || []).includes(value) : op === '==' ? d[field] === value : true));
+    },
+    async batch(ops) { ops.forEach(apply); save(); },
+    deleteField: () => DEL,
+    async nextIds(kind, count) { const c = data['meta/counters'] || (data['meta/counters'] = {}); const first = Number(c[kind] || 0) + 1; c[kind] = first + count - 1; save(); return first; },
+    auth: {
+      // 預覽：登入畫面選一位示範使用者
+      signIn: async (email) => setUser({ email: String(email || CFG.OWNER || '').toLowerCase(), name: '' }),
+      signOut: async () => setUser(null),
+      onAuth: (cb) => { subs.push(cb); cb(user); },
+    },
+    reset: () => { data = {}; save(); },
+    has: (path) => !!data[path],
+  };
+}
+
+// ───────── 共用 ─────────
+const VERSION = 'RRACT-dev-2026-12-13c';
+// 2026-12-13c：接上正式 Firebase；身分改讀 users/{email}；管理員第一次登入可以初始化設定
+// 2026-12-13b：成員記下起單當時的主管（tlAtCreate），Dashboard「錯誤發生在哪組」用它；待辦跟著現任主管
+let S = null, ME = null, currentEmail = null, CONF = null, USERS = null;
+const now = () => Date.now();
+const DAY = 86400e3;
+const fail = (msg) => { throw new Error(msg); };
+const friendly = (e) => {
+  const code = e && e.code ? String(e.code) : '';
+  if (/permission-denied/.test(code)) return '沒有權限執行這個動作 / Permission denied';
+  if (/unavailable|network/.test(code)) return '連線不穩定，請稍後再試 / Network unavailable';
+  if (/popup-closed|cancelled-popup/.test(code)) return '已取消登入 / Sign-in cancelled';
+  if (/popup-blocked/.test(code)) return '瀏覽器擋住了登入視窗，請允許彈出視窗 / Allow pop-ups to sign in';
+  if (/unauthorized-domain/.test(code)) return '這個網址尚未加入 Firebase 已授權網域 / This domain is not authorized';
+  return e && e.message ? e.message : String(e);
+};
+const uniq = (a) => [...new Set(a.filter(Boolean))];
+const logId = () => now() + '-' + Math.random().toString(36).slice(2, 7);
+
+// ───────── 欄位組（寫在程式裡，Spec 4.3）─────────
+// lv：case＝整張單填一次；member＝每位成員各填一次。req＝必填（完成率依必填欄位計算，Spec 4.8）
+// type：text（多行）、line（單行）、select、date、link
+const FIELDS = {
+  RCA: { name: { zh: 'RCA 原因分析', en: 'RCA' }, fields: [
+    { key: 'cause', lv: 'member', type: 'text', req: true, name: { zh: '實際犯錯原因', en: 'Actual cause' } },
+    { key: 'feedback', lv: 'member', type: 'text', req: true, name: { zh: '專員回饋（確認依據）', en: 'Agent feedback (basis)' } },
+    { key: 'agree', lv: 'member', type: 'select', req: true, opts: ['agree', 'partly', 'disagree'], name: { zh: '是否同意 QA 判斷', en: 'Agree with QA judgement' } },
+  ] },
+  ACTION: { name: { zh: '改善措施', en: 'Action plan' }, fields: [
+    { key: 'team', lv: 'case', type: 'text', req: true, name: { zh: '團隊措施（不適用請寫理由）', en: 'Team action (or why not applicable)' } },
+    { key: 'personal', lv: 'member', type: 'text', req: true, name: { zh: '個人措施', en: 'Personal action' } },
+    { key: 'how', lv: 'member', type: 'text', req: false, name: { zh: '具體執行方式', en: 'How it will be done' } },
+  ] },
+  EXEC: { name: { zh: '執行追蹤', en: 'Execution' }, fields: [
+    { key: 'pic', lv: 'member', type: 'line', req: true, name: { zh: 'PIC', en: 'PIC' } },
+    { key: 'doneDate', lv: 'member', type: 'date', req: true, name: { zh: '完成日', en: 'Completed on' } },
+    { key: 'evidence', lv: 'member', type: 'link', req: true, name: { zh: '完成證據（連結）', en: 'Evidence (link)' } },
+  ] },
+  VERIFY: { name: { zh: '驗證', en: 'Verification' }, fields: [
+    { key: 'kc', lv: 'member', type: 'line', req: true, name: { zh: 'Knowledge Check 結果', en: 'Knowledge Check result' } },
+    { key: 'recur', lv: 'member', type: 'select', req: true, opts: ['none', 'recurred'], name: { zh: '同類再犯', en: 'Recurrence' } },
+    { key: 'note', lv: 'member', type: 'text', req: false, name: { zh: '驗證備註', en: 'Verification note' } },
+  ] },
+  // Monitor 第一版先用文字回報；觀察項目（6 種類型）下一輪做（Spec 4.6）
+  MONITOR: { name: { zh: '持續追蹤', en: 'Monitor' }, fields: [
+    { key: 'update', lv: 'member', type: 'text', req: true, name: { zh: '追蹤結果', en: 'Monitoring result' } },
+  ] },
+};
+const OPT_NAME = {
+  agree: { zh: '同意', en: 'Agree' }, partly: { zh: '部分同意', en: 'Partly' }, disagree: { zh: '不同意', en: 'Disagree' },
+  none: { zh: '未再犯', en: 'None' }, recurred: { zh: '再犯', en: 'Recurred' },
+};
+
+// ───────── 預覽用的示範資料（路徑、L1/L2 都是草案；正式版放 config/main，由 Config Sheet 同步）─────────
+// L1/L2：取自 BPO WJ 改善計畫 v2 的分類（只有前 10 大 L2，其餘 13 項待 QA 提供；L1 04、07 的對應待確認）
+function demoConfig() {
+  const st = (no, zh, en, action, assignee, groups, due, ret) => ({ no, name: { zh, en }, action, assignee, groups: groups || [], due: due || 0, returnTo: ret || [] });
+  return {
+    caseTypes: {
+      BPO_WJ: { name: { zh: 'BPO WJ', en: 'BPO WJ' }, active: true },
+      TW_COACH: { name: { zh: 'TW 輔導', en: 'TW Coaching' }, active: true },
+    },
+    routes: {
+      WJ_STD: { type: 'BPO_WJ', name: { zh: '標準', en: 'Standard' }, version: 1, active: true,
+        disputeDecider: 'unit:TWQA', appealArbiter: '', correctionOwner: 'unit:TWQA',
+        steps: [
+          st(1, '建立', 'Create', 'create', 'initiator'),
+          st(2, 'SOP 審核', 'SOP Review', 'review', 'unit:SOP', [], 2, [1]),
+          st(3, 'BPO TL 回覆', 'BPO TL Reply', 'reply', 'member_tl', ['RCA'], 3),
+          st(4, 'BPO 管理層改善措施', 'BPO Mgmt Action Plan', 'reply', 'unit:BPO_MGMT', ['ACTION', 'EXEC'], 3),
+          st(5, 'QA 驗證', 'QA Verification', 'check', 'unit:TWQA', ['VERIFY'], 2, [3, 4]),
+          st(6, '持續追蹤', 'Monitor', 'monitor', 'unit:BPO_MGMT', ['MONITOR'], 14),
+          st(7, 'TW 結案', 'TW Close', 'close', 'initiator', [], 2, [3, 4, 6]),
+        ] },
+      TW_STD: { type: 'TW_COACH', name: { zh: '標準', en: 'Standard' }, version: 1, active: true,
+        disputeDecider: 'initiator_sup', appealArbiter: '', correctionOwner: '',
+        steps: [
+          st(1, '建立', 'Create', 'create', 'initiator'),
+          st(2, '專員回覆', 'Agent Reply', 'reply', 'member', ['RCA', 'ACTION'], 3),
+          st(3, '組長複核', 'Team Lead Check', 'check', 'member_tl', [], 2, [2]),
+          st(4, '持續追蹤', 'Monitor', 'monitor', 'member_tl', ['MONITOR'], 10),
+          st(5, '結案', 'Close', 'close', 'initiator', [], 2, [2, 4]),
+        ] },
+    },
+    l1: {
+      '01': { zh: '商品品項、數量及組合', en: 'Items, quantity and bundles' },
+      '02': { zh: '雙方協議及補寄', en: 'Agreements and resend' },
+      '03': { zh: '真實退貨原因', en: 'Real return reason' },
+      '04': { zh: '案件分流（待確認）', en: 'Case routing (TBC)' },
+      '05': { zh: '證據效力及判決條件', en: 'Evidence and judgement conditions' },
+      '06': { zh: '物流資訊', en: 'Logistics' },
+      '07': { zh: '工單資訊（待確認）', en: 'Ticket info (TBC)' },
+      '08': { zh: '退款金額計算及執行', en: 'Refund amount' },
+    },
+    tags: {
+      '0101': { l1: '01', zh: '品項、規格及數量比對錯誤', en: 'Item, spec or quantity mismatch', active: true },
+      '0102': { l1: '01', zh: '商品組合及促銷條件錯誤', en: 'Bundle or promotion condition error', active: true },
+      '0103': { l1: '01', zh: '缺件金額可計算性判斷錯誤', en: 'Missing-item amount calculability error', active: true },
+      '0201': { l1: '02', zh: '已成立協議未識別或流程誤用', en: 'Agreement missed or wrong flow', active: true },
+      '0202': { l1: '02', zh: '協議適用範圍判斷錯誤', en: 'Agreement scope error', active: true },
+      '0203': { l1: '02', zh: '協議成立條件內容判斷錯誤', en: 'Agreement condition error', active: true },
+      '0301': { l1: '03', zh: '單一真實退貨原因辨識錯誤', en: 'Real return reason misidentified', active: true },
+      '0501': { l1: '05', zh: '證據效力及充分性判斷錯誤', en: 'Evidence validity or sufficiency error', active: true },
+      '0602': { l1: '06', zh: '物流貨態與取件跡象錯誤', en: 'Logistics status or pickup sign error', active: true },
+      '0801': { l1: '08', zh: '退款金額計算或輸入錯誤', en: 'Refund amount calculation or input error', active: true },
+    },
+    units: {
+      TWQA: { zh: 'TW QA', en: 'TW QA' }, TWOPS: { zh: 'TW OPS', en: 'TW OPS' }, SOP: { zh: 'SOP', en: 'SOP' }, TRAINING: { zh: 'Training', en: 'Training' },
+      BPO: { zh: 'BPO', en: 'BPO' }, BPO_MGMT: { zh: 'BPO 管理層', en: 'BPO Management' },
+    },
+    settings: { remindHour: 10, monitorStaleDays: 3 },
+  };
+}
+// 示範使用者：預覽登入畫面依這份名單讓你選身分
+function demoUsers() {
+  const u = (name, unit, role, sup, lang, extra) => Object.assign({ name, unit, role, sup: sup || '', lang, delegates: [], leave: null, active: true }, extra || {});
+  return {
+    'chris.chouyh@shopee.com': u('Chris', 'SOP', 'admin', '', 'zh'),
+    'amy.qa@shopee.com': u('Amy（TW QA）', 'TWQA', 'staff', 'qa.lead@shopee.com', 'zh', { delegates: ['ben.qa@shopee.com'] }),
+    'ben.qa@shopee.com': u('Ben（TW QA）', 'TWQA', 'staff', 'qa.lead@shopee.com', 'zh'),
+    'qa.lead@shopee.com': u('QA Lead', 'TWQA', 'lead', '', 'zh'),
+    'sop.ivy@shopee.com': u('Ivy（SOP）', 'SOP', 'staff', '', 'zh'),
+    'rommel.tl@shopeemobile-external.com': u('Rommel（BPO TL）', 'BPO', 'tl', 'bpo.mgr@shopeemobile-external.com', 'en'),
+    'jane.tl@shopeemobile-external.com': u('Jane（BPO TL）', 'BPO', 'tl', 'bpo.mgr@shopeemobile-external.com', 'en'),
+    'bpo.mgr@shopeemobile-external.com': u('Mark（BPO Mgmt）', 'BPO_MGMT', 'mgmt', '', 'en'),
+    'agent.a@shopeemobile-external.com': u('Agent A', 'BPO', 'agent', 'rommel.tl@shopeemobile-external.com', 'en'),
+    'agent.b@shopeemobile-external.com': u('Agent B', 'BPO', 'agent', 'rommel.tl@shopeemobile-external.com', 'en'),
+    'agent.c@shopeemobile-external.com': u('Agent C', 'BPO', 'agent', 'jane.tl@shopeemobile-external.com', 'en'),
+  };
+}
+async function seedPreview() {
+  if (!PREVIEW || S.has('config/main')) return;
+  const du = demoUsers();
+  await S.batch([{ op: 'set', path: 'config/main', data: demoConfig() }, { op: 'set', path: 'config/users', data: { items: du } }]
+    .concat(Object.entries(du).map(([e, u]) => ({ op: 'set', path: 'users/' + e, data: u }))));
+  CONF = null; USERS = null;
+  // 幾張不同進度的示範案件
+  const A = 'amy.qa@shopee.com';
+  const mk = async (as, p) => { currentEmail = as; ME = null; return ACTIONS.c_create(p); };
+  const c1 = await mk(A, { type: 'BPO_WJ', route: 'WJ_STD', title: '買多退少未比對退貨數量', scenario: '買家買 5 件退 1 件，專員以整筆金額退款。正確做法：依退貨數量比例退款。', l2: ['0101', '0801'], severity: 'high', source: 'online', sopNode: 'SOP2-14',
+    members: [{ email: 'agent.a@shopeemobile-external.com', rids: ['260812345678901'] }, { email: 'agent.c@shopeemobile-external.com', rids: ['260812345678902', '260812345678903'] }] });
+  currentEmail = 'sop.ivy@shopee.com'; ME = null; await ACTIONS.c_act({ id: c1.id, act: 'approve', note: 'SOP 已確認判斷正確' });
+  const c2 = await mk(A, { type: 'BPO_WJ', route: 'WJ_STD', title: '聊聊已達成退貨協議未識別', scenario: '買賣雙方在聊聊同意退貨退款，專員仍走仲裁。正確做法：依已成立協議處理。', l2: ['0201'], severity: 'medium', source: 'offline', sopNode: 'SOP1-03',
+    members: [{ email: 'agent.b@shopeemobile-external.com', rids: ['260812345670001'] }] });
+  await mk(A, { type: 'BPO_WJ', route: 'WJ_STD', title: '證據照片不足仍判退款', scenario: '買家只提供外箱照片，專員即判退款。正確做法：要求補充商品照片。', l2: ['0501'], severity: 'low', source: 'online', sopNode: '',
+    members: [{ email: 'agent.b@shopeemobile-external.com', rids: ['260812345670077'] }] });
+  void c2;
+  currentEmail = null; ME = null;
+}
+
+// ───────── 設定與使用者（登入時各讀一次）─────────
+async function conf() { if (!CONF) CONF = (await S.get('config/main')) || fail('尚未設定 config/main / Config not found'); return CONF; }
+async function users() { if (!USERS) USERS = ((await S.get('config/users')) || {}).items || {}; return USERS; }
+
+async function whoAmI() {
+  if (ME && ME.email === currentEmail) return ME;
+  const email = currentEmail;
+  if (!email) fail('Not signed in');
+  const u = await S.get('users/' + email);
+  const isOwner = email === String(CFG.OWNER || '').toLowerCase();
+  if ((!u || u.active === false) && !isOwner) fail('你不在 RRACT 使用者名單裡，請聯絡管理員 / You are not on the RRACT user list (' + email + ')');
+  const x = u || { name: email, unit: '', role: 'admin', lang: 'zh' };
+  const role = isOwner ? 'admin' : x.role;
+  // 內部＝TW 各單位（看得到全部案件清單）；BPO 只看得到跟自己有關的
+  const internal = role === 'admin' || !/^BPO/.test(x.unit || '');
+  ME = { email, isOwner, name: x.name || email, unit: x.unit || '', role, lang: x.lang || 'zh', isAdmin: role === 'admin', internal, version: VERSION };
+  return ME;
+}
+
+// ───────── 執行者規則 → 實際的人（Spec 4.4）─────────
+// initiator＝啟案人；initiator_sup＝啟案人的主管；member＝成員本人；member_tl＝成員的主管；unit:XXX＝該單位所有人
+const onLeave = (u, t) => !!(u && u.leave && u.leave.from && t >= u.leave.from && t <= (u.leave.to || u.leave.from) + DAY - 1);
+/** 代理（Spec 3.1）：休假就依序找第一、二、三代理人；都不在找單位主管。avoid＝不能接手的人（成員、成員直屬主管） */
+function delegateOf(email, us, avoid, t) {
+  const u = us[email];
+  if (!u || !onLeave(u, t)) return { email, actingFor: '' };
+  for (const d of u.delegates || []) if (us[d] && us[d].active !== false && !onLeave(us[d], t) && !avoid.includes(d)) return { email: d, actingFor: email };
+  if (u.sup && !avoid.includes(u.sup)) return { email: u.sup, actingFor: email };
+  return { email, actingFor: '' };
+}
+function conflictSet(c, us) {
+  const ms = activeMembers(c).map((m) => m.email);
+  return uniq(ms.concat(ms.map((e) => (us[e] || {}).sup)));
+}
+/** 回傳 [{ email, actingFor, mid }]；mid＝負責哪位成員（member、member_tl 才有） */
+function resolveStep(step, c, us, t) {
+  const rule = String(step.assignee || '');
+  const sod = step.action === 'check' || step.action === 'close';   // 職責分離：複核、結案不能是成員或成員直屬主管
+  const avoid = sod ? conflictSet(c, us) : [];
+  let raw = [];
+  if (rule === 'initiator') raw = [{ email: c.initiator }];
+  else if (rule === 'initiator_sup') raw = [{ email: (us[c.initiator] || {}).sup }];
+  else if (rule === 'member') raw = activeMembers(c).map((m) => ({ email: m.email, mid: m.id }));
+  else if (rule === 'member_tl') raw = activeMembers(c).map((m) => ({ email: (us[m.email] || {}).sup, mid: m.id }));
+  else if (rule.startsWith('unit:')) raw = Object.entries(us).filter(([, u]) => u.unit === rule.slice(5) && u.active !== false).map(([e]) => ({ email: e }));
+  raw = raw.filter((r) => r.email);
+  const out = [];
+  raw.forEach((r) => {
+    const d = delegateOf(r.email, us, avoid, t);
+    if (avoid.includes(d.email)) return;          // 單位規則：衝突的人跳過，剩下的人接手
+    out.push(Object.assign({ mid: r.mid || '' }, d));
+  });
+  if (!out.length) fail(`步驟「${step.name.zh}」找不到可以處理的人（可能都是成員或成員的直屬主管）/ No eligible assignee for step "${step.name.en}"`);
+  return out;
+}
+const activeMembers = (c) => (c.members || []).filter((m) => m.status !== 'removed');
+const stepOf = (c, no) => c.snap.steps.find((s) => s.no === no);
+
+// ───────── 欄位完成度 ─────────
+const filled = (v) => v != null && String(v).trim() !== '';
+/** 這一步還缺什麼：[{ mid（case＝整張單）, group, key }] */
+function missingOf(c, step, mid) {
+  const out = [];
+  (step.groups || []).forEach((g) => (FIELDS[g] ? FIELDS[g].fields : []).forEach((f) => {
+    if (!f.req) return;
+    if (f.lv === 'case') { if ((mid === undefined || mid === 'case') && !filled(((c.fields.case || {})[g] || {})[f.key])) out.push({ mid: 'case', group: g, key: f.key }); return; }
+    activeMembers(c).filter((m) => mid === undefined || mid === m.id).forEach((m) => {
+      if (!filled((((c.fields.m || {})[m.id] || {})[g] || {})[f.key])) out.push({ mid: m.id, group: g, key: f.key });
+    });
+  }));
+  return out;
+}
+const hasCaseLevel = (step) => (step.groups || []).some((g) => FIELDS[g] && FIELDS[g].fields.some((f) => f.lv === 'case'));
+
+// ───────── 摘要與寫入 ─────────
+function summaryOf(c, us) {
+  const step = stepOf(c, c.step) || {};
+  return {
+    title: c.title, type: c.type, route: c.route, routeName: c.routeName, severity: c.severity, source: c.source, l2: c.l2 || [],
+    step: c.step, stepName: step.name || null, action: step.action || '', status: c.status, due: c.due || 0,
+    assignees: (c.assignees || []).map((a) => a.email), assigneeNames: (c.assignees || []).map((a) => (us[a.email] || {}).name || a.email),
+    rids: activeMembers(c).flatMap((m) => (m.rids || []).map((x) => x.rid)),
+    members: activeMembers(c).map((m) => m.email), memberNames: activeMembers(c).map((m) => (us[m.email] || {}).name || m.email),
+    initiator: c.initiator, initiatorName: (us[c.initiator] || {}).name || c.initiator,
+    viewers: c.viewers, createdAt: c.createdAt, updatedAt: c.updatedAt, closedAt: c.closedAt || 0, result: c.result || '',
+  };
+}
+function viewersOf(c, us) {
+  const ms = activeMembers(c).map((m) => m.email);
+  return uniq([c.initiator].concat(ms, ms.map((e) => (us[e] || {}).sup), (c.assignees || []).map((a) => a.email), c.viewers || []));
+}
+/** 一次寫入案件、摘要、紀錄 */
+async function commit(c, logs, us) {
+  c.updatedAt = now();
+  c.viewers = viewersOf(c, us);
+  const ops = [{ op: 'set', path: 'cases/' + c.id, data: c }, { op: 'set', path: 'caseSummaries/' + c.id, data: summaryOf(c, us) }];
+  (logs || []).forEach((l) => ops.push({ op: 'set', path: `cases/${c.id}/log/${logId()}`, data: Object.assign({ at: now(), by: ME.email, actingFor: '', step: c.step, note: '' }, l) }));
+  await S.batch(ops);
+  return c;
+}
+/** 進到某一步：解析執行者、重算期限、清掉這一步的完成標記 */
+function enterStep(c, no, us) {
+  const step = stepOf(c, no);
+  if (!step) { c.status = 'closed'; c.assignees = []; c.due = 0; return; }
+  c.step = no; c.stepAt = now(); c.done = {};
+  c.assignees = resolveStep(step, c, us, now());
+  c.due = step.due ? now() + step.due * DAY : 0;
+}
+function myAssign(c) { return (c.assignees || []).filter((a) => a.email === ME.email); }
+function canAct(c) { return c.status === 'open' && (myAssign(c).length > 0 || ME.isAdmin); }
+async function loadCase(id) {
+  const c = await S.get('cases/' + id);
+  if (!c) fail('找不到案件 ' + id + ' / Case not found');
+  return c;
+}
+
+// ───────── 動作 ─────────
+const ACTIONS = {
+  me: async () => whoAmI(),
+
+  /** 設定和使用者（畫面共用）；使用者只給畫面需要的欄位 */
+  cfg: async () => {
+    await whoAmI();
+    const [c, us] = await Promise.all([conf(), users()]);
+    const people = {};
+    Object.entries(us).forEach(([e, u]) => { people[e] = { name: u.name, unit: u.unit, role: u.role, sup: u.sup || '', active: u.active !== false }; });
+    return { conf: c, users: people, fields: FIELDS, opts: OPT_NAME };
+  },
+
+  /** 案件清單：內部看全部摘要；BPO 只查 viewers 有自己的 */
+  c_list: async () => {
+    const me = await whoAmI();
+    const rows = me.internal ? await S.list('caseSummaries') : await S.query('caseSummaries', 'viewers', 'array-contains', me.email);
+    return rows.sort((a, b) => b.id.localeCompare(a.id));
+  },
+
+  /** 建立前預覽：各步驟會交給誰、有沒有違反職責分離 */
+  c_preview: async (b) => {
+    await whoAmI();
+    const [cf, us] = await Promise.all([conf(), users()]);
+    const r = cf.routes[b.route] || fail('沒有這條路徑 / Route not found');
+    const c = { initiator: ME.email, members: (b.members || []).filter((m) => m.email).map((m, i) => ({ id: 'm' + (i + 1), email: m.email })), snap: r };
+    return r.steps.map((s) => {
+      try { return { no: s.no, ok: true, who: resolveStep(s, c, us, now()).map((a) => ({ email: a.email, name: (us[a.email] || {}).name || a.email, actingFor: a.actingFor })) }; }
+      catch (e) { return { no: s.no, ok: false, err: e.message }; }
+    });
+  },
+
+  c_create: async (b) => {
+    const me = await whoAmI();
+    if (!me.internal) fail('只有 TW 可以建立案件 / Only TW can create cases');
+    const [cf, us] = await Promise.all([conf(), users()]);
+    const r = cf.routes[b.route];
+    if (!r || !r.active || r.type !== b.type) fail('請選擇案件類型和路徑 / Choose a case type and route');
+    if (!filled(b.title)) fail('請填標題 / Title is required');
+    if (!filled(b.scenario)) fail('請填錯誤情境與正確做法 / Scenario is required');
+    const ms = (b.members || []).filter((m) => m.email);
+    if (!ms.length) fail('至少要有一位成員 / Add at least one member');
+    const seen = new Set();
+    ms.forEach((m) => { if (!us[m.email]) fail('成員不在使用者名單 / Member not on user list: ' + m.email); if (seen.has(m.email)) fail('成員重複 / Duplicate member: ' + m.email); seen.add(m.email); });
+    // 同一筆 RID 不能同時出現在兩張還沒結案的單（Spec 4.5）：摘要裡有 RID，不用讀每張單
+    const rids = ms.flatMap((m) => (m.rids || []).map((x) => String(x).trim()).filter(Boolean));
+    if (new Set(rids).size !== rids.length) fail('同一張單裡 RID 重複 / Duplicate RID in this case');
+    if (rids.length) {
+      const used = {};
+      (await S.list('caseSummaries')).filter((x) => x.status === 'open').forEach((x) => (x.rids || []).forEach((r) => { used[r] = x.id; }));
+      const dup = rids.filter((x) => used[x]);
+      if (dup.length) fail('這些 RID 已在進行中的單裡 / RIDs already in an open case: ' + dup.map((x) => `${x}（${used[x]}）`).join('、'));
+    }
+    const yymm = new Date().toISOString().slice(2, 7).replace('-', '');
+    const n = await S.nextIds('case' + yymm, 1);
+    const id = `ACT-${yymm}-${String(n).padStart(3, '0')}`;
+    const c = {
+      id, type: b.type, route: b.route, routeName: r.name, snap: JSON.parse(JSON.stringify(r)),   // 路徑快照：之後改設定只影響新開的單
+      title: b.title.trim(), scenario: b.scenario.trim(), l2: b.l2 || [], severity: b.severity || 'medium', source: b.source || 'online', sopNode: (b.sopNode || '').trim(),
+      initiator: me.email, createdAt: now(), status: 'open', result: '',
+      members: ms.map((m, i) => ({ id: 'm' + (i + 1), email: m.email, tlAtCreate: (us[m.email] || {}).sup || '', status: 'active', rids: (m.rids || []).map((x) => String(x).trim()).filter(Boolean).map((rid) => ({ rid, dispute: '' })) })),
+      fields: { case: {}, m: {} }, done: {}, viewers: [],
+    };
+    // 先把每一步都試算一次，有違反職責分離或找不到人就擋下
+    r.steps.forEach((s) => resolveStep(s, c, us, now()));
+    enterStep(c, 2, us);
+    await commit(c, [{ act: 'create', step: 1, note: '' }], us);
+    return { id };
+  },
+
+  c_get: async (b) => {
+    const me = await whoAmI();
+    const c = await loadCase(b.id);
+    if (!me.internal && !(c.viewers || []).includes(me.email)) fail('沒有權限查看這張單 / No access to this case');
+    const log = (await S.list(`cases/${b.id}/log`)).sort((x, y) => x.at - y.at);
+    return { c, log, mine: myAssign(c).map((a) => a.mid || '*'), canAct: canAct(c) };
+  },
+
+  /** 儲存回覆欄位（可以多次儲存，不會進到下一步）；vals＝{ case: {group:{k:v}}, m: { m1: {group:{k:v}} } } */
+  c_save: async (b) => {
+    await whoAmI();
+    const us = await users();
+    const c = await loadCase(b.id);
+    if (!canAct(c)) fail('現在不是你處理的步驟 / Not your step');
+    const step = stepOf(c, c.step);
+    const mine = myAssign(c).map((a) => a.mid);
+    const okMid = (mid) => ME.isAdmin || mine.includes('') || mine.includes(mid);
+    const allow = new Set(step.groups || []);
+    Object.entries((b.vals && b.vals.case) || {}).forEach(([g, kv]) => { if (allow.has(g)) c.fields.case[g] = Object.assign({}, c.fields.case[g], kv); });
+    Object.entries((b.vals && b.vals.m) || {}).forEach(([mid, gs]) => {
+      if (!okMid(mid)) return;
+      Object.entries(gs).forEach(([g, kv]) => { if (!allow.has(g)) return; c.fields.m[mid] = c.fields.m[mid] || {}; c.fields.m[mid][g] = Object.assign({}, c.fields.m[mid][g], kv); });
+    });
+    await commit(c, [], us);
+    return { ok: true };
+  },
+
+  /** 流程動作：submit（回覆送出）、approve（審核或複核通過）、return（退回）、correction（要求更正，退回啟案人）、
+   *  close（結案）、resubmit（啟案人修正後重送）、cancel（撤銷）、reassign（改派，管理員） */
+  c_act: async (b) => {
+    const me = await whoAmI();
+    const us = await users();
+    const c = await loadCase(b.id);
+    if (c.status !== 'open') fail('這張單已經結束 / This case is no longer open');
+    const step = stepOf(c, c.step);
+    const acting = (myAssign(c)[0] || {}).actingFor || '';
+    const note = String(b.note || '').trim();
+    const log = (o) => Object.assign({ step: c.step, actingFor: acting, note }, o);
+
+    if (b.act === 'cancel') {
+      if (c.initiator !== me.email && !me.isAdmin) fail('只有啟案人或管理員可以撤銷 / Only the initiator or an admin can cancel');
+      if (!note) fail('請填撤銷原因 / Reason required');
+      c.status = 'cancelled'; c.closedAt = now(); c.assignees = []; c.due = 0;
+      return commit(c, [log({ act: 'cancel' })], us).then(() => ({ ok: true }));
+    }
+    if (b.act === 'reassign') {
+      if (!me.isAdmin) fail('只有管理員可以改派 / Admins only');
+      const to = String(b.to || '').toLowerCase();
+      if (!us[to]) fail('不在使用者名單 / Not on user list');
+      if ((step.action === 'check' || step.action === 'close') && conflictSet(c, us).includes(to)) fail('職責分離：不能改派給成員或成員的直屬主管 / Separation of duties');
+      const from = (c.assignees || []).map((a) => a.email).join(', ');
+      c.assignees = [{ email: to, actingFor: '', mid: '' }];
+      return commit(c, [log({ act: 'reassign', note: `${from} → ${to}${note ? '：' + note : ''}` })], us).then(() => ({ ok: true }));
+    }
+    if (!canAct(c)) fail('現在不是你處理的步驟 / Not your step');
+
+    if (b.act === 'correction') {
+      if (c.step === 1) fail('已經在啟案人這一步 / Already with the initiator');
+      if (!note) fail('請說明要更正的內容 / Describe what to correct');
+      const from = c.step;
+      c.step = 1; c.stepAt = now(); c.done = {}; c.due = 0; c.returnedFrom = from;
+      c.assignees = [{ email: c.initiator, actingFor: '', mid: '' }];
+      return commit(c, [log({ act: 'correction', step: from })], us).then(() => ({ ok: true }));
+    }
+    if (b.act === 'resubmit') {
+      if (c.step !== 1) fail('不是啟案人修正的步驟 / Not at the initiator step');
+      const back = c.returnedFrom || 2;
+      ['title', 'scenario', 'sopNode', 'severity', 'source'].forEach((k) => { if (b.patch && filled(b.patch[k])) c[k] = String(b.patch[k]).trim(); });
+      if (b.patch && Array.isArray(b.patch.l2)) c.l2 = b.patch.l2;
+      delete c.returnedFrom;
+      enterStep(c, back, us);
+      return commit(c, [log({ act: 'resubmit', step: 1 })], us).then(() => ({ ok: true }));
+    }
+    if (b.act === 'return') {
+      const to = Number(b.to);
+      if (!(step.returnTo || []).includes(to)) fail('這一步不能退回到那裡 / Cannot return to that step');
+      if (!note) fail('請填退回原因 / Reason required');
+      const from = c.step;
+      if (to === 1) { c.step = 1; c.stepAt = now(); c.done = {}; c.due = 0; c.returnedFrom = from; c.assignees = [{ email: c.initiator, actingFor: '', mid: '' }]; }
+      else enterStep(c, to, us);
+      return commit(c, [log({ act: 'return', step: from, note: `→ ${to}：${note}` })], us).then(() => ({ ok: true }));
+    }
+    if (b.act === 'approve') {
+      if (!['review', 'check'].includes(step.action)) fail('這一步不是審核或複核 / Not a review step');
+      const miss = missingOf(c, step);
+      if (miss.length) fail(`還有 ${miss.length} 個必填欄位沒填 / ${miss.length} required field(s) missing`);
+      const from = c.step;
+      enterStep(c, c.step + 1, us);
+      return commit(c, [log({ act: 'approve', step: from })], us).then(() => ({ ok: true }));
+    }
+    if (b.act === 'submit') {
+      if (!['reply', 'monitor'].includes(step.action)) fail('這一步不是回覆 / Not a reply step');
+      // 送出自己負責的成員；所有成員都送出後才往下一步（Spec 4.3 推進規則）
+      const mine = myAssign(c).map((a) => a.mid);
+      const mids = activeMembers(c).map((m) => m.id).filter((mid) => me.isAdmin || mine.includes('') || mine.includes(mid));
+      const miss = mids.flatMap((mid) => missingOf(c, step, mid)).concat(hasCaseLevel(step) && (me.isAdmin || mine.includes('')) ? missingOf(c, step, 'case') : []);
+      if (miss.length) fail(`還有 ${miss.length} 個必填欄位沒填 / ${miss.length} required field(s) missing`);
+      mids.forEach((mid) => { c.done[mid] = true; });
+      if (hasCaseLevel(step) && (me.isAdmin || mine.includes(''))) c.done.case = true;
+      const allDone = activeMembers(c).every((m) => c.done[m.id]) && (!hasCaseLevel(step) || c.done.case);
+      const from = c.step;
+      if (allDone) enterStep(c, c.step + 1, us);
+      else c.assignees = c.assignees.filter((x) => !x.mid || !c.done[x.mid]);   // 負責特定成員的人送出後就從待辦拿掉
+      return commit(c, [log({ act: 'submit', step: from, note: allDone ? note : note + (note ? ' ' : '') + `（${mids.length} / ${activeMembers(c).length}）` })], us).then(() => ({ ok: true, advanced: allDone }));
+    }
+    if (b.act === 'close') {
+      if (step.action !== 'close') fail('這一步不是結案 / Not the close step');
+      if (!['improved', 'not_improved'].includes(b.result)) fail('請選擇結案結果 / Choose a result');
+      c.status = 'closed'; c.result = b.result; c.closedAt = now(); c.assignees = []; c.due = 0;
+      return commit(c, [log({ act: 'close', note: `${b.result}${note ? '：' + note : ''}` })], us).then(() => ({ ok: true }));
+    }
+    return fail('不支援的動作 / Unknown action: ' + b.act);
+  },
+
+  /** 正式環境第一次使用：管理員把路徑、L1/L2 草案寫進 config/main，並建立自己的人員文件（只在 config/main 還不存在時可以執行）
+   *  之後的名單由 RR_Scheduler 從 TW、BPO 兩份名單 Sheet 每天同步 */
+  init_config: async () => {
+    const me = await whoAmI();
+    if (!me.isOwner) fail('只有管理員可以初始化 / Owner only');
+    if (await S.get('config/main')) fail('已經初始化過了 / Already initialized');
+    const owner = { name: 'Chris', unit: 'SOP', role: 'admin', sup: '', lang: 'zh', delegates: [], leave: null, active: true };
+    await S.batch([
+      { op: 'set', path: 'config/main', data: demoConfig() },
+      { op: 'set', path: 'config/users', data: { items: { [me.email]: owner } } },
+      { op: 'set', path: 'users/' + me.email, data: owner },
+    ]);
+    CONF = null; USERS = null; ME = null;
+    return { ok: true };
+  },
+
+  /** 預覽：清掉資料重新放示範資料 */
+  dev_reset: async () => { if (!PREVIEW) fail('Preview only'); S.reset(); CONF = null; USERS = null; const keep = currentEmail; await seedPreview(); currentEmail = keep; ME = null; return { ok: true }; },
+};
+
+async function api(action, payload) {
+  const fn = ACTIONS[action];
+  if (!fn) throw new Error('開發中：這個功能還沒做（' + action + '）/ Not available yet');
+  try { return await fn(payload || {}); }
+  catch (e) { const err = new Error(friendly(e)); err.code = e && e.code; throw err; }
+}
+
+// ───────── 啟動 ─────────
+(async () => {
+  try {
+    if (!PREVIEW && !(CFG.firebase && CFG.firebase.apiKey)) throw new Error('尚未設定 config.js 的 firebase；可以先在網址加 ?preview=1 預覽');
+    S = PREVIEW ? memoryStore() : await firestoreStore();
+    if (PREVIEW) await seedPreview();
+  } catch (e) {
+    window.RRACT_DB = { error: friendly(e) };
+    window.dispatchEvent(new Event('rract-db-ready'));
+    return;
+  }
+  window.RRACT_DB = {
+    preview: PREVIEW,
+    api,
+    FIELDS, OPT_NAME,
+    signIn: async (email) => { try { await S.auth.signIn(email); } catch (e) { throw new Error(friendly(e)); } },
+    signOut: () => { ME = null; currentEmail = null; return S.auth.signOut(); },
+    onAuth: (cb) => S.auth.onAuth((u) => { ME = null; currentEmail = u ? u.email : null; cb(u); }),
+    demoUsers: PREVIEW ? demoUsers : null,
+  };
+  window.dispatchEvent(new Event('rract-db-ready'));
+})();

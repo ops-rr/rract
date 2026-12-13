@@ -1,0 +1,58 @@
+/* RRACT 額外樣式（基本樣式沿用 RRTP 的 style.css） */
+main { flex-direction: column; gap: 16px; }
+.err-text { color: var(--err); }
+.chip.sev-high { color: var(--err); background: var(--err-bg); }
+.search { height: 36px; border: 1px solid var(--line2); border-radius: 8px; padding: 0 10px; width: min(280px, 100%); background: #fff; }
+.pad { padding: 18px 20px; }
+.card h2 + * { margin-top: 10px; }
+
+/* 預覽登入 */
+.pv-users { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+
+/* 建立案件 */
+.newgrid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
+.form label.k.top { align-self: start; padding-top: 8px; }
+.form textarea, .mrow textarea, .actbox textarea, .fg-v textarea { width: 100%; border: 1px solid var(--line2); border-radius: 8px; padding: 8px 10px; background: #fff; resize: vertical; }
+.form input[type=text][name=title] { width: 100%; }
+.l2pick { display: grid; gap: 10px; }
+.l2grp { display: flex; flex-direction: column; gap: 2px; }
+.ck { display: flex; gap: 8px; align-items: center; font-size: 14px; cursor: pointer; }
+.mrow { display: grid; grid-template-columns: 220px 1fr auto; gap: 8px; align-items: start; margin-bottom: 8px; }
+.mrow select { height: 38px; border: 1px solid var(--line2); border-radius: 8px; padding: 0 8px; background: #fff; }
+.rsteps { margin: 0; padding-left: 20px; display: grid; gap: 10px; }
+
+/* 案件詳情 */
+.case-h h1 { font-size: 20px; }
+.case-title { font-size: 18px; margin-top: -6px; }
+.casegrid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+.casegrid .col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.kv2 { display: grid; grid-template-columns: 140px 1fr; gap: 8px 14px; font-size: 14px; }
+.kv2 .k { color: var(--muted); }
+.case-fields { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 4px; }
+#ff { display: flex; flex-direction: column; gap: 16px; }
+.mcard .rids { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.fg { margin-top: 14px; }
+.fg-h { font-weight: 700; font-size: 14px; color: var(--link); margin-bottom: 6px; }
+.fg-r { display: grid; grid-template-columns: 180px 1fr; gap: 6px 14px; padding: 6px 0; border-top: 1px dashed var(--line); font-size: 14px; }
+.fg-k { color: var(--muted); }
+.fg-v input[type=text], .fg-v input[type=date], .fg-v select { height: 36px; border: 1px solid var(--line2); border-radius: 8px; padding: 0 10px; background: #fff; width: min(420px, 100%); }
+.req { color: var(--err); }
+.actbox { display: flex; flex-direction: column; gap: 10px; border-color: var(--brand-line); }
+.actbox select { height: 36px; border: 1px solid var(--line2); border-radius: 8px; padding: 0 8px; background: #fff; }
+.banner:not(.info):not(.warn):not(.err):not(.ok) { background: var(--chip); color: var(--muted); }
+
+.tracker { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.tracker li { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--soft); }
+.tracker .dotn { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--line2); display: grid; place-items: center; font-size: 12px; background: #fff; }
+.tracker li.done { color: var(--muted); }
+.tracker li.done .dotn { background: var(--ok-bg); border-color: #B7E0C3; color: var(--ok); }
+.tracker li.now { color: var(--ink); }
+.tracker li.now .dotn { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 700; }
+.logl { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; max-height: 520px; overflow: auto; }
+.logl li { border-left: 2px solid var(--line); padding-left: 10px; }
+
+@media (max-width: 960px) {
+  .newgrid, .casegrid { grid-template-columns: 1fr; }
+  .mrow { grid-template-columns: 1fr; }
+  .fg-r, .kv2 { grid-template-columns: 1fr; }
+}
