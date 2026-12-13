@@ -27,6 +27,22 @@
       factsSub: '整張單共用', membersSub: '每位成員分開填寫', sbLater: '之後', sbDone: '完成', sbNow: '目前', sbNext: '下一步', dueOn: '期限 {d}', mDone: '{a} / {b} 位成員完成',
       rule_initiator: '啟案人', rule_initiator_sup: '啟案人的主管', rule_member: '成員本人', rule_member_tl: '成員的 TL',
       saveDraft: '儲存草稿', replyHint: '可以先儲存草稿，之後再回來填；按送出後才算完成。', actions: '其他動作', cancelHint: '整張單不再處理，需填原因',
+      cfgLead: '路徑、L1/L2 由管理員維護；使用者基本資料來自 TW、BPO 名單同步。', cfgLeadAdmin: '路徑、L1/L2 可以直接修改，改了只影響新開的單；使用者基本資料來自 TW、BPO 名單同步，RRACT 角色、代理人、休假在這裡設定。',
+      ct_routes: '路徑', ct_fields: '欄位組', ct_tags: 'L1 / L2', ct_users: '使用者與角色', typeRoute: '案件類型與路徑', inactive: '停用', none: '無',
+      a_create: '建立', a_review: '審核', a_reply: '回覆', a_check: '複核', a_monitor: '追蹤', a_close: '結案', lvCase: '整張單', lvMember: '每位成員', lvBoth: '整張單＋成員',
+      dueDays: '期限（天）', level: '填寫層級', stepN: '步驟 {n}', or: ' 或 ', routeCode: '路徑代碼', routeName: '路徑名稱', activeRoute: '啟用（建立案件時可選）',
+      disputesTitle: '各路徑的爭議設定', decidedBy: '爭議裁決', arbiter: '上訴仲裁（選填）', correctionOwner: '成績修正（選填）',
+      disputesNote: '啟案人、成員和成員的直屬主管一律不能擔任裁決者；最多上訴一次。爭議成立時，有設定成績修正的話，先由負責人在原系統修正成績並在這裡確認，該筆 RID 才移出案件。',
+      monitorTitle: 'Monitor 觀察項目', monitorNext: '觀察項目（案件監控、成績、證據、定期報告、每日指標、比率）下一輪做，目前追蹤步驟先用文字回報。',
+      addStep: '＋ 步驟', saveRoute: '儲存路徑', newRoute: '複製成新路徑', editRoute: '編輯這條路徑', savedV: '已儲存（v{v}）',
+      routeEditNote: '第 1 步固定是「建立」、最後一步固定是「結案」；複核和結案不能交給成員或成員的 TL。步驟有改動會升一版，進行中的單照舊版本走完。',
+      actionsFixed: '動作固定在程式裡：建立、審核、回覆、複核、追蹤、結案；路徑只負責排列。', fieldName: '欄位', fieldType: '類型', required: '必填', yes: '是',
+      ft_text: '多行文字', ft_line: '單行文字', ft_select: '選項', ft_date: '日期', ft_link: '連結', fieldsNote: '欄位組寫在程式裡，路徑只能選要填哪些欄位組；要新增欄位請跟開發者說。',
+      tagsNote: '代碼不能刪除，只能停用，避免舊案件的統計對不上；停用的 L2 建立案件時選不到。', editTags: '編輯 L1 / L2', addL1: '＋ L1', addL2: '＋ L2', enabled: '啟用', disabled: '停用',
+      usersNote: '姓名、單位、直屬主管、在職狀態來自 TW、BPO 名單，每天同步；RRACT 角色、代理人、休假在這裡設定。名單同步上線前，可以先手動新增。',
+      searchUser: '搜尋姓名或 email', addUser: '新增使用者', delegates: '代理人', leave: '休假', src_TW: 'TW 名單', src_BPO: 'BPO 名單', src_manual: '手動',
+      inactiveU: '離職', activeU: '在職', name: '姓名', langL: '語言', delegateN: '第 {n} 代理人', leaveFrom: '休假開始', leaveTo: '休假結束',
+      syncedNote: '這位使用者來自{src}，姓名、單位、主管由名單同步，這裡只能改 RRACT 欄位。',
       appSub: 'RR 輔導追蹤平台', signIn: '請使用公司 Google 帳號登入', signInGoogle: '使用 Google 帳號登入', signOut: '登出', loading: '載入中…',
       previewPick: '預覽模式：選一位示範使用者登入', previewReset: '重設示範資料', previewTag: '預覽',
       navTodo: '我的待辦', navCases: '案件', navNew: '建立案件', navAnn: '公告', navDash: 'Dashboard', navConfig: '設定', soon: '下一輪',
@@ -50,7 +66,7 @@
       actingFor: '代理 {who}', returnedNote: '被退回修正：', missingN: '還有 {n} 個必填欄位', doneTag: '已送出', sod: '職責分離',
       monitorSoon: 'Monitor 的觀察項目（案件監控、成績、每日指標等）下一輪做，現在先用文字回報追蹤結果。',
       // 設定
-      config: '設定（唯讀）', configHint: '路徑、L1/L2、使用者都放在 Config Sheet，由同步程式寫進系統；這裡只能看。', users: '使用者', unit: '單位', role: '角色', sup: '直屬主管',
+      users: '使用者', unit: '單位', role: '角色', sup: '直屬主管',
       stepNo: '步驟', stepName: '名稱', action: '動作', assignee: '執行者', groups: '欄位組', due: '期限', days: '{n} 天', retTo: '可退回',
     },
     en: {
@@ -62,6 +78,22 @@
       factsSub: 'filled once for the whole case', membersSub: 'each member is filled separately', sbLater: 'LATER', sbDone: 'DONE', sbNow: 'NOW', sbNext: 'NEXT', dueOn: 'due {d}', mDone: '{a} of {b} members done',
       rule_initiator: 'Initiator', rule_initiator_sup: "Initiator's supervisor", rule_member: 'Member', rule_member_tl: "Member's TL",
       saveDraft: 'Save draft', replyHint: 'You can save a draft and come back later. It only counts once you submit.', actions: 'Actions', cancelHint: 'Stop handling this case. A reason is required',
+      cfgLead: 'Routes and L1/L2 are maintained by admins; user basics are synced from the TW and BPO rosters.', cfgLeadAdmin: 'Edit routes and L1/L2 here; changes apply to new cases only. User basics are synced from the TW and BPO rosters; set RRACT roles, delegates and leave here.',
+      ct_routes: 'Routes', ct_fields: 'Field groups', ct_tags: 'Tags (L1 / L2)', ct_users: 'Users and roles', typeRoute: 'Case type and route', inactive: 'inactive', none: 'None',
+      a_create: 'Create', a_review: 'Review', a_reply: 'Reply', a_check: 'Check', a_monitor: 'Monitor', a_close: 'Close', lvCase: 'Case', lvMember: 'Member', lvBoth: 'Case + member',
+      dueDays: 'Due days', level: 'Level', stepN: 'Step {n}', or: ' or ', routeCode: 'Route code', routeName: 'Route name', activeRoute: 'Active (selectable when creating cases)',
+      disputesTitle: 'Disputes by route', decidedBy: 'Decided by', arbiter: 'Appeal arbiter (optional)', correctionOwner: 'Score correction (optional)',
+      disputesNote: 'The initiator, members and their direct supervisors are always excluded as deciders. One appeal at most. If upheld and a score correction owner is set, they fix the score in the source system and confirm here before the RID leaves the case.',
+      monitorTitle: 'Monitor items', monitorNext: 'Monitor items (case log, score, evidence, periodic report, daily metric, rate) come next round. For now the Monitor step uses a text report.',
+      addStep: '+ Step', saveRoute: 'Save route', newRoute: 'Copy as new route', editRoute: 'Edit this route', savedV: 'Saved (v{v})',
+      routeEditNote: 'Step 1 is always Create and the last step is always Close. Check and Close cannot go to the member or their TL. Changing steps creates a new version; open cases finish on their version.',
+      actionsFixed: 'Actions are fixed in code: Create, Review, Reply, Check, Monitor, Close. Routes only arrange them.', fieldName: 'Field', fieldType: 'Type', required: 'Required', yes: 'Yes',
+      ft_text: 'Long text', ft_line: 'Short text', ft_select: 'Options', ft_date: 'Date', ft_link: 'Link', fieldsNote: 'Field groups are defined in code; routes only choose which groups to fill. Ask the developer for new fields.',
+      tagsNote: 'Codes cannot be deleted, only deactivated, so old case statistics stay consistent. Inactive L2 tags cannot be picked for new cases.', editTags: 'Edit L1 / L2', addL1: '+ L1', addL2: '+ L2', enabled: 'Active', disabled: 'Inactive',
+      usersNote: 'Name, unit, supervisor and status come from the TW and BPO rosters, synced daily. Set RRACT roles, delegates and leave here. Until roster sync is live, users can be added manually.',
+      searchUser: 'Search name or email', addUser: 'Add user', delegates: 'Delegates', leave: 'Leave', src_TW: 'TW roster', src_BPO: 'BPO roster', src_manual: 'Manual',
+      inactiveU: 'Left', activeU: 'Active', name: 'Name', langL: 'Language', delegateN: 'Delegate {n}', leaveFrom: 'Leave from', leaveTo: 'Leave to',
+      syncedNote: 'This user comes from the {src}. Name, unit and supervisor are synced; only RRACT fields can be changed here.',
       appSub: 'RR Coaching & Tracking', signIn: 'Sign in with your company Google account', signInGoogle: 'Sign in with Google', signOut: 'Sign out', loading: 'Loading…',
       previewPick: 'Preview: pick a demo user', previewReset: 'Reset demo data', previewTag: 'Preview',
       navTodo: 'My tasks', navCases: 'Cases', navNew: 'New case', navAnn: 'Announcements', navDash: 'Dashboard', navConfig: 'Settings', soon: 'Next round',
@@ -82,7 +114,7 @@
       act_create: 'Created', act_approve: 'Approved', act_return: 'Returned', act_submit: 'Submitted', act_close: 'Closed', act_cancel: 'Cancelled', act_correction: 'Correction requested', act_resubmit: 'Resubmitted', act_reassign: 'Reassigned',
       actingFor: 'on behalf of {who}', returnedNote: 'Returned for correction: ', missingN: '{n} required field(s) left', doneTag: 'Submitted', sod: 'Separation of duties',
       monitorSoon: 'Monitor items (case log, scores, daily metrics, etc.) come next round. For now, report the result as text.',
-      config: 'Settings (read-only)', configHint: 'Routes, L1/L2 and users are maintained in the Config Sheet and synced in. View only.', users: 'Users', unit: 'Unit', role: 'Role', sup: 'Supervisor',
+      users: 'Users', unit: 'Unit', role: 'Role', sup: 'Supervisor',
       stepNo: 'Step', stepName: 'Name', action: 'Action', assignee: 'Assignee', groups: 'Field groups', due: 'Due', days: '{n} days', retTo: 'Can return to',
     },
   };
@@ -503,19 +535,210 @@
     }));
   }
 
-  // ───────── 設定（唯讀）─────────
+  // ───────── 設定（原型 RouteConfig：路徑、欄位組、L1/L2、使用者）─────────
+  // 12/13：路徑、L1/L2 由管理員直接在這裡改；使用者基本資料來自名單同步，RRACT 欄位在這裡改
+  let cfgTab = 'routes', cfgRoute = '';
+  function ruleOptions(sel, allowEmpty) {
+    const opts = ['initiator', 'initiator_sup', 'member', 'member_tl'].map((r) => [r, t('rule_' + r)])
+      .concat(Object.entries(CF.conf.units).map(([k, u]) => ['unit:' + k, `${t('unit')}${COL()}${L(u)}`]));
+    return (allowEmpty ? `<option value="">${esc(t('none'))}</option>` : '') + opts.map(([v, n]) => `<option value="${esc(v)}" ${sel === v ? 'selected' : ''}>${esc(n)}</option>`).join('');
+  }
   function viewConfig() {
+    const main = shell('config', `<div class="pagehead"><div><h1>${esc(t('navConfig'))}</h1><p class="lead">${esc(me.isAdmin ? t('cfgLeadAdmin') : t('cfgLead'))}</p></div>
+        ${DB().preview ? `<button class="btn" id="reset" type="button">${esc(t('previewReset'))}</button>` : ''}</div>
+      <div class="utabs" id="ctabs">${['routes', 'fields', 'tags', 'users'].map((k) => `<button type="button" data-ct="${k}" class="${cfgTab === k ? 'on' : ''}">${esc(t('ct_' + k))}</button>`).join('')}</div>
+      <div id="cbody" class="cbody"></div>`);
+    $$('[data-ct]', main).forEach((b) => b.addEventListener('click', () => { cfgTab = b.dataset.ct; viewConfig(); }));
+    if ($('#reset', main)) $('#reset', main).onclick = async () => { await api('dev_reset'); CF = await api('cfg'); toast('OK'); viewConfig(); };
+    const body = $('#cbody', main);
+    if (cfgTab === 'routes') cfgRoutes(body, false);
+    else if (cfgTab === 'fields') cfgFields(body);
+    else if (cfgTab === 'tags') cfgTags(body, false);
+    else cfgUsers(body);
+  }
+  async function reloadCfg() { CF = await api('cfg'); }
+
+  function cfgRoutes(body, editing, draftIn) {
     const cf = CF.conf;
-    const rule = (r) => { if (!r) return '—'; if (r.startsWith('unit:')) return `${t('unit')}：${L(cf.units[r.slice(5)]) || r.slice(5)}`; return { initiator: lang === 'en' ? 'Initiator' : '啟案人', initiator_sup: lang === 'en' ? "Initiator's supervisor" : '啟案人的主管', member: lang === 'en' ? 'Member' : '成員本人', member_tl: lang === 'en' ? "Member's TL" : '成員的直屬主管' }[r] || r; };
-    const routes = Object.entries(cf.routes).map(([k, r]) => `<div class="card pad"><div class="row"><h2>${esc(L(cf.caseTypes[r.type] && cf.caseTypes[r.type].name))}・${esc(L(r.name))}</h2><span class="chip mono">${esc(k)} v${r.version}</span>${r.active ? '' : '<span class="chip">inactive</span>'}</div>
-      <table class="list"><thead><tr><th>${esc(t('stepNo'))}</th><th>${esc(t('stepName'))}</th><th>${esc(t('action'))}</th><th>${esc(t('assignee'))}</th><th>${esc(t('groups'))}</th><th>${esc(t('due'))}</th><th>${esc(t('retTo'))}</th></tr></thead><tbody>
-      ${r.steps.map((s) => `<tr><td>${s.no}</td><td>${esc(L(s.name))}</td><td class="mono small">${esc(s.action)}${s.action === 'check' || s.action === 'close' ? ` <span class="chip">${esc(t('sod'))}</span>` : ''}</td><td class="small">${esc(rule(s.assignee))}</td><td class="small">${(s.groups || []).map((g) => esc(L(CF.fields[g].name))).join('、') || '—'}</td><td class="small">${s.due ? esc(t('days', { n: s.due })) : '—'}</td><td class="small">${(s.returnTo || []).join('、') || '—'}</td></tr>`).join('')}</tbody></table></div>`).join('');
-    const tags = `<div class="card pad"><h2>L1 / L2</h2>${l2Picker([]).replace(/<input[^>]*>/g, '')}</div>`;
-    const us = `<div class="card scroll-x"><table class="list"><thead><tr><th>${esc(t('users'))}</th><th>${esc(t('unit'))}</th><th>${esc(t('role'))}</th><th>${esc(t('sup'))}</th></tr></thead><tbody>
-      ${Object.entries(CF.users).map(([e, u]) => `<tr><td>${esc(u.name)}<div class="small soft">${esc(e)}</div></td><td class="small">${esc(L(cf.units[u.unit]) || u.unit)}</td><td class="small mono">${esc(u.role)}</td><td class="small">${esc(uName(u.sup) || '—')}</td></tr>`).join('')}</tbody></table></div>`;
-    shell('config', `<div class="row"><h1>${esc(t('config'))}</h1>${DB().preview ? `<span class="spacer"></span><button class="btn sm" id="reset" type="button">${esc(t('previewReset'))}</button>` : ''}</div>
-      <div class="banner info">${esc(t('configHint'))}</div>${routes}${tags}${us}`);
-    if ($('#reset')) $('#reset').onclick = async () => { await api('dev_reset'); CF = await api('cfg'); toast('OK'); viewConfig(); };
+    const keys = Object.keys(cf.routes);
+    if (!cfgRoute || !cf.routes[cfgRoute]) cfgRoute = keys[0] || '';
+    const isNew = draftIn && draftIn.isNew;
+    const r = draftIn || JSON.parse(JSON.stringify(cf.routes[cfgRoute] || { type: Object.keys(cf.caseTypes)[0], name: { zh: '', en: '' }, version: 1, active: true, steps: [] }));
+    const typeName = (x) => L(cf.caseTypes[x.type] && cf.caseTypes[x.type].name);
+    const pills = keys.map((k) => { const x = cf.routes[k]; return `<button type="button" class="rpill ${k === cfgRoute && !isNew ? 'on' : ''}" data-rk="${esc(k)}">${esc(typeName(x))} · ${esc(L(x.name))} · v${x.version}${x.active ? '' : ` · ${esc(t('inactive'))}`}</button>`; }).join('');
+    const actName = (a) => t('a_' + a);
+    const grpNames = (gs) => (gs || []).map((g) => L(CF.fields[g].name)).join('、') || '—';
+    const lvOf = (gs) => { const lv = new Set(); (gs || []).forEach((g) => CF.fields[g].fields.forEach((f) => lv.add(f.lv))); return lv.size === 2 ? t('lvBoth') : lv.has('case') ? t('lvCase') : lv.has('member') ? t('lvMember') : '—'; };
+    const rows = r.steps.map((s, i) => editing ? `<tr data-si="${i}">
+        <td>${i + 1}</td>
+        <td><input class="in" data-f="zh" value="${esc(s.name.zh)}" placeholder="中文"><input class="in" data-f="en" value="${esc(s.name.en)}" placeholder="English"></td>
+        <td><select class="in" data-f="action">${['create', 'review', 'reply', 'check', 'monitor', 'close'].map((a) => `<option value="${a}" ${s.action === a ? 'selected' : ''}>${esc(actName(a))}</option>`).join('')}</select></td>
+        <td><select class="in" data-f="assignee">${ruleOptions(s.assignee)}</select></td>
+        <td>${Object.entries(CF.fields).map(([g, d]) => `<label class="ck"><input type="checkbox" data-g="${g}" ${(s.groups || []).includes(g) ? 'checked' : ''}> ${esc(L(d.name))}</label>`).join('')}</td>
+        <td><input class="in num" type="number" min="0" data-f="due" value="${s.due || 0}"></td>
+        <td><input class="in" data-f="ret" value="${esc((s.returnTo || []).join(', '))}" placeholder="1, 3"></td>
+        <td class="nowrap"><button class="btn sm ghost" type="button" data-mv="-1">↑</button><button class="btn sm ghost" type="button" data-mv="1">↓</button><button class="btn sm ghost danger" type="button" data-del>${esc(t('remove'))}</button></td></tr>`
+      : `<tr><td>${s.no}</td><td>${esc(L(s.name))}</td><td>${esc(actName(s.action))}${['check', 'close'].includes(s.action) ? ` <span class="pill">${esc(t('sod'))}</span>` : ''}</td><td>${esc(rulePlain(s.assignee))}</td><td>${esc(grpNames(s.groups))}</td><td>${esc(lvOf(s.groups))}</td><td>${s.due || '—'}</td><td>${(s.returnTo || []).length ? esc(t('stepN', { n: s.returnTo.join(t('or')) })) : '—'}</td></tr>`).join('');
+    const head = editing ? `<th style="width:4%">#</th><th style="width:18%">${esc(t('stepName'))}</th><th style="width:11%">${esc(t('action'))}</th><th style="width:17%">${esc(t('assignee'))}</th><th style="width:20%">${esc(t('groups'))}</th><th style="width:7%">${esc(t('dueDays'))}</th><th style="width:9%">${esc(t('retTo'))}</th><th></th>`
+      : `<th style="width:6%">${esc(t('stepNo'))}</th><th style="width:16%">${esc(t('stepName'))}</th><th style="width:11%">${esc(t('action'))}</th><th style="width:20%">${esc(t('assignee'))}</th><th style="width:20%">${esc(t('groups'))}</th><th style="width:9%">${esc(t('level'))}</th><th style="width:8%">${esc(t('dueDays'))}</th><th style="width:10%">${esc(t('retTo'))}</th>`;
+    const meta = editing ? `<section class="box"><div class="fgrid">
+        <label>${esc(t('routeCode'))}<input class="in" id="rKey" value="${esc(isNew ? '' : cfgRoute)}" ${isNew ? '' : 'disabled'} placeholder="WJ_REPEAT"></label>
+        <label>${esc(t('type'))}<select class="in" id="rType">${Object.entries(cf.caseTypes).map(([k, x]) => `<option value="${esc(k)}" ${r.type === k ? 'selected' : ''}>${esc(L(x.name))}</option>`).join('')}</select></label>
+        <label>${esc(t('routeName'))}（中文）<input class="in" id="rZh" value="${esc(r.name.zh)}"></label>
+        <label>${esc(t('routeName'))}（English）<input class="in" id="rEn" value="${esc(r.name.en)}"></label>
+        <label class="ck"><input type="checkbox" id="rAct" ${r.active ? 'checked' : ''}> ${esc(t('activeRoute'))}</label></div></section>` : '';
+    const disputes = `<section class="box"><h2>${esc(t('disputesTitle'))}</h2>
+      <div class="tbox"><table class="t" style="min-width:0"><thead><tr><th>${esc(t('route'))}</th><th>${esc(t('decidedBy'))}</th><th>${esc(t('arbiter'))}</th><th>${esc(t('correctionOwner'))}</th></tr></thead><tbody>
+      ${editing ? `<tr><td>${esc(L(r.name) || '—')}</td><td><select class="in" id="dDec">${ruleOptions(r.disputeDecider, true)}</select></td><td><select class="in" id="dArb">${ruleOptions(r.appealArbiter, true)}</select></td><td><select class="in" id="dCor">${ruleOptions(r.correctionOwner, true)}</select></td></tr>`
+        : keys.map((k) => { const x = cf.routes[k]; const v = (q) => (q ? esc(rulePlain(q)) : `<span class="soft">${esc(t('none'))}</span>`); return `<tr><td>${esc(typeName(x))} · ${esc(L(x.name))}</td><td>${v(x.disputeDecider)}</td><td>${v(x.appealArbiter)}</td><td>${v(x.correctionOwner)}</td></tr>`; }).join('')}
+      </tbody></table></div><p class="note2">${esc(t('disputesNote'))}</p></section>`;
+    const monitor = `<section class="box"><h2>${esc(t('monitorTitle'))}</h2><p class="note2">${esc(t('monitorNext'))}</p></section>`;
+    const bar = me.isAdmin ? (editing ? `<div class="row"><button class="btn sm" type="button" id="addStep">${esc(t('addStep'))}</button><span class="spacer"></span><span id="rerr" class="small err-text"></span><button class="btn" type="button" id="rCancel">${esc(t('cancel'))}</button><button class="btn primary" type="button" id="rSave">${esc(t('saveRoute'))}</button></div>`
+      : `<div class="row"><span class="spacer"></span><button class="btn" type="button" id="rNew">${esc(t('newRoute'))}</button><button class="btn primary" type="button" id="rEdit">${esc(t('editRoute'))}</button></div>`) : '';
+    body.innerHTML = `<div class="rpills"><span class="sub" style="margin:0">${esc(t('typeRoute'))}</span>${pills}${isNew ? `<span class="rpill on">${esc(t('newRoute'))}</span>` : ''}</div>
+      ${meta}
+      <div class="tbox"><table class="t"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>
+      ${bar}
+      ${editing ? `<p class="note2">${esc(t('routeEditNote'))}</p>` : ''}
+      ${disputes}${editing ? '' : monitor}
+      <p class="note2">${esc(t('actionsFixed'))}</p>`;
+    $$('[data-rk]', body).forEach((b) => b.addEventListener('click', () => { cfgRoute = b.dataset.rk; cfgRoutes(body, false); }));
+    if (!me.isAdmin) return;
+    if (!editing) {
+      $('#rEdit', body).onclick = () => cfgRoutes(body, true);
+      $('#rNew', body).onclick = () => cfgRoutes(body, true, Object.assign(JSON.parse(JSON.stringify(cf.routes[cfgRoute])), { isNew: true, name: { zh: '', en: '' }, version: 1 }));
+      return;
+    }
+    // 編輯模式：先把畫面上的值收回 draft，再做增刪移動
+    const read = () => {
+      r.type = $('#rType', body).value; r.name = { zh: $('#rZh', body).value, en: $('#rEn', body).value }; r.active = $('#rAct', body).checked;
+      r.disputeDecider = $('#dDec', body).value; r.appealArbiter = $('#dArb', body).value; r.correctionOwner = $('#dCor', body).value;
+      r.steps = $$('[data-si]', body).map((tr) => ({
+        name: { zh: $('[data-f=zh]', tr).value, en: $('[data-f=en]', tr).value }, action: $('[data-f=action]', tr).value, assignee: $('[data-f=assignee]', tr).value,
+        groups: $$('[data-g]', tr).filter((x) => x.checked).map((x) => x.dataset.g), due: Number($('[data-f=due]', tr).value) || 0,
+        returnTo: $('[data-f=ret]', tr).value.split(/[\s,，、]+/).filter(Boolean).map(Number),
+      }));
+      if (isNew) r.newKey = $('#rKey', body).value;
+      return r;
+    };
+    const redraw = () => cfgRoutes(body, true, Object.assign(r, { isNew, }));
+    $$('[data-si]', body).forEach((tr) => {
+      const i = Number(tr.dataset.si);
+      $('[data-del]', tr).onclick = () => { read(); r.steps.splice(i, 1); redraw(); };
+      $$('[data-mv]', tr).forEach((b) => { b.onclick = () => { read(); const j = i + Number(b.dataset.mv); if (j < 0 || j >= r.steps.length) return; [r.steps[i], r.steps[j]] = [r.steps[j], r.steps[i]]; redraw(); }; });
+    });
+    if (isNew && r.newKey) $('#rKey', body).value = r.newKey;
+    $('#addStep', body).onclick = () => { read(); r.steps.splice(Math.max(r.steps.length - 1, 0), 0, { name: { zh: '', en: '' }, action: 'reply', assignee: 'member_tl', groups: [], due: 3, returnTo: [] }); redraw(); };
+    $('#rCancel', body).onclick = () => cfgRoutes(body, false);
+    $('#rSave', body).onclick = async () => {
+      read(); $('#rSave', body).disabled = true; $('#rerr', body).textContent = '';
+      try {
+        const res = await api('cfg_route_save', { key: isNew ? r.newKey : cfgRoute, route: r });
+        await reloadCfg(); cfgRoute = res.key; toast(t('savedV', { v: res.version })); cfgRoutes(body, false);
+      } catch (e) { $('#rerr', body).textContent = e.message; $('#rSave', body).disabled = false; }
+    };
+  }
+
+  function cfgFields(body) {
+    body.innerHTML = `<div class="tbox"><table class="t"><thead><tr><th style="width:18%">${esc(t('groups'))}</th><th style="width:30%">${esc(t('fieldName'))}</th><th style="width:14%">${esc(t('level'))}</th><th style="width:14%">${esc(t('fieldType'))}</th><th>${esc(t('required'))}</th></tr></thead><tbody>
+      ${Object.entries(CF.fields).map(([g, d]) => d.fields.map((f, i) => `<tr>${i === 0 ? `<td rowspan="${d.fields.length}"><b>${esc(L(d.name))}</b><div class="sub mono">${esc(g)}</div></td>` : ''}<td>${esc(L(f.name))}</td><td>${esc(f.lv === 'case' ? t('lvCase') : t('lvMember'))}</td><td>${esc(t('ft_' + f.type))}</td><td>${f.req ? esc(t('yes')) : '<span class="soft">—</span>'}</td></tr>`).join('')).join('')}
+      </tbody></table></div><p class="note2">${esc(t('fieldsNote'))}</p>`;
+  }
+
+  function cfgTags(body, editing, draftIn) {
+    const cf = CF.conf;
+    const d = draftIn || { l1: Object.entries(cf.l1).map(([code, x]) => ({ code, zh: x.zh, en: x.en, old: true })), tags: Object.entries(cf.tags).map(([code, x]) => ({ code, l1: x.l1, zh: x.zh, en: x.en, active: x.active !== false, old: true })) };
+    d.l1.sort((a, b) => a.code.localeCompare(b.code)); d.tags.sort((a, b) => a.code.localeCompare(b.code));
+    const l1Opts = (sel) => d.l1.map((x) => `<option value="${esc(x.code)}" ${sel === x.code ? 'selected' : ''}>${esc(x.code)} ${esc(L(x))}</option>`).join('');
+    const block = d.l1.map((g) => {
+      const list = d.tags.filter((x) => x.l1 === g.code);
+      return `<section class="box"><div class="row">${editing ? `<b class="mono">${esc(g.code)}</b><input class="in" data-l1zh="${esc(g.code)}" value="${esc(g.zh)}"><input class="in" data-l1en="${esc(g.code)}" value="${esc(g.en)}">` : `<h2>${esc(g.code)} ${esc(L(g))}</h2><span class="sub" style="margin:0">${esc(lang === 'en' ? g.zh : g.en)}</span>`}</div>
+        <div class="tbox"><table class="t" style="min-width:0"><thead><tr><th style="width:10%">L2</th><th style="width:38%">中文</th><th style="width:38%">English</th><th>${esc(t('colStatus'))}</th></tr></thead><tbody>
+        ${list.map((x) => editing ? `<tr data-tag="${esc(x.code)}"><td>${x.old ? `<b class="mono">${esc(x.code)}</b>` : `<input class="in num" data-k="code" value="${esc(x.code)}">`}</td><td><input class="in" data-k="zh" value="${esc(x.zh)}"></td><td><input class="in" data-k="en" value="${esc(x.en)}"></td><td><label class="ck"><input type="checkbox" data-k="active" ${x.active ? 'checked' : ''}> ${esc(t('enabled'))}</label>${x.old ? '' : `<select class="in" data-k="l1">${l1Opts(x.l1)}</select>`}</td></tr>`
+          : `<tr><td class="mono">${esc(x.code)}</td><td>${esc(x.zh)}</td><td>${esc(x.en)}</td><td>${x.active ? `<span class="pill done">${esc(t('enabled'))}</span>` : `<span class="pill">${esc(t('disabled'))}</span>`}</td></tr>`).join('') || `<tr><td colspan="4" class="soft">—</td></tr>`}
+        </tbody></table></div></section>`;
+    }).join('');
+    const bar = me.isAdmin ? (editing ? `<div class="row"><button class="btn sm" type="button" id="addL1">${esc(t('addL1'))}</button><button class="btn sm" type="button" id="addL2">${esc(t('addL2'))}</button><span class="spacer"></span><span id="terr" class="small err-text"></span><button class="btn" type="button" id="tCancel">${esc(t('cancel'))}</button><button class="btn primary" type="button" id="tSave">${esc(t('save'))}</button></div>`
+      : `<div class="row"><span class="spacer"></span><button class="btn primary" type="button" id="tEdit">${esc(t('editTags'))}</button></div>`) : '';
+    body.innerHTML = `<p class="note2">${esc(t('tagsNote'))}</p>${bar}${block}`;
+    if (!me.isAdmin) return;
+    if (!editing) { $('#tEdit', body).onclick = () => cfgTags(body, true); return; }
+    const read = () => {
+      d.l1.forEach((g) => { const z = $(`[data-l1zh="${g.code}"]`, body); if (z) { g.zh = z.value; g.en = $(`[data-l1en="${g.code}"]`, body).value; } });
+      $$('[data-tag]', body).forEach((tr) => {
+        const x = d.tags.find((y) => y.code === tr.dataset.tag); if (!x) return;
+        if (!x.old) { x.code = $('[data-k=code]', tr).value.trim(); x.l1 = $('[data-k=l1]', tr).value; }
+        x.zh = $('[data-k=zh]', tr).value; x.en = $('[data-k=en]', tr).value; x.active = $('[data-k=active]', tr).checked;
+        tr.dataset.tag = x.code;
+      });
+    };
+    $('#addL1', body).onclick = () => { read(); const n = String(Math.max(0, ...d.l1.map((x) => Number(x.code))) + 1).padStart(2, '0'); d.l1.push({ code: n, zh: '', en: '' }); cfgTags(body, true, d); };
+    $('#addL2', body).onclick = () => { read(); const l1 = (d.l1[0] || {}).code || '01'; const n = l1 + String(Math.max(0, ...d.tags.filter((x) => x.l1 === l1).map((x) => Number(x.code.slice(2)))) + 1).padStart(2, '0'); d.tags.push({ code: n, l1, zh: '', en: '', active: true }); cfgTags(body, true, d); };
+    $('#tCancel', body).onclick = () => cfgTags(body, false);
+    $('#tSave', body).onclick = async () => {
+      read(); $('#tSave', body).disabled = true; $('#terr', body).textContent = '';
+      try { await api('cfg_tags_save', { l1: d.l1, tags: d.tags }); await reloadCfg(); toast(t('saved')); cfgTags(body, false); }
+      catch (e) { $('#terr', body).textContent = e.message; $('#tSave', body).disabled = false; }
+    };
+  }
+
+  function cfgUsers(body) {
+    const cf = CF.conf;
+    const list = Object.entries(CF.users).sort((a, b) => (a[1].unit + a[1].name).localeCompare(b[1].unit + b[1].name));
+    const fmtLeave = (lv) => (lv && lv.from ? `${fmtD(lv.from)}–${fmtD(lv.to)}` : '—');
+    body.innerHTML = `<p class="note2">${esc(t('usersNote'))}</p>
+      <div class="row"><input type="search" id="uq" class="in" style="width:280px" placeholder="${esc(t('searchUser'))}"><span class="spacer"></span>${me.isAdmin ? `<button class="btn" type="button" id="uNew">${esc(t('addUser'))}</button>` : ''}</div>
+      <div id="uEdit"></div>
+      <div class="tbox"><table class="t"><thead><tr><th style="width:24%">${esc(t('users'))}</th><th style="width:12%">${esc(t('unit'))}</th><th style="width:10%">${esc(t('role'))}</th><th style="width:15%">${esc(t('sup'))}</th><th style="width:19%">${esc(t('delegates'))}</th><th style="width:10%">${esc(t('leave'))}</th><th>${esc(t('source'))}</th></tr></thead><tbody id="ub"></tbody></table></div>`;
+    const draw = () => {
+      const q = $('#uq', body).value.trim().toLowerCase();
+      $('#ub', body).innerHTML = list.filter(([e, u]) => !q || (e + ' ' + u.name).toLowerCase().includes(q)).map(([e, u]) => `<tr class="${me.isAdmin ? 'click' : ''}" data-u="${esc(e)}">
+        <td><div class="ttl">${esc(u.name)}${u.active ? '' : ` <span class="pill">${esc(t('inactiveU'))}</span>`}</div><div class="sub">${esc(e)}</div></td>
+        <td>${esc(L(cf.units[u.unit]) || u.unit)}</td><td>${esc(t('role_' + u.role))}</td><td>${esc(uName(u.sup) || '—')}</td>
+        <td>${(u.delegates || []).map((x, i) => `${i + 1}. ${esc(uName(x))}`).join('<br>') || '<span class="soft">—</span>'}</td><td>${esc(fmtLeave(u.leave))}</td>
+        <td><span class="pill">${esc(t('src_' + (u.src || 'manual')))}</span></td></tr>`).join('');
+      if (me.isAdmin) $$('[data-u]', body).forEach((tr) => tr.addEventListener('click', () => editUser(tr.dataset.u)));
+    };
+    $('#uq', body).addEventListener('input', draw);
+    if ($('#uNew', body)) $('#uNew', body).onclick = () => editUser('');
+    draw();
+
+    function editUser(email) {
+      const u = email ? CF.users[email] : { name: '', unit: Object.keys(cf.units)[0], role: 'agent', sup: '', active: true, src: 'manual', delegates: [], leave: null, lang: 'en' };
+      const synced = email && u.src && u.src !== 'manual';
+      const people = Object.entries(CF.users).filter(([e2, x]) => e2 !== email && x.active).sort((a, b) => a[1].name.localeCompare(b[1].name));
+      const pick = (id, sel) => `<select class="in" id="${id}"><option value="">${esc(t('none'))}</option>${people.map(([e2, x]) => `<option value="${esc(e2)}" ${sel === e2 ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>`;
+      const dIso = (ms) => (ms ? new Date(ms - new Date(ms).getTimezoneOffset() * 60000).toISOString().slice(0, 10) : '');
+      const box = $('#uEdit', body);
+      box.innerHTML = `<section class="box uedit"><h2>${esc(email ? u.name : t('addUser'))} ${email ? `<span class="h-sub">${esc(email)}</span>` : ''}</h2>
+        ${synced ? `<div class="sub" style="margin:0">${esc(t('syncedNote', { src: t('src_' + u.src) }))}</div>` : ''}
+        <div class="fgrid">
+          ${email ? '' : `<label>Email<input class="in" id="ueEmail" placeholder="name@shopeemobile-external.com"></label>`}
+          <label>${esc(t('name'))}<input class="in" id="ueName" value="${esc(u.name)}" ${synced ? 'disabled' : ''}></label>
+          <label>${esc(t('unit'))}<select class="in" id="ueUnit" ${synced ? 'disabled' : ''}>${Object.entries(cf.units).map(([k, x]) => `<option value="${esc(k)}" ${u.unit === k ? 'selected' : ''}>${esc(L(x))}</option>`).join('')}</select></label>
+          <label>${esc(t('sup'))}${synced ? `<input class="in" value="${esc(uName(u.sup) || '—')}" disabled>` : pick('ueSup', u.sup)}</label>
+          <label>${esc(t('role'))}<select class="in" id="ueRole">${['agent', 'tl', 'mgmt', 'staff', 'lead', 'admin'].map((r) => `<option value="${r}" ${u.role === r ? 'selected' : ''}>${esc(t('role_' + r))}</option>`).join('')}</select></label>
+          <label>${esc(t('langL'))}<select class="in" id="ueLang"><option value="zh" ${u.lang !== 'en' ? 'selected' : ''}>中文</option><option value="en" ${u.lang === 'en' ? 'selected' : ''}>English</option></select></label>
+          <label>${esc(t('delegateN', { n: 1 }))}${pick('ueD1', (u.delegates || [])[0])}</label>
+          <label>${esc(t('delegateN', { n: 2 }))}${pick('ueD2', (u.delegates || [])[1])}</label>
+          <label>${esc(t('delegateN', { n: 3 }))}${pick('ueD3', (u.delegates || [])[2])}</label>
+          <label>${esc(t('leaveFrom'))}<input class="in" type="date" id="ueLf" value="${dIso(u.leave && u.leave.from)}"></label>
+          <label>${esc(t('leaveTo'))}<input class="in" type="date" id="ueLt" value="${dIso(u.leave && u.leave.to)}"></label>
+          ${synced ? '' : `<label class="ck"><input type="checkbox" id="ueAct" ${u.active ? 'checked' : ''}> ${esc(t('activeU'))}</label>`}
+        </div>
+        <div class="row"><span class="spacer"></span><span id="uerr" class="small err-text"></span><button class="btn" type="button" id="ueCancel">${esc(t('cancel'))}</button><button class="btn primary" type="button" id="ueSave">${esc(t('save'))}</button></div></section>`;
+      box.scrollIntoView({ block: 'nearest' });
+      $('#ueCancel', box).onclick = () => { box.innerHTML = ''; };
+      $('#ueSave', box).onclick = async () => {
+        $('#ueSave', box).disabled = true; $('#uerr', box).textContent = '';
+        try {
+          await api('user_save', { email: email || $('#ueEmail', box).value, user: {
+            name: $('#ueName', box).value, unit: $('#ueUnit', box).value, sup: $('#ueSup', box) ? $('#ueSup', box).value : u.sup, role: $('#ueRole', box).value, lang: $('#ueLang', box).value,
+            delegates: ['#ueD1', '#ueD2', '#ueD3'].map((id) => $(id, box).value), leaveFrom: $('#ueLf', box).value, leaveTo: $('#ueLt', box).value, active: $('#ueAct', box) ? $('#ueAct', box).checked : true } });
+          await reloadCfg(); toast(t('saved')); cfgUsers(body);
+        } catch (e) { $('#uerr', box).textContent = e.message; $('#ueSave', box).disabled = false; }
+      };
+    }
   }
 
   // ───────── 啟動 ─────────

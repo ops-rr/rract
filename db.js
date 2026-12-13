@@ -109,7 +109,8 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-13c';
+const VERSION = 'RRACT-dev-2026-12-13d';
+// 2026-12-13d：設定頁可以直接改路徑、L1/L2、使用者的 RRACT 欄位（不用 Config Sheet）
 // 2026-12-13c：接上正式 Firebase；身分改讀 users/{email}；管理員第一次登入可以初始化設定
 // 2026-12-13b：成員記下起單當時的主管（tlAtCreate），Dashboard「錯誤發生在哪組」用它；待辦跟著現任主管
 let S = null, ME = null, currentEmail = null, CONF = null, USERS = null;
@@ -224,7 +225,7 @@ function demoConfig() {
 }
 // 示範使用者：預覽登入畫面依這份名單讓你選身分
 function demoUsers() {
-  const u = (name, unit, role, sup, lang, extra) => Object.assign({ name, unit, role, sup: sup || '', lang, delegates: [], leave: null, active: true }, extra || {});
+  const u = (name, unit, role, sup, lang, extra) => Object.assign({ name, unit, role, sup: sup || '', lang, delegates: [], leave: null, active: true, src: /^BPO/.test(unit) ? 'BPO' : 'TW' }, extra || {});
   return {
     'chris.chouyh@shopee.com': u('Chris', 'SOP', 'admin', '', 'zh'),
     'amy.qa@shopee.com': u('Amy（TW QA）', 'TWQA', 'staff', 'qa.lead@shopee.com', 'zh', { delegates: ['ben.qa@shopee.com'] }),
@@ -384,7 +385,10 @@ const ACTIONS = {
     await whoAmI();
     const [c, us] = await Promise.all([conf(), users()]);
     const people = {};
-    Object.entries(us).forEach(([e, u]) => { people[e] = { name: u.name, unit: u.unit, role: u.role, sup: u.sup || '', active: u.active !== false }; });
+    Object.entries(us).forEach(([e, u]) => {
+      people[e] = { name: u.name, unit: u.unit, role: u.role, sup: u.sup || '', active: u.active !== false };
+      if (ME.internal) Object.assign(people[e], { src: u.src || 'manual', delegates: u.delegates || [], leave: u.leave || null, lang: u.lang || 'zh' });
+    });
     return { conf: c, users: people, fields: FIELDS, opts: OPT_NAME };
   },
 
@@ -565,13 +569,120 @@ const ACTIONS = {
     const me = await whoAmI();
     if (!me.isOwner) fail('只有管理員可以初始化 / Owner only');
     if (await S.get('config/main')) fail('已經初始化過了 / Already initialized');
-    const owner = { name: 'Chris', unit: 'SOP', role: 'admin', sup: '', lang: 'zh', delegates: [], leave: null, active: true };
+    const owner = { name: 'Chris', unit: 'SOP', role: 'admin', sup: '', lang: 'zh', delegates: [], leave: null, active: true, src: 'manual' };
     await S.batch([
       { op: 'set', path: 'config/main', data: demoConfig() },
       { op: 'set', path: 'config/users', data: { items: { [me.email]: owner } } },
       { op: 'set', path: 'users/' + me.email, data: owner },
     ]);
     CONF = null; USERS = null; ME = null;
+    return { ok: true };
+  },
+
+  // ───────── 設定（12/13 改：路徑、L1/L2 在系統裡直接改，不用 Config Sheet）─────────
+  /** 儲存一條路徑：檢查步驟、執行者、職責分離；步驟有變就升版（已開的單用快照，不受影響） */
+  cfg_route_save: async (b) => {
+    const me = await whoAmI();
+    if (!me.isAdmin) fail('只有管理員可以修改設定 / Admins only');
+    const cf = JSON.parse(JSON.stringify(await conf()));
+    const key = String(b.key || '').trim().toUpperCase();
+    if (!/^[A-Z0-9_]{2,30}$/.test(key)) fail('路徑代碼只能用英文大寫、數字、底線 / Route code: A-Z, 0-9, _');
+    const r = b.route || {};
+    if (!cf.caseTypes[r.type]) fail('請選擇案件類型 / Choose a case type');
+    if (!filled(r.name && r.name.zh) || !filled(r.name && r.name.en)) fail('請填路徑名稱（中英） / Route name (zh/en) required');
+    const steps = (r.steps || []).map((s, i) => ({
+      no: i + 1, name: { zh: String(s.name.zh || '').trim(), en: String(s.name.en || '').trim() }, action: s.action, assignee: s.assignee,
+      groups: (s.groups || []).filter((g) => FIELDS[g]), due: Math.max(0, Number(s.due) || 0), returnTo: (s.returnTo || []).map(Number).filter((n) => n >= 1 && n <= i),
+    }));
+    const ACTS = ['create', 'review', 'reply', 'check', 'monitor', 'close'];
+    if (steps.length < 2) fail('至少要有建立和結案兩步 / At least Create and Close');
+    if (steps[0].action !== 'create' || steps[0].assignee !== 'initiator') fail('第 1 步必須是「建立」，由啟案人執行 / Step 1 must be Create by the initiator');
+    if (steps.at(-1).action !== 'close') fail('最後一步必須是「結案」 / The last step must be Close');
+    const rules = ['initiator', 'initiator_sup', 'member', 'member_tl'].concat(Object.keys(cf.units).map((u) => 'unit:' + u));
+    steps.forEach((s) => {
+      const nm = `步驟 ${s.no} / Step ${s.no}`;
+      if (!s.name.zh || !s.name.en) fail(`${nm}：請填中英名稱 / name required`);
+      if (!ACTS.includes(s.action)) fail(`${nm}：動作不正確 / invalid action`);
+      if (s.no > 1 && s.action === 'create') fail(`${nm}：「建立」只能在第 1 步 / Create only at step 1`);
+      if (s.no < steps.length && s.action === 'close') fail(`${nm}：「結案」只能在最後一步 / Close only at the last step`);
+      if (!rules.includes(s.assignee)) fail(`${nm}：執行者不正確 / invalid assignee`);
+      // 職責分離：複核、結案不能交給成員本人或成員的 TL（Spec 4.4）
+      if (['check', 'close'].includes(s.action) && ['member', 'member_tl'].includes(s.assignee)) fail(`${nm}：複核和結案不能由成員或成員的 TL 執行（職責分離） / Separation of duties`);
+      if (['reply', 'monitor'].includes(s.action) && !s.groups.length) fail(`${nm}：回覆和追蹤要選至少一個欄位組 / choose a field group`);
+    });
+    const old = cf.routes[key];
+    const sig = (x) => JSON.stringify((x && x.steps) || []);
+    const version = old ? (sig(old) === JSON.stringify(steps) ? old.version : (old.version || 1) + 1) : 1;
+    const okRule = (v) => !v || rules.includes(v);
+    ['disputeDecider', 'appealArbiter', 'correctionOwner'].forEach((k) => { if (!okRule(r[k])) fail('爭議設定的執行者不正確 / invalid dispute setting'); });
+    if (['member', 'member_tl'].includes(r.disputeDecider)) fail('爭議裁決不能由成員或成員的 TL 決定 / Separation of duties');
+    const route = { type: r.type, name: { zh: r.name.zh.trim(), en: r.name.en.trim() }, version, active: r.active !== false,
+      disputeDecider: r.disputeDecider || '', appealArbiter: r.appealArbiter || '', correctionOwner: r.correctionOwner || '', steps };
+    await S.batch([{ op: 'update', path: 'config/main', data: { ['routes.' + key]: route } }]);
+    CONF = null;
+    return { key, version };
+  },
+
+  /** 儲存 L1/L2：代碼不能重複、不能刪除（只能停用），避免舊案件的統計對不上 */
+  cfg_tags_save: async (b) => {
+    const me = await whoAmI();
+    if (!me.isAdmin) fail('只有管理員可以修改設定 / Admins only');
+    const cf = await conf();
+    const l1 = {}, tags = {};
+    (b.l1 || []).forEach((x) => {
+      const code = String(x.code || '').trim();
+      if (!/^\d{2}$/.test(code)) fail('L1 代碼要是 2 位數字 / L1 code: 2 digits');
+      if (l1[code]) fail('L1 代碼重複 / Duplicate L1: ' + code);
+      if (!filled(x.zh) || !filled(x.en)) fail(`L1 ${code}：請填中英名稱 / name required`);
+      l1[code] = { zh: x.zh.trim(), en: x.en.trim() };
+    });
+    (b.tags || []).forEach((x) => {
+      const code = String(x.code || '').trim();
+      if (!/^\d{4}$/.test(code)) fail('L2 代碼要是 4 位數字 / L2 code: 4 digits');
+      if (tags[code]) fail('L2 代碼重複 / Duplicate L2: ' + code);
+      if (!l1[x.l1]) fail(`L2 ${code}：L1 不存在 / unknown L1`);
+      if (!filled(x.zh) || !filled(x.en)) fail(`L2 ${code}：請填中英名稱 / name required`);
+      tags[code] = { l1: x.l1, zh: x.zh.trim(), en: x.en.trim(), active: x.active !== false };
+    });
+    const gone = Object.keys(cf.tags).filter((k) => !tags[k]).concat(Object.keys(cf.l1).filter((k) => !l1[k]));
+    if (gone.length) fail('代碼不能刪除，請改成停用 / Codes cannot be deleted, deactivate instead: ' + gone.join(', '));
+    await S.batch([{ op: 'update', path: 'config/main', data: { l1, tags } }]);
+    CONF = null;
+    return { ok: true };
+  },
+
+  /** 使用者：基本資料（姓名、單位、主管、在職）來自 TW、BPO 名單同步；RRACT 自己的欄位在這裡改
+   *  manual＝名單同步還沒上線前，管理員手動新增的人（同步時若名單裡有，改用名單資料） */
+  user_save: async (b) => {
+    const me = await whoAmI();
+    if (!me.isAdmin) fail('只有管理員可以修改使用者 / Admins only');
+    const cf = await conf();
+    const us = await users();
+    const email = String(b.email || '').trim().toLowerCase();
+    if (!/^[^@\s]+@(shopee\.com|shopeemobile-external\.com|sea\.com)$/.test(email)) fail('email 只能是公司或 BPO 網域 / Company or BPO email only');
+    const old = us[email] || null;
+    const x = b.user || {};
+    const roles = ['admin', 'staff', 'lead', 'tl', 'mgmt', 'agent'];
+    if (!roles.includes(x.role)) fail('請選擇角色 / Choose a role');
+    const delegates = (x.delegates || []).map((d) => String(d || '').toLowerCase()).filter(Boolean);
+    delegates.forEach((d) => { if (!us[d]) fail('代理人不在名單 / Delegate not on list: ' + d); if (d === email) fail('不能代理自己 / Cannot delegate to yourself'); });
+    const leave = x.leaveFrom ? { from: new Date(x.leaveFrom + 'T00:00:00').getTime(), to: new Date((x.leaveTo || x.leaveFrom) + 'T00:00:00').getTime() } : null;
+    if (leave && leave.to < leave.from) fail('休假結束日早於開始日 / Leave end before start');
+    let u;
+    if (old && old.src && old.src !== 'manual') {
+      // 名單同步來的人：只改 RRACT 欄位
+      u = Object.assign({}, old, { role: x.role, delegates, leave, lang: x.lang === 'en' ? 'en' : 'zh' });
+    } else {
+      if (!filled(x.name)) fail('請填姓名 / Name required');
+      if (!cf.units[x.unit]) fail('請選擇單位 / Choose a unit');
+      if (x.sup && !us[x.sup]) fail('直屬主管不在名單 / Supervisor not on list');
+      u = { name: x.name.trim(), unit: x.unit, sup: x.sup || '', active: x.active !== false, src: 'manual', role: x.role, delegates, leave, lang: x.lang === 'en' ? 'en' : 'zh' };
+    }
+    await S.batch([
+      { op: 'set', path: 'users/' + email, data: u },
+      { op: 'set', path: 'config/users', data: { items: { [email]: u } }, merge: true },
+    ]);
+    USERS = null; ME = null;
     return { ok: true };
   },
 

@@ -140,3 +140,19 @@ button.act:hover { border-color: var(--brand); }
   .fg-r { grid-template-columns: 1fr; }
   .hide-sm { display: none; }
 }
+
+/* 設定 */
+.cbody { display: flex; flex-direction: column; gap: 20px; }
+.rpills { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.rpill { font-size: 13px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line2); background: #fff; color: var(--ink); }
+.rpill.on { font-weight: 600; border-color: var(--brand); background: var(--brand-soft); color: var(--info); }
+.in { font-size: 14px; padding: 7px 10px; border: 1px solid var(--line2); border-radius: 8px; background: #fff; min-height: 36px; width: 100%; }
+.in:disabled { background: var(--chip); color: var(--muted); }
+.in.num { width: 80px; }
+td .in + .in { margin-top: 6px; }
+.fgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px 16px; align-items: end; }
+.fgrid label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+.fgrid label.ck { flex-direction: row; color: var(--ink); font-size: 14px; padding-bottom: 8px; }
+.note2 { margin: 0; font-size: 12px; color: var(--muted); }
+.uedit { border: 2px solid var(--brand); }
+.box .row .in { width: auto; flex: 1 1 200px; }
