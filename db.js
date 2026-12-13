@@ -109,7 +109,7 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-13r';
+const VERSION = 'RRACT-dev-2026-12-14a';
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
 // 2026-12-13q：案件類型分錯誤改善／績效輔導；觀察項目可取消、觀察期與額外條件可調；達標方向；爭議與上訴
 // 2026-12-13e：Monitor 觀察項目（6 種類型、多次儲存、TW 唯讀與留言、樣本不足、延長觀察）
@@ -325,7 +325,7 @@ function demoConfig() {
       BPO: { zh: 'BPO', en: 'BPO' }, BPO_MGMT: { zh: 'BPO 管理層', en: 'BPO Management' },
     },
     settings: { remindHour: 10, monitorStaleDays: 3 },
-    // SeaTalk 群組：只存名稱和代碼，webhook 放在 RR_Scheduler 的 .env
+    // SeaTalk 群組：這裡只存名稱和代碼；webhook 另存 hooks/seatalk（只有 TW 讀得到）
     seatalkGroups: {
       BPO_ALL: { zh: 'RR BPO · 全體專員', en: 'RR BPO · All agents', lang: 'en' },
       BPO_TL: { zh: 'RR BPO · TL', en: 'RR BPO · Team leads', lang: 'en' },
@@ -353,7 +353,8 @@ function demoUsers() {
 async function seedPreview() {
   if (!PREVIEW || S.has('config/main')) return;
   const du = demoUsers();
-  await S.batch([{ op: 'set', path: 'config/main', data: demoConfig() }, { op: 'set', path: 'config/users', data: { items: du } }]
+  const demoHook = (k) => 'https://openapi.seatalk.io/webhook/group/DEMO-' + k;
+  await S.batch([{ op: 'set', path: 'config/main', data: demoConfig() }, { op: 'set', path: 'config/users', data: { items: du } }, { op: 'set', path: 'hooks/seatalk', data: { groups: Object.fromEntries(Object.keys(demoConfig().seatalkGroups).map((k) => [k, demoHook(k)])) } }]
     .concat(Object.entries(du).map(([e, u]) => ({ op: 'set', path: 'users/' + e, data: u }))));
   CONF = null; USERS = null;
   // 幾張不同進度的示範案件
@@ -582,6 +583,29 @@ async function loadCase(id) {
 }
 
 // ───────── 動作 ─────────
+/**
+ * SeaTalk 發送（12/14）：webhook 存在 hooks/seatalk（只有 TW 讀得到，BPO 讀不到），從瀏覽器直接送。
+ * SeaTalk 不允許瀏覽器跨網域呼叫，所以用 no-cors + text/plain：送得出去，但讀不到回應，
+ * 只有網路錯誤才知道失敗；是否成功要到群組確認。預覽模式不真的送。
+ */
+async function seatalkSend(groups, text) {
+  const res = { sent: [], failed: [], preview: PREVIEW };
+  if (!groups.length || !filled(text)) return res;
+  const hooks = PREVIEW ? {} : (((await S.get('hooks/seatalk')) || {}).groups || {});
+  const body = JSON.stringify({ tag: 'text', text: { content: text } });
+  for (const g of groups) {
+    if (PREVIEW) { res.sent.push(g); continue; }
+    if (!hooks[g]) { res.failed.push(g); continue; }
+    try { await fetch(hooks[g], { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body }); res.sent.push(g); }
+    catch (e) { res.failed.push(g); }
+  }
+  return res;
+}
+/** 發送紀錄（只新增）：誰、何時、發到哪些群組、結果 */
+function notifyLogOp(me, data, r) {
+  return { op: 'set', path: 'notifyLog/' + logId(), data: Object.assign({ by: me.email, at: now(), sent: r.sent, failed: r.failed }, data) };
+}
+
 const ACTIONS = {
   me: async () => whoAmI(),
 
@@ -1018,19 +1042,28 @@ const ACTIONS = {
     return { key };
   },
 
-  /** SeaTalk 群組清單（只有名稱和代碼；webhook 在 RR_Scheduler 的 .env） */
+  /** SeaTalk 群組 webhook（管理員才看得到完整網址） */
+  cfg_hooks: async () => {
+    const me = await whoAmI();
+    if (!me.isAdmin) return { groups: {} };
+    return { groups: ((await S.get('hooks/seatalk')) || {}).groups || {} };
+  },
+  /** SeaTalk 群組清單：名稱和代碼在 config/main（大家讀得到）；webhook 另存 hooks/seatalk（只有 TW 讀得到） */
   cfg_groups_save: async (b) => {
     const me = await whoAmI();
     if (!me.isAdmin) fail('只有管理員可以修改設定 / Admins only');
-    const g = {};
+    const g = {}, h = {};
     (b.groups || []).forEach((x) => {
       const code = String(x.code || '').trim().toUpperCase();
-      if (!/^[A-Z0-9_]{2,30}$/.test(code)) fail('群組代碼只能用英文大寫、數字、底線，要和 RR_Scheduler .env 的名稱一致 / Group code: A-Z, 0-9, _');
+      if (!/^[A-Z0-9_]{2,30}$/.test(code)) fail('群組代碼只能用英文大寫、數字、底線 / Group code: A-Z, 0-9, _');
       if (g[code]) fail('群組代碼重複 / Duplicate code: ' + code);
       if (!filled(x.zh) || !filled(x.en)) fail(`${code}：請填中英名稱 / name required`);
+      const url = String(x.hook || '').trim();
+      if (!/^https:\/\/openapi\.seatalk\.io\/webhook\/group\/[\w-]+$/.test(url)) fail(`${code}：webhook 要是 https://openapi.seatalk.io/webhook/group/… / Invalid webhook`);
       g[code] = { zh: x.zh.trim(), en: x.en.trim(), lang: x.lang === 'zh' ? 'zh' : 'en' };
+      h[code] = url;
     });
-    await S.batch([{ op: 'update', path: 'config/main', data: { seatalkGroups: g } }]);
+    await S.batch([{ op: 'update', path: 'config/main', data: { seatalkGroups: g } }, { op: 'set', path: 'hooks/seatalk', data: { groups: h, by: me.email, at: now() } }]);
     CONF = null;
     return { ok: true };
   },
@@ -1168,11 +1201,24 @@ const ACTIONS = {
       { op: 'set', path: `anns/${b.id}/ver/${v.replace('.', '_')}`, data: Object.assign({ v, by: me.email, at: now() }, cur) },
       { op: 'set', path: 'anns/' + b.id, data: Object.assign({}, a, { status: 'published', ver: v, major, minor, versions, cur, targets, publishedAt: a.publishedAt || now(), lastPublishedAt: now(), updatedAt: now() }) },
     ];
-    // SeaTalk：只記一筆待發送，由 RR_Scheduler 送出（webhook 不放前端）；小修正不重發
-    const groups = (b.groups || []).filter((g) => (cf0().seatalkGroups || {})[g]);
-    if (groups.length && type === 'major') ops.push({ op: 'set', path: 'notifyQueue/' + logId(), data: { annId: b.id, v, groups, by: me.email, at: now(), status: 'pending', kind: 'publish', text: b.text || '' } });
     await S.batch(ops);
-    return { id: b.id, v };
+    // SeaTalk：發布成功後由瀏覽器直接送；小修正不重發
+    const groups = (b.groups || []).filter((g) => (cf0().seatalkGroups || {})[g]);
+    let st = { sent: [], failed: [] };
+    if (groups.length && type === 'major') {
+      st = await seatalkSend(groups, b.text || '');
+      try { await S.batch([notifyLogOp(me, { annId: b.id, v, groups, kind: 'publish', text: b.text || '' }, st)]); } catch (e) { /* 紀錄失敗不影響發布 */ }
+    }
+    return { id: b.id, v, sent: st.sent, failed: st.failed };
+  },
+  /** 刪除草稿：只有從沒發布過的公告可以刪；發布過的只能下架（閱讀紀錄要保留） */
+  a_delete: async (b) => {
+    const me = await whoAmI();
+    if (!me.internal) fail('TW only');
+    const a = (await S.get('anns/' + b.id)) || fail('找不到公告 / Announcement not found');
+    if (a.status !== 'draft' || (a.versions || []).length) fail('發布過的公告不能刪除，只能下架 / Published announcements can only be unpublished');
+    await S.batch([{ op: 'del', path: 'anns/' + b.id }]);
+    return { ok: true };
   },
   a_unpublish: async (b) => {
     const me = await whoAmI();
@@ -1180,15 +1226,16 @@ const ACTIONS = {
     await S.batch([{ op: 'update', path: 'anns/' + b.id, data: { status: 'archived', unpublishedAt: now(), updatedAt: now() } }]);
     return { ok: true };
   },
-  /** 手動發 SeaTalk 提醒（給還沒通過的人，由 RR_Scheduler 送出） */
+  /** 手動發 SeaTalk 提醒（給還沒通過的人，瀏覽器直接送） */
   a_remind: async (b) => {
     const me = await whoAmI();
     if (!me.internal) fail('TW only');
     await conf();
     const groups = (b.groups || []).filter((g) => (cf0().seatalkGroups || {})[g]);
     if (!groups.length) fail('請選擇 SeaTalk 群組 / Choose a group');
-    await S.batch([{ op: 'set', path: 'notifyQueue/' + logId(), data: { annId: b.id, groups, by: me.email, at: now(), status: 'pending', kind: 'remind', text: b.text || '' } }]);
-    return { ok: true };
+    const st = await seatalkSend(groups, b.text || '');
+    try { await S.batch([notifyLogOp(me, { annId: b.id, groups, kind: 'remind', text: b.text || '' }, st)]); } catch (e) { /* 紀錄失敗不影響發送 */ }
+    return { sent: st.sent, failed: st.failed };
   },
   /** 專員打開公告：記第一次開啟時間（區分「沒打開」和「打開了沒通過」） */
   a_open: async (b) => {

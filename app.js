@@ -945,6 +945,9 @@
   const needPurify = () => loadScript(LIB.purify);
   const needEditor = () => { loadCss(LIB.tuiCss); return Promise.all([needPurify(), loadScript(LIB.tuiJs)]); };
   const KEY_TITLES = ['key point', 'key points', '重點'];
+  // 也接受寫成一段文字的「Key point: ……」或「重點：……」（講師常從 SeaTalk 直接貼過來，前面可能有符號）
+  const KEY_INLINE = /^[^A-Za-z\u4e00-\u9fff]*(key\s*points?|重點)\s*[:：]\s*/i;
+  const inlineKey = (box) => [...box.querySelectorAll('p')].find((p) => KEY_INLINE.test(p.textContent.trim()));
   const annUrl = (id) => location.origin + location.pathname + '#/ann/' + id;
   const authQ = (sep) => `${sep}authuser=${encodeURIComponent(me.email)}`;
   /** 貼上的 Drive 連結 → 附件：簡報（含起始頁 #slide=id.xxx）或一般檔案 */
@@ -968,6 +971,17 @@
       while (n && !/^H[1-6]$/.test(n.tagName)) { const mv = n; n = n.nextElementSibling; k.appendChild(mv); }
       h.replaceWith(k);
     });
+    if (!box.querySelector('#keypt')) {
+      const p = inlineKey(box);
+      if (p) {
+        const k = document.createElement('div'); k.className = 'keypt'; k.id = 'keypt';
+        const b = document.createElement('b'); b.textContent = (p.textContent.trim().match(KEY_INLINE) || [])[1] || 'Key point';
+        // 拿掉段落開頭的符號和「Key point:」字樣（可能被包在 <strong> 裡）
+        const html2 = p.innerHTML.replace(/^\s*(<[^>]+>)*[^A-Za-z\u4e00-\u9fff<]*(<[^>]+>)*\s*(key\s*points?|重點)\s*[:：]?\s*(<\/[^>]+>)*\s*[:：]?\s*/i, '');
+        const body = document.createElement('p'); body.innerHTML = html2;
+        k.append(b, body); p.replaceWith(k);
+      }
+    }
     box.querySelectorAll('a').forEach((a) => { a.target = '_blank'; a.rel = 'noopener'; });
     const embeds = (atts || []).map((t2) => {
       const view = `https://drive.google.com/file/d/${encodeURIComponent(t2.fileId)}/view${authQ('?')}`;
@@ -982,7 +996,7 @@
   function keyPointText(html) {
     const box = document.createElement('div'); box.innerHTML = window.DOMPurify ? window.DOMPurify.sanitize(html || '') : '';
     const h = [...box.querySelectorAll('h1,h2,h3,h4')].find((x) => KEY_TITLES.includes(x.textContent.trim().toLowerCase()));
-    if (!h) return '';
+    if (!h) { const p = inlineKey(box); return p ? p.textContent.trim().replace(KEY_INLINE, '') : ''; }
     const out = []; let n = h.nextElementSibling;
     while (n && !/^H[1-6]$/.test(n.tagName)) { out.push(n.tagName === 'UL' || n.tagName === 'OL' ? [...n.querySelectorAll(':scope > li')].map((li) => '- ' + li.textContent.trim()).join('\n') : n.textContent.trim()); n = n.nextElementSibling; }
     return out.filter(Boolean).join('\n');
@@ -1109,10 +1123,10 @@
           ${Object.entries(byTl).map(([tl, es]) => `<div class="tlrow"><b>${esc(uName(tl) || U('（沒有主管）', '(no supervisor)'))}</b> · ${es.map((e) => `${esc(uName(e))}（${esc(R[e] && R[e].firstOpenAt ? U(`已打開，${(R[e].attempts || []).filter((x) => x.major === a.major).length} 次作答`, `opened, ${(R[e].attempts || []).filter((x) => x.major === a.major).length} attempts`) : U('沒打開', 'not opened'))}）`).join('、')}</div>`).join('') || `<div class="soft small">${esc(U('全部都通過了', 'Everyone has passed'))}</div>`}</section></div>
         <aside class="sidecol"><section class="box"><h2>${esc(U('發 SeaTalk 提醒', 'Send SeaTalk reminder'))}</h2>
           ${groups.map(([k, g]) => `<label class="ck"><input type="checkbox" data-rg="${esc(k)}"> ${esc(L(g))}</label>`).join('') || `<div class="soft small">${esc(U('設定頁還沒有 SeaTalk 群組', 'No SeaTalk groups in Settings'))}</div>`}
-          <div class="sub" style="margin:0">${esc(U('由 RR_Scheduler 送出，結果會記錄下來。', 'Sent by RR_Scheduler; the result is logged.'))}</div>
+          <div class="sub" style="margin:0">${esc(U('按下後立即送到 SeaTalk，請到群組確認有沒有收到。', 'Sent to SeaTalk right away; check the group.'))}</div>
           <div class="row"><span id="rerr3" class="small err-text"></span><span class="spacer"></span><button class="btn" type="button" id="remind">${esc(U('送出提醒', 'Send reminder'))}</button></div></section></aside></div>`;
     $('#remind', box).onclick = async () => {
-      try { await api('a_remind', { id: a.id, groups: $$('[data-rg]', box).filter((x) => x.checked).map((x) => x.dataset.rg), text: `[${U('提醒', 'Reminder')}] ${annTitle(a, 'en')}\n${annUrl(a.id)}` }); toast(U('已排入發送', 'Queued')); }
+      try { const r = await api('a_remind', { id: a.id, groups: $$('[data-rg]', box).filter((x) => x.checked).map((x) => x.dataset.rg), text: `[${U('提醒', 'Reminder')}] ${annTitle(a, 'en')}\n${annUrl(a.id)}` }); toast(stResult(r)); }
       catch (e) { $('#rerr3', box).textContent = e.message; }
     };
   }
@@ -1136,10 +1150,12 @@
     };
     const published = a && a.status === 'published';
     let L3 = lang === 'en' ? 'en' : 'zh', view = 'edit';
+    // 先打開有內容的語言（例如只寫了英文版，就從英文開始）
+    if (base && base.html && !filled((base.html[L3] || '').replace(/<[^>]+>/g, '')) && filled((base.html[L3 === 'zh' ? 'en' : 'zh'] || '').replace(/<[^>]+>/g, ''))) L3 = L3 === 'zh' ? 'en' : 'zh';
     const tls = Object.entries(CF.users).filter(([, u]) => u.active && u.role === 'tl').sort((x, y) => x[1].name.localeCompare(y[1].name));
     const ck = (name, val, on, label) => `<label class="ck"><input type="checkbox" data-au="${name}" value="${esc(val)}" ${on ? 'checked' : ''}> ${esc(label)}</label>`;
     main.innerHTML = `<div class="pagehead"><div><a href="#/ann" class="small">${esc(U('返回公告', 'Back to announcements'))}</a><h1 style="margin-top:8px">${esc(a ? `${a.id}${a.ver ? ' · v' + a.ver : ''}` : U('新增公告', 'New announcement'))} <span class="h-sub" id="savedAt"></span></h1></div>
-        <div class="row"><button class="btn" type="button" id="saveDraft">${esc(U('儲存草稿', 'Save draft'))}</button><button class="btn primary" type="button" id="goPub">${esc(published ? U('發布新版本', 'Publish new version') : U('發布', 'Publish'))}</button></div></div>
+        <div class="row">${a && a.status === 'draft' ? `<button class="btn ghost danger" type="button" id="delDraft">${esc(U('刪除草稿', 'Delete draft'))}</button>` : ''}<button class="btn" type="button" id="saveDraft">${esc(U('儲存草稿', 'Save draft'))}</button><button class="btn primary" type="button" id="goPub">${esc(published ? U('發布新版本', 'Publish new version') : U('發布', 'Publish'))}</button></div></div>
       <section class="box"><div class="g3">
         <label class="fl">${esc(U('公告性質', 'Type'))}<select class="in" id="eNat"><option value="new">${esc(U('新知識', 'New knowledge'))}</option><option value="reminder">${esc(U('提醒（有人犯錯才需要再提醒）', 'Reminder (after errors)'))}</option></select></label>
         <label class="fl">${esc(U('生效日', 'Effective'))}<input class="in" type="date" id="eEff" value="${esc(st.effective)}"></label>
@@ -1169,7 +1185,7 @@
           <label class="ck"><input type="radio" name="vt" value="minor"> ${esc(U(`小修正（錯字、排版）→ v${a.major}.${(a.minor || 0) + 1}，不用重新答題、不重發 SeaTalk`, `Minor fix (typo, layout) → v${a.major}.${(a.minor || 0) + 1}; no re-acknowledge, no SeaTalk`))}</label>
           <label class="ck"><input type="radio" name="vt" value="major" checked> ${esc(U(`實質修改（流程、代碼、判斷規則）→ v${a.major + 1}，所有人重新答題、重發 SeaTalk`, `Material change (flow, codes, rules) → v${a.major + 1}; everyone re-acknowledges, SeaTalk resent`))}</label></fieldset>
           <label class="fl">${esc(U(`這次改了什麼（必填，會顯示在公告最上方）`, 'What changed (required, shown at the top)'))}<textarea class="in" id="vNote" rows="2"></textarea></label>` : ''}
-        <div class="fl">${esc(U('SeaTalk 通知', 'SeaTalk notice'))} <span class="h-sub">${esc(U('發布時送出（小修正不送）；由 RR_Scheduler 發送並記錄結果', 'Sent on publish (not for minor fixes) by RR_Scheduler'))}</span>
+        <div class="fl">${esc(U('SeaTalk 通知', 'SeaTalk notice'))} <span class="h-sub">${esc(U('發布時立即送出（小修正不送），請到群組確認', 'Sent on publish (not for minor fixes); check the group'))}</span>
           <div class="aurow">${Object.entries(cf.seatalkGroups || {}).map(([k, g]) => `<label class="ck"><input type="checkbox" data-sg="${esc(k)}"> ${esc(L(g))}</label>`).join('') || `<span class="soft">${esc(U('設定頁還沒有群組', 'No groups in Settings'))}</span>`}</div>
           <pre class="stmsg" id="stMsg"></pre></div>
         <div id="pubErr" class="small err-text"></div></section>`;
@@ -1177,6 +1193,7 @@
     const mk = (el, html) => new window.toastui.Editor({ el, height: '460px', initialEditType: 'wysiwyg', previewStyle: 'tab', hideModeSwitch: true, usageStatistics: false, toolbarItems: [['heading', 'bold', 'italic'], ['ul', 'ol'], ['code', 'link']], initialValue: '', events: { change: () => { drawMsg(); } } });
     const ED = { zh: mk($('#edZh', main)), en: mk($('#edEn', main)) };
     ['zh', 'en'].forEach((l) => { const h = base && base.html ? base.html[l] : ''; if (h) ED[l].setHTML(h); });
+    $('#edZh', main).hidden = L3 !== 'zh'; $('#edEn', main).hidden = L3 !== 'en';
     $('#eNat', main).value = st.nature;
     const drawTags = () => {
       const active = Object.entries(cf.tags).filter(([k, x]) => x.active && !st.l2.includes(k));
@@ -1251,16 +1268,19 @@
       return { nature: $('#eNat', main).value, l2: st.l2, related: $('#eRel', main).value.split(/[\s,，、]+/).filter(Boolean), audience: readAud(), effective: $('#eEff', main).value, due: $('#eDue', main).value,
         title: st.title, html: { zh: window.DOMPurify.sanitize(ED.zh.getHTML()), en: window.DOMPurify.sanitize(ED.en.getHTML()) }, atts: st.atts, qs: st.qs };
     };
-    const save = async () => { const r = await api('a_save', { id: a ? a.id : '', ann: collect() }); $('#savedAt', main).textContent = U(`· 草稿已儲存 ${fmtDT(Date.now()).slice(11)}`, `· Draft saved ${fmtDT(Date.now()).slice(11)}`); return r.id; };
-    $('#saveDraft', main).onclick = async () => { try { const nid = await save(); if (!a) location.hash = '#/ann-edit/' + nid; else toast(t('saved')); } catch (e) { $('#pubErr', main).textContent = e.message; } };
+    // 新公告第一次儲存後就記住編號，之後再按儲存或發布都存回同一則（避免發布失敗重按時多出好幾份草稿）
+    let curId = a ? a.id : '';
+    const save = async () => { const r = await api('a_save', { id: curId, ann: collect() }); curId = r.id; $('#savedAt', main).textContent = U(`· 草稿已儲存 ${fmtDT(Date.now()).slice(11)}`, `· Draft saved ${fmtDT(Date.now()).slice(11)}`); return r.id; };
+    $('#saveDraft', main).onclick = async () => { try { const nid = await save(); if (!a) { history.replaceState(null, '', '#/ann-edit/' + nid); toast(t('saved')); } else toast(t('saved')); } catch (e) { $('#pubErr', main).textContent = e.message; } };
     $('#goPub', main).onclick = async () => {
       $('#goPub', main).disabled = true; $('#pubErr', main).textContent = '';
       try {
         const nid = await save();
         const r = await api('a_publish', { id: nid, type: ($('input[name=vt]:checked', main) || {}).value, note: ($('#vNote', main) || {}).value || '', groups: $$('[data-sg]', main).filter((x) => x.checked).map((x) => x.dataset.sg), text: $('#stMsg', main).textContent.replace('ANN-…', nid) });
-        toast(U(`已發布 v${r.v}`, `Published v${r.v}`)); location.hash = '#/ann/' + nid;
+        toast(U(`已發布 v${r.v}`, `Published v${r.v}`) + ((r.sent || []).length || (r.failed || []).length ? '，' + stResult(r) : '')); location.hash = '#/ann/' + nid;
       } catch (e) { $('#pubErr', main).textContent = e.message; $('#goPub', main).disabled = false; }
     };
+    if ($('#delDraft', main)) $('#delDraft', main).onclick = async () => { if (!confirm(U('確定刪除這份草稿？', 'Delete this draft?'))) return; try { await api('a_delete', { id: a.id }); location.hash = '#/ann'; } catch (e) { $('#pubErr', main).textContent = e.message; } };
     drawTags(); drawAtts(); drawQs(); drawAud(); drawMsg();
   }
 
@@ -1283,7 +1303,7 @@
     if (cfgTab === 'routes') cfgRoutes(body, false);
     else if (cfgTab === 'fields') cfgFields(body);
     else if (cfgTab === 'tags') cfgTags(body, false);
-    else if (cfgTab === 'groups') cfgGroups(body);
+    else if (cfgTab === 'groups') cfgGroups(body).catch((e) => showError(e, body));
     else cfgUsers(body);
   }
   async function reloadCfg() { CF = await api('cfg'); }
@@ -1470,19 +1490,28 @@
     };
   }
 
-  // SeaTalk 群組（12/13）：只有代碼和名稱；webhook 放在 RR_Scheduler 的 .env，代碼要和 .env 的名稱一致
-  function cfgGroups(body) {
-    const list = Object.entries(CF.conf.seatalkGroups || {}).map(([code, g]) => ({ code, zh: g.zh, en: g.en, lang: g.lang }));
+  // SeaTalk 發送結果：no-cors 讀不到回應，只能說「已送出」，請到群組確認
+  function stResult(r) {
+    const name = (k) => L((CF.conf.seatalkGroups || {})[k] || { zh: k, en: k });
+    const ok = (r.sent || []).map(name), bad = (r.failed || []).map(name);
+    return [ok.length ? U(`SeaTalk 已送出：${ok.join('、')}（請到群組確認）`, `SeaTalk sent: ${ok.join(', ')} (check the group)`) : '',
+      bad.length ? U(`送出失敗：${bad.join('、')}（請檢查 webhook 或網路）`, `Failed: ${bad.join(', ')}`) : ''].filter(Boolean).join('；');
+  }
+
+  // SeaTalk 群組（12/14）：代碼、名稱、webhook；webhook 只有管理員在這裡看得到，另存在只有 TW 讀得到的地方
+  async function cfgGroups(body) {
+    const hooks = me.isAdmin ? (await api('cfg_hooks', {})).groups : {};
+    const list = Object.entries(CF.conf.seatalkGroups || {}).map(([code, g]) => ({ code, zh: g.zh, en: g.en, lang: g.lang, hook: hooks[code] || '' }));
     const draw = () => {
-      body.innerHTML = `<p class="note2">${esc(U('公告發布和提醒時可以選這些群組。這裡只存代碼和名稱，webhook 網址放在 RR_Scheduler 的 .env（例如 SEATALK_BPO_ALL=…），代碼要和 .env 的名稱一致。', 'Groups to pick when publishing or reminding. Only code and name are stored here; the webhook URL lives in RR_Scheduler .env (e.g. SEATALK_BPO_ALL=…).'))}</p>
-        <div class="tbox"><table class="t" style="min-width:0"><thead><tr><th style="width:22%">${esc(U('代碼', 'Code'))}</th><th>${esc(U('名稱（中文）', 'Name (zh)'))}</th><th>${esc(U('名稱（英文）', 'Name (en)'))}</th><th style="width:12%">${esc(U('語言', 'Language'))}</th>${me.isAdmin ? '<th style="width:10%"></th>' : ''}</tr></thead><tbody>
-        ${list.map((g, i) => me.isAdmin ? `<tr data-gi="${i}"><td><input class="in" data-g="code" value="${esc(g.code)}"></td><td><input class="in" data-g="zh" value="${esc(g.zh)}"></td><td><input class="in" data-g="en" value="${esc(g.en)}"></td><td><select class="in" data-g="lang"><option value="en" ${g.lang !== 'zh' ? 'selected' : ''}>English</option><option value="zh" ${g.lang === 'zh' ? 'selected' : ''}>中文</option></select></td><td><button class="btn sm ghost danger" type="button" data-gx>${esc(t('remove'))}</button></td></tr>`
-          : `<tr><td class="mono">${esc(g.code)}</td><td>${esc(g.zh)}</td><td>${esc(g.en)}</td><td>${g.lang === 'zh' ? '中文' : 'English'}</td></tr>`).join('') || `<tr><td colspan="5" class="soft">${esc(U('還沒有群組', 'No groups yet'))}</td></tr>`}</tbody></table></div>
+      body.innerHTML = `<p class="note2">${esc(U('公告發布和提醒時可以選這些群組，發布後由瀏覽器直接送到 SeaTalk。webhook 只有管理員在這頁看得到，BPO 讀不到；外流時到 SeaTalk 重新產生一組，貼回這裡儲存即可。', 'Groups to pick when publishing or reminding; messages are sent from the browser. Only admins see webhooks here and BPO cannot read them. If one leaks, regenerate it in SeaTalk and paste it here.'))}</p>
+        <div class="tbox"><table class="t" style="min-width:0"><thead><tr><th style="width:16%">${esc(U('代碼', 'Code'))}</th><th style="width:16%">${esc(U('名稱（中文）', 'Name (zh)'))}</th><th style="width:16%">${esc(U('名稱（英文）', 'Name (en)'))}</th><th style="width:10%">${esc(U('語言', 'Language'))}</th>${me.isAdmin ? `<th>Webhook</th><th style="width:8%"></th>` : ''}</tr></thead><tbody>
+        ${list.map((g, i) => me.isAdmin ? `<tr data-gi="${i}"><td><input class="in" data-g="code" value="${esc(g.code)}"></td><td><input class="in" data-g="zh" value="${esc(g.zh)}"></td><td><input class="in" data-g="en" value="${esc(g.en)}"></td><td><select class="in" data-g="lang"><option value="en" ${g.lang !== 'zh' ? 'selected' : ''}>English</option><option value="zh" ${g.lang === 'zh' ? 'selected' : ''}>中文</option></select></td><td><input class="in mono" data-g="hook" value="${esc(g.hook)}" placeholder="https://openapi.seatalk.io/webhook/group/…"></td><td><button class="btn sm ghost danger" type="button" data-gx>${esc(t('remove'))}</button></td></tr>`
+          : `<tr><td class="mono">${esc(g.code)}</td><td>${esc(g.zh)}</td><td>${esc(g.en)}</td><td>${g.lang === 'zh' ? '中文' : 'English'}</td></tr>`).join('') || `<tr><td colspan="6" class="soft">${esc(U('還沒有群組', 'No groups yet'))}</td></tr>`}</tbody></table></div>
         ${me.isAdmin ? `<div class="row"><button class="btn sm" type="button" id="gAdd">${esc(U('＋ 群組', '+ Group'))}</button><span class="spacer"></span><span id="gErr" class="small err-text"></span><button class="btn primary" type="button" id="gSave">${esc(t('save'))}</button></div>` : ''}`;
       if (!me.isAdmin) return;
-      const read = () => $$('[data-gi]', body).forEach((tr) => { const g = list[Number(tr.dataset.gi)]; ['code', 'zh', 'en', 'lang'].forEach((k) => { g[k] = $(`[data-g=${k}]`, tr).value; }); });
+      const read = () => $$('[data-gi]', body).forEach((tr) => { const g = list[Number(tr.dataset.gi)]; ['code', 'zh', 'en', 'lang', 'hook'].forEach((k) => { g[k] = $(`[data-g=${k}]`, tr).value; }); });
       $$('[data-gx]', body).forEach((b) => { b.onclick = () => { read(); list.splice(Number(b.closest('[data-gi]').dataset.gi), 1); draw(); }; });
-      $('#gAdd', body).onclick = () => { read(); list.push({ code: '', zh: '', en: '', lang: 'en' }); draw(); };
+      $('#gAdd', body).onclick = () => { read(); list.push({ code: '', zh: '', en: '', lang: 'en', hook: '' }); draw(); };
       $('#gSave', body).onclick = async () => { read(); try { await api('cfg_groups_save', { groups: list }); await reloadCfg(); toast(t('saved')); } catch (e) { $('#gErr', body).textContent = e.message; } };
     };
     draw();

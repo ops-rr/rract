@@ -278,3 +278,4 @@ tr.pending td { background: #FFFBEF; }
 .utabs .seg { align-self: center; margin-bottom: 6px; }
 .utabs .seg button { border-bottom: 0; margin-bottom: 0; padding: 5px 14px; color: var(--ink); font-weight: 400; }
 .utabs .seg button.on { color: #fff; }
+.top { z-index: 200; }   /* 編輯器（TOAST UI）內部有 z-index，頂列要蓋在上面 */
