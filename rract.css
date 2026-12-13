@@ -233,3 +233,48 @@ tr.pending td { background: #FFFBEF; }
 .dcard { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
 .dreason { white-space: pre-wrap; }
 .dact { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--line); padding-top: 10px; }
+
+/* 公告（原型 Announcement / Editor） */
+.annhead { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.annwrap { display: flex; flex-direction: column; gap: 20px; max-width: 920px; }
+.annbody { padding: 28px 32px; }
+.anntitle { font-size: 24px; line-height: 1.35; margin: 0; }
+.annhtml { font-size: 15px; line-height: 1.75; color: #2B3038; }
+.annhtml h1, .annhtml h2, .annhtml h3, .annhtml h4 { font-size: 16px; margin: 18px 0 6px; color: var(--ink); }
+.annhtml p { margin: 0 0 10px; }
+.annhtml ul, .annhtml ol { padding-left: 22px; margin: 0 0 10px; }
+.annhtml code { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 13px; background: var(--chip); border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; }
+.keypt { background: #FFF6D6; border-left: 4px solid #E0A800; border-radius: 6px; padding: 12px 16px; margin: 14px 0; }
+.keypt > b { display: block; margin-bottom: 4px; }
+.keypt p:last-child { margin-bottom: 0; }
+.hl { background: #FFF1C2 !important; outline: 3px solid #FFE08A; border-radius: 4px; transition: background .3s; }
+.changes { background: var(--brand-soft); border-radius: 8px; padding: 12px 16px; font-size: 14px; display: flex; flex-direction: column; gap: 4px; }
+.att { margin: 16px 0 0; }
+.slide-wrap { position: relative; width: 100%; aspect-ratio: 16 / 9; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #F6F7F9; }
+.slide-wrap iframe, .file-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.slide-lock { position: absolute; inset: 0; }
+.file-wrap { position: relative; width: 100%; height: 560px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.att figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; }
+.quiz fieldset.qf { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.quiz legend { font-weight: 600; font-size: 15px; margin-bottom: 8px; line-height: 1.5; }
+.opt { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.5; padding: 12px 14px; border: 1px solid var(--line2); border-radius: 8px; cursor: pointer; background: #fff; }
+.opt:has(input:checked) { border-color: var(--brand); background: var(--brand-soft); }
+.qf.wrong .opt:has(input:checked) { border-color: var(--err); background: var(--err-bg); }
+.qwrong { color: var(--err); font-size: 13px; }
+.vhist summary { cursor: pointer; font-weight: 600; }
+.vrow { padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.oldv { border: 1px dashed var(--line2); border-radius: 8px; padding: 14px; margin-top: 10px; }
+.tlrow { font-size: 14px; padding: 6px 0; border-top: 1px solid var(--line); line-height: 1.6; }
+.aurow { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; font-weight: 400; }
+.aurow .lab { flex: 0 0 90px; color: var(--muted); font-size: 13px; }
+.attrow { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 6px 0; border-top: 1px solid var(--line); }
+.attrow .in { flex: 1 1 240px; width: auto; }
+.qedit { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.optedit { display: flex; gap: 8px; align-items: center; }
+.optedit .in { flex: 1; }
+.vtype { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.stmsg { background: #F6F7F9; border-radius: 8px; padding: 12px 14px; font-size: 13px; white-space: pre-wrap; margin: 6px 0 0; font-family: inherit; }
+.toastui-editor-defaultUI { border-color: var(--line2); border-radius: 8px; }
+.utabs .seg { align-self: center; margin-bottom: 6px; }
+.utabs .seg button { border-bottom: 0; margin-bottom: 0; padding: 5px 14px; color: var(--ink); font-weight: 400; }
+.utabs .seg button.on { color: #fff; }

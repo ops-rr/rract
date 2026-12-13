@@ -109,7 +109,8 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-13q';
+const VERSION = 'RRACT-dev-2026-12-13r';
+// 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
 // 2026-12-13q：案件類型分錯誤改善／績效輔導；觀察項目可取消、觀察期與額外條件可調；達標方向；爭議與上訴
 // 2026-12-13e：Monitor 觀察項目（6 種類型、多次儲存、TW 唯讀與留言、樣本不足、延長觀察）
 // 2026-12-13d：設定頁可以直接改路徑、L1/L2、使用者的 RRACT 欄位（不用 Config Sheet）
@@ -324,6 +325,12 @@ function demoConfig() {
       BPO: { zh: 'BPO', en: 'BPO' }, BPO_MGMT: { zh: 'BPO 管理層', en: 'BPO Management' },
     },
     settings: { remindHour: 10, monitorStaleDays: 3 },
+    // SeaTalk 群組：只存名稱和代碼，webhook 放在 RR_Scheduler 的 .env
+    seatalkGroups: {
+      BPO_ALL: { zh: 'RR BPO · 全體專員', en: 'RR BPO · All agents', lang: 'en' },
+      BPO_TL: { zh: 'RR BPO · TL', en: 'RR BPO · Team leads', lang: 'en' },
+      TW_OPS: { zh: 'RR TW · OPS', en: 'RR TW · OPS', lang: 'zh' },
+    },
   };
 }
 // 示範使用者：預覽登入畫面依這份名單讓你選身分
@@ -360,6 +367,21 @@ async function seedPreview() {
   await mk(A, { type: 'BPO_WJ', route: 'WJ_STD', title: '證據照片不足仍判退款', scenario: '買家只提供外箱照片，專員即判退款。正確做法：要求補充商品照片。', l2: ['0501'], severity: 'low', source: 'online', sopNode: '',
     members: [{ email: 'agent.b@shopeemobile-external.com', rids: ['260812345670077'] }] });
   void c2;
+  // 示範公告（提醒性質，發給 BPO 專員）
+  currentEmail = A; ME = null;
+  const an = await ACTIONS.a_save({ ann: { nature: 'reminder', l2: ['0801'], related: [c1.id], audience: { units: ['BPO'], roles: ['agent'] }, effective: '2026-12-15', due: '2026-12-20',
+    title: { zh: '每次判決前都要再確認退款金額', en: 'Double-check the refund amount before every judgement' },
+    html: {
+      zh: '<p>最近的錯誤判決顯示：BI 算出的退款金額正確，但送出前 DMS 的金額沒有更新。</p><h2>要檢查什麼</h2><p>比對 BI 的最終退款金額和 DMS 的退款金額欄位，兩者必須相同。</p><h2>重點</h2><p>每一筆會改變退款金額的判決，送出前都要比對。金額不同就先更新 DMS；不確定哪個金額正確，先問 Support Agent。</p>',
+      en: '<p>Recent wrong judgements show that BI calculated the correct refund amount, but the amount in DMS was not updated before submitting.</p><h2>What to check</h2><p>Compare the final refund amount in BI with the refund amount field in DMS. They must be the same.</p><h2>Key point</h2><p>Do this check for every judgement that changes the refund amount. If the amounts differ, update DMS first. If you are not sure which amount is correct, ask your Support Agent before submitting.</p>',
+    },
+    atts: [],
+    qs: {
+      zh: [{ text: 'BI 顯示部分退款 NT$320，送出前 DMS 的退款欄位是 NT$450，你該怎麼做？', opts: ['直接送出，DMS 之後會自動重算', '把 DMS 改成 NT$320 再送出，不確定就先問 Support Agent', '保留 NT$450 保障買家', '取消退貨並轉給 TW'], ans: 1 }],
+      en: [{ text: 'BI shows a partial refund of NT$320. When you are about to submit, the DMS refund field shows NT$450. What should you do?', opts: ['Submit. DMS will recalculate the amount later.', 'Update DMS to NT$320 so it matches BI, then submit. Ask your Support Agent if unsure.', 'Keep NT$450 to protect the buyer.', 'Cancel the RR and escalate to TW.'], ans: 1 },
+        { text: 'When do you need to do this check?', opts: ['Only for partial refunds over NT$1,000.', 'Before every judgement that changes the refund amount.', 'Only when QA asks for it.', 'Once at the start of each shift.'], ans: 1 }],
+    } } });
+  await ACTIONS.a_publish({ id: an.id, groups: ['BPO_ALL'] });
   currentEmail = null; ME = null;
 }
 
@@ -471,6 +493,27 @@ function canRaise(c, m, us) {
   if (ME.isAdmin) return true;
   if (ME.email === c.initiator) return false;
   return ME.email === m.email || ME.email === (us[m.email] || {}).sup || ME.unit === 'BPO_MGMT' || (c.assignees || []).some((a) => a.email === ME.email);
+}
+
+// ───────── 公告共用 ─────────
+const cf0 = () => CONF || {};
+const annBrief = (a) => ({ id: a.id, status: a.status, nature: a.nature, l2: a.l2 || [], ver: a.ver, major: a.major, title: (a.cur || a.draft || {}).title || { zh: '', en: '' },
+  due: a.due, effective: a.effective, targets: a.targets || [], publisher: a.publisher, publishedAt: a.publishedAt || 0, updatedAt: a.updatedAt, hasDraft: !!a.draft && a.status === 'published' && JSON.stringify(a.draft.html) !== JSON.stringify((a.cur || {}).html) });
+function expandAudience(au, us) {
+  const units = au.units || [], roles = au.roles || [], tls = au.tls || [];
+  return Object.entries(us).filter(([, u]) => u.active !== false && u.role !== 'admin'
+    && (!units.length || units.includes(u.unit)) && (!roles.length || roles.includes(u.role)) && (!tls.length || tls.includes(u.sup))).map(([e]) => e).sort();
+}
+function cleanDraft(x) {
+  const s = (v) => String(v || '');
+  const qs = {};
+  ['zh', 'en'].forEach((l) => { qs[l] = ((x.qs || {})[l] || []).slice(0, 2).map((q) => ({ text: s(q.text).trim(), opts: (q.opts || []).slice(0, 4).map((o) => s(o).trim()), ans: Number(q.ans) || 0, ref: s(q.ref) })); });
+  return {
+    title: { zh: s((x.title || {}).zh).trim(), en: s((x.title || {}).en).trim() },
+    html: { zh: s((x.html || {}).zh), en: s((x.html || {}).en) },
+    atts: (x.atts || []).filter((t) => /^[A-Za-z0-9_-]{10,}$/.test(t.fileId || '')).map((t) => ({ kind: t.kind === 'slides' ? 'slides' : 'file', fileId: t.fileId, slide: /^id\.[A-Za-z0-9_-]+$/.test(t.slide || '') ? t.slide : '', caption: s(t.caption).trim() })),
+    qs,
+  };
 }
 
 // ───────── 欄位完成度 ─────────
@@ -975,6 +1018,23 @@ const ACTIONS = {
     return { key };
   },
 
+  /** SeaTalk 群組清單（只有名稱和代碼；webhook 在 RR_Scheduler 的 .env） */
+  cfg_groups_save: async (b) => {
+    const me = await whoAmI();
+    if (!me.isAdmin) fail('只有管理員可以修改設定 / Admins only');
+    const g = {};
+    (b.groups || []).forEach((x) => {
+      const code = String(x.code || '').trim().toUpperCase();
+      if (!/^[A-Z0-9_]{2,30}$/.test(code)) fail('群組代碼只能用英文大寫、數字、底線，要和 RR_Scheduler .env 的名稱一致 / Group code: A-Z, 0-9, _');
+      if (g[code]) fail('群組代碼重複 / Duplicate code: ' + code);
+      if (!filled(x.zh) || !filled(x.en)) fail(`${code}：請填中英名稱 / name required`);
+      g[code] = { zh: x.zh.trim(), en: x.en.trim(), lang: x.lang === 'zh' ? 'zh' : 'en' };
+    });
+    await S.batch([{ op: 'update', path: 'config/main', data: { seatalkGroups: g } }]);
+    CONF = null;
+    return { ok: true };
+  },
+
   /** 儲存 L1/L2：代碼不能重複、不能刪除（只能停用），避免舊案件的統計對不上 */
   cfg_tags_save: async (b) => {
     const me = await whoAmI();
@@ -1036,6 +1096,138 @@ const ACTIONS = {
     ]);
     USERS = null; ME = null;
     return { ok: true };
+  },
+
+  // ───────── 公告（Spec 5）─────────
+  // anns/{id}：公告本體；cur＝目前發布版本的內容（專員只讀這一份），draft＝編輯中的草稿；ver/{v}＝每個發布版本（鎖住不改）
+  // anns/{id}/reads/{email}：每位專員的開啟、作答紀錄（管理頁統計用）；annMe/{email}：專員自己所有公告的狀態（清單頁只讀 1 次）
+  // 確認題的答案放在公告裡，前端判斷對錯（免費方案沒有後端，懂技術的人看得到答案；屬於讀後確認，不是考試）
+  a_list: async () => {
+    const me = await whoAmI();
+    if (me.internal) return { anns: (await S.list('anns')).map(annBrief), mine: (await S.get('annMe/' + me.email)) || { items: {} } };
+    const rows = (await S.query('anns', 'targets', 'array-contains', me.email)).filter((a) => a.status === 'published');
+    return { anns: rows.map(annBrief), mine: (await S.get('annMe/' + me.email)) || { items: {} } };
+  },
+  a_get: async (b) => {
+    const me = await whoAmI();
+    const a = (await S.get('anns/' + b.id)) || fail('找不到公告 / Announcement not found');
+    if (!me.internal && !(a.targets || []).includes(me.email)) fail('這則公告不是發給你的 / Not in the audience');
+    const read = await S.get(`anns/${b.id}/reads/${me.email}`);
+    return { a: Object.assign({ id: b.id }, a), read };
+  },
+  a_version: async (b) => {
+    await whoAmI();
+    return (await S.get(`anns/${b.id}/ver/${String(b.v).replace('.', '_')}`)) || fail('找不到這個版本 / Version not found');
+  },
+  /** 發送對象展開成名單：單位、角色、TL（組別）；三個條件都有選時取交集，沒選的條件不限制 */
+  a_audience: async (b) => { await whoAmI(); const us = await users(); return { emails: expandAudience(b.audience || {}, us) }; },
+  /** 儲存草稿：還沒發布的公告直接存；已發布的公告存在 draft，發布時才產生新版本 */
+  a_save: async (b) => {
+    const me = await whoAmI();
+    if (!me.internal) fail('只有 TW 可以編輯公告 / TW only');
+    const x = b.ann || {};
+    let id = b.id;
+    const old = id ? await S.get('anns/' + id) : null;
+    if (id && !old) fail('找不到公告 / Announcement not found');
+    if (!id) { const d = new Date(); const mmdd = String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0'); const n = await S.nextIds('ann' + mmdd, 1); id = `ANN-${mmdd}-${String(n).padStart(2, '0')}`; }
+    const draft = cleanDraft(x);
+    const meta = { nature: x.nature === 'reminder' ? 'reminder' : 'new', l2: x.l2 || [], related: (x.related || []).map((s) => String(s).trim().toUpperCase()).filter(Boolean), audience: x.audience || {}, effective: x.effective || '', due: x.due || '', updatedAt: now() };
+    const doc = old ? Object.assign({}, old, meta, { draft }) : Object.assign({ id, status: 'draft', publisher: me.email, createdAt: now(), ver: '', major: 0, minor: 0, versions: [], targets: [], cur: null }, meta, { draft });
+    delete doc.reads;
+    await S.batch([{ op: 'set', path: 'anns/' + id, data: doc }]);
+    return { id };
+  },
+  /** 發布：第一次＝v1；之後 minor（錯字、排版，v1.1，不用重新答題）或 major（實質修改，v2，所有人重新答題、重發 SeaTalk） */
+  a_publish: async (b) => {
+    const me = await whoAmI();
+    if (!me.internal) fail('只有 TW 可以發布公告 / TW only');
+    const us = await users(); await conf();
+    const a = (await S.get('anns/' + b.id)) || fail('找不到公告 / Announcement not found');
+    const d = a.draft || fail('沒有草稿 / No draft');
+    if (!filled(d.title.zh) && !filled(d.title.en)) fail('請填標題 / Title required');
+    const langs = ['zh', 'en'].filter((l) => filled(d.title[l]) && filled(d.html[l]));
+    if (!langs.length) fail('至少要有一個語言版本有標題和內文 / At least one language needs a title and content');
+    langs.forEach((l) => {
+      const qs = d.qs[l] || [];
+      if (!qs.length || qs.length > 2) fail(`${l === 'zh' ? '中文' : '英文'}版要有 1–2 題確認題 / 1–2 questions per language`);
+      qs.forEach((q, i) => { if (!filled(q.text) || (q.opts || []).filter(filled).length < 2 || !filled((q.opts || [])[q.ans])) fail(`${l === 'zh' ? '中文' : '英文'}第 ${i + 1} 題：題目、至少兩個選項和正確答案都要填 / Question ${i + 1} incomplete`); });
+    });
+    if (a.nature === 'reminder' && !(a.l2 || []).length) fail('提醒公告要選 L2 分類 / Reminders need an L2 tag');
+    const targets = expandAudience(a.audience || {}, us);
+    if (!targets.length) fail('發送對象是空的 / Audience is empty');
+    let major = a.major || 0, minor = a.minor || 0, type = 'major';
+    if (a.status === 'published') {
+      type = b.type === 'minor' ? 'minor' : 'major';
+      if (!filled(b.note)) fail('請填「這次改了什麼」 / Describe what changed');
+      if (type === 'minor') minor += 1; else { major += 1; minor = 0; }
+    } else { major = 1; minor = 0; }
+    const v = minor ? `${major}.${minor}` : `${major}`;
+    const cur = { title: d.title, html: d.html, atts: d.atts, qs: d.qs, langs, changeNote: String(b.note || '').trim(), type };
+    const versions = (a.versions || []).concat([{ v, type, note: cur.changeNote, by: me.email, at: now() }]);
+    const ops = [
+      { op: 'set', path: `anns/${b.id}/ver/${v.replace('.', '_')}`, data: Object.assign({ v, by: me.email, at: now() }, cur) },
+      { op: 'set', path: 'anns/' + b.id, data: Object.assign({}, a, { status: 'published', ver: v, major, minor, versions, cur, targets, publishedAt: a.publishedAt || now(), lastPublishedAt: now(), updatedAt: now() }) },
+    ];
+    // SeaTalk：只記一筆待發送，由 RR_Scheduler 送出（webhook 不放前端）；小修正不重發
+    const groups = (b.groups || []).filter((g) => (cf0().seatalkGroups || {})[g]);
+    if (groups.length && type === 'major') ops.push({ op: 'set', path: 'notifyQueue/' + logId(), data: { annId: b.id, v, groups, by: me.email, at: now(), status: 'pending', kind: 'publish', text: b.text || '' } });
+    await S.batch(ops);
+    return { id: b.id, v };
+  },
+  a_unpublish: async (b) => {
+    const me = await whoAmI();
+    if (!me.internal) fail('TW only');
+    await S.batch([{ op: 'update', path: 'anns/' + b.id, data: { status: 'archived', unpublishedAt: now(), updatedAt: now() } }]);
+    return { ok: true };
+  },
+  /** 手動發 SeaTalk 提醒（給還沒通過的人，由 RR_Scheduler 送出） */
+  a_remind: async (b) => {
+    const me = await whoAmI();
+    if (!me.internal) fail('TW only');
+    await conf();
+    const groups = (b.groups || []).filter((g) => (cf0().seatalkGroups || {})[g]);
+    if (!groups.length) fail('請選擇 SeaTalk 群組 / Choose a group');
+    await S.batch([{ op: 'set', path: 'notifyQueue/' + logId(), data: { annId: b.id, groups, by: me.email, at: now(), status: 'pending', kind: 'remind', text: b.text || '' } }]);
+    return { ok: true };
+  },
+  /** 專員打開公告：記第一次開啟時間（區分「沒打開」和「打開了沒通過」） */
+  a_open: async (b) => {
+    const me = await whoAmI();
+    const p = `anns/${b.id}/reads/${me.email}`;
+    const r = await S.get(p);
+    if (r && r.firstOpenAt) return { ok: true };
+    const mine = (await S.get('annMe/' + me.email)) || { items: {} };
+    mine.items[b.id] = Object.assign({}, mine.items[b.id], { open: now() });
+    await S.batch([{ op: 'set', path: p, data: Object.assign({ firstOpenAt: now(), attempts: [] }, r || {}, { firstOpenAt: now() }) }, { op: 'set', path: 'annMe/' + me.email, data: mine }]);
+    return { ok: true };
+  },
+  /** 作答：全部答對才算讀過；每次作答都記錄 */
+  a_attempt: async (b) => {
+    const me = await whoAmI();
+    const a = (await S.get('anns/' + b.id)) || fail('找不到公告 / Announcement not found');
+    if (a.status !== 'published') fail('公告已下架 / Not published');
+    const lang = a.cur.langs.includes(b.lang) ? b.lang : a.cur.langs[0];
+    const qs = a.cur.qs[lang] || [];
+    const res = qs.map((q, i) => { const sel = Number((b.answers || [])[i]); return { q: i, sel, ok: sel === q.ans }; });
+    if (res.some((x) => !Number.isFinite(x.sel))) fail('每一題都要作答 / Answer every question');
+    const ok = res.every((x) => x.ok);
+    const p = `anns/${b.id}/reads/${me.email}`;
+    const r = (await S.get(p)) || { firstOpenAt: now(), attempts: [] };
+    const tries = (r.attempts || []).filter((x) => x.major === a.major).length;
+    r.attempts = (r.attempts || []).concat([{ at: now(), v: a.ver, major: a.major, lang, res, ok }]);
+    if (ok) Object.assign(r, { passedAt: now(), passedMajor: a.major, passedV: a.ver, firstTry: tries === 0 });
+    const mine = (await S.get('annMe/' + me.email)) || { items: {} };
+    mine.items[b.id] = Object.assign({}, mine.items[b.id], { open: (mine.items[b.id] || {}).open || now(), tries: tries + 1 }, ok ? { passedMajor: a.major, passedAt: now() } : {});
+    await S.batch([{ op: 'set', path: p, data: r }, { op: 'set', path: 'annMe/' + me.email, data: mine }]);
+    return { ok, res: ok ? res : res.map((x) => ({ q: x.q, ok: x.ok })) };
+  },
+  /** 管理頁：閱讀狀況（讀這則公告所有人的紀錄） */
+  a_stats: async (b) => {
+    const me = await whoAmI();
+    if (!me.internal) fail('TW only');
+    const a = (await S.get('anns/' + b.id)) || fail('找不到公告 / Announcement not found');
+    const reads = Object.fromEntries((await S.list(`anns/${b.id}/reads`)).map((r) => [r.id, r]));
+    return { targets: a.targets || [], reads };
   },
 
   /** 預覽：清掉資料重新放示範資料 */

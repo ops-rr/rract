@@ -85,6 +85,7 @@
       corHint: '請先到原系統（例如 QA 系統）修正成績，再回來確認。', corNotePh: '修正說明或證據連結（必填）', corBtn: '已修正成績', corDone: '成績已修正',
       appealPh: '上訴理由（必填），上訴只能一次', appealBtn: '提出上訴', res_withdrawn: '爭議成立，撤案',
       act_d_raise: '提出爭議', act_d_decide: '裁決爭議', act_d_arbitrate: '仲裁上訴', act_d_appeal: '提出上訴', act_d_correct: '確認成績已修正', act_d_remove: '移除 RID', act_d_member_out: '成員退出',
+      ct_groups: 'SeaTalk 群組',
       appSub: 'RR 輔導追蹤平台', signIn: '請使用公司 Google 帳號登入', signInGoogle: '使用 Google 帳號登入', signOut: '登出', loading: '載入中…',
       previewPick: '預覽模式：選一位示範使用者登入', previewReset: '重設示範資料', previewTag: '預覽',
       navTodo: '我的待辦', navCases: '案件', navNew: '建立案件', navAnn: '公告', navDash: 'Dashboard', navConfig: '設定', soon: '下一輪',
@@ -178,6 +179,7 @@
       corHint: 'Fix the score in the source system (e.g. the QA system) first, then confirm here.', corNotePh: 'Correction note or evidence link (required)', corBtn: 'Score corrected', corDone: 'Score corrected',
       appealPh: 'Appeal reason (required). One appeal only', appealBtn: 'Appeal', res_withdrawn: 'Dispute upheld, withdrawn',
       act_d_raise: 'Dispute raised', act_d_decide: 'Dispute decided', act_d_arbitrate: 'Appeal decided', act_d_appeal: 'Appeal raised', act_d_correct: 'Score correction confirmed', act_d_remove: 'RID removed', act_d_member_out: 'Member left the case',
+      ct_groups: 'SeaTalk groups',
       appSub: 'RR Coaching & Tracking', signIn: 'Sign in with your company Google account', signInGoogle: 'Sign in with Google', signOut: 'Sign out', loading: 'Loading…',
       previewPick: 'Preview: pick a demo user', previewReset: 'Reset demo data', previewTag: 'Preview',
       navTodo: 'My tasks', navCases: 'Cases', navNew: 'New case', navAnn: 'Announcements', navDash: 'Dashboard', navConfig: 'Settings', soon: 'Next round',
@@ -233,7 +235,7 @@
   }
   function shell(active, inner) {
     const a = (k, href, label) => `<a href="${href}" class="${active === k ? 'on' : ''}">${esc(label)}</a>`;
-    const nav = `<nav class="nav">${a('cases', '#/cases', t('navCases'))}<span title="${esc(t('soon'))}">${esc(t('navAnn'))}</span><span title="${esc(t('soon'))}">${esc(t('navDash'))}</span>${me.internal ? a('config', '#/config', t('navConfig')) : ''}</nav>`;
+    const nav = `<nav class="nav">${a('cases', '#/cases', t('navCases'))}${a('ann', '#/ann', t('navAnn'))}<span title="${esc(t('soon'))}">${esc(t('navDash'))}</span>${me.internal ? a('config', '#/config', t('navConfig')) : ''}</nav>`;
     const unit = CF && CF.conf.units[me.unit] ? L(CF.conf.units[me.unit]) : me.unit;
     app().innerHTML = `<header class="top">
         <div class="brandmark">RRACT${DB().preview ? `<span class="pill warn">${esc(t('previewTag'))}</span>` : ''}</div>
@@ -326,6 +328,9 @@
     const [page, arg] = h.split('/');
     if (page === 'case' && arg) return viewCase(decodeURIComponent(arg));
     if (page === 'new' && me.internal) return viewNew();
+    if (page === 'ann' && arg) return viewAnn(decodeURIComponent(arg));
+    if (page === 'ann') return viewAnnList();
+    if (page === 'ann-edit' && arg && me.internal) return viewAnnEdit(decodeURIComponent(arg));
     if (page === 'config' && me.internal) return viewConfig();
     return viewCases(page === 'todo' ? 'mine' : '');
   }
@@ -927,6 +932,338 @@
     }));
   }
 
+  // ───────── 公告（Spec 5；原型 Announcement / AnnouncementAdmin / AnnouncementEditor）─────────
+  const U = (zh, en) => (lang === 'en' ? en : zh);
+  const filled = (v) => v != null && String(v).trim() !== '';
+  const LIB = { purify: 'https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js', tuiJs: 'https://uicdn.toast.com/editor/latest/toastui-editor-all.min.js', tuiCss: 'https://uicdn.toast.com/editor/latest/toastui-editor.min.css' };
+  const libLoaded = {};
+  function loadScript(src) {
+    if (!libLoaded[src]) libLoaded[src] = new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error(U('套件載入失敗：', 'Failed to load: ') + src)); document.head.appendChild(s); });
+    return libLoaded[src];
+  }
+  function loadCss(href) { if (!document.querySelector(`link[href="${href}"]`)) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; document.head.appendChild(l); } }
+  const needPurify = () => loadScript(LIB.purify);
+  const needEditor = () => { loadCss(LIB.tuiCss); return Promise.all([needPurify(), loadScript(LIB.tuiJs)]); };
+  const KEY_TITLES = ['key point', 'key points', '重點'];
+  const annUrl = (id) => location.origin + location.pathname + '#/ann/' + id;
+  const authQ = (sep) => `${sep}authuser=${encodeURIComponent(me.email)}`;
+  /** 貼上的 Drive 連結 → 附件：簡報（含起始頁 #slide=id.xxx）或一般檔案 */
+  function parseDrive(url) {
+    url = String(url || '').trim();
+    let m = url.match(/docs\.google\.com\/presentation\/d\/([A-Za-z0-9_-]{10,})/);
+    if (m) { const sl = url.match(/#slide=(id\.[A-Za-z0-9_-]+)/); return { kind: 'slides', fileId: m[1], slide: sl ? sl[1] : '' }; }
+    m = url.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([A-Za-z0-9_-]{10,})/) || url.match(/docs\.google\.com\/(?:document|spreadsheets)\/d\/([A-Za-z0-9_-]{10,})/);
+    return m ? { kind: 'file', fileId: m[1], slide: '' } : null;
+  }
+  /** 公告內文：過濾 HTML → Key point 框（標題到下一個標題）→ 附件嵌入（過濾之後才由程式產生 iframe） */
+  function annBodyHtml(html, atts) {
+    const box = document.createElement('div');
+    box.innerHTML = window.DOMPurify ? window.DOMPurify.sanitize(html || '') : esc(html || '');
+    [...box.querySelectorAll('h1,h2,h3,h4')].forEach((h, i) => {
+      h.id = 'sec' + i;
+      if (!KEY_TITLES.includes(h.textContent.trim().toLowerCase())) return;
+      const k = document.createElement('div'); k.className = 'keypt'; k.id = 'keypt';
+      const b = document.createElement('b'); b.textContent = h.textContent.trim(); k.appendChild(b);
+      let n = h.nextElementSibling;
+      while (n && !/^H[1-6]$/.test(n.tagName)) { const mv = n; n = n.nextElementSibling; k.appendChild(mv); }
+      h.replaceWith(k);
+    });
+    box.querySelectorAll('a').forEach((a) => { a.target = '_blank'; a.rel = 'noopener'; });
+    const embeds = (atts || []).map((t2) => {
+      const view = `https://drive.google.com/file/d/${encodeURIComponent(t2.fileId)}/view${authQ('?')}`;
+      const frame = t2.kind === 'slides'
+        ? `<div class="slide-wrap"><iframe src="https://docs.google.com/presentation/d/${encodeURIComponent(t2.fileId)}/embed?start=false&loop=false&rm=minimal${t2.slide ? '&slide=' + encodeURIComponent(t2.slide) : ''}${authQ('&')}" loading="lazy"></iframe><div class="slide-lock"></div></div>`
+        : `<div class="file-wrap"><iframe src="https://drive.google.com/file/d/${encodeURIComponent(t2.fileId)}/preview${authQ('?')}" loading="lazy"></iframe></div>`;
+      return `<figure class="att">${frame}<figcaption>${t2.caption ? esc(t2.caption) + ' · ' : ''}<a href="${view}" target="_blank" rel="noopener">${esc(U('在 Drive 開啟', 'Open in Drive'))}</a></figcaption></figure>`;
+    }).join('');
+    return box.innerHTML + embeds;
+  }
+  /** SeaTalk 文字：標題 + Key point + 連結 */
+  function keyPointText(html) {
+    const box = document.createElement('div'); box.innerHTML = window.DOMPurify ? window.DOMPurify.sanitize(html || '') : '';
+    const h = [...box.querySelectorAll('h1,h2,h3,h4')].find((x) => KEY_TITLES.includes(x.textContent.trim().toLowerCase()));
+    if (!h) return '';
+    const out = []; let n = h.nextElementSibling;
+    while (n && !/^H[1-6]$/.test(n.tagName)) { out.push(n.tagName === 'UL' || n.tagName === 'OL' ? [...n.querySelectorAll(':scope > li')].map((li) => '- ' + li.textContent.trim()).join('\n') : n.textContent.trim()); n = n.nextElementSibling; }
+    return out.filter(Boolean).join('\n');
+  }
+  const natureName = (n) => (n === 'reminder' ? U('提醒', 'Reminder') : U('新知識', 'New knowledge'));
+  const annTitle = (a, l) => { const tt = (a.cur || a.draft || a).title || {}; return (l === 'en' ? tt.en || tt.zh : tt.zh || tt.en) || '—'; };
+  const pickLang = (langs) => (langs.includes(lang) ? lang : langs[0] || 'zh');
+  /** 專員對這則公告的狀態 */
+  function myAnnState(a, mine) {
+    const x = (mine.items || {})[a.id] || {};
+    if (x.passedMajor && x.passedMajor >= a.major) return 'done';
+    if (x.passedMajor && x.passedMajor < a.major) return 'reack';
+    return x.open ? 'opened' : 'new';
+  }
+  const stName = { done: U('已確認', 'Acknowledged'), reack: U('改版了，需重新確認', 'Updated, re-acknowledge'), opened: U('已打開，未通過', 'Opened, not passed'), new: U('待確認', 'To acknowledge') };
+
+  async function viewAnnList() {
+    const main = shell('ann', spinBox());
+    let d; try { d = await api('a_list'); } catch (e) { showError(e, main); return; }
+    const anns = d.anns.sort((a, b) => (b.publishedAt || b.updatedAt || 0) - (a.publishedAt || a.updatedAt || 0));
+    if (!me.internal) {
+      // 專員：自己要確認的公告，未完成的排前面
+      const rows = anns.map((a) => ({ a, st: myAnnState(a, d.mine) })).sort((x, y) => (x.st === 'done') - (y.st === 'done'));
+      main.innerHTML = `<div class="pagehead"><div><h1>${esc(U('公告', 'Announcements'))}</h1><p class="lead">${esc(U('讀完並答對確認題，才算讀過。', 'An announcement counts as read once you answer its questions correctly.'))}</p></div></div>
+        <div class="tbox"><table class="t" style="min-width:0"><thead><tr><th>${esc(U('公告', 'Announcement'))}</th><th style="width:14%">${esc(U('性質', 'Type'))}</th><th style="width:12%">${esc(U('確認期限', 'Due'))}</th><th style="width:20%">${esc(U('狀態', 'Status'))}</th></tr></thead><tbody>
+        ${rows.map(({ a, st }) => `<tr class="click" data-ann="${esc(a.id)}"><td><div class="ttl">${esc(annTitle(a, lang))}</div><div class="sub">${esc(a.id)} · v${esc(a.ver)}</div></td><td>${esc(natureName(a.nature))}</td><td>${esc(a.due || '—')}</td>
+          <td><span class="pill ${st === 'done' ? 'done' : st === 'reack' || (a.due && st !== 'done' && new Date(a.due + 'T23:59:59') < new Date()) ? 'late' : 'mine'}">${esc(stName[st])}</span></td></tr>`).join('') || `<tr><td colspan="4" class="soft">${esc(U('目前沒有公告', 'No announcements'))}</td></tr>`}</tbody></table></div>`;
+    } else {
+      const stPill = (a) => (a.status === 'draft' ? `<span class="pill">${esc(U('草稿', 'Draft'))}</span>` : a.status === 'archived' ? `<span class="pill">${esc(U('已下架', 'Unpublished'))}</span>` : `<span class="pill done">${esc(U('已發布', 'Published'))}</span>${a.hasDraft ? ` <span class="pill warn">${esc(U('有未發布的修改', 'Unpublished edits'))}</span>` : ''}`);
+      main.innerHTML = `<div class="pagehead"><div><h1>${esc(U('公告', 'Announcements'))}</h1><p class="lead">${esc(U('專員讀完並答對確認題才算讀過。點進公告可以看每個人的閱讀狀況。', 'An agent counts as read only after answering correctly. Open an announcement to see read status.'))}</p></div><a class="btn primary" href="#/ann-edit/new">${esc(U('新增公告', 'New announcement'))}</a></div>
+        <div class="tbox"><table class="t"><thead><tr><th style="width:36%">${esc(U('公告', 'Announcement'))}</th><th style="width:12%">${esc(U('性質', 'Type'))}</th><th style="width:14%">L2</th><th style="width:10%">${esc(U('對象', 'Audience'))}</th><th style="width:10%">${esc(U('確認期限', 'Due'))}</th><th>${esc(U('狀態', 'Status'))}</th></tr></thead><tbody>
+        ${anns.map((a) => `<tr class="click" data-ann="${esc(a.id)}"><td><div class="ttl">${esc(annTitle(a, lang))}</div><div class="sub">${esc(a.id)}${a.ver ? ' · v' + esc(a.ver) : ''} · ${esc(uName(a.publisher))}</div></td><td>${esc(natureName(a.nature))}</td><td>${(a.l2 || []).map(esc).join('、') || '—'}</td>
+          <td>${a.targets.length ? esc(U(`${a.targets.length} 人`, `${a.targets.length} people`)) : '—'}</td><td>${esc(a.due || '—')}</td><td>${stPill(a)}</td></tr>`).join('') || `<tr><td colspan="6" class="soft">${esc(U('還沒有公告', 'No announcements yet'))}</td></tr>`}</tbody></table></div>`;
+    }
+    $$('[data-ann]', main).forEach((tr) => tr.addEventListener('click', () => { const a = anns.find((x) => x.id === tr.dataset.ann); location.hash = (a.status === 'draft' ? '#/ann-edit/' : '#/ann/') + a.id; }));
+  }
+
+  // 選項順序隨機（同一個人看同一題順序固定，重新整理也一樣）
+  function shuffleIdx(n, seed) { const idx = [...Array(n).keys()]; let h = 0; for (const ch of seed) h = (h * 31 + ch.charCodeAt(0)) >>> 0; for (let i = n - 1; i > 0; i--) { h = (h * 1103515245 + 12345) >>> 0; const j = h % (i + 1); [idx[i], idx[j]] = [idx[j], idx[i]]; } return idx; }
+
+  async function viewAnn(id, opt) {
+    const main = shell('ann', spinBox());
+    let d; try { await needPurify(); d = await api('a_get', { id }); } catch (e) { showError(e, main); return; }
+    const a = d.a;
+    if (!a.cur) { location.hash = '#/ann-edit/' + id; return; }
+    const isTarget = (a.targets || []).includes(me.email);
+    if (isTarget && a.status === 'published') api('a_open', { id }).catch(() => {});
+    let L2 = pickLang(a.cur.langs);
+    const read = d.read || {};
+    const passed = read.passedMajor && read.passedMajor >= a.major;
+    const tab = (opt && opt.tab) || 'content';
+    const draw = () => {
+      const c = a.cur;
+      const qs = c.qs[L2] || [];
+      const tags = (a.l2 || []).map((x) => `<span class="pill mine">${esc(tagName(x))}</span>`).join('');
+      const vers = (a.versions || []);
+      const head = `<div><a href="#/ann" class="small">${esc(U('返回公告', 'All announcements'))}</a></div>
+        <div class="annhead"><div class="pills"><span class="pill">${esc(natureName(a.nature))}</span>${tags}${a.status === 'archived' ? `<span class="pill late">${esc(U('已下架', 'Unpublished'))}</span>` : ''}</div>
+          <div class="sub" style="margin:0">${esc(a.id)} · v${esc(a.ver)} · ${esc(U('發布', 'Published'))} ${esc(fmtD(a.publishedAt))}${a.effective ? ` · ${esc(U('生效', 'Effective'))} ${esc(a.effective)}` : ''}${a.due ? ` · ${esc(U('確認期限', 'Acknowledge by'))} ${esc(a.due)}` : ''}</div></div>`;
+      const langBtns = c.langs.length > 1 ? `<div class="seg">${c.langs.map((l) => `<button type="button" data-al="${l}" class="${L2 === l ? 'on' : ''}">${l === 'zh' ? '中文' : 'English'}</button>`).join('')}</div>` : '';
+      const adminBar = me.internal ? `<div class="utabs" id="atabs"><button type="button" data-at="content" class="${tab === 'content' ? 'on' : ''}">${esc(U('內容', 'Content'))}</button><button type="button" data-at="stats" class="${tab === 'stats' ? 'on' : ''}">${esc(U('閱讀狀況', 'Read status'))}</button>
+        <span class="spacer"></span><a class="btn sm" href="#/ann-edit/${esc(a.id)}">${esc(U('修改（建立新版本）', 'Edit (new version)'))}</a>${a.status === 'published' ? `<button class="btn sm ghost danger" type="button" id="unpub">${esc(U('下架', 'Unpublish'))}</button>` : ''}</div>` : '';
+      if (tab === 'stats' && me.internal) { main.innerHTML = head + adminBar + `<div id="stats">${spinBox()}</div>`; bindTop(); annStats(a, $('#stats', main)); return; }
+      const changed = vers.length > 1 && c.changeNote ? `<div class="changes"><b>${esc(U(`v${vers[vers.length - 2].v} 之後的修改`, `Changes from v${vers[vers.length - 2].v}`))}</b>${c.type === 'major' ? ` <span class="pill late">${esc(U('需要重新確認', 'Re-acknowledge required'))}</span>` : ''}<div>${esc(c.changeNote)}</div></div>` : '';
+      const seed = me.email + a.id + a.major;
+      const quiz = !qs.length ? '' : passed ? `<section class="box quiz"><div class="banner ok">${esc(U(`已確認（v${read.passedV}）。你的作答和時間已記錄。`, `Acknowledged (v${read.passedV}). Your answers and time are recorded.`))}</div></section>`
+        : !isTarget && !me.internal ? '' : `<section class="box quiz"><div class="row"><h2>${esc(U('確認理解', 'Check your understanding'))}</h2><span class="spacer"></span><span class="sub" style="margin:0">${esc(U(`全部答對才算讀過 · 第 ${((read.attempts || []).filter((x) => x.major === a.major).length) + 1} 次作答`, `Answer all correctly to acknowledge · Attempt ${((read.attempts || []).filter((x) => x.major === a.major).length) + 1}`))}</span></div>
+          ${!isTarget ? `<div class="sub" style="margin:0">${esc(U('你不在發送對象裡，這裡只能預覽題目。', 'You are not in the audience; preview only.'))}</div>` : ''}
+          ${qs.map((q, qi) => `<fieldset class="qf" data-q="${qi}"><legend>${qi + 1}. ${esc(q.text)}</legend>${shuffleIdx(q.opts.length, seed + qi).filter((oi) => filled(q.opts[oi])).map((oi) => `<label class="opt"><input type="radio" name="q${qi}" value="${oi}"> <span>${esc(q.opts[oi])}</span></label>`).join('')}<div class="qwrong" hidden>${esc(U('答錯了，請重讀上面標示的段落再作答。', 'Not correct. Re-read the highlighted part above and try again.'))}</div></fieldset>`).join('')}
+          ${isTarget && a.status === 'published' ? `<div class="row"><span id="qerr" class="small err-text"></span><span class="spacer"></span><button class="btn primary" type="button" id="qgo">${esc(U('送出答案', 'Submit answers'))}</button></div>` : ''}</section>`;
+      const hist = vers.length > 1 ? `<details class="box vhist"><summary>${esc(U('版本紀錄', 'Version history'))}（${vers.length}）</summary>${[...vers].reverse().map((v) => `<div class="vrow"><b>v${esc(v.v)}</b> · ${esc(fmtDT(v.at))} · ${esc(uName(v.by))} · ${esc(v.type === 'minor' ? U('小修正', 'Minor fix') : U('實質修改', 'Material change'))}${v.note ? `<div class="sub" style="margin:0">${esc(v.note)}</div>` : ''}${v.v !== a.ver ? ` <button type="button" class="btn sm ghost" data-oldv="${esc(v.v)}">${esc(U('查看這版', 'View'))}</button>` : ''}</div>`).join('')}<div id="oldv"></div></details>` : '';
+      main.innerHTML = head + adminBar + `<div class="annwrap"><article class="box annbody"><div class="row"><h1 class="anntitle">${esc(c.title[L2] || c.title.zh || c.title.en)}</h1><span class="spacer"></span>${langBtns}</div>${changed}<div class="annhtml" id="annhtml">${annBodyHtml(c.html[L2], c.atts)}</div></article>${quiz}${hist}</div>`;
+      bindTop();
+      $$('[data-al]', main).forEach((b) => { b.onclick = () => { L2 = b.dataset.al; draw(); }; });
+      $$('[data-oldv]', main).forEach((b) => { b.onclick = async () => { const v = await api('a_version', { id, v: b.dataset.oldv }); const l = pickLang(v.langs); $('#oldv', main).innerHTML = `<div class="oldv"><div class="sub" style="margin:0">v${esc(v.v)}</div><h3>${esc(v.title[l])}</h3>${annBodyHtml(v.html[l], v.atts)}</div>`; }; });
+      if ($('#qgo', main)) $('#qgo', main).onclick = async () => {
+        const answers = qs.map((q, qi) => { const x = $(`input[name=q${qi}]:checked`, main); return x ? Number(x.value) : NaN; });
+        if (answers.some((x) => Number.isNaN(x))) { $('#qerr', main).textContent = U('每一題都要作答', 'Answer every question'); return; }
+        $('#qgo', main).disabled = true;
+        try {
+          const r = await api('a_attempt', { id, lang: L2, answers });
+          if (r.ok) { toast(U('已確認', 'Acknowledged')); viewAnn(id); return; }
+          // 答錯：標出答錯的題目，並把題目對應的段落（沒指定就是 Key point）標黃
+          r.res.forEach((x) => { const f = $(`[data-q="${x.q}"]`, main); f.classList.toggle('wrong', !x.ok); $('.qwrong', f).hidden = x.ok; });
+          $$('.hl', main).forEach((x) => x.classList.remove('hl'));
+          r.res.filter((x) => !x.ok).forEach((x) => { const ref = qs[x.q].ref; const target = (ref && [...$$('#annhtml h1, #annhtml h2, #annhtml h3, #annhtml h4', main)].find((h) => h.textContent.trim() === ref)) || $('#keypt', main); if (target) target.classList.add('hl'); });
+          const first = $('.hl', main); if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          $('#qgo', main).disabled = false;
+          read.attempts = (read.attempts || []).concat([{ major: a.major }]);
+        } catch (e) { $('#qerr', main).textContent = e.message; $('#qgo', main).disabled = false; }
+      };
+    };
+    function bindTop() {
+      $$('[data-at]', main).forEach((b) => { b.onclick = () => viewAnn(id, { tab: b.dataset.at }); });
+      if ($('#unpub', main)) $('#unpub', main).onclick = async () => { if (!confirm(U('確定下架這則公告？專員將看不到。', 'Unpublish? Agents will no longer see it.'))) return; await api('a_unpublish', { id }); viewAnn(id); };
+    }    try { draw(); } catch (e) { showError(e, main); }
+  }
+
+  /** 管理頁：閱讀狀況、每題答對率、依 TL 分組的未完成名單、手動發提醒 */
+  async function annStats(a, box) {
+    let s; try { s = await api('a_stats', { id: a.id }); } catch (e) { showError(e, box); return; }
+    const tg = s.targets, R = s.reads;
+    const passed = tg.filter((e) => R[e] && R[e].passedMajor >= a.major);
+    const opened = tg.filter((e) => R[e] && R[e].firstOpenAt && !passed.includes(e));
+    const none = tg.filter((e) => !R[e] || !R[e].firstOpenAt);
+    const firsts = tg.map((e) => ((R[e] && R[e].attempts) || []).find((x) => x.major === a.major)).filter(Boolean);
+    const pct = (n, d) => (d ? Math.round(n / d * 100) + '%' : '—');
+    const ftRate = pct(firsts.filter((x) => x.ok).length, firsts.length);
+    const tile = (k, v) => `<div class="stat"><div class="k">${esc(k)}</div><div class="v">${v}</div></div>`;
+    const byQ = ['zh', 'en'].flatMap((l) => (a.cur.qs[l] || []).map((q, qi) => {
+      const fs = firsts.filter((x) => x.lang === l).map((x) => x.res[qi]).filter(Boolean);
+      const wrong = {}; fs.filter((x) => !x.ok).forEach((x) => { wrong[x.sel] = (wrong[x.sel] || 0) + 1; });
+      const top = Object.entries(wrong).sort((x, y) => y[1] - x[1])[0];
+      return `<tr><td>${esc(q.text)}<div class="sub">${l === 'zh' ? '中文' : 'English'}</div></td><td>${pct(fs.filter((x) => x.ok).length, fs.length)}</td><td>${top ? esc(q.opts[top[0]] || '') + ` (${top[1]})` : '—'}</td></tr>`;
+    })).join('');
+    const byTl = {};
+    tg.filter((e) => !passed.includes(e)).forEach((e) => { const tl = (CF.users[e] || {}).sup || ''; (byTl[tl] = byTl[tl] || []).push(e); });
+    const groups = Object.entries(CF.conf.seatalkGroups || {});
+    box.innerHTML = `<div class="stats4">${tile(U('已通過', 'PASSED'), passed.length)}${tile(U('打開了但未通過', 'OPENED, NOT PASSED'), opened.length)}${tile(U('還沒打開', 'NOT OPENED'), none.length)}${tile(U('第一次就答對', 'FIRST-TRY CORRECT'), ftRate)}</div>
+      <div class="cols" style="margin-top:20px"><div class="maincol">
+        <section class="box"><h2>${esc(U('每一題', 'By question'))}</h2><div class="tbox"><table class="t" style="min-width:0"><thead><tr><th>${esc(U('題目', 'Question'))}</th><th style="width:16%">${esc(U('第一次答對', 'First-try correct'))}</th><th style="width:30%">${esc(U('最常選的錯誤選項', 'Most picked wrong'))}</th></tr></thead><tbody>${byQ}</tbody></table></div>
+          <p class="note2">${esc(U('第一次答對率低，通常代表內文寫得不清楚或觀念比較難。', 'A low first-try rate points to unclear wording or a hard concept.'))}</p></section>
+        <section class="box"><h2>${esc(U('還沒通過，依 TL 分組', 'Not yet passed, by team lead'))}</h2>
+          ${Object.entries(byTl).map(([tl, es]) => `<div class="tlrow"><b>${esc(uName(tl) || U('（沒有主管）', '(no supervisor)'))}</b> · ${es.map((e) => `${esc(uName(e))}（${esc(R[e] && R[e].firstOpenAt ? U(`已打開，${(R[e].attempts || []).filter((x) => x.major === a.major).length} 次作答`, `opened, ${(R[e].attempts || []).filter((x) => x.major === a.major).length} attempts`) : U('沒打開', 'not opened'))}）`).join('、')}</div>`).join('') || `<div class="soft small">${esc(U('全部都通過了', 'Everyone has passed'))}</div>`}</section></div>
+        <aside class="sidecol"><section class="box"><h2>${esc(U('發 SeaTalk 提醒', 'Send SeaTalk reminder'))}</h2>
+          ${groups.map(([k, g]) => `<label class="ck"><input type="checkbox" data-rg="${esc(k)}"> ${esc(L(g))}</label>`).join('') || `<div class="soft small">${esc(U('設定頁還沒有 SeaTalk 群組', 'No SeaTalk groups in Settings'))}</div>`}
+          <div class="sub" style="margin:0">${esc(U('由 RR_Scheduler 送出，結果會記錄下來。', 'Sent by RR_Scheduler; the result is logged.'))}</div>
+          <div class="row"><span id="rerr3" class="small err-text"></span><span class="spacer"></span><button class="btn" type="button" id="remind">${esc(U('送出提醒', 'Send reminder'))}</button></div></section></aside></div>`;
+    $('#remind', box).onclick = async () => {
+      try { await api('a_remind', { id: a.id, groups: $$('[data-rg]', box).filter((x) => x.checked).map((x) => x.dataset.rg), text: `[${U('提醒', 'Reminder')}] ${annTitle(a, 'en')}\n${annUrl(a.id)}` }); toast(U('已排入發送', 'Queued')); }
+      catch (e) { $('#rerr3', box).textContent = e.message; }
+    };
+  }
+
+  // ───────── 公告編輯（原型 AnnouncementEditor）─────────
+  const TPL = {
+    zh: '<p>簡短說明改了什麼、什麼時候生效。</p><h2>更新章節</h2><ul><li>章節名稱：連結</li></ul><h2>改了什麼</h2><ol><li><strong>項目：</strong>說明</li></ol><h2>重點</h2><p>專員一定要記住的一兩句話。</p>',
+    en: '<p>Short summary of what changed and when it takes effect.</p><h2>Updated section</h2><ul><li>Section name: link</li></ul><h2>What changed</h2><ol><li><strong>Item:</strong> detail</li></ol><h2>Key point</h2><p>One or two sentences agents must remember.</p>',
+  };
+  async function viewAnnEdit(id) {
+    const main = shell('ann', spinBox());
+    let a = null;
+    try { await needEditor(); if (id !== 'new') a = (await api('a_get', { id })).a; } catch (e) { showError(e, main); return; }
+    const cf = CF.conf;
+    const base = a ? (a.draft || a.cur) : null;
+    const st = {
+      nature: a ? a.nature : 'new', l2: a ? [...(a.l2 || [])] : [], related: a ? (a.related || []).join(', ') : '', audience: a ? JSON.parse(JSON.stringify(a.audience || {})) : { units: [], roles: ['agent'], tls: [] },
+      effective: a ? a.effective : '', due: a ? a.due : '',
+      title: base ? Object.assign({}, base.title) : { zh: '', en: '' }, atts: base ? JSON.parse(JSON.stringify(base.atts || [])) : [],
+      qs: base ? JSON.parse(JSON.stringify(base.qs || { zh: [], en: [] })) : { zh: [], en: [] },
+    };
+    const published = a && a.status === 'published';
+    let L3 = lang === 'en' ? 'en' : 'zh', view = 'edit';
+    const tls = Object.entries(CF.users).filter(([, u]) => u.active && u.role === 'tl').sort((x, y) => x[1].name.localeCompare(y[1].name));
+    const ck = (name, val, on, label) => `<label class="ck"><input type="checkbox" data-au="${name}" value="${esc(val)}" ${on ? 'checked' : ''}> ${esc(label)}</label>`;
+    main.innerHTML = `<div class="pagehead"><div><a href="#/ann" class="small">${esc(U('返回公告', 'Back to announcements'))}</a><h1 style="margin-top:8px">${esc(a ? `${a.id}${a.ver ? ' · v' + a.ver : ''}` : U('新增公告', 'New announcement'))} <span class="h-sub" id="savedAt"></span></h1></div>
+        <div class="row"><button class="btn" type="button" id="saveDraft">${esc(U('儲存草稿', 'Save draft'))}</button><button class="btn primary" type="button" id="goPub">${esc(published ? U('發布新版本', 'Publish new version') : U('發布', 'Publish'))}</button></div></div>
+      <section class="box"><div class="g3">
+        <label class="fl">${esc(U('公告性質', 'Type'))}<select class="in" id="eNat"><option value="new">${esc(U('新知識', 'New knowledge'))}</option><option value="reminder">${esc(U('提醒（有人犯錯才需要再提醒）', 'Reminder (after errors)'))}</option></select></label>
+        <label class="fl">${esc(U('生效日', 'Effective'))}<input class="in" type="date" id="eEff" value="${esc(st.effective)}"></label>
+        <label class="fl">${esc(U('確認期限', 'Acknowledge by'))}<input class="in" type="date" id="eDue" value="${esc(st.due)}"></label></div>
+        <div class="fl">${esc(U('L2 分類', 'L2 tags'))} <span class="h-sub" id="l2need"></span><div class="tagrow" id="eTags"></div></div>
+        <label class="fl" id="relBox">${esc(U('相關輔導案件（提醒用，用逗號分隔）', 'Related cases (comma separated)'))}<input class="in" id="eRel" value="${esc(st.related)}" placeholder="ACT-2612-001"></label>
+        <div class="fl">${esc(U('發送對象', 'Audience'))} <span class="h-sub">${esc(U('沒勾的條件不限制；三個條件都有勾時取交集', 'Unchecked groups are not limited; checked groups combine'))}</span>
+          <div class="aurow"><span class="lab">${esc(U('單位', 'Unit'))}</span>${Object.entries(cf.units).map(([k, x]) => ck('units', k, (st.audience.units || []).includes(k), L(x))).join('')}</div>
+          <div class="aurow"><span class="lab">${esc(U('角色', 'Role'))}</span>${['agent', 'tl', 'mgmt', 'staff'].map((r) => ck('roles', r, (st.audience.roles || []).includes(r), t('role_' + r))).join('')}</div>
+          <div class="aurow"><span class="lab">${esc(U('組別（TL）', 'Team (TL)'))}</span>${tls.map(([e, u]) => ck('tls', e, (st.audience.tls || []).includes(e), u.name)).join('') || '<span class="soft">—</span>'}</div>
+          <div class="sub" style="margin:0" id="auCount"></div></div></section>
+      <div class="utabs"><button type="button" data-v="edit" class="on">${esc(U('編輯', 'Edit'))}</button><button type="button" data-v="preview">${esc(U('以專員身分預覽', 'Preview as agent'))}</button><span class="spacer"></span>
+        <div class="seg" id="eLang"><button type="button" data-l="zh" class="${L3 === 'zh' ? 'on' : ''}">中文版</button><button type="button" data-l="en" class="${L3 === 'en' ? 'on' : ''}">English</button></div></div>
+      <div id="paneEdit">
+        <section class="box"><label class="fl">${esc(U('標題', 'Title'))}<input class="in" id="eTitle"></label>
+          <div class="row"><span class="fl" style="margin:0">${esc(U('內文', 'Content'))}</span><span class="h-sub">${esc(U('標題為「重點」或「Key point」的段落會顯示成黃色重點框，並放進 SeaTalk 通知', 'A "Key point" heading becomes the yellow box and goes into the SeaTalk notice'))}</span><span class="spacer"></span><button class="btn sm" type="button" id="tpl">${esc(U('套用 SOP Update 範本', 'Use SOP Update template'))}</button></div>
+          <div id="edZh"></div><div id="edEn" hidden></div></section>
+        <section class="box"><h2>${esc(U('附件', 'Attachments'))} <span class="h-sub">${esc(U('兩個語言共用；請確認 BPO 有這個檔案的檢視權限', 'Shared by both languages. Make sure BPO can view the file'))}</span></h2>
+          <div id="attList"></div>
+          <div class="row"><input class="in" id="attUrl" placeholder="${esc(U('貼上 Google 簡報或 Drive 連結（簡報停在要顯示的那一頁再複製網址）', 'Paste a Google Slides or Drive link (copy Slides URL while on the slide to show)'))}" style="flex:2 1 360px"><input class="in" id="attCap" placeholder="${esc(U('說明（選填）', 'Caption (optional)'))}" style="flex:1 1 200px"><button class="btn" type="button" id="attAdd">${esc(U('加入', 'Add'))}</button></div><div id="attErr" class="small err-text"></div></section>
+        <section class="box"><div class="row"><h2>${esc(U('確認題', 'Acknowledgement questions'))} <span class="h-sub" id="qLangL"></span></h2><span class="spacer"></span><button class="btn sm" type="button" id="qAdd">${esc(U('＋ 題目', '+ Question'))}</button></div>
+          <p class="note2">${esc(U('每個語言 1–2 題情境選擇題，答對才算讀過；選項順序會隨機。答錯時會把「對應段落」標黃請專員重讀，沒指定就標重點框。', '1–2 scenario questions per language. Options are shuffled. When wrong, the linked section (or the key point) is highlighted.'))}</p><div id="qList"></div></section>
+      </div>
+      <div id="panePreview" hidden><article class="box annbody"><h1 class="anntitle" id="pvTitle"></h1><div class="annhtml" id="pvBody"></div></article></div>
+      <section class="box" id="pubBox"><h2>${esc(U('發布', 'Publish'))}</h2>
+        ${published ? `<fieldset class="vtype"><legend class="fl">${esc(U('這次修改屬於', 'This change is'))}</legend>
+          <label class="ck"><input type="radio" name="vt" value="minor"> ${esc(U(`小修正（錯字、排版）→ v${a.major}.${(a.minor || 0) + 1}，不用重新答題、不重發 SeaTalk`, `Minor fix (typo, layout) → v${a.major}.${(a.minor || 0) + 1}; no re-acknowledge, no SeaTalk`))}</label>
+          <label class="ck"><input type="radio" name="vt" value="major" checked> ${esc(U(`實質修改（流程、代碼、判斷規則）→ v${a.major + 1}，所有人重新答題、重發 SeaTalk`, `Material change (flow, codes, rules) → v${a.major + 1}; everyone re-acknowledges, SeaTalk resent`))}</label></fieldset>
+          <label class="fl">${esc(U(`這次改了什麼（必填，會顯示在公告最上方）`, 'What changed (required, shown at the top)'))}<textarea class="in" id="vNote" rows="2"></textarea></label>` : ''}
+        <div class="fl">${esc(U('SeaTalk 通知', 'SeaTalk notice'))} <span class="h-sub">${esc(U('發布時送出（小修正不送）；由 RR_Scheduler 發送並記錄結果', 'Sent on publish (not for minor fixes) by RR_Scheduler'))}</span>
+          <div class="aurow">${Object.entries(cf.seatalkGroups || {}).map(([k, g]) => `<label class="ck"><input type="checkbox" data-sg="${esc(k)}"> ${esc(L(g))}</label>`).join('') || `<span class="soft">${esc(U('設定頁還沒有群組', 'No groups in Settings'))}</span>`}</div>
+          <pre class="stmsg" id="stMsg"></pre></div>
+        <div id="pubErr" class="small err-text"></div></section>`;
+    // 兩個語言各一個編輯器（TOAST UI，所見即所得）
+    const mk = (el, html) => new window.toastui.Editor({ el, height: '460px', initialEditType: 'wysiwyg', previewStyle: 'tab', hideModeSwitch: true, usageStatistics: false, toolbarItems: [['heading', 'bold', 'italic'], ['ul', 'ol'], ['code', 'link']], initialValue: '', events: { change: () => { drawMsg(); } } });
+    const ED = { zh: mk($('#edZh', main)), en: mk($('#edEn', main)) };
+    ['zh', 'en'].forEach((l) => { const h = base && base.html ? base.html[l] : ''; if (h) ED[l].setHTML(h); });
+    $('#eNat', main).value = st.nature;
+    const drawTags = () => {
+      const active = Object.entries(cf.tags).filter(([k, x]) => x.active && !st.l2.includes(k));
+      $('#eTags', main).innerHTML = st.l2.map((k) => `<span class="tagon">${esc(tagName(k))}<button type="button" data-rm="${esc(k)}">×</button></span>`).join('')
+        + `<select class="tagadd" id="tagAdd2"><option value="">${esc(t('addTag'))}</option>${Object.keys(cf.l1).sort().map((l1) => { const xs = active.filter(([, x]) => x.l1 === l1); return xs.length ? `<optgroup label="${esc(l1)} ${esc(L(cf.l1[l1]))}">${xs.map(([k, x]) => `<option value="${esc(k)}">${esc(k)} ${esc(L(x))}</option>`).join('')}</optgroup>` : ''; }).join('')}</select>`;
+      $$('[data-rm]', main).forEach((b) => { b.onclick = () => { st.l2 = st.l2.filter((x) => x !== b.dataset.rm); drawTags(); }; });
+      $('#tagAdd2', main).onchange = (e) => { if (e.target.value) { st.l2.push(e.target.value); drawTags(); } };
+      const rem = $('#eNat', main).value === 'reminder';
+      $('#l2need', main).textContent = rem ? U('提醒公告必填', 'required for reminders') : U('新知識的分類方式待決定，可先不選', 'optional for new knowledge (dictionary TBD)');
+      $('#relBox', main).hidden = !rem;
+    };
+    $('#eNat', main).onchange = drawTags;
+    const readAud = () => { const au = { units: [], roles: [], tls: [] }; $$('[data-au]', main).forEach((x) => { if (x.checked) au[x.dataset.au].push(x.value); }); return au; };
+    let auSeq = 0;
+    const drawAud = async () => {
+      st.audience = readAud(); const my = ++auSeq;
+      const r = await api('a_audience', { audience: st.audience }); if (my !== auSeq) return;
+      $('#auCount', main).textContent = U(`共 ${r.emails.length} 人：`, `${r.emails.length} people: `) + r.emails.slice(0, 8).map(uName).join('、') + (r.emails.length > 8 ? '…' : '');
+      // 依對象預先勾選 SeaTalk 群組：對象有 BPO 就勾 BPO 群組，有 TW 就勾 TW 群組（可以再改）
+      if (!$$('[data-sg]', main).some((x) => x.dataset.touched)) {
+        const bpo = r.emails.some((e) => /^BPO/.test((CF.users[e] || {}).unit)), tw = r.emails.some((e) => !/^BPO/.test((CF.users[e] || {}).unit));
+        $$('[data-sg]', main).forEach((x) => { x.checked = (/^BPO/.test(x.dataset.sg) && bpo && (/ALL/.test(x.dataset.sg) || (st.audience.roles || []).includes('tl'))) || (/^TW/.test(x.dataset.sg) && tw); });
+      }
+    };
+    $$('[data-au]', main).forEach((x) => x.addEventListener('change', drawAud));
+    $$('[data-sg]', main).forEach((x) => x.addEventListener('change', () => { x.dataset.touched = '1'; }));
+    const drawAtts = () => {
+      $('#attList', main).innerHTML = st.atts.map((t2, i) => `<div class="attrow"><span class="pill">${t2.kind === 'slides' ? U('簡報', 'Slides') : U('檔案', 'File')}</span><span class="mono small">${esc(t2.fileId.slice(0, 12))}…${t2.slide ? ' · ' + esc(t2.slide) : ''}</span><input class="in" data-cap="${i}" value="${esc(t2.caption)}" placeholder="${esc(U('說明', 'Caption'))}"><button class="btn sm ghost danger" type="button" data-arm="${i}">${esc(t('remove'))}</button></div>`).join('') || `<div class="soft small">${esc(U('沒有附件', 'No attachments'))}</div>`;
+      $$('[data-arm]', main).forEach((b) => { b.onclick = () => { st.atts.splice(Number(b.dataset.arm), 1); drawAtts(); }; });
+      $$('[data-cap]', main).forEach((x) => x.addEventListener('input', () => { st.atts[Number(x.dataset.cap)].caption = x.value; }));
+    };
+    $('#attAdd', main).onclick = () => {
+      const p = parseDrive($('#attUrl', main).value);
+      $('#attErr', main).textContent = '';
+      if (!p) { $('#attErr', main).textContent = U('看不懂這個連結，請貼 Google 簡報或 Drive 檔案的網址', 'Paste a Google Slides or Drive file link'); return; }
+      if (p.kind === 'slides' && !p.slide) $('#attErr', main).textContent = U('這個簡報連結沒有指定頁面，會從第一頁開始顯示。要指定頁面，請停在那一頁再複製網址。', 'No slide in this link; it will start at slide 1.');
+      st.atts.push(Object.assign(p, { caption: $('#attCap', main).value.trim() })); $('#attUrl', main).value = ''; $('#attCap', main).value = ''; drawAtts();
+    };
+    // 確認題（依目前語言）
+    const headingsOf = (l) => { const d2 = document.createElement('div'); d2.innerHTML = window.DOMPurify.sanitize(ED[l].getHTML()); return [...d2.querySelectorAll('h1,h2,h3,h4')].map((h) => h.textContent.trim()).filter((x) => !KEY_TITLES.includes(x.toLowerCase())); };
+    const readQs = () => { st.qs[L3] = $$('[data-qi]', main).map((qb) => ({ text: $('[data-qt]', qb).value, opts: $$('[data-qo]', qb).map((x) => x.value), ans: Number(($('[data-qa]:checked', qb) || {}).value || 0), ref: $('[data-qr]', qb).value })); };
+    const drawQs = () => {
+      const hs = headingsOf(L3);
+      $('#qLangL', main).textContent = L3 === 'zh' ? '中文版' : 'English';
+      $('#qList', main).innerHTML = (st.qs[L3] || []).map((q, i) => `<div class="qedit" data-qi="${i}"><div class="row"><b>Q${i + 1}</b><input class="in" data-qt value="${esc(q.text)}" placeholder="${esc(U('情境題目', 'Scenario question'))}" style="flex:1 1 400px"><button class="btn sm ghost danger" type="button" data-qx>${esc(t('remove'))}</button></div>
+        ${[0, 1, 2, 3].map((oi) => `<label class="optedit"><input type="radio" name="qa${i}" data-qa value="${oi}" ${q.ans === oi ? 'checked' : ''} title="${esc(U('正確答案', 'Correct answer'))}"><input class="in" data-qo value="${esc((q.opts || [])[oi] || '')}" placeholder="${esc(U(`選項 ${oi + 1}${oi > 1 ? '（選填）' : ''}`, `Option ${oi + 1}${oi > 1 ? ' (optional)' : ''}`))}"></label>`).join('')}
+        <div class="row"><span class="sub" style="margin:0">${esc(U('圓圈選正確答案 · 答錯時標黃的段落', 'Radio = correct answer · Section to highlight when wrong'))}</span><select class="in" data-qr style="width:auto"><option value="">${esc(U('重點框', 'Key point'))}</option>${hs.map((h) => `<option ${q.ref === h ? 'selected' : ''}>${esc(h)}</option>`).join('')}</select></div></div>`).join('') || `<div class="soft small">${esc(U('還沒有題目', 'No questions yet'))}</div>`;
+      $$('[data-qx]', main).forEach((b) => { b.onclick = () => { readQs(); st.qs[L3].splice(Number(b.closest('[data-qi]').dataset.qi), 1); drawQs(); }; });
+      $('#qAdd', main).disabled = (st.qs[L3] || []).length >= 2;
+    };
+    $('#qAdd', main).onclick = () => { readQs(); (st.qs[L3] = st.qs[L3] || []).push({ text: '', opts: ['', '', '', ''], ans: 0, ref: '' }); drawQs(); };
+    const setLang = (l) => {
+      st.title[L3] = $('#eTitle', main).value; readQs();
+      L3 = l; $$('#eLang button', main).forEach((b) => b.classList.toggle('on', b.dataset.l === l));
+      $('#edZh', main).hidden = l !== 'zh'; $('#edEn', main).hidden = l !== 'en';
+      $('#eTitle', main).value = st.title[l] || ''; drawQs(); drawPreview(); drawMsg();
+    };
+    $$('#eLang button', main).forEach((b) => { b.onclick = () => setLang(b.dataset.l); });
+    $('#eTitle', main).value = st.title[L3] || '';
+    $('#eTitle', main).addEventListener('input', () => { st.title[L3] = $('#eTitle', main).value; drawMsg(); });
+    $('#tpl', main).onclick = () => { if (ED[L3].getHTML().replace(/<[^>]+>/g, '').trim() && !confirm(U('套用範本會取代目前的內文，確定嗎？', 'Replace the current content with the template?'))) return; ED[L3].setHTML(TPL[L3]); drawQs(); };
+    const drawPreview = () => { $('#pvTitle', main).textContent = st.title[L3] || ''; $('#pvBody', main).innerHTML = annBodyHtml(ED[L3].getHTML(), st.atts); };
+    $$('.utabs [data-v]', main).forEach((b) => { b.onclick = () => { view = b.dataset.v; $$('.utabs [data-v]', main).forEach((x) => x.classList.toggle('on', x === b)); $('#paneEdit', main).hidden = view !== 'edit'; $('#panePreview', main).hidden = view !== 'preview'; if (view === 'preview') { readQs(); drawPreview(); } }; });
+    function drawMsg() {
+      const l = $$('[data-sg]', main).length ? 'en' : L3;
+      const tl = st.title.en || st.title.zh || '', kp = keyPointText(ED[st.title.en ? 'en' : 'zh'].getHTML());
+      $('#stMsg', main).textContent = `[${$('#eNat', main).value === 'reminder' ? 'Reminder' : 'Announcement'}] ${tl}\n${kp}\nRead and acknowledge: ${annUrl(a ? a.id : 'ANN-…')}`;
+      void l;
+    }
+    const collect = () => {
+      st.title[L3] = $('#eTitle', main).value; readQs();
+      return { nature: $('#eNat', main).value, l2: st.l2, related: $('#eRel', main).value.split(/[\s,，、]+/).filter(Boolean), audience: readAud(), effective: $('#eEff', main).value, due: $('#eDue', main).value,
+        title: st.title, html: { zh: window.DOMPurify.sanitize(ED.zh.getHTML()), en: window.DOMPurify.sanitize(ED.en.getHTML()) }, atts: st.atts, qs: st.qs };
+    };
+    const save = async () => { const r = await api('a_save', { id: a ? a.id : '', ann: collect() }); $('#savedAt', main).textContent = U(`· 草稿已儲存 ${fmtDT(Date.now()).slice(11)}`, `· Draft saved ${fmtDT(Date.now()).slice(11)}`); return r.id; };
+    $('#saveDraft', main).onclick = async () => { try { const nid = await save(); if (!a) location.hash = '#/ann-edit/' + nid; else toast(t('saved')); } catch (e) { $('#pubErr', main).textContent = e.message; } };
+    $('#goPub', main).onclick = async () => {
+      $('#goPub', main).disabled = true; $('#pubErr', main).textContent = '';
+      try {
+        const nid = await save();
+        const r = await api('a_publish', { id: nid, type: ($('input[name=vt]:checked', main) || {}).value, note: ($('#vNote', main) || {}).value || '', groups: $$('[data-sg]', main).filter((x) => x.checked).map((x) => x.dataset.sg), text: $('#stMsg', main).textContent.replace('ANN-…', nid) });
+        toast(U(`已發布 v${r.v}`, `Published v${r.v}`)); location.hash = '#/ann/' + nid;
+      } catch (e) { $('#pubErr', main).textContent = e.message; $('#goPub', main).disabled = false; }
+    };
+    drawTags(); drawAtts(); drawQs(); drawAud(); drawMsg();
+  }
+
   // ───────── 設定（原型 RouteConfig：路徑、欄位組、L1/L2、使用者）─────────
   // 12/13：路徑、L1/L2 由管理員直接在這裡改；使用者基本資料來自名單同步，RRACT 欄位在這裡改
   let cfgTab = 'routes', cfgRoute = '';
@@ -938,7 +1275,7 @@
   function viewConfig() {
     const main = shell('config', `<div class="pagehead"><div><h1>${esc(t('navConfig'))}</h1><p class="lead">${esc(me.isAdmin ? t('cfgLeadAdmin') : t('cfgLead'))}</p></div>
         ${DB().preview ? `<button class="btn" id="reset" type="button">${esc(t('previewReset'))}</button>` : ''}</div>
-      <div class="utabs" id="ctabs">${['routes', 'fields', 'tags', 'users'].map((k) => `<button type="button" data-ct="${k}" class="${cfgTab === k ? 'on' : ''}">${esc(t('ct_' + k))}</button>`).join('')}</div>
+      <div class="utabs" id="ctabs">${['routes', 'fields', 'tags', 'users', 'groups'].map((k) => `<button type="button" data-ct="${k}" class="${cfgTab === k ? 'on' : ''}">${esc(t('ct_' + k))}</button>`).join('')}</div>
       <div id="cbody" class="cbody"></div>`);
     $$('[data-ct]', main).forEach((b) => b.addEventListener('click', () => { cfgTab = b.dataset.ct; viewConfig(); }));
     if ($('#reset', main)) $('#reset', main).onclick = async () => { await api('dev_reset'); CF = await api('cfg'); toast('OK'); viewConfig(); };
@@ -946,6 +1283,7 @@
     if (cfgTab === 'routes') cfgRoutes(body, false);
     else if (cfgTab === 'fields') cfgFields(body);
     else if (cfgTab === 'tags') cfgTags(body, false);
+    else if (cfgTab === 'groups') cfgGroups(body);
     else cfgUsers(body);
   }
   async function reloadCfg() { CF = await api('cfg'); }
@@ -1130,6 +1468,24 @@
         await reloadCfg(); toast(t('saved')); done();
       } catch (e) { $('#terr2', box).textContent = e.message; }
     };
+  }
+
+  // SeaTalk 群組（12/13）：只有代碼和名稱；webhook 放在 RR_Scheduler 的 .env，代碼要和 .env 的名稱一致
+  function cfgGroups(body) {
+    const list = Object.entries(CF.conf.seatalkGroups || {}).map(([code, g]) => ({ code, zh: g.zh, en: g.en, lang: g.lang }));
+    const draw = () => {
+      body.innerHTML = `<p class="note2">${esc(U('公告發布和提醒時可以選這些群組。這裡只存代碼和名稱，webhook 網址放在 RR_Scheduler 的 .env（例如 SEATALK_BPO_ALL=…），代碼要和 .env 的名稱一致。', 'Groups to pick when publishing or reminding. Only code and name are stored here; the webhook URL lives in RR_Scheduler .env (e.g. SEATALK_BPO_ALL=…).'))}</p>
+        <div class="tbox"><table class="t" style="min-width:0"><thead><tr><th style="width:22%">${esc(U('代碼', 'Code'))}</th><th>${esc(U('名稱（中文）', 'Name (zh)'))}</th><th>${esc(U('名稱（英文）', 'Name (en)'))}</th><th style="width:12%">${esc(U('語言', 'Language'))}</th>${me.isAdmin ? '<th style="width:10%"></th>' : ''}</tr></thead><tbody>
+        ${list.map((g, i) => me.isAdmin ? `<tr data-gi="${i}"><td><input class="in" data-g="code" value="${esc(g.code)}"></td><td><input class="in" data-g="zh" value="${esc(g.zh)}"></td><td><input class="in" data-g="en" value="${esc(g.en)}"></td><td><select class="in" data-g="lang"><option value="en" ${g.lang !== 'zh' ? 'selected' : ''}>English</option><option value="zh" ${g.lang === 'zh' ? 'selected' : ''}>中文</option></select></td><td><button class="btn sm ghost danger" type="button" data-gx>${esc(t('remove'))}</button></td></tr>`
+          : `<tr><td class="mono">${esc(g.code)}</td><td>${esc(g.zh)}</td><td>${esc(g.en)}</td><td>${g.lang === 'zh' ? '中文' : 'English'}</td></tr>`).join('') || `<tr><td colspan="5" class="soft">${esc(U('還沒有群組', 'No groups yet'))}</td></tr>`}</tbody></table></div>
+        ${me.isAdmin ? `<div class="row"><button class="btn sm" type="button" id="gAdd">${esc(U('＋ 群組', '+ Group'))}</button><span class="spacer"></span><span id="gErr" class="small err-text"></span><button class="btn primary" type="button" id="gSave">${esc(t('save'))}</button></div>` : ''}`;
+      if (!me.isAdmin) return;
+      const read = () => $$('[data-gi]', body).forEach((tr) => { const g = list[Number(tr.dataset.gi)]; ['code', 'zh', 'en', 'lang'].forEach((k) => { g[k] = $(`[data-g=${k}]`, tr).value; }); });
+      $$('[data-gx]', body).forEach((b) => { b.onclick = () => { read(); list.splice(Number(b.closest('[data-gi]').dataset.gi), 1); draw(); }; });
+      $('#gAdd', body).onclick = () => { read(); list.push({ code: '', zh: '', en: '', lang: 'en' }); draw(); };
+      $('#gSave', body).onclick = async () => { read(); try { await api('cfg_groups_save', { groups: list }); await reloadCfg(); toast(t('saved')); } catch (e) { $('#gErr', body).textContent = e.message; } };
+    };
+    draw();
   }
 
   function cfgFields(body) {
