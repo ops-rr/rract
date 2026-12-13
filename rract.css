@@ -226,3 +226,10 @@ tr.pending td { background: #FFFBEF; }
 .sent .gap { width: 16px; }
 .tile2.off { opacity: .5; }
 [hidden] { display: none !important; }
+/* 爭議 */
+.rid .dlink { border: 0; background: none; color: var(--brand); font-size: 12px; padding: 0 0 0 8px; opacity: 1; text-decoration: underline; }
+.rid.gone { text-decoration: line-through; color: var(--soft); }
+.dform { border-top: 1px dashed var(--line2); padding-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+.dcard { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+.dreason { white-space: pre-wrap; }
+.dact { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--line); padding-top: 10px; }

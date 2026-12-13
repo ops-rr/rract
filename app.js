@@ -78,6 +78,13 @@
       secWhy: '輔導原因', scenPerf: '輔導原因與期望', scenPerfPh: '例如：近兩週 WJ 平均每天 3 筆，產能每天約 60 件；期望 WJ 每天 0 筆、產能每天 100 件以上', nPeople: '{a} 人', typesTitle: '案件類型', kindL: '類別', kind_error: '錯誤改善', kind_perf: '績效輔導', showL: '建立時顯示', sh_source: '來源', sh_sopNode: 'SOP 節點', sh_l2: 'L2 分類', sh_rids: 'RID', addType: '＋ 案件類型', typeCode: '類型代碼', typesNote: '錯誤改善：有特定犯錯案件（來源、SOP 節點、L2、RID）。績效輔導：WJ 過高、產能太低等整體表現問題，建立時不需要這些欄位。顯示哪些欄位也可以個別勾選。',
       edit: '編輯',
       membersOnly: '成員', memberHistory: '成員過去的輔導', memberHistEmpty: '加入成員後，這裡會列出他們過去的輔導案件', noPast: '沒有過去的案件',
+      dispute: '爭議', disputeMember: '對這位成員提出爭議', disputeRid: '對 RID {r} 提出爭議', dReasonPh: '說明為什麼判斷有誤（附 SOP 依據或證據連結）', dSubmit: '送出爭議', dRaised: '已送出爭議',
+      ridRemoved: '已移除', disputes: '爭議', disputesSub: '只有被爭議的項目暫停，其他照常進行', disputeN: '爭議', appealN: '上訴', wholeMember: '整位成員',
+      ds_open: '待裁決', ds_appeal: '上訴中', ds_rejected: '不成立', ds_upheld: '成立', ds_correcting: '待修正成績', ds_done: '成立，已移除', ds_appealed: '已上訴',
+      decResult: '裁決', arbResult: '仲裁', dec_upheld: '爭議成立', dec_rejected: '爭議不成立', decNotePh: '裁決說明（必填）', waitDecide: '等待 {who} 裁決', waitCorrect: '等待 {who} 修正成績',
+      corHint: '請先到原系統（例如 QA 系統）修正成績，再回來確認。', corNotePh: '修正說明或證據連結（必填）', corBtn: '已修正成績', corDone: '成績已修正',
+      appealPh: '上訴理由（必填），上訴只能一次', appealBtn: '提出上訴', res_withdrawn: '爭議成立，撤案',
+      act_d_raise: '提出爭議', act_d_decide: '裁決爭議', act_d_arbitrate: '仲裁上訴', act_d_appeal: '提出上訴', act_d_correct: '確認成績已修正', act_d_remove: '移除 RID', act_d_member_out: '成員退出',
       appSub: 'RR 輔導追蹤平台', signIn: '請使用公司 Google 帳號登入', signInGoogle: '使用 Google 帳號登入', signOut: '登出', loading: '載入中…',
       previewPick: '預覽模式：選一位示範使用者登入', previewReset: '重設示範資料', previewTag: '預覽',
       navTodo: '我的待辦', navCases: '案件', navNew: '建立案件', navAnn: '公告', navDash: 'Dashboard', navConfig: '設定', soon: '下一輪',
@@ -164,6 +171,13 @@
       secWhy: 'Why coaching', scenPerf: 'Reason and expectation', scenPerfPh: 'e.g. WJ averaged 3 per day and output about 60 per day over two weeks; expected 0 WJ and 100+ per day', nPeople: '{a} agents', typesTitle: 'Case types', kindL: 'Kind', kind_error: 'Error improvement', kind_perf: 'Performance coaching', showL: 'Shown when creating', sh_source: 'Source', sh_sopNode: 'SOP node', sh_l2: 'L2 tags', sh_rids: 'RIDs', addType: '+ Case type', typeCode: 'Type code', typesNote: 'Error improvement: a specific wrong case (source, SOP node, L2, RIDs). Performance coaching: overall issues such as high WJ or low output, without those fields. Each field can also be toggled.',
       edit: 'Edit',
       membersOnly: 'Members', memberHistory: 'Members’ past coaching', memberHistEmpty: 'Add members to see their past cases', noPast: 'No past cases',
+      dispute: 'Dispute', disputeMember: 'Dispute for this member', disputeRid: 'Dispute RID {r}', dReasonPh: 'Why the judgement is wrong (SOP basis or evidence link)', dSubmit: 'Submit dispute', dRaised: 'Dispute submitted',
+      ridRemoved: 'removed', disputes: 'Disputes', disputesSub: 'Only the disputed item pauses; everything else continues', disputeN: 'Dispute', appealN: 'Appeal', wholeMember: 'whole member',
+      ds_open: 'Awaiting decision', ds_appeal: 'Under appeal', ds_rejected: 'Rejected', ds_upheld: 'Upheld', ds_correcting: 'Score correction pending', ds_done: 'Upheld, removed', ds_appealed: 'Appealed',
+      decResult: 'Decision', arbResult: 'Arbitration', dec_upheld: 'Uphold dispute', dec_rejected: 'Reject dispute', decNotePh: 'Decision note (required)', waitDecide: 'Waiting for {who} to decide', waitCorrect: 'Waiting for {who} to correct the score',
+      corHint: 'Fix the score in the source system (e.g. the QA system) first, then confirm here.', corNotePh: 'Correction note or evidence link (required)', corBtn: 'Score corrected', corDone: 'Score corrected',
+      appealPh: 'Appeal reason (required). One appeal only', appealBtn: 'Appeal', res_withdrawn: 'Dispute upheld, withdrawn',
+      act_d_raise: 'Dispute raised', act_d_decide: 'Dispute decided', act_d_arbitrate: 'Appeal decided', act_d_appeal: 'Appeal raised', act_d_correct: 'Score correction confirmed', act_d_remove: 'RID removed', act_d_member_out: 'Member left the case',
       appSub: 'RR Coaching & Tracking', signIn: 'Sign in with your company Google account', signInGoogle: 'Sign in with Google', signOut: 'Sign out', loading: 'Loading…',
       previewPick: 'Preview: pick a demo user', previewReset: 'Reset demo data', previewTag: 'Preview',
       navTodo: 'My tasks', navCases: 'Cases', navNew: 'New case', navAnn: 'Announcements', navDash: 'Dashboard', navConfig: 'Settings', soon: 'Next round',
@@ -235,7 +249,7 @@
   }
   const spinBox = () => `<div class="empty-state"><span class="spin"></span> ${esc(t('loading'))}</div>`;
   const isOverdue = (s) => s.status === 'open' && s.due && s.due < Date.now();
-  const isMine = (s) => s.status === 'open' && (s.assignees || []).includes(me.email);
+  const isMine = (s) => s.status === 'open' && ((s.assignees || []).includes(me.email) || (s.dWho || []).includes(me.email));   // 輪到我處理，或有爭議等我裁決／修正
   /** 狀態標籤（照原型）：逾期、輪到我、進行中、已改善、未改善、已撤銷 */
   function statusPill(s) {
     if (s.status === 'open') {
@@ -604,7 +618,7 @@
       const done = (c.done || {})[m.id];
       const pill = !open || !replyStep || (step.action === 'monitor' && c.monitor) ? '' : done ? `<span class="pill done">${esc(t('replyDone'))}</span>` : ed ? `<span class="pill mine">${esc(t('yourReply'))}</span>` : `<span class="pill">${esc(t('waiting'))}</span>`;
       return `<div class="mcard"><div class="mhead"><div><span class="mname">${esc(u.name || m.email)}</span><span class="sub"> · ${esc(t('sup'))} ${esc(uName(u.sup))}</span></div>${pill}</div>
-        ${m.rids.length || c.kind !== 'perf' ? `<div class="rids">${m.rids.map((r) => `<span class="rid">RID ${esc(r.rid)}</span>`).join('') || '<span class="soft small">—</span>'}</div>` : ''}
+        ${m.rids.length || c.kind !== 'perf' ? `<div class="rids">${ridChips(c, m) || '<span class="soft small">—</span>'}</div>` : ''}${memberDisputeBtn(c, m) ? `<div>${memberDisputeBtn(c, m)}${dFor(c, m.id, '').length ? '' : ''}</div>` : ''}${!m.rids.length && dFor(c, m.id, '').length ? `<div>${dPill(dFor(c, m.id, '').at(-1))}</div>` : ''}
         ${shownGroups.map((g) => groupBlock(g, 'member', mv[g] || {}, ed && stepGroups.has(g), m.id)).join('')}</div>`;
     }).join('');
 
@@ -615,6 +629,7 @@
       <div class="cols">
         <div class="maincol">
           ${myTurn && !(step.action === 'monitor' && c.monitor) ? yourStep(c, step, lastReturn) : open && !myTurn ? `<div class="waitbox">${esc(t('waitFor', { who: (c.assignees || []).map((a) => uName(a.email)).join('、') }))}</div>` : ''}
+          ${disputeSection(c)}
           ${monSection(c, d, step, myTurn)}
           <section class="box"><h2>${esc(t('facts'))} <span class="h-sub">${esc(t('factsSub'))}</span></h2>${c.kind === 'perf' ? `<div class="sub" style="margin:0">${esc(t('scenPerf'))}</div>` : ''}
             <p class="scen">${esc(c.scenario).replace(/\n/g, '<br>')}</p>
@@ -630,6 +645,7 @@
       </div>`;
     bindCaseActions(main, c, step);
     bindMon(main, c, d);
+    bindDisputes(main, c);
   }
   // ───────── Monitor（原型 MonitorUpdate：BPO 多次儲存；MonitorTW：TW 唯讀＋留言）─────────
   const MT = () => DB().MON_TYPES;
@@ -761,6 +777,69 @@
       try { await api('c_act', { id: c.id, act: 'comment', note: $('#cmtText', main).value }); viewCase(c.id); }
       catch (e) { toast(e.message); $('#cmtBtn', main).disabled = false; }
     };
+  }
+
+  // ───────── 爭議與上訴（Spec 4.7）─────────
+  const D_LIVE = ['open', 'correcting'];
+  const dLabel = (d) => t('ds_' + (d.status === 'open' && d.level === 2 ? 'appeal' : d.status));
+  const dPill = (d) => `<span class="pill ${d.status === 'open' || d.status === 'correcting' ? 'late' : d.status === 'done' || d.status === 'upheld' ? 'done' : ''}">${esc(dLabel(d))}</span>`;
+  /** 前端判斷能不能提出爭議（後端會再檢查一次） */
+  const canRaiseUI = (c, m) => c.status === 'open' && (me.isAdmin || (me.email !== c.initiator && (me.email === m.email || me.email === (CF.users[m.email] || {}).sup || me.unit === 'BPO_MGMT' || (c.assignees || []).some((a) => a.email === me.email))));
+  const dFor = (c, mid, rid) => (c.disputes || []).filter((x) => x.mid === mid && (x.rid || '') === (rid || ''));
+  /** RID 標籤：顯示爭議狀態，可以提出爭議的人旁邊有「爭議」連結 */
+  function ridChips(c, m) {
+    return m.rids.map((r) => {
+      const ds = dFor(c, m.id, r.rid); const last = ds.at(-1);
+      const can = !r.removed && !ds.length && canRaiseUI(c, m);
+      return `<span class="rid ${r.removed ? 'gone' : last && D_LIVE.includes(last.status) ? 'bad' : ''}">RID ${esc(r.rid)}${r.removed ? ` · ${esc(t('ridRemoved'))}` : last ? ` · ${esc(dLabel(last))}` : ''}${can ? `<button type="button" class="dlink" data-draise="${esc(m.id)}|${esc(r.rid)}">${esc(t('dispute'))}</button>` : ''}</span>`;
+    }).join('');
+  }
+  function memberDisputeBtn(c, m) {
+    if (m.rids.length || dFor(c, m.id, '').length || !canRaiseUI(c, m)) return '';
+    return `<button type="button" class="btn sm ghost" data-draise="${esc(m.id)}|">${esc(t('disputeMember'))}</button>`;
+  }
+  function disputeSection(c) {
+    const ds = c.disputes || [];
+    if (!ds.length) return '';
+    const mName = (mid) => uName((c.members.find((x) => x.id === mid) || {}).email);
+    const rows = ds.map((d) => {
+      const mineDecide = d.status === 'open' && ((d.who || []).includes(me.email) || me.isAdmin);
+      const mineCorrect = d.status === 'correcting' && ((d.who || []).includes(me.email) || me.isAdmin);
+      const m = c.members.find((x) => x.id === d.mid) || {};
+      const canAppeal = c.status === 'open' && c.snap.appealArbiter && d.level === 1 && d.status === 'rejected' && !ds.some((x) => x.parent === d.id) && canRaiseUI(c, m);
+      return `<div class="dcard" data-did="${esc(d.id)}"><div class="row"><b>${esc(d.level === 2 ? t('appealN') : t('disputeN'))}</b><span>${esc(mName(d.mid))}${d.rid ? ` · RID ${esc(d.rid)}` : ` · ${esc(t('wholeMember'))}`}</span>${dPill(d)}<span class="spacer"></span><span class="sub" style="margin:0">${esc(uName(d.by))} · ${esc(fmtDT(d.at))}</span></div>
+        <div class="dreason">${esc(d.reason)}</div>
+        ${d.decision ? `<div class="sub" style="margin:0">${esc(t(d.level === 2 ? 'arbResult' : 'decResult'))}${COL()}<b>${esc(t('dec_' + d.decision))}</b> · ${esc(uName(d.decBy))}${COL()}${esc(d.decNote)}</div>` : ''}
+        ${d.corNote ? `<div class="sub" style="margin:0">${esc(t('corDone'))}${COL()}${esc(uName(d.corBy))} · ${esc(d.corNote)}</div>` : ''}
+        ${D_LIVE.includes(d.status) && !mineDecide && !mineCorrect ? `<div class="sub" style="margin:0">${esc(t(d.status === 'correcting' ? 'waitCorrect' : 'waitDecide', { who: (d.who || []).map(uName).join('、') }))}</div>` : ''}
+        ${mineDecide ? `<div class="dact"><textarea class="in" rows="2" data-dnote placeholder="${esc(t('decNotePh'))}"></textarea><div class="row"><span class="spacer"></span><button class="btn" type="button" data-ddec="rejected">${esc(t('dec_rejected'))}</button><button class="btn primary" type="button" data-ddec="upheld">${esc(t('dec_upheld'))}</button></div></div>` : ''}
+        ${mineCorrect ? `<div class="dact"><div class="sub" style="margin:0">${esc(t('corHint'))}</div><textarea class="in" rows="2" data-dnote placeholder="${esc(t('corNotePh'))}"></textarea><div class="row"><span class="spacer"></span><button class="btn primary" type="button" data-dcor>${esc(t('corBtn'))}</button></div></div>` : ''}
+        ${canAppeal ? `<div class="dact"><textarea class="in" rows="2" data-dnote placeholder="${esc(t('appealPh'))}"></textarea><div class="row"><span class="spacer"></span><button class="btn" type="button" data-dapp>${esc(t('appealBtn'))}</button></div></div>` : ''}
+        <div class="small err-text" data-derr></div></div>`;
+    }).join('');
+    return `<section class="box"><h2>${esc(t('disputes'))} <span class="h-sub">${esc(t('disputesSub'))}</span></h2>${rows}</section>`;
+  }
+  function bindDisputes(main, c) {
+    $$('[data-draise]', main).forEach((b) => b.addEventListener('click', () => {
+      const [mid, rid] = b.dataset.draise.split('|');
+      const card = b.closest('.mcard'); const old = $('.dform', card); if (old) old.remove();
+      card.insertAdjacentHTML('beforeend', `<div class="dform"><div class="fl">${esc(rid ? t('disputeRid', { r: rid }) : t('disputeMember'))}</div><textarea class="in" rows="3" placeholder="${esc(t('dReasonPh'))}"></textarea>
+        <div class="row"><span class="small err-text"></span><span class="spacer"></span><button class="btn" type="button" data-x>${esc(t('cancel'))}</button><button class="btn primary" type="button" data-go>${esc(t('dSubmit'))}</button></div></div>`);
+      const f = $('.dform', card);
+      $('[data-x]', f).onclick = () => f.remove();
+      $('[data-go]', f).onclick = async () => {
+        $('[data-go]', f).disabled = true;
+        try { await api('d_raise', { id: c.id, mid, rid, reason: $('textarea', f).value }); toast(t('dRaised')); viewCase(c.id); }
+        catch (e) { $('.err-text', f).textContent = e.message; $('[data-go]', f).disabled = false; }
+      };
+    }));
+    $$('[data-did]', main).forEach((card) => {
+      const did = card.dataset.did, note = () => ($('[data-dnote]', card) || {}).value || '';
+      const run = async (action, extra) => { try { await api(action, Object.assign({ id: c.id, did, note: note(), reason: note() }, extra || {})); toast(t('saved')); viewCase(c.id); } catch (e) { $('[data-derr]', card).textContent = e.message; } };
+      $$('[data-ddec]', card).forEach((b) => { b.onclick = () => run('d_decide', { decision: b.dataset.ddec }); });
+      if ($('[data-dcor]', card)) $('[data-dcor]', card).onclick = () => run('d_correct');
+      if ($('[data-dapp]', card)) $('[data-dapp]', card).onclick = () => run('d_appeal');
+    });
   }
 
   function uniqGroups(steps) { const out = []; steps.forEach((s) => (s.groups || []).forEach((g) => { if (!out.includes(g)) out.push(g); })); return out; }

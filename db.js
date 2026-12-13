@@ -109,7 +109,8 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-13e';
+const VERSION = 'RRACT-dev-2026-12-13q';
+// 2026-12-13q：案件類型分錯誤改善／績效輔導；觀察項目可取消、觀察期與額外條件可調；達標方向；爭議與上訴
 // 2026-12-13e：Monitor 觀察項目（6 種類型、多次儲存、TW 唯讀與留言、樣本不足、延長觀察）
 // 2026-12-13d：設定頁可以直接改路徑、L1/L2、使用者的 RRACT 欄位（不用 Config Sheet）
 // 2026-12-13c：接上正式 Firebase；身分改讀 users/{email}；管理員第一次登入可以初始化設定
@@ -420,6 +421,58 @@ function resolveStep(step, c, us, t) {
 const activeMembers = (c) => (c.members || []).filter((m) => m.status !== 'removed');
 const stepOf = (c, no) => c.snap.steps.find((s) => s.no === no);
 
+// ───────── 爭議與上訴（Spec 4.7）─────────
+// 每筆爭議存在案件的 disputes 陣列：{ id, mid, rid（沒有 RID 時空白＝對整位成員）, level（1 爭議 / 2 上訴）, parent,
+//   reason, by, at, who（決定者）, status: open → rejected / upheld → (correcting →) done, decision, decNote, decBy, decAt, corBy, corNote, corAt }
+// 只有被爭議的項目標成「爭議中」，不卡整張單
+const D_OPEN = ['open', 'correcting'];
+/** 決定者、仲裁者、成績修正負責人：用執行者規則解析；不能是啟案人、成員、成員的直屬主管（職責分離） */
+function resolveRole(rule, c, us, what) {
+  const avoid = conflictSet(c, us).concat([c.initiator]);
+  let list = [];
+  rule = rule || 'initiator_sup';
+  if (rule === 'initiator') list = [c.initiator];
+  else if (rule === 'initiator_sup') list = [(us[c.initiator] || {}).sup];
+  else if (rule.startsWith('unit:')) list = Object.entries(us).filter(([, u]) => u.unit === rule.slice(5) && u.active !== false).map(([e]) => e);
+  list = uniq(list).filter((e) => e && !avoid.includes(e)).map((e) => delegateOf(e, us, avoid, now()).email);
+  if (!list.length) fail(`找不到可以${what}的人（不能是啟案人、成員或成員的直屬主管） / No eligible ${what}`);
+  return uniq(list);
+}
+const dOf = (c, did) => (c.disputes || []).find((d) => d.id === did) || fail('找不到這筆爭議 / Dispute not found');
+const dActive = (c, mid, rid) => (c.disputes || []).find((d) => d.mid === mid && (d.rid || '') === (rid || '') && D_OPEN.includes(d.status));
+/** 爭議成立且完成：移除 RID；成員沒有 RID 了就退出；全部成員退出整張單結案（撤案） */
+function applyUpheld(c, d, us, logs) {
+  const m = c.members.find((x) => x.id === d.mid);
+  if (!m) return;
+  if (d.rid) {
+    const r = m.rids.find((x) => x.rid === d.rid); if (r) r.removed = true;
+    logs.push({ act: 'd_remove', note: `RID ${d.rid}（${(us[m.email] || {}).name || m.email}）` });
+  }
+  const left = m.rids.filter((x) => !x.removed);
+  const pending = (c.disputes || []).some((x) => x.mid === m.id && x.status === 'correcting');
+  if ((!d.rid || (m.rids.length && !left.length)) && !pending) {
+    m.status = 'removed'; m.removedReason = 'dispute';
+    c.assignees = (c.assignees || []).filter((a) => a.mid !== m.id);
+    logs.push({ act: 'd_member_out', note: (us[m.email] || {}).name || m.email });
+  }
+  if (!activeMembers(c).length) {
+    c.status = 'closed'; c.result = 'withdrawn'; c.closedAt = now(); c.assignees = []; c.due = 0;
+    logs.push({ act: 'close', note: 'withdrawn' });
+    return;
+  }
+  // 剩下的成員都已送出，就往下一步
+  const step = stepOf(c, c.step);
+  if (step && ['reply', 'monitor'].includes(step.action) && !(step.action === 'monitor' && c.monitor)) {
+    if (activeMembers(c).every((x) => (c.done || {})[x.id]) && (!hasCaseLevel(step) || (c.done || {}).case)) enterStep(c, c.step + 1, us);
+  }
+}
+/** 誰可以提出爭議：成員本人、成員的直屬主管、BPO 管理層、目前這一步的處理人（啟案人除外）、管理員 */
+function canRaise(c, m, us) {
+  if (ME.isAdmin) return true;
+  if (ME.email === c.initiator) return false;
+  return ME.email === m.email || ME.email === (us[m.email] || {}).sup || ME.unit === 'BPO_MGMT' || (c.assignees || []).some((a) => a.email === ME.email);
+}
+
 // ───────── 欄位完成度 ─────────
 const filled = (v) => v != null && String(v).trim() !== '';
 /** 這一步還缺什麼：[{ mid（case＝整張單）, group, key }] */
@@ -443,7 +496,8 @@ function summaryOf(c, us) {
     title: c.title, type: c.type, route: c.route, routeName: c.routeName, severity: c.severity, source: c.source, l2: c.l2 || [],
     step: c.step, stepName: step.name || null, action: step.action || '', status: c.status, due: c.due || 0,
     assignees: (c.assignees || []).map((a) => a.email), assigneeNames: (c.assignees || []).map((a) => (us[a.email] || {}).name || a.email),
-    rids: activeMembers(c).flatMap((m) => (m.rids || []).map((x) => x.rid)),
+    rids: activeMembers(c).flatMap((m) => (m.rids || []).filter((x) => !x.removed).map((x) => x.rid)),
+    dWho: uniq((c.disputes || []).filter((d) => D_OPEN.includes(d.status)).flatMap((d) => d.who || [])), dOpen: (c.disputes || []).filter((d) => D_OPEN.includes(d.status)).length,
     members: activeMembers(c).map((m) => m.email), memberNames: activeMembers(c).map((m) => (us[m.email] || {}).name || m.email),
     initiator: c.initiator, initiatorName: (us[c.initiator] || {}).name || c.initiator,
     viewers: c.viewers, createdAt: c.createdAt, updatedAt: c.updatedAt, closedAt: c.closedAt || 0, result: c.result || '',
@@ -451,7 +505,7 @@ function summaryOf(c, us) {
 }
 function viewersOf(c, us) {
   const ms = activeMembers(c).map((m) => m.email);
-  return uniq([c.initiator].concat(ms, ms.map((e) => (us[e] || {}).sup), (c.assignees || []).map((a) => a.email), c.viewers || []));
+  return uniq([c.initiator].concat(ms, ms.map((e) => (us[e] || {}).sup), (c.assignees || []).map((a) => a.email), (c.disputes || []).flatMap((d) => (d.who || []).concat([d.by])), c.viewers || []));
 }
 /** 一次寫入案件、摘要、紀錄 */
 async function commit(c, logs, us) {
@@ -628,6 +682,83 @@ const ACTIONS = {
     return { ok: true, n: ops.length };
   },
 
+  /** 提出爭議：rid 空白＝對整位成員（沒有 RID 的案件，例如績效輔導） */
+  d_raise: async (b) => {
+    await whoAmI();
+    const us = await users();
+    const c = await loadCase(b.id);
+    if (c.status !== 'open') fail('這張單已經結束 / This case is no longer open');
+    const m = activeMembers(c).find((x) => x.id === b.mid) || fail('找不到這位成員 / Member not found');
+    const rid = String(b.rid || '');
+    if (rid && !m.rids.some((x) => x.rid === rid && !x.removed)) fail('找不到這筆 RID / RID not found');
+    if (!canRaise(c, m, us)) fail('你不能對這位成員提出爭議 / You cannot dispute for this member');
+    if (dActive(c, m.id, rid)) fail('這個項目已經在爭議中 / Already disputed');
+    if ((c.disputes || []).some((d) => d.mid === m.id && (d.rid || '') === rid && d.level === 1)) fail('這個項目已經提出過爭議，被駁回後只能上訴 / Already disputed once; appeal instead');
+    const reason = String(b.reason || '').trim(); if (!reason) fail('請填爭議理由 / Reason required');
+    const who = resolveRole(c.snap.disputeDecider, c, us, '裁決爭議');
+    const d = { id: 'd' + ((c.disputes || []).length + 1), mid: m.id, rid, level: 1, parent: '', reason, by: ME.email, at: now(), who, status: 'open', decision: '', decNote: '' };
+    c.disputes = (c.disputes || []).concat([d]);
+    await commit(c, [{ act: 'd_raise', note: `${rid ? 'RID ' + rid : (us[m.email] || {}).name}：${reason}` }], us);
+    return { ok: true };
+  },
+  /** 裁決：upheld＝爭議成立、rejected＝不成立 */
+  d_decide: async (b) => {
+    await whoAmI();
+    const us = await users();
+    const c = await loadCase(b.id);
+    const d = dOf(c, b.did);
+    if (d.status !== 'open') fail('這筆爭議已經有結果 / Already decided');
+    if (!(d.who || []).includes(ME.email) && !ME.isAdmin) fail('你不是這筆爭議的裁決者 / You are not the decider');
+    if (!['upheld', 'rejected'].includes(b.decision)) fail('請選擇成立或不成立 / Choose a decision');
+    const note = String(b.note || '').trim(); if (!note) fail('請填裁決說明 / Note required');
+    Object.assign(d, { decision: b.decision, decNote: note, decBy: ME.email, decAt: now() });
+    // 有上訴的話，原本那筆也跟著結果走
+    const parent = d.parent ? dOf(c, d.parent) : null;
+    const logs = [{ act: d.level === 2 ? 'd_arbitrate' : 'd_decide', note: `${b.decision}：${note}` }];
+    if (b.decision === 'rejected') { d.status = 'rejected'; if (parent) parent.status = 'rejected'; }
+    else if (c.snap.correctionOwner) {
+      d.status = 'correcting'; d.who = resolveRole(c.snap.correctionOwner, c, us, '修正成績');
+      if (parent) parent.status = 'upheld';
+    } else { d.status = 'done'; if (parent) parent.status = 'upheld'; applyUpheld(c, d, us, logs); }
+    await commit(c, logs, us);
+    return { ok: true };
+  },
+  /** 上訴：只有路徑有設定仲裁者、而且第一層被駁回時可以，最多一次 */
+  d_appeal: async (b) => {
+    await whoAmI();
+    const us = await users();
+    const c = await loadCase(b.id);
+    if (c.status !== 'open') fail('這張單已經結束 / This case is no longer open');
+    const d = dOf(c, b.did);
+    if (!c.snap.appealArbiter) fail('這條路徑沒有上訴 / No appeal on this route');
+    if (d.level !== 1 || d.status !== 'rejected') fail('只有被駁回的爭議可以上訴 / Only rejected disputes can be appealed');
+    if ((c.disputes || []).some((x) => x.parent === d.id)) fail('已經上訴過了 / Already appealed');
+    const m = c.members.find((x) => x.id === d.mid);
+    if (!canRaise(c, m, us)) fail('你不能上訴 / You cannot appeal');
+    const reason = String(b.reason || '').trim(); if (!reason) fail('請填上訴理由 / Reason required');
+    const who = resolveRole(c.snap.appealArbiter, c, us, '仲裁上訴').filter((e) => e !== d.decBy);
+    if (!who.length) fail('仲裁者不能是原本的裁決者 / Arbiter must differ from the decider');
+    d.status = 'appealed';
+    c.disputes.push({ id: 'd' + (c.disputes.length + 1), mid: d.mid, rid: d.rid, level: 2, parent: d.id, reason, by: ME.email, at: now(), who, status: 'open', decision: '', decNote: '' });
+    await commit(c, [{ act: 'd_appeal', note: `${d.rid ? 'RID ' + d.rid : ''}：${reason}` }], us);
+    return { ok: true };
+  },
+  /** 成績修正完成：負責人在原系統改好分數後回覆（RRACT 不回寫 QA 系統） */
+  d_correct: async (b) => {
+    await whoAmI();
+    const us = await users();
+    const c = await loadCase(b.id);
+    const d = dOf(c, b.did);
+    if (d.status !== 'correcting') fail('這筆不是待修正成績 / Not waiting for correction');
+    if (!(d.who || []).includes(ME.email) && !ME.isAdmin) fail('你不是成績修正負責人 / Not the correction owner');
+    const note = String(b.note || '').trim(); if (!note) fail('請填修正說明或證據連結 / Note or evidence required');
+    Object.assign(d, { status: 'done', corBy: ME.email, corNote: note, corAt: now() });
+    const logs = [{ act: 'd_correct', note }];
+    applyUpheld(c, d, us, logs);
+    await commit(c, logs, us);
+    return { ok: true };
+  },
+
   /** 流程動作：submit（回覆送出）、approve（審核或複核通過）、return（退回）、correction（要求更正，退回啟案人）、
    *  close（結案）、resubmit（啟案人修正後重送）、cancel（撤銷）、reassign（改派，管理員） */
   c_act: async (b) => {
@@ -734,6 +865,7 @@ const ACTIONS = {
     }
     if (b.act === 'close') {
       if (step.action !== 'close') fail('這一步不是結案 / Not the close step');
+      if ((c.disputes || []).some((d) => D_OPEN.includes(d.status))) fail('還有爭議沒處理完（含待修正成績），不能結案 / Open disputes or pending score corrections');
       if (!['improved', 'not_improved'].includes(b.result)) fail('請選擇結案結果 / Choose a result');
       c.status = 'closed'; c.result = b.result; c.closedAt = now(); c.assignees = []; c.due = 0;
       return commit(c, [log({ act: 'close', note: `${b.result}${note ? '：' + note : ''}` })], us).then(() => ({ ok: true }));
