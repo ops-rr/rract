@@ -48,6 +48,17 @@
       addRid: '輸入 RID 按 Enter', noMembers: '還沒有成員', ridInOpen: 'RID {r} 已經在進行中的單', ridInOpen2: '，請在這裡移除，或先把那張單結案。', submitCase: '建立並送出',
       tagHistory: '這個分類的紀錄', histEmpty: '選了 L2 分類後，這裡會列出同分類的過往案件', pastCases: '同分類的過往案件', repeatWarn: '{who} 之前已經有同分類的輔導紀錄，可以考慮提高嚴重度或改用重複犯錯路徑。',
       annLater: '相關公告和成員的已讀狀態，等公告功能做好後會顯示在這裡。',
+      mPeriod: '觀察期', dayOf: '第 {a} 天 / 共 {b} 天', endsOn: '{d} 結束', mLast: '最後更新', smallSample: '樣本不足', mSaveHint: '可以多次儲存，每次儲存 TW 都會立刻看到。',
+      wjN: '期間 {n} 筆 WJ', wj0: '目前沒有 WJ', passAt: '門檻 {n}%', done: '已完成', openLink: '開啟連結', dailyRule: '每天 ≥ {n}，至少 {m} 天', missedN: '漏填 {n} 天', timesTarget: '目標 {n} 次',
+      date: '日期', result: '結果', correct: '正確', moreEarlier: '還有 {n} 筆較早的紀錄', addCase: '加入', sampleN: '樣本數', value: '數值', missedDays: '漏填的日子', reportPh: '今天為這位專員做了什麼', lastReport: '上次回報',
+      metOf: '{a} / {b} 項達標', targets: '達標', metShort: '達標', staleN: '{n} 天沒更新', comments: '留言', commentsSub: '留言不會改變流程', writeComment: '寫留言給負責的人', postComment: '送出留言',
+      mUpdates: '更新紀錄', updNote: '這次更新的摘要（選填）', saveUpdate: '儲存更新', sendTW: '完成並送回 TW', monTitle: 'Monitor 進度', monRO: '唯讀，BPO 每次儲存都會即時更新',
+      smallSampleNote: '觀察期滿但目標未全部達成（樣本不足），請決定結案、延長觀察或退回。', allMet: '所有成員都達標了，可以送回 TW。', sendLocked: '全部目標達成才能送回 TW。還差：', afterEnd: '。{d} 觀察期滿後也可以送出，會標記「樣本不足」。',
+      ridReq: '請填 RID', unsaved: '未儲存', extendBtn: '延長觀察到', monItemsRoute: '這條路徑的 Monitor 觀察項目', monItemsSub: '每位成員分開計算，目標可在範圍內調整', optional: '選填', target: '目標', fixed: '固定',
+      monSendRule: '全部目標達成就能送回 TW；觀察期滿還沒達成也可以送，但會標記「樣本不足」由 TW 決定。', minDaysV: '至少 {n} 天', minSampleV: '樣本 ≥ {n}', linkReq: '需附連結',
+      itemCode: '代碼', itemName: '項目名稱', itemType: '類型', adjRange: '起案人可調整範圍', itemExtra: '其他條件', extraTitle: '每日指標：至少幾天達標；比率：最少樣本數', noItems: '這條路徑沒有觀察項目', addItem: '＋ 觀察項目',
+      monItemsNote: '類型固定在程式裡：案件監控、測驗成績、完成證據、定期回報、每日指標、比率。數值全部手動填寫，沒填的日子顯示為漏填。只有目標數字不同就用可調整範圍，項目不同才開新路徑。',
+      act_mon_update: '更新 Monitor', act_comment: '留言', act_extend: '延長觀察',
       appSub: 'RR 輔導追蹤平台', signIn: '請使用公司 Google 帳號登入', signInGoogle: '使用 Google 帳號登入', signOut: '登出', loading: '載入中…',
       previewPick: '預覽模式：選一位示範使用者登入', previewReset: '重設示範資料', previewTag: '預覽',
       navTodo: '我的待辦', navCases: '案件', navNew: '建立案件', navAnn: '公告', navDash: 'Dashboard', navConfig: '設定', soon: '下一輪',
@@ -104,6 +115,17 @@
       addRid: 'Type a RID and press Enter', noMembers: 'No members yet', ridInOpen: 'RID {r} is already in open case', ridInOpen2: '. Remove it here or close that case first.', submitCase: 'Create and submit',
       tagHistory: 'History for these tags', histEmpty: 'Pick an L2 tag to see past cases with the same tag', pastCases: 'Past cases with these tags', repeatWarn: '{who} already had coaching for the same tag. Consider raising severity or using the repeat-offender route.',
       annLater: 'Related announcements and members’ read status will show here once announcements are built.',
+      mPeriod: 'PERIOD', dayOf: 'Day {a} of {b}', endsOn: 'ends {d}', mLast: 'Last update', smallSample: 'Sample too small', mSaveHint: 'Save as often as needed. Every saved update is visible to TW right away.',
+      wjN: '{n} WJ in period', wj0: '0 WJ so far', passAt: 'pass at {n}%', done: 'Done', openLink: 'Open link', dailyRule: '≥ {n} per day on at least {m} days', missedN: '{n} days missing', timesTarget: 'target {n} times',
+      date: 'Date', result: 'Result', correct: 'Correct', moreEarlier: '{n} earlier cases', addCase: 'Add case', sampleN: 'Sample size', value: 'Value', missedDays: 'Missing days', reportPh: 'What was done today for this agent', lastReport: 'Last report',
+      metOf: '{a} of {b} items met', targets: 'Targets', metShort: 'met', staleN: 'no update for {n} days', comments: 'Comments', commentsSub: 'Comments do not change the step', writeComment: 'Write a comment', postComment: 'Post comment',
+      mUpdates: 'Update history', updNote: 'Summary of this update (optional)', saveUpdate: 'Save update', sendTW: 'Complete and send to TW', monTitle: 'Monitor progress', monRO: 'Read only. Updates as BPO saves',
+      smallSampleNote: 'The period ended before all targets were met (sample too small). Close, extend or return.', allMet: 'All members are on target. You can send to TW.', sendLocked: 'Send to TW unlocks when every target is met. Still needed: ', afterEnd: '. After {d} it can be sent and is marked "Sample too small".',
+      ridReq: 'RID required', unsaved: 'unsaved', extendBtn: 'Extend monitoring to', monItemsRoute: 'Monitor items for this route', monItemsSub: 'per member, targets adjustable within range', optional: 'Optional', target: 'Target', fixed: 'fixed',
+      monSendRule: 'Can send to TW when all targets are met. If the period ends first, it can still be sent but is marked "Sample too small" for TW to decide.', minDaysV: 'at least {n} days', minSampleV: 'sample ≥ {n}', linkReq: 'link required',
+      itemCode: 'Code', itemName: 'Item', itemType: 'Item type', adjRange: 'Initiator can adjust', itemExtra: 'Extra rule', extraTitle: 'Daily metric: days to meet; Rate: minimum sample', noItems: 'No monitor items on this route', addItem: '+ Monitor item',
+      monItemsNote: 'Item types are fixed in code: Case log, Score, Evidence, Periodic report, Daily metric, Rate. All values are entered manually; a missed day shows as missing. Use the adjustable range for different numbers; new route only when the items differ.',
+      act_mon_update: 'Monitor update', act_comment: 'Comment', act_extend: 'Monitoring extended',
       appSub: 'RR Coaching & Tracking', signIn: 'Sign in with your company Google account', signInGoogle: 'Sign in with Google', signOut: 'Sign out', loading: 'Loading…',
       previewPick: 'Preview: pick a demo user', previewReset: 'Reset demo data', previewTag: 'Preview',
       navTodo: 'My tasks', navCases: 'Cases', navNew: 'New case', navAnn: 'Announcements', navDash: 'Dashboard', navConfig: 'Settings', soon: 'Next round',
@@ -338,7 +360,7 @@
               <label class="fl">${esc(t('route'))}<select class="in" id="nRoute"></select></label></div>
             <div class="sub" style="margin:0">${esc(t('routeLockNote'))}</div>
             <div class="chain" id="chain"></div>
-            <div class="sub" style="margin:0">${esc(t('monitorAtCreate'))}</div></section>
+            <div id="monbox"></div></section>
           <section class="box"><h2>${esc(t('secWhat'))}</h2>
             <label class="fl">${esc(t('title'))}<input class="in" id="nTitle" maxlength="80"></label>
             <label class="fl">${esc(t('scenario'))}<textarea class="in" id="nScen" rows="4"></textarea></label>
@@ -362,7 +384,19 @@
       const rs = Object.entries(cf.routes).filter(([, r]) => r.active && r.type === st.type);
       $('#nRoute', main).innerHTML = rs.map(([k, r]) => `<option value="${esc(k)}">${esc(L(r.name))} · v${r.version}</option>`).join('');
       st.route = rs.length ? rs[0][0] : '';
-      drawChain(); refresh();
+      drawChain(); drawMon(); refresh();
+    };
+    // Monitor 觀察項目：目標值可在路徑設定的範圍內調整（原型 CaseCreate）
+    const drawMon = () => {
+      const r = cf.routes[st.route]; const items = (r && r.monitorItems) || [];
+      st.monTargets = {};
+      $('#monbox', main).innerHTML = items.length ? `<div class="monbox"><div class="fl">${esc(t('monItemsRoute'))} <span class="h-sub">${esc(t('monItemsSub'))}</span></div>
+        <div class="tiles">${items.map((it) => `<div class="tile2"><div class="n">${esc(L(it.name))}</div><div class="sub" style="margin:0">${esc(L(MT()[it.type]))}</div>
+          ${it.type === 'evidence' ? `<div class="sub" style="margin:0">${esc(it.required !== false ? t('required') : t('optional'))}</div>`
+            : `<label class="tg">${esc(t('target'))} <input class="in num" type="number" data-mt="${esc(it.id)}" value="${it.target}" ${it.min == null ? 'disabled' : `min="${it.min}" max="${it.max}"`}> ${esc(L(MT()[it.type].unit))} <span class="soft">${it.min == null ? esc(t('fixed')) : `(${it.min}–${it.max})`}</span></label>`}
+          ${it.type === 'daily' ? `<div class="sub" style="margin:0">${esc(t('dailyRule', { n: it.target, m: it.minDays || 1 }))}</div>` : ''}</div>`).join('')}</div>
+        <div class="sub" style="margin:0">${esc(t('monSendRule'))}</div></div>` : '';
+      $$('[data-mt]', main).forEach((el) => el.addEventListener('input', () => { st.monTargets[el.dataset.mt] = Number(el.value); }));
     };
     const drawChain = () => {
       const r = cf.routes[st.route];
@@ -433,7 +467,7 @@
       } catch (e) { $('#rp', main).textContent = e.message; }
     }
     $('#nType', main).onchange = (e) => { st.type = e.target.value; fillRoutes(); };
-    $('#nRoute', main).onchange = (e) => { st.route = e.target.value; drawChain(); refresh(); };
+    $('#nRoute', main).onchange = (e) => { st.route = e.target.value; drawChain(); drawMon(); refresh(); };
     $('#mAddBtn', main).onclick = addMember;
     $('#mAdd', main).addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addMember(); } });
     drawTags(); drawMembers(); fillRoutes();
@@ -442,7 +476,7 @@
       $('#go', main).disabled = true; $('#nerr', main).textContent = '';
       try {
         const r = await api('c_create', { type: st.type, route: st.route, title: $('#nTitle', main).value, scenario: $('#nScen', main).value, l2: st.l2,
-          severity: $('#nSev', main).value, source: $('#nSrc', main).value, sopNode: $('#nSop', main).value, members: st.members });
+          severity: $('#nSev', main).value, source: $('#nSrc', main).value, sopNode: $('#nSop', main).value, members: st.members, monTargets: st.monTargets });
         toast(t('created', { id: r.id })); location.hash = '#/case/' + r.id;
       } catch (e) { $('#nerr', main).textContent = e.message; $('#go', main).disabled = false; }
     };
@@ -499,7 +533,7 @@
       const ed = editMid(m.id);
       const u = CF.users[m.email] || {};
       const done = (c.done || {})[m.id];
-      const pill = !open || !replyStep ? '' : done ? `<span class="pill done">${esc(t('replyDone'))}</span>` : ed ? `<span class="pill mine">${esc(t('yourReply'))}</span>` : `<span class="pill">${esc(t('waiting'))}</span>`;
+      const pill = !open || !replyStep || (step.action === 'monitor' && c.monitor) ? '' : done ? `<span class="pill done">${esc(t('replyDone'))}</span>` : ed ? `<span class="pill mine">${esc(t('yourReply'))}</span>` : `<span class="pill">${esc(t('waiting'))}</span>`;
       return `<div class="mcard"><div class="mhead"><div><span class="mname">${esc(u.name || m.email)}</span><span class="sub"> · ${esc(t('sup'))} ${esc(uName(u.sup))}</span></div>${pill}</div>
         <div class="rids">${m.rids.map((r) => `<span class="rid">RID ${esc(r.rid)}</span>`).join('') || '<span class="soft small">—</span>'}</div>
         ${shownGroups.map((g) => groupBlock(g, 'member', mv[g] || {}, ed && stepGroups.has(g), m.id)).join('')}</div>`;
@@ -511,7 +545,8 @@
       <section class="box stepbar-wrap">${stepBar(c, d.log, memberCount())}</section>
       <div class="cols">
         <div class="maincol">
-          ${myTurn ? yourStep(c, step, lastReturn) : open ? `<div class="waitbox">${esc(t('waitFor', { who: (c.assignees || []).map((a) => uName(a.email)).join('、') }))}</div>` : ''}
+          ${myTurn && !(step.action === 'monitor' && c.monitor) ? yourStep(c, step, lastReturn) : open && !myTurn ? `<div class="waitbox">${esc(t('waitFor', { who: (c.assignees || []).map((a) => uName(a.email)).join('、') }))}</div>` : ''}
+          ${monSection(c, d, step, myTurn)}
           <section class="box"><h2>${esc(t('facts'))} <span class="h-sub">${esc(t('factsSub'))}</span></h2>
             <p class="scen">${esc(c.scenario).replace(/\n/g, '<br>')}</p>
             <div class="pills">${tagPills}</div>
@@ -525,7 +560,140 @@
         </aside>
       </div>`;
     bindCaseActions(main, c, step);
+    bindMon(main, c, d);
   }
+  // ───────── Monitor（原型 MonitorUpdate：BPO 多次儲存；MonitorTW：TW 唯讀＋留言）─────────
+  const MT = () => DB().MON_TYPES;
+  const monSt = (c, mon, mid) => DB().monStatus(c.monitor, mon, mid, Date.now());
+  /** 觀察期資訊：第 x 天 / 共 N 天、結束日、最後更新 */
+  function monPeriod(c, d) {
+    const m = c.monitor; if (!m || !m.startAt) return '';
+    const total = Math.max(1, Math.round((m.endAt - m.startAt) / 86400e3));
+    const day = Math.min(total, Math.max(1, Math.floor((Date.now() - m.startAt) / 86400e3) + 1));
+    const last = [...d.log].reverse().find((l) => l.act === 'mon_update');
+    return `<section class="box period"><div><div class="k">${esc(t('mPeriod'))}</div><div class="v">${esc(t('dayOf', { a: day, b: total }))} · ${esc(t('endsOn', { d: fmtD(m.endAt) }))}</div></div>
+      <div><div class="k">${esc(t('mLast'))}</div><div class="v">${last ? esc(fmtDT(last.at)) : '—'}</div></div>
+      ${m.small ? `<div><span class="pill late">${esc(t('smallSample'))}</span></div>` : ''}<div class="sub" style="margin:0;flex:1 1 260px">${esc(t('mSaveHint'))}</div></section>`;
+  }
+  function tile(it, st) {
+    let v = st.label || '—', sub = '';
+    if (it.type === 'caselog') sub = st.wj ? `<span class="late-text">${esc(t('wjN', { n: st.wj }))}</span>` : esc(t('wj0'));
+    else if (it.type === 'score' || it.type === 'rate') sub = esc(t('passAt', { n: it.target })) + (it.type === 'rate' && it.minSample ? ` · n ≥ ${it.minSample}` : '');
+    else if (it.type === 'evidence') { v = st.met ? t('done') : '—'; sub = st.link ? `<a href="${esc(st.link)}" target="_blank" rel="noopener">${esc(t('openLink'))}</a>` : ''; }
+    else if (it.type === 'daily') sub = esc(t('dailyRule', { n: it.target, m: it.minDays || 1 })) + (st.missed && st.missed.length ? ` · <span class="late-text">${esc(t('missedN', { n: st.missed.length }))}</span>` : '');
+    else if (it.type === 'report') sub = esc(t('timesTarget', { n: it.target }));
+    const pct = it.type === 'caselog' || it.type === 'report' ? Math.min(100, Math.round((st.value || 0) / Math.max(1, it.target) * 100)) : null;
+    return `<div class="tile ${st.met ? 'met' : ''}"><div class="k">${esc(L(it.name))}</div><div class="v">${esc(v)}</div>${pct != null ? `<div class="bar"><i style="width:${pct}%"></i></div>` : ''}<div class="s">${sub}</div></div>`;
+  }
+  /** 可以填的成員區塊（輪到我、Monitor 步驟） */
+  function monEditCard(c, d, m) {
+    const u = CF.users[m.email] || {};
+    const st = monSt(c, d.mon, m.id);
+    const es = d.mon.filter((e) => e.mid === m.id);
+    const today = DB().dayKey(Date.now());
+    const blocks = c.monitor.items.map((it) => {
+      const mine = es.filter((e) => e.item === it.id);
+      const k = `${m.id}|${it.id}`;
+      if (it.type === 'caselog') return `<div class="mblk"><h3>${esc(L(it.name))}</h3>
+        <div class="tbox"><table class="t" style="min-width:0"><thead><tr><th>${esc(t('date'))}</th><th>RID</th><th>${esc(t('result'))}</th><th>${esc(t('note'))}</th></tr></thead><tbody data-pend="${k}">
+        ${[...mine].reverse().slice(0, 8).map((e) => `<tr><td>${esc(e.date.slice(5).replace('-', '/'))}</td><td class="mono">${esc(e.rid)}</td><td>${e.result === 'wj' ? `<span class="late-text">WJ</span>` : esc(t('correct'))}</td><td>${esc(e.note || '')}</td></tr>`).join('')}
+        ${mine.length > 8 ? `<tr><td colspan="4" class="soft">${esc(t('moreEarlier', { n: mine.length - 8 }))}</td></tr>` : ''}
+        ${!mine.length ? `<tr class="empty"><td colspan="4" class="soft">—</td></tr>` : ''}</tbody></table></div>
+        <div class="addrow" data-cl="${k}"><label>${esc(t('date'))}<input class="in" type="date" data-x="date" value="${today}"></label><label>RID<input class="in mono" data-x="rid" placeholder="Return ID"></label>
+          <label>${esc(t('result'))}<select class="in" data-x="result"><option value="ok">${esc(t('correct'))}</option><option value="wj">WJ</option></select></label><label style="flex:1 1 200px">${esc(t('note'))}<input class="in" data-x="note"></label>
+          <button class="btn" type="button" data-addcase>${esc(t('addCase'))}</button></div></div>`;
+      if (it.type === 'score') return `<div class="mblk"><label class="fl">${esc(L(it.name))} <span class="h-sub">${esc(t('passAt', { n: it.target }))}</span><input class="in" type="number" min="0" max="100" data-mv="${k}" data-f="value" style="max-width:160px" placeholder="%"></label></div>`;
+      if (it.type === 'rate') return `<div class="mblk"><div class="fl">${esc(L(it.name))} <span class="h-sub">${esc(t('passAt', { n: it.target }))}${it.minSample ? ` · n ≥ ${it.minSample}` : ''}</span></div><div class="row"><input class="in" type="number" data-mv="${k}" data-f="value" style="max-width:140px" placeholder="%"><input class="in" type="number" data-mv="${k}" data-f="sample" style="max-width:140px" placeholder="${esc(t('sampleN'))}"></div></div>`;
+      if (it.type === 'evidence') return `<div class="mblk"><div class="fl">${esc(L(it.name))}${st.items.find((x) => x.it.id === it.id).st.met ? ` <span class="pill done">${esc(t('done'))}</span>` : ''}</div><div class="row"><input class="in" data-mv="${k}" data-f="link" placeholder="https://" style="flex:1 1 300px"><input class="in" data-mv="${k}" data-f="note" placeholder="${esc(t('note'))}" style="flex:1 1 200px"></div></div>`;
+      if (it.type === 'daily') return `<div class="mblk"><div class="fl">${esc(L(it.name))} <span class="h-sub">${esc(t('dailyRule', { n: it.target, m: it.minDays || 1 }))}</span></div>
+        <div class="row"><input class="in" type="date" data-mv="${k}" data-f="date" value="${today}" style="max-width:180px"><input class="in" type="number" data-mv="${k}" data-f="value" style="max-width:140px" placeholder="${esc(t('value'))}"></div>
+        ${(() => { const s2 = st.items.find((x) => x.it.id === it.id).st; return s2.missed && s2.missed.length ? `<div class="sub late-text">${esc(t('missedDays'))}${COL()}${s2.missed.map((x) => x.slice(5).replace('-', '/')).join('、')}</div>` : ''; })()}</div>`;
+      if (it.type === 'report') return `<div class="mblk"><label class="fl">${esc(L(it.name))} <span class="h-sub">${esc(t('timesTarget', { n: it.target }))}</span><textarea class="in" rows="2" data-mv="${k}" data-f="note" placeholder="${esc(t('reportPh'))}"></textarea></label>
+        ${mine.length ? `<div class="sub">${esc(t('lastReport'))}${COL()}${esc(mine.at(-1).note)}（${esc(fmtD(mine.at(-1).at))}）</div>` : ''}</div>`;
+      return '';
+    }).join('');
+    return `<section class="box mcard2" data-mon="${m.id}"><div class="mhead"><div><span class="mname">${esc(u.name || m.email)}</span><span class="sub"> · ${esc(t('sup'))} ${esc(uName(u.sup))}</span></div>
+        <span class="pill ${st.met ? 'done' : ''}">${esc(t('metOf', { a: st.metN, b: st.total }))}</span></div>
+      <div class="tiles">${st.items.map((x) => tile(x.it, x.st)).join('')}</div>${blocks}</section>`;
+  }
+  /** TW 唯讀總覽（原型 MonitorTW） */
+  function monTable(c, d) {
+    const ms = c.members.filter((m) => m.status !== 'removed');
+    const lastBy = (mid) => { const e = d.mon.filter((x) => x.mid === mid).at(-1); return e ? e.at : 0; };
+    const stale = (CF.conf.settings && CF.conf.settings.monitorStaleDays) || 3;
+    return `<div class="tbox"><table class="t"><thead><tr><th>${esc(t('member'))}</th>${c.monitor.items.map((it) => `<th>${esc(L(it.name))}</th>`).join('')}<th>${esc(t('mLast'))}</th><th>${esc(t('targets'))}</th></tr></thead><tbody>
+      ${ms.map((m) => { const st = monSt(c, d.mon, m.id); const lu = lastBy(m.id); const old = lu && (Date.now() - lu) / 86400e3 > stale;
+        return `<tr><td><b>${esc(uName(m.email))}</b><div class="sub">${esc(t('sup'))} ${esc(uName((CF.users[m.email] || {}).sup))}</div></td>
+        ${st.items.map((x) => `<td>${x.it.type === 'evidence' ? (x.st.met ? esc(t('done')) : '—') : esc(x.st.label || '—')}${x.it.type === 'caselog' && x.st.wj ? `<div class="late-text small">${esc(t('wjN', { n: x.st.wj }))}</div>` : ''}${x.st.met ? ` <span class="pill done">${esc(t('metShort'))}</span>` : ''}</td>`).join('')}
+        <td class="${old ? 'late-text' : ''}">${lu ? esc(fmtDT(lu)) : '—'}${old ? `<div class="small">${esc(t('staleN', { n: Math.floor((Date.now() - lu) / 86400e3) }))}</div>` : ''}</td><td>${esc(t('metOf', { a: st.metN, b: st.total }))}</td></tr>`; }).join('')}
+      </tbody></table></div>`;
+  }
+  function monSection(c, d, step, myTurn) {
+    if (!c.monitor) return '';
+    const atMon = c.status === 'open' && step.action === 'monitor';
+    const started = c.monitor.startAt > 0;
+    if (!started) return '';
+    const editing = atMon && myTurn;
+    const comments = d.log.filter((l) => l.act === 'comment');
+    const box = `<section class="box"><h2>${esc(t('comments'))} <span class="h-sub">${esc(t('commentsSub'))}</span></h2>
+      ${comments.map((l) => `<div class="cmt"><div class="t2">${esc(uName(l.by))} · ${esc(fmtDT(l.at))}</div>${esc(l.note)}</div>`).join('') || '<div class="soft small">—</div>'}
+      ${c.status === 'open' ? `<textarea id="cmtText" class="in" rows="2" placeholder="${esc(t('writeComment'))}"></textarea><div class="row"><span class="spacer"></span><button class="btn" type="button" id="cmtBtn">${esc(t('postComment'))}</button></div>` : ''}</section>`;
+    const updates = d.log.filter((l) => l.act === 'mon_update');
+    const hist = `<section class="box"><h2>${esc(t('mUpdates'))}</h2>${[...updates].reverse().map((l) => `<div class="cmt"><div class="t2">${esc(fmtDT(l.at))} · ${esc(uName(l.by))}</div>${esc(l.note || '')}</div>`).join('') || '<div class="soft small">—</div>'}</section>`;
+    if (editing) {
+      return `${monPeriod(c, d)}<div class="msec">${c.members.filter((m) => m.status !== 'removed').map((m) => monEditCard(c, d, m)).join('')}</div>`
+        + `<div class="monfoot box"><div class="sub" style="margin:0" id="monMissing">${monMissing(c, d)}</div><textarea id="monNote" class="in" rows="2" placeholder="${esc(t('updNote'))}"></textarea>
+          <div class="row"><span id="merr2" class="small err-text"></span><span class="spacer"></span><button class="btn" type="button" id="monSave">${esc(t('saveUpdate'))}</button><button class="btn primary" type="button" id="monSend" ${monCanSend(c, d) ? '' : 'disabled'}>${esc(t('sendTW'))}</button></div></div>`
+        + box + hist;
+    }
+    return `<section class="box"><h2>${esc(t('monTitle'))} ${atMon ? `<span class="h-sub">${esc(t('monRO'))}</span>` : ''}</h2>${atMon ? monPeriod(c, d).replace('class="box period"', 'class="period flat"') : ''}${c.monitor.small ? `<div class="banner warn">${esc(t('smallSampleNote'))}</div>` : ''}${monTable(c, d)}</section>` + (atMon ? box + hist : (updates.length ? hist : ''));
+  }
+  function monMissing(c, d) {
+    const short = c.members.filter((m) => m.status !== 'removed').map((m) => ({ m, st: monSt(c, d.mon, m.id) })).filter((x) => !x.st.met);
+    if (!short.length) return esc(t('allMet'));
+    return esc(t('sendLocked')) + short.map((x) => `${esc(uName(x.m.email))}${COL()}${x.st.items.filter((y) => !y.st.met && y.it.required !== false).map((y) => esc(L(y.it.name))).join('、')}`).join('；') + esc(t('afterEnd', { d: fmtD(c.monitor.endAt) }));
+  }
+  const monCanSend = (c, d) => Date.now() >= c.monitor.endAt || c.members.filter((m) => m.status !== 'removed').every((m) => monSt(c, d.mon, m.id).met);
+  function bindMon(main, c, d) {
+    const pend = {};   // 還沒儲存的案件監控（按「儲存更新」才寫入）
+    $$('[data-cl]', main).forEach((row) => {
+      $('[data-addcase]', row).onclick = () => {
+        const v = (x) => $(`[data-x=${x}]`, row).value.trim();
+        if (!v('rid')) { toast(t('ridReq')); return; }
+        const k = row.dataset.cl; (pend[k] = pend[k] || []).push({ date: v('date'), rid: v('rid'), result: v('result'), note: v('note') });
+        const tb = $(`[data-pend="${k}"]`, main); const e0 = $('tr.empty', tb); if (e0) e0.remove();
+        tb.insertAdjacentHTML('afterbegin', `<tr class="pending"><td>${esc(v('date').slice(5).replace('-', '/'))}</td><td class="mono">${esc(v('rid'))}</td><td>${v('result') === 'wj' ? '<span class="late-text">WJ</span>' : esc(t('correct'))}</td><td>${esc(v('note'))} <span class="pill warn">${esc(t('unsaved'))}</span></td></tr>`);
+        $('[data-x=rid]', row).value = ''; $('[data-x=note]', row).value = ''; $('[data-x=rid]', row).focus();
+      };
+      $('[data-x=rid]', row).addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('[data-addcase]', row).click(); } });
+    });
+    const collect = () => {
+      const out = [];
+      Object.entries(pend).forEach(([k, list]) => { const [mid, item] = k.split('|'); list.forEach((x) => out.push(Object.assign({ mid, item }, x))); });
+      const byKey = {};
+      $$('[data-mv]', main).forEach((el) => { if (el.value.trim() === '' || (el.dataset.f === 'date')) return; (byKey[el.dataset.mv] = byKey[el.dataset.mv] || {})[el.dataset.f] = el.value.trim(); });
+      Object.entries(byKey).forEach(([k, v]) => { const [mid, item] = k.split('|'); const dt = $(`[data-mv="${k}"][data-f=date]`, main); out.push(Object.assign({ mid, item, date: dt ? dt.value : '' }, v)); });
+      return out;
+    };
+    if ($('#monSave', main)) $('#monSave', main).onclick = async () => {
+      $('#monSave', main).disabled = true; $('#merr2', main).textContent = '';
+      try { await api('c_mon_save', { id: c.id, entries: collect(), note: $('#monNote', main).value }); toast(t('saved')); viewCase(c.id); }
+      catch (e) { $('#merr2', main).textContent = e.message; $('#monSave', main).disabled = false; }
+    };
+    if ($('#monSend', main)) $('#monSend', main).onclick = async () => {
+      $('#monSend', main).disabled = true; $('#merr2', main).textContent = '';
+      try {
+        const es = collect(); if (es.length || $('#monNote', main).value.trim()) await api('c_mon_save', { id: c.id, entries: es, note: $('#monNote', main).value });
+        await api('c_act', { id: c.id, act: 'submit', note: '' }); toast(t('advanced')); viewCase(c.id);
+      } catch (e) { $('#merr2', main).textContent = e.message; $('#monSend', main).disabled = false; }
+    };
+    if ($('#cmtBtn', main)) $('#cmtBtn', main).onclick = async () => {
+      $('#cmtBtn', main).disabled = true;
+      try { await api('c_act', { id: c.id, act: 'comment', note: $('#cmtText', main).value }); viewCase(c.id); }
+      catch (e) { toast(e.message); $('#cmtBtn', main).disabled = false; }
+    };
+  }
+
   function uniqGroups(steps) { const out = []; steps.forEach((s) => (s.groups || []).forEach((g) => { if (!out.includes(g)) out.push(g); })); return out; }
   const uniq = (a) => [...new Set(a.filter(Boolean))];
   /** 橫向流程列（原型）：完成・日期 / 現在・期限 / 下一步 / 之後 */
@@ -538,7 +706,7 @@
       if (!open || s.no < c.step) { cls = 'done'; k = `${t('sbDone')}${doneAt(s.no) ? ' · ' + doneAt(s.no) : ''}`; sub = rulePlain(s.assignee); }
       else if (s.no === c.step) {
         cls = 'now'; k = `${t('sbNow')}${c.due ? ' · ' + t('dueOn', { d: fmtD(c.due) }) : ''}`;
-        sub = ['reply', 'monitor'].includes(s.action) && members > 1 ? t('mDone', { a: doneN, b: members }) : (c.assignees || []).map((a) => uName(a.email)).join('、');
+        sub = s.action === 'monitor' && c.monitor && c.monitor.endAt ? t('endsOn', { d: fmtD(c.monitor.endAt) }) : ['reply', 'monitor'].includes(s.action) && members > 1 ? t('mDone', { a: doneN, b: members }) : (c.assignees || []).map((a) => uName(a.email)).join('、');
       } else if (s.no === c.step + 1) { cls = 'next'; k = t('sbNext'); }
       return `<div class="sb ${cls}"><div class="k">${esc(k)}</div><div class="n">${esc(L(s.name))}</div><div class="s">${esc(sub)}</div></div>`;
     }).join('')}</div>`;
@@ -560,7 +728,8 @@
     if (c.step === 1) parts.push(`<button class="btn primary" type="button" data-a="resubmit">${esc(t('resubmit'))}</button>`);
     if (['reply', 'monitor'].includes(step.action)) parts.push(`<button class="btn" type="button" data-a="save">${esc(t('saveDraft'))}</button><button class="btn primary" type="button" data-a="submit">${esc(t('submit'))}</button>`);
     if (['review', 'check'].includes(step.action)) parts.push(`${(step.groups || []).length ? `<button class="btn" type="button" data-a="save">${esc(t('saveDraft'))}</button>` : ''}<button class="btn primary" type="button" data-a="approve">${esc(t('approve'))}</button>`);
-    if (step.action === 'close') parts.push(`<select id="res"><option value="improved">${esc(t('res_improved'))}</option><option value="not_improved">${esc(t('res_not_improved'))}</option></select><button class="btn primary" type="button" data-a="close">${esc(t('closeBtn'))}</button>`);
+    if (step.action === 'close' && c.monitor) parts.push(`<span class="spacer"></span><input class="in" type="date" id="extDate" style="width:auto"><button class="btn" type="button" data-a="extend">${esc(t('extendBtn'))}</button>`);
+    if (step.action === 'close') parts.unshift(`<select id="res"><option value="improved">${esc(t('res_improved'))}</option><option value="not_improved">${esc(t('res_not_improved'))}</option></select><button class="btn primary" type="button" data-a="close">${esc(t('closeBtn'))}</button>`);
     return `<section class="box yourstep"><h2>${esc(t('yourTurn'))} <span class="h-sub">${c.step}. ${esc(L(step.name))}</span></h2>
       ${c.step === 1 && lastReturn ? `<div class="banner warn">${esc(t('returnedNote'))}${esc(lastReturn.note)}</div>` : ''}
       ${step.action === 'monitor' ? `<div class="sub">${esc(t('monitorSoon'))}</div>` : ''}
@@ -601,6 +770,7 @@
         const p = { id: c.id, act: a, note };
         if (a === 'return') p.to = $('#retTo', main).value;
         if (a === 'close') p.result = $('#res', main).value;
+        if (a === 'extend') p.date = $('#extDate', main).value;
         if (a === 'reassign') p.to = $('#rsTo', main).value;
         const r = await api('c_act', p);
         if (a === 'submit') toast(r.advanced ? t('advanced') : t('submittedPart'));
@@ -666,7 +836,19 @@
       ${editing ? `<tr><td>${esc(L(r.name) || '—')}</td><td><select class="in" id="dDec">${ruleOptions(r.disputeDecider, true)}</select></td><td><select class="in" id="dArb">${ruleOptions(r.appealArbiter, true)}</select></td><td><select class="in" id="dCor">${ruleOptions(r.correctionOwner, true)}</select></td></tr>`
         : keys.map((k) => { const x = cf.routes[k]; const v = (q) => (q ? esc(rulePlain(q)) : `<span class="soft">${esc(t('none'))}</span>`); return `<tr><td>${esc(typeName(x))} · ${esc(L(x.name))}</td><td>${v(x.disputeDecider)}</td><td>${v(x.appealArbiter)}</td><td>${v(x.correctionOwner)}</td></tr>`; }).join('')}
       </tbody></table></div><p class="note2">${esc(t('disputesNote'))}</p></section>`;
-    const monitor = `<section class="box"><h2>${esc(t('monitorTitle'))}</h2><p class="note2">${esc(t('monitorNext'))}</p></section>`;
+    // 觀察項目（Spec 4.6）：類型固定，路徑只設定名稱、目標、起案人可調整的範圍
+    const mItems = r.monitorItems || [];
+    const typeOpts = (sel) => Object.entries(MT()).map(([k, x]) => `<option value="${k}" ${sel === k ? 'selected' : ''}>${esc(L(x))}</option>`).join('');
+    const extra = (it) => (it.type === 'daily' ? t('minDaysV', { n: it.minDays || 1 }) : it.type === 'rate' ? t('minSampleV', { n: it.minSample || 0 }) : it.type === 'evidence' ? (it.evidenceReq !== false ? t('linkReq') : '') : '');
+    const monitor = `<section class="box"><h2>${esc(t('monitorTitle'))} · ${esc(L(r.name) || '—')}</h2>
+      <div class="tbox"><table class="t" style="min-width:0"><thead><tr><th style="width:12%">${esc(t('itemCode'))}</th><th style="width:22%">${esc(t('itemName'))}</th><th style="width:14%">${esc(t('itemType'))}</th><th style="width:10%">${esc(t('target'))}</th><th style="width:16%">${esc(t('adjRange'))}</th><th style="width:14%">${esc(t('itemExtra'))}</th><th>${esc(t('required'))}</th>${editing ? '<th></th>' : ''}</tr></thead><tbody>
+      ${mItems.map((it, i) => editing ? `<tr data-mi2="${i}"><td><input class="in" data-k="id" value="${esc(it.id)}"></td><td><input class="in" data-k="zh" value="${esc(it.name.zh)}" placeholder="中文"><input class="in" data-k="en" value="${esc(it.name.en)}" placeholder="English"></td>
+          <td><select class="in" data-k="type">${typeOpts(it.type)}</select></td><td><input class="in num" type="number" data-k="target" value="${it.target}"></td>
+          <td class="nowrap"><input class="in num" type="number" data-k="min" value="${it.min ?? ''}" placeholder="min"> – <input class="in num" type="number" data-k="max" value="${it.max ?? ''}" placeholder="max"></td>
+          <td><input class="in num" type="number" data-k="extra" value="${it.type === 'daily' ? it.minDays || 1 : it.type === 'rate' ? it.minSample || 0 : ''}" title="${esc(t('extraTitle'))}"></td>
+          <td><label class="ck"><input type="checkbox" data-k="req" ${it.required !== false ? 'checked' : ''}> ${esc(t('yes'))}</label></td><td><button class="btn sm ghost danger" type="button" data-mdel>${esc(t('remove'))}</button></td></tr>`
+        : `<tr><td class="mono">${esc(it.id)}</td><td>${esc(L(it.name))}</td><td>${esc(L(MT()[it.type]))}</td><td>${it.target}${esc(L(MT()[it.type].unit))}</td><td>${it.min == null ? `<span class="soft">${esc(t('fixed'))}</span>` : `${it.min} – ${it.max}`}</td><td>${esc(extra(it)) || '—'}</td><td>${it.required !== false ? esc(t('yes')) : '—'}</td></tr>`).join('') || `<tr><td colspan="8" class="soft">${esc(t('noItems'))}</td></tr>`}
+      </tbody></table></div>${editing ? `<div class="row"><button class="btn sm" type="button" id="addItem">${esc(t('addItem'))}</button></div>` : ''}<p class="note2">${esc(t('monItemsNote'))}</p></section>`;
     const bar = me.isAdmin ? (editing ? `<div class="row"><button class="btn sm" type="button" id="addStep">${esc(t('addStep'))}</button><span class="spacer"></span><span id="rerr" class="small err-text"></span><button class="btn" type="button" id="rCancel">${esc(t('cancel'))}</button><button class="btn primary" type="button" id="rSave">${esc(t('saveRoute'))}</button></div>`
       : `<div class="row"><span class="spacer"></span><button class="btn" type="button" id="rNew">${esc(t('newRoute'))}</button><button class="btn primary" type="button" id="rEdit">${esc(t('editRoute'))}</button></div>`) : '';
     body.innerHTML = `<div class="rpills"><span class="sub" style="margin:0">${esc(t('typeRoute'))}</span>${pills}${isNew ? `<span class="rpill on">${esc(t('newRoute'))}</span>` : ''}</div>
@@ -674,7 +856,7 @@
       <div class="tbox"><table class="t"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>
       ${bar}
       ${editing ? `<p class="note2">${esc(t('routeEditNote'))}</p>` : ''}
-      ${disputes}${editing ? '' : monitor}
+      ${monitor}${disputes}
       <p class="note2">${esc(t('actionsFixed'))}</p>`;
     $$('[data-rk]', body).forEach((b) => b.addEventListener('click', () => { cfgRoute = b.dataset.rk; cfgRoutes(body, false); }));
     if (!me.isAdmin) return;
@@ -693,6 +875,13 @@
         returnTo: $('[data-f=ret]', tr).value.split(/[\s,，、]+/).filter(Boolean).map(Number),
       }));
       if (isNew) r.newKey = $('#rKey', body).value;
+      r.monitorItems = $$('[data-mi2]', body).map((tr) => {
+        const g = (k) => $(`[data-k=${k}]`, tr); const type = g('type').value;
+        const x = { id: g('id').value.trim(), type, name: { zh: g('zh').value, en: g('en').value }, target: Number(g('target').value) || 0, min: g('min').value === '' ? null : Number(g('min').value), max: g('max').value === '' ? null : Number(g('max').value), required: g('req').checked };
+        if (type === 'daily') x.minDays = Number(g('extra').value) || 1;
+        if (type === 'rate') x.minSample = Number(g('extra').value) || 0;
+        return x;
+      });
       return r;
     };
     const redraw = () => cfgRoutes(body, true, Object.assign(r, { isNew, }));
@@ -702,6 +891,8 @@
       $$('[data-mv]', tr).forEach((b) => { b.onclick = () => { read(); const j = i + Number(b.dataset.mv); if (j < 0 || j >= r.steps.length) return; [r.steps[i], r.steps[j]] = [r.steps[j], r.steps[i]]; redraw(); }; });
     });
     if (isNew && r.newKey) $('#rKey', body).value = r.newKey;
+    $$('[data-mi2]', body).forEach((tr) => { $('[data-mdel]', tr).onclick = () => { read(); r.monitorItems.splice(Number(tr.dataset.mi2), 1); redraw(); }; });
+    $('#addItem', body).onclick = () => { read(); r.monitorItems.push({ id: 'item' + (r.monitorItems.length + 1), type: 'caselog', name: { zh: '', en: '' }, target: 10, min: null, max: null, required: true }); redraw(); };
     $('#addStep', body).onclick = () => { read(); r.steps.splice(Math.max(r.steps.length - 1, 0), 0, { name: { zh: '', en: '' }, action: 'reply', assignee: 'member_tl', groups: [], due: 3, returnTo: [] }); redraw(); };
     $('#rCancel', body).onclick = () => cfgRoutes(body, false);
     $('#rSave', body).onclick = async () => {

@@ -109,7 +109,8 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-13d';
+const VERSION = 'RRACT-dev-2026-12-13e';
+// 2026-12-13e：Monitor 觀察項目（6 種類型、多次儲存、TW 唯讀與留言、樣本不足、延長觀察）
 // 2026-12-13d：設定頁可以直接改路徑、L1/L2、使用者的 RRACT 欄位（不用 Config Sheet）
 // 2026-12-13c：接上正式 Firebase；身分改讀 users/{email}；管理員第一次登入可以初始化設定
 // 2026-12-13b：成員記下起單當時的主管（tlAtCreate），Dashboard「錯誤發生在哪組」用它；待辦跟著現任主管
@@ -163,6 +164,62 @@ const OPT_NAME = {
   none: { zh: '未再犯', en: 'None' }, recurred: { zh: '再犯', en: 'Recurred' },
 };
 
+// ───────── Monitor 觀察項目（Spec 4.6）─────────
+// 類型寫在程式裡；每條路徑在設定頁選要哪些項目、目標值、起案人可以調整的範圍
+// 每筆填寫存在 cases/{id}/mon/{x}（只新增不修改，畫面取最新一筆），完成判斷由下面 monStatus 計算，前端和資料層共用
+const MON_TYPES = {
+  caselog: { zh: '案件監控', en: 'Case log', unit: { zh: '筆', en: 'cases' } },     // 逐筆登記 RID、正確或 WJ；達到 N 筆
+  score: { zh: '測驗成績', en: 'Score', unit: { zh: '%', en: '%' } },               // 最新分數達門檻
+  evidence: { zh: '完成證據', en: 'Evidence', unit: { zh: '', en: '' } },           // 有連結或說明
+  report: { zh: '定期回報', en: 'Periodic report', unit: { zh: '次', en: 'times' } }, // 回報次數達標
+  daily: { zh: '每日指標', en: 'Daily metric', unit: { zh: '', en: '' } },         // N 天中至少 M 天達標（minDays）
+  rate: { zh: '比率', en: 'Rate', unit: { zh: '%', en: '%' } },                    // 最新比率達門檻，且樣本數 ≥ minSample
+};
+const dayKey = (ms) => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+/** 一位成員一個項目的狀態：{ met, value, label, wj, missed } */
+function monItemStatus(it, entries, mon, t0) {
+  const es = entries.filter((e) => e.item === it.id).sort((a, b) => a.at - b.at);
+  const last = es.at(-1);
+  if (it.type === 'caselog') {
+    const wj = es.filter((e) => e.result === 'wj').length;
+    return { met: es.length >= it.target, value: es.length, wj, label: `${es.length} / ${it.target}` };
+  }
+  if (it.type === 'report') return { met: es.length >= it.target, value: es.length, label: `${es.length} / ${it.target}` };
+  if (it.type === 'evidence') return { met: !!(last && (last.link || last.note)), value: last ? 1 : 0, label: last ? 'done' : '' , link: last && last.link };
+  if (it.type === 'score') return { met: !!last && Number(last.value) >= it.target, value: last ? Number(last.value) : null, label: last ? `${last.value}%` : '' };
+  if (it.type === 'rate') {
+    const ok = !!last && Number(last.value) >= it.target && Number(last.sample || 0) >= (it.minSample || 0);
+    return { met: ok, value: last ? Number(last.value) : null, sample: last ? Number(last.sample || 0) : 0, label: last ? `${last.value}%（n=${last.sample || 0}）` : '' };
+  }
+  if (it.type === 'daily') {
+    const byDay = {}; es.forEach((e) => { byDay[e.date] = Number(e.value); });   // 同一天以最後一筆為準
+    const hit = Object.values(byDay).filter((v) => v >= it.target).length;
+    const missed = [];
+    if (mon && mon.startAt) {
+      const end = Math.min(t0, mon.endAt || t0) - DAY;   // 今天還沒結束，不算漏填
+      for (let x = mon.startAt; x <= end; x += DAY) { const k = dayKey(x); if (!(k in byDay)) missed.push(k); }
+    }
+    return { met: hit >= (it.minDays || 1), value: hit, missed, label: `${hit} / ${it.minDays || 1}` };
+  }
+  return { met: false, value: null, label: '' };
+}
+/** 一位成員的所有項目：{ items: [{ it, st }], met, metN, total, missingText } */
+function monStatus(mon, entries, mid, t0) {
+  const items = ((mon && mon.items) || []).map((it) => ({ it, st: monItemStatus(it, entries.filter((e) => e.mid === mid), mon, t0 || Date.now()) }));
+  const req = items.filter((x) => x.it.required !== false);
+  return { items, metN: req.filter((x) => x.st.met).length, total: req.length, met: req.every((x) => x.st.met) };
+}
+/** 起案時把路徑的觀察項目複製到案件上，目標值可在允許範圍內調整 */
+function monSnapshot(route, targets) {
+  const items = (route.monitorItems || []).map((it) => {
+    let tg = Number((targets || {})[it.id]);
+    if (!Number.isFinite(tg)) tg = it.target;
+    if (it.min != null && it.max != null) tg = Math.min(Math.max(tg, it.min), it.max); else tg = it.target;
+    return Object.assign({}, it, { target: tg });
+  });
+  return items.length ? { items, startAt: 0, endAt: 0, small: false } : null;
+}
+
 // ───────── 預覽用的示範資料（路徑、L1/L2 都是草案；正式版放 config/main，由 Config Sheet 同步）─────────
 // L1/L2：取自 BPO WJ 改善計畫 v2 的分類（只有前 10 大 L2，其餘 13 項待 QA 提供；L1 04、07 的對應待確認）
 function demoConfig() {
@@ -175,22 +232,31 @@ function demoConfig() {
     routes: {
       WJ_STD: { type: 'BPO_WJ', name: { zh: '標準', en: 'Standard' }, version: 1, active: true,
         disputeDecider: 'unit:TWQA', appealArbiter: '', correctionOwner: 'unit:TWQA',
+        monitorItems: [
+          { id: 'cases', type: 'caselog', name: { zh: '案件監控', en: 'Case monitoring' }, target: 10, min: 8, max: 15, required: true },
+          { id: 'kc', type: 'score', name: { zh: 'Knowledge Check', en: 'Knowledge check' }, target: 80, min: null, max: null, required: true },
+          { id: 'coach', type: 'evidence', name: { zh: '輔導紀錄', en: 'Coaching evidence' }, target: 1, min: null, max: null, required: true, evidenceReq: true },
+        ],
         steps: [
           st(1, '建立', 'Create', 'create', 'initiator'),
           st(2, 'SOP 審核', 'SOP Review', 'review', 'unit:SOP', [], 2, [1]),
           st(3, 'BPO TL 回覆', 'BPO TL Reply', 'reply', 'member_tl', ['RCA'], 3),
           st(4, 'BPO 管理層改善措施', 'BPO Mgmt Action Plan', 'reply', 'unit:BPO_MGMT', ['ACTION', 'EXEC'], 3),
           st(5, 'QA 驗證', 'QA Verification', 'check', 'unit:TWQA', ['VERIFY'], 2, [3, 4]),
-          st(6, '持續追蹤', 'Monitor', 'monitor', 'unit:BPO_MGMT', ['MONITOR'], 14),
+          st(6, '持續追蹤', 'Monitor', 'monitor', 'unit:BPO_MGMT', [], 14),
           st(7, 'TW 結案', 'TW Close', 'close', 'initiator', [], 2, [3, 4, 6]),
         ] },
       TW_STD: { type: 'TW_COACH', name: { zh: '標準', en: 'Standard' }, version: 1, active: true,
         disputeDecider: 'initiator_sup', appealArbiter: '', correctionOwner: '',
+        monitorItems: [
+          { id: 'cases', type: 'caselog', name: { zh: '案件監控', en: 'Case monitoring' }, target: 5, min: 3, max: 10, required: true },
+          { id: 'report', type: 'report', name: { zh: '每日回報', en: 'Daily report' }, target: 3, min: 2, max: 10, required: true },
+        ],
         steps: [
           st(1, '建立', 'Create', 'create', 'initiator'),
           st(2, '專員回覆', 'Agent Reply', 'reply', 'member', ['RCA', 'ACTION'], 3),
           st(3, '組長複核', 'Team Lead Check', 'check', 'member_tl', [], 2, [2]),
-          st(4, '持續追蹤', 'Monitor', 'monitor', 'member_tl', ['MONITOR'], 10),
+          st(4, '持續追蹤', 'Monitor', 'monitor', 'member_tl', [], 10),
           st(5, '結案', 'Close', 'close', 'initiator', [], 2, [2, 4]),
         ] },
     },
@@ -367,6 +433,12 @@ function enterStep(c, no, us) {
   c.step = no; c.stepAt = now(); c.done = {};
   c.assignees = resolveStep(step, c, us, now());
   c.due = step.due ? now() + step.due * DAY : 0;
+  if (step.action === 'monitor' && c.monitor) {
+    // 觀察期從進到這一步開始；延長觀察時由 extend 設定新的結束日
+    if (!c.monitor.startAt) c.monitor.startAt = new Date(new Date().setHours(0, 0, 0, 0)).getTime();
+    if (!c.monitor.endAt || c.monitor.endAt < now()) c.monitor.endAt = c.monitor.startAt + (step.due || 14) * DAY;
+    c.due = c.monitor.endAt;
+  }
 }
 function myAssign(c) { return (c.assignees || []).filter((a) => a.email === ME.email); }
 function canAct(c) { return c.status === 'open' && (myAssign(c).length > 0 || ME.isAdmin); }
@@ -445,7 +517,7 @@ const ACTIONS = {
       title: b.title.trim(), scenario: b.scenario.trim(), l2: b.l2 || [], severity: b.severity || 'medium', source: b.source || 'online', sopNode: (b.sopNode || '').trim(),
       initiator: me.email, createdAt: now(), status: 'open', result: '',
       members: ms.map((m, i) => ({ id: 'm' + (i + 1), email: m.email, tlAtCreate: (us[m.email] || {}).sup || '', status: 'active', rids: (m.rids || []).map((x) => String(x).trim()).filter(Boolean).map((rid) => ({ rid, dispute: '' })) })),
-      fields: { case: {}, m: {} }, done: {}, viewers: [],
+      fields: { case: {}, m: {} }, done: {}, viewers: [], monitor: monSnapshot(r, b.monTargets),
     };
     // 先把每一步都試算一次，有違反職責分離或找不到人就擋下
     r.steps.forEach((s) => resolveStep(s, c, us, now()));
@@ -459,7 +531,8 @@ const ACTIONS = {
     const c = await loadCase(b.id);
     if (!me.internal && !(c.viewers || []).includes(me.email)) fail('沒有權限查看這張單 / No access to this case');
     const log = (await S.list(`cases/${b.id}/log`)).sort((x, y) => x.at - y.at);
-    return { c, log, mine: myAssign(c).map((a) => a.mid || '*'), canAct: canAct(c) };
+    const mon = c.monitor ? (await S.list(`cases/${b.id}/mon`)).sort((x, y) => x.at - y.at) : [];
+    return { c, log, mon, mine: myAssign(c).map((a) => a.mid || '*'), canAct: canAct(c) };
   },
 
   /** 儲存回覆欄位（可以多次儲存，不會進到下一步）；vals＝{ case: {group:{k:v}}, m: { m1: {group:{k:v}} } } */
@@ -479,6 +552,40 @@ const ACTIONS = {
     });
     await commit(c, [], us);
     return { ok: true };
+  },
+
+  /** Monitor：儲存一次更新（可以多次儲存，不會進到下一步；存下 TW 就看得到）
+   *  entries＝[{ mid, item, date, value, rid, result, link, note, sample }] */
+  c_mon_save: async (b) => {
+    const me = await whoAmI();
+    const us = await users();
+    const c = await loadCase(b.id);
+    if (!canAct(c)) fail('現在不是你處理的步驟 / Not your step');
+    const step = stepOf(c, c.step);
+    if (step.action !== 'monitor' || !c.monitor) fail('現在不是 Monitor 步驟 / Not the monitor step');
+    const mine = myAssign(c).map((a) => a.mid);
+    const okMid = (mid) => me.isAdmin || mine.includes('') || mine.includes(mid);
+    const items = Object.fromEntries(c.monitor.items.map((it) => [it.id, it]));
+    const mids = new Set(activeMembers(c).map((m) => m.id));
+    const ops = [];
+    (b.entries || []).forEach((e) => {
+      const it = items[e.item];
+      if (!it || !mids.has(e.mid) || !okMid(e.mid)) return;
+      const x = { mid: e.mid, item: e.item, date: String(e.date || dayKey(now())).slice(0, 10), by: me.email, at: now() };
+      if (it.type === 'caselog') { if (!filled(e.rid)) fail('案件監控要填 RID / RID required'); Object.assign(x, { rid: String(e.rid).trim(), result: e.result === 'wj' ? 'wj' : 'ok', note: String(e.note || '').trim() }); }
+      else if (it.type === 'score' || it.type === 'daily') { const v = Number(e.value); if (!Number.isFinite(v)) fail(`${it.name.zh}：請填數字 / number required`); x.value = v; }
+      else if (it.type === 'rate') { const v = Number(e.value), n = Number(e.sample); if (!Number.isFinite(v) || !Number.isFinite(n)) fail(`${it.name.zh}：請填比率和樣本數 / rate and sample required`); Object.assign(x, { value: v, sample: n }); }
+      else if (it.type === 'evidence') { if (it.evidenceReq && !/^https?:\/\//.test(String(e.link || ''))) fail(`${it.name.zh}：請附連結 / link required`); Object.assign(x, { link: String(e.link || '').trim(), note: String(e.note || '').trim() }); }
+      else if (it.type === 'report') { if (!filled(e.note)) return; x.note = String(e.note).trim(); }
+      if (e.link && !x.link) x.link = String(e.link).trim();
+      ops.push({ op: 'set', path: `cases/${c.id}/mon/${logId()}`, data: x });
+    });
+    const note = String(b.note || '').trim();
+    if (!ops.length && !note) fail('沒有要儲存的內容 / Nothing to save');
+    await S.batch(ops);
+    const acting = (myAssign(c)[0] || {}).actingFor || '';
+    await commit(c, [{ act: 'mon_update', step: c.step, actingFor: acting, note: (note ? note + ' ' : '') + `（${ops.length}）` }], us);
+    return { ok: true, n: ops.length };
   },
 
   /** 流程動作：submit（回覆送出）、approve（審核或複核通過）、return（退回）、correction（要求更正，退回啟案人）、
@@ -507,6 +614,11 @@ const ACTIONS = {
       const from = (c.assignees || []).map((a) => a.email).join(', ');
       c.assignees = [{ email: to, actingFor: '', mid: '' }];
       return commit(c, [log({ act: 'reassign', note: `${from} → ${to}${note ? '：' + note : ''}` })], us).then(() => ({ ok: true }));
+    }
+    if (b.act === 'comment') {
+      // 留言不改變流程狀態（Spec 4.6：TW 在 Monitor 期間可以留言給負責的人）
+      if (!note) fail('請輸入留言 / Write a comment');
+      return commit(c, [log({ act: 'comment' })], us).then(() => ({ ok: true }));
     }
     if (!canAct(c)) fail('現在不是你處理的步驟 / Not your step');
 
@@ -544,6 +656,16 @@ const ACTIONS = {
       enterStep(c, c.step + 1, us);
       return commit(c, [log({ act: 'approve', step: from })], us).then(() => ({ ok: true }));
     }
+    if (b.act === 'submit' && step.action === 'monitor' && c.monitor) {
+      // 全部目標達成才能送出；期滿還沒達成也可以送，但標記「樣本不足」（Spec 4.6）
+      const ents = await S.list(`cases/${c.id}/mon`);
+      const short = activeMembers(c).map((m) => ({ m, st: monStatus(c.monitor, ents, m.id) })).filter((x) => !x.st.met);
+      if (short.length && now() < c.monitor.endAt) fail(`還有 ${short.length} 位成員未達標，期滿（${dayKey(c.monitor.endAt)}）前不能送出 / ${short.length} member(s) not on target yet`);
+      c.monitor.small = short.length > 0;
+      const from = c.step;
+      enterStep(c, c.step + 1, us);
+      return commit(c, [log({ act: 'submit', step: from, note: (c.monitor.small ? '[Sample too small] ' : '') + note })], us).then(() => ({ ok: true, advanced: true }));
+    }
     if (b.act === 'submit') {
       if (!['reply', 'monitor'].includes(step.action)) fail('這一步不是回覆 / Not a reply step');
       // 送出自己負責的成員；所有成員都送出後才往下一步（Spec 4.3 推進規則）
@@ -558,6 +680,17 @@ const ACTIONS = {
       if (allDone) enterStep(c, c.step + 1, us);
       else c.assignees = c.assignees.filter((x) => !x.mid || !c.done[x.mid]);   // 負責特定成員的人送出後就從待辦拿掉
       return commit(c, [log({ act: 'submit', step: from, note: allDone ? note : note + (note ? ' ' : '') + `（${mids.length} / ${activeMembers(c).length}）` })], us).then(() => ({ ok: true, advanced: allDone }));
+    }
+    if (b.act === 'extend') {
+      // 結案步驟：延長觀察，回到 Monitor 步驟並設定新的結束日
+      if (step.action !== 'close') fail('只有結案步驟可以延長觀察 / Only at the close step');
+      const ms = c.snap.steps.find((s) => s.action === 'monitor');
+      if (!ms || !c.monitor) fail('這條路徑沒有 Monitor 步驟 / No monitor step');
+      const end = new Date(String(b.date || '') + 'T00:00:00').getTime();
+      if (!Number.isFinite(end) || end <= now()) fail('請選擇今天之後的結束日 / Choose a future end date');
+      c.monitor.endAt = end + DAY - 1; c.monitor.small = false;
+      enterStep(c, ms.no, us);
+      return commit(c, [log({ act: 'extend', note: `→ ${b.date}${note ? '：' + note : ''}` })], us).then(() => ({ ok: true }));
     }
     if (b.act === 'close') {
       if (step.action !== 'close') fail('這一步不是結案 / Not the close step');
@@ -613,15 +746,31 @@ const ACTIONS = {
       if (!rules.includes(s.assignee)) fail(`${nm}：執行者不正確 / invalid assignee`);
       // 職責分離：複核、結案不能交給成員本人或成員的 TL（Spec 4.4）
       if (['check', 'close'].includes(s.action) && ['member', 'member_tl'].includes(s.assignee)) fail(`${nm}：複核和結案不能由成員或成員的 TL 執行（職責分離） / Separation of duties`);
-      if (['reply', 'monitor'].includes(s.action) && !s.groups.length) fail(`${nm}：回覆和追蹤要選至少一個欄位組 / choose a field group`);
+      if (s.action === 'reply' && !s.groups.length) fail(`${nm}：回覆要選至少一個欄位組 / choose a field group`);
+      if (s.action === 'monitor' && !s.groups.length && !(r.monitorItems || []).length) fail(`${nm}：追蹤步驟要設定觀察項目 / add monitor items`);
     });
     const old = cf.routes[key];
     const sig = (x) => JSON.stringify((x && x.steps) || []);
-    const version = old ? (sig(old) === JSON.stringify(steps) ? old.version : (old.version || 1) + 1) : 1;
+    const version = old ? (sig(old) === JSON.stringify(steps) && JSON.stringify(old.monitorItems || []) === JSON.stringify(r.monitorItems || []) ? old.version : (old.version || 1) + 1) : 1;
     const okRule = (v) => !v || rules.includes(v);
     ['disputeDecider', 'appealArbiter', 'correctionOwner'].forEach((k) => { if (!okRule(r[k])) fail('爭議設定的執行者不正確 / invalid dispute setting'); });
     if (['member', 'member_tl'].includes(r.disputeDecider)) fail('爭議裁決不能由成員或成員的 TL 決定 / Separation of duties');
-    const route = { type: r.type, name: { zh: r.name.zh.trim(), en: r.name.en.trim() }, version, active: r.active !== false,
+    // 觀察項目：類型固定在程式裡，這裡只設定名稱、目標、起案人可調整的範圍
+    const ids = new Set();
+    const monitorItems = (r.monitorItems || []).map((it) => {
+      if (!MON_TYPES[it.type]) fail('觀察項目類型不正確 / invalid monitor item type');
+      const id = String(it.id || '').trim();
+      if (!/^[a-z0-9_]{1,20}$/.test(id) || ids.has(id)) fail('觀察項目代碼重複或格式不對（英文小寫、數字） / item code'); ids.add(id);
+      if (!filled(it.name && it.name.zh) || !filled(it.name && it.name.en)) fail(`觀察項目 ${id}：請填中英名稱 / name required`);
+      const num = (v) => (v === '' || v == null ? null : Number(v));
+      const x = { id, type: it.type, name: { zh: it.name.zh.trim(), en: it.name.en.trim() }, target: Number(it.target) || 0, min: num(it.min), max: num(it.max), required: it.required !== false };
+      if ((x.min == null) !== (x.max == null) || (x.min != null && !(x.min <= x.target && x.target <= x.max))) fail(`觀察項目 ${id}：可調整範圍要包含目標值 / range must include target`);
+      if (it.type === 'daily') x.minDays = Math.max(1, Number(it.minDays) || 1);
+      if (it.type === 'rate') x.minSample = Math.max(0, Number(it.minSample) || 0);
+      if (it.type === 'evidence') x.evidenceReq = it.evidenceReq !== false;
+      return x;
+    });
+    const route = { type: r.type, name: { zh: r.name.zh.trim(), en: r.name.en.trim() }, version, active: r.active !== false, monitorItems,
       disputeDecider: r.disputeDecider || '', appealArbiter: r.appealArbiter || '', correctionOwner: r.correctionOwner || '', steps };
     await S.batch([{ op: 'update', path: 'config/main', data: { ['routes.' + key]: route } }]);
     CONF = null;
@@ -716,7 +865,7 @@ async function api(action, payload) {
   window.RRACT_DB = {
     preview: PREVIEW,
     api,
-    FIELDS, OPT_NAME,
+    FIELDS, OPT_NAME, MON_TYPES, monStatus, dayKey,
     signIn: async (email) => { try { await S.auth.signIn(email); } catch (e) { throw new Error(friendly(e)); } },
     signOut: () => { ME = null; currentEmail = null; return S.auth.signOut(); },
     onAuth: (cb) => S.auth.onAuth((u) => { ME = null; currentEmail = u ? u.email : null; cb(u); }),
