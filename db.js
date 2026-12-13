@@ -405,10 +405,15 @@ const ACTIONS = {
     const [cf, us] = await Promise.all([conf(), users()]);
     const r = cf.routes[b.route] || fail('沒有這條路徑 / Route not found');
     const c = { initiator: ME.email, members: (b.members || []).filter((m) => m.email).map((m, i) => ({ id: 'm' + (i + 1), email: m.email })), snap: r };
-    return r.steps.map((s) => {
+    const steps = r.steps.map((s) => {
       try { return { no: s.no, ok: true, who: resolveStep(s, c, us, now()).map((a) => ({ email: a.email, name: (us[a.email] || {}).name || a.email, actingFor: a.actingFor })) }; }
       catch (e) { return { no: s.no, ok: false, err: e.message }; }
     });
+    // RID 已經在進行中的單（建立頁即時提示，原型 CaseCreate）
+    const rids = (b.members || []).flatMap((m) => m.rids || []);
+    const ridUsed = {};
+    if (rids.length) (await S.list('caseSummaries')).filter((x) => x.status === 'open').forEach((x) => (x.rids || []).forEach((rid) => { if (rids.includes(rid)) ridUsed[rid] = x.id; }));
+    return { steps, ridUsed };
   },
 
   c_create: async (b) => {

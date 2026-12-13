@@ -156,3 +156,30 @@ td .in + .in { margin-top: 6px; }
 .note2 { margin: 0; font-size: 12px; color: var(--muted); }
 .uedit { border: 2px solid var(--brand); }
 .box .row .in { width: auto; flex: 1 1 200px; }
+
+/* 建立案件（原型 CaseCreate） */
+.fl { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--ink); }
+.fl .in { font-weight: 400; padding: 10px 12px; }
+.g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.chain { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; }
+.chain .ch { background: var(--chip); padding: 6px 10px; border-radius: 6px; }
+.chain .ch.on { background: var(--brand-soft); color: var(--info); font-weight: 600; }
+.chain .to { color: var(--soft); }
+.tagrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-weight: 400; }
+.tagon { border: 1px solid var(--brand); background: var(--brand-soft); color: var(--info); padding: 5px 6px 5px 10px; border-radius: 999px; font-size: 13px; display: inline-flex; align-items: center; gap: 4px; }
+.tagon button, .rid button { border: 0; background: none; color: inherit; padding: 0 4px; font-size: 14px; line-height: 1; opacity: .7; }
+.tagadd { font-size: 13px; padding: 6px 12px; border-radius: 999px; border: 1px dashed #A9B0BA; background: #fff; color: var(--muted); max-width: 320px; }
+.mlist { display: flex; flex-direction: column; gap: 10px; }
+.mrow2 { border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.mrow2.dup { border-color: #F0B48A; background: #FFF8F2; }
+.mrow2-in { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+.who2 { flex: 0 0 220px; }
+.ridbox { flex: 1 1 300px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.rid.bad { background: var(--late-bg); border: 1px solid #E38A4F; }
+.ridin { font-size: 13px; padding: 5px 10px; border-radius: 6px; border: 1px dashed #A9B0BA; background: #fff; width: 180px; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
+.duptext { font-size: 13px; color: var(--late); }
+.hrow { padding: 4px 0; line-height: 1.5; }
+.warnbox { background: #FFF8F2; border-radius: 8px; padding: 10px 12px; font-size: 12px; color: var(--late); line-height: 1.5; }
+@media (max-width: 960px) { .g2, .g3 { grid-template-columns: 1fr; } .who2 { flex-basis: 100%; } }
+a.btn { display: inline-flex; align-items: center; text-decoration: none; }

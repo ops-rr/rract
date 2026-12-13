@@ -43,6 +43,11 @@
       searchUser: '搜尋姓名或 email', addUser: '新增使用者', delegates: '代理人', leave: '休假', src_TW: 'TW 名單', src_BPO: 'BPO 名單', src_manual: '手動',
       inactiveU: '離職', activeU: '在職', name: '姓名', langL: '語言', delegateN: '第 {n} 代理人', leaveFrom: '休假開始', leaveTo: '休假結束',
       syncedNote: '這位使用者來自{src}，姓名、單位、主管由名單同步，這裡只能改 RRACT 欄位。',
+      secRoute: '案件類型與路徑', routeLockNote: '路徑來自設定頁，送出後會鎖定在這張單上', monitorAtCreate: 'Monitor 觀察項目和目標下一輪加在這裡設定。', perMember: '每位成員', upToDays: '最多 {n} 天',
+      secWhat: '錯誤內容', l2Hint: '可複選，L1 自動帶出', addTag: '＋ 新增分類', addMemberPh: '輸入專員姓名或 email', notOnList: '不在使用者名單裡', dupMember: '這位成員已經加入',
+      addRid: '輸入 RID 按 Enter', noMembers: '還沒有成員', ridInOpen: 'RID {r} 已經在進行中的單', ridInOpen2: '，請在這裡移除，或先把那張單結案。', submitCase: '建立並送出',
+      tagHistory: '這個分類的紀錄', histEmpty: '選了 L2 分類後，這裡會列出同分類的過往案件', pastCases: '同分類的過往案件', repeatWarn: '{who} 之前已經有同分類的輔導紀錄，可以考慮提高嚴重度或改用重複犯錯路徑。',
+      annLater: '相關公告和成員的已讀狀態，等公告功能做好後會顯示在這裡。',
       appSub: 'RR 輔導追蹤平台', signIn: '請使用公司 Google 帳號登入', signInGoogle: '使用 Google 帳號登入', signOut: '登出', loading: '載入中…',
       previewPick: '預覽模式：選一位示範使用者登入', previewReset: '重設示範資料', previewTag: '預覽',
       navTodo: '我的待辦', navCases: '案件', navNew: '建立案件', navAnn: '公告', navDash: 'Dashboard', navConfig: '設定', soon: '下一輪',
@@ -94,6 +99,11 @@
       searchUser: 'Search name or email', addUser: 'Add user', delegates: 'Delegates', leave: 'Leave', src_TW: 'TW roster', src_BPO: 'BPO roster', src_manual: 'Manual',
       inactiveU: 'Left', activeU: 'Active', name: 'Name', langL: 'Language', delegateN: 'Delegate {n}', leaveFrom: 'Leave from', leaveTo: 'Leave to',
       syncedNote: 'This user comes from the {src}. Name, unit and supervisor are synced; only RRACT fields can be changed here.',
+      secRoute: 'Case type and route', routeLockNote: 'Route from Settings, locked to this case when submitted', monitorAtCreate: 'Monitor items and targets will be set here next round.', perMember: 'per member', upToDays: 'up to {n} days',
+      secWhat: 'What went wrong', l2Hint: 'multi-select, L1 filled automatically', addTag: '+ Add tag', addMemberPh: 'Agent name or email', notOnList: 'Not on the user list', dupMember: 'Already added',
+      addRid: 'Type a RID and press Enter', noMembers: 'No members yet', ridInOpen: 'RID {r} is already in open case', ridInOpen2: '. Remove it here or close that case first.', submitCase: 'Create and submit',
+      tagHistory: 'History for these tags', histEmpty: 'Pick an L2 tag to see past cases with the same tag', pastCases: 'Past cases with these tags', repeatWarn: '{who} already had coaching for the same tag. Consider raising severity or using the repeat-offender route.',
+      annLater: 'Related announcements and members’ read status will show here once announcements are built.',
       appSub: 'RR Coaching & Tracking', signIn: 'Sign in with your company Google account', signInGoogle: 'Sign in with Google', signOut: 'Sign out', loading: 'Loading…',
       previewPick: 'Preview: pick a demo user', previewReset: 'Reset demo data', previewTag: 'Preview',
       navTodo: 'My tasks', navCases: 'Cases', navNew: 'New case', navAnn: 'Announcements', navDash: 'Dashboard', navConfig: 'Settings', soon: 'Next round',
@@ -307,68 +317,132 @@
     } catch (e) { showError(e, $('#box', main)); }
   }
 
-  // ───────── 建立案件 ─────────
+  // ───────── 建立案件（原型 CaseCreate）─────────
   function l2Picker(sel) {
     const byL1 = {};
     Object.entries(CF.conf.tags).filter(([, x]) => x.active).forEach(([code, x]) => { (byL1[x.l1] = byL1[x.l1] || []).push([code, x]); });
     return Object.keys(byL1).sort().map((l1) => `<div class="l2grp"><div class="small soft">${esc(l1)} ${esc(L(CF.conf.l1[l1]))}</div>
       ${byL1[l1].map(([code, x]) => `<label class="ck"><input type="checkbox" name="l2" value="${esc(code)}" ${sel.includes(code) ? 'checked' : ''}> ${esc(code)} ${esc(L(x))}</label>`).join('')}</div>`).join('');
   }
-  function viewNew() {
+  async function viewNew() {
     const cf = CF.conf;
     const types = Object.entries(cf.caseTypes).filter(([, x]) => x.active);
     const agents = Object.entries(CF.users).filter(([, u]) => u.active && u.role === 'agent').sort((a, b) => a[1].name.localeCompare(b[1].name));
-    const main = shell('new', `<div class="row"><h1>${esc(t('newCase'))}</h1></div>
-      <div class="newgrid"><form class="card pad form" id="nf" autocomplete="off">
-        <label class="k">${esc(t('type'))}</label><select name="type">${types.map(([k, x]) => `<option value="${esc(k)}">${esc(L(x.name))}</option>`).join('')}</select>
-        <label class="k">${esc(t('route'))}</label><select name="route"></select>
-        <label class="k">${esc(t('title'))}</label><input type="text" name="title" maxlength="80">
-        <label class="k top">${esc(t('scenario'))}</label><textarea name="scenario" rows="4"></textarea>
-        <label class="k top">${esc(t('l2'))}</label><div class="l2pick">${l2Picker([])}</div>
-        <label class="k">${esc(t('severity'))}</label><div class="seg" id="sev">${['high', 'medium', 'low'].map((v) => `<button type="button" data-v="${v}" class="${v === 'medium' ? 'on' : ''}">${esc(t('sev_' + v))}</button>`).join('')}</div>
-        <label class="k">${esc(t('source'))}</label><div class="seg" id="src">${['online', 'offline'].map((v) => `<button type="button" data-v="${v}" class="${v === 'online' ? 'on' : ''}">${esc(t('src_' + v))}</button>`).join('')}</div>
-        <label class="k">${esc(t('sopNode'))}</label><input type="text" name="sopNode" maxlength="40">
-        <label class="k top">${esc(t('members'))}</label><div><div id="mlist"></div><button class="btn sm" type="button" id="addM">${esc(t('addMember'))}</button></div>
-        <span></span><div class="row"><button class="btn brand" type="submit" id="go">${esc(t('create'))}</button><a class="btn ghost" href="#/cases">${esc(t('cancel'))}</a><span id="nerr" class="small err-text"></span></div>
-      </form>
-      <aside class="card pad"><h2>${esc(t('routePreview'))}</h2><div id="rp" class="small muted" style="margin-top:10px">${esc(t('previewHint'))}</div></aside></div>`);
-    const f = $('#nf', main);
-    const pick = (id) => $(`#${id} .on`, main).dataset.v;
-    ['sev', 'src'].forEach((id) => $$(`#${id} button`, main).forEach((b) => b.addEventListener('click', () => { $$(`#${id} button`, main).forEach((x) => x.classList.toggle('on', x === b)); })));
+    const st = { type: types.length ? types[0][0] : '', route: '', l2: [], members: [], src: 'online', sev: 'medium' };
+    let pv = { steps: [], ridUsed: {} }, past = [], drawing = false;
+    const main = shell('cases', `<div><a href="#/cases" class="small">${esc(t('back'))}</a><h1 style="margin-top:8px">${esc(t('newCase'))}</h1></div>
+      <div class="cols">
+        <div class="maincol">
+          <section class="box"><h2>${esc(t('secRoute'))}</h2>
+            <div class="g2"><label class="fl">${esc(t('type'))}<select class="in" id="nType">${types.map(([k, x]) => `<option value="${esc(k)}">${esc(L(x.name))}</option>`).join('')}</select></label>
+              <label class="fl">${esc(t('route'))}<select class="in" id="nRoute"></select></label></div>
+            <div class="sub" style="margin:0">${esc(t('routeLockNote'))}</div>
+            <div class="chain" id="chain"></div>
+            <div class="sub" style="margin:0">${esc(t('monitorAtCreate'))}</div></section>
+          <section class="box"><h2>${esc(t('secWhat'))}</h2>
+            <label class="fl">${esc(t('title'))}<input class="in" id="nTitle" maxlength="80"></label>
+            <label class="fl">${esc(t('scenario'))}<textarea class="in" id="nScen" rows="4"></textarea></label>
+            <div class="g3"><label class="fl">${esc(t('source'))}<select class="in" id="nSrc"><option value="online">${esc(t('src_online'))}</option><option value="offline">${esc(t('src_offline'))}</option></select></label>
+              <label class="fl">${esc(t('severity'))}<select class="in" id="nSev"><option value="high">${esc(t('sev_high'))}</option><option value="medium" selected>${esc(t('sev_medium'))}</option><option value="low">${esc(t('sev_low'))}</option></select></label>
+              <label class="fl">${esc(t('sopNode'))}<input class="in" id="nSop" maxlength="40"></label></div>
+            <div class="fl">${esc(t('l2'))} <span class="h-sub">${esc(t('l2Hint'))}</span>
+              <div class="tagrow" id="tags"></div><div class="sub" id="l1line" style="margin:0"></div></div></section>
+          <section class="box"><div class="row"><h2>${esc(t('members'))}</h2><span class="spacer"></span><span class="sub" id="mcount" style="margin:0"></span></div>
+            <div id="mlist" class="mlist"></div>
+            <div class="row"><input class="in" id="mAdd" list="agentList" placeholder="${esc(t('addMemberPh'))}" style="max-width:360px"><datalist id="agentList">${agents.map(([e, u]) => `<option value="${esc(e)}">${esc(u.name)}</option>`).join('')}</datalist><button class="btn" type="button" id="mAddBtn">${esc(t('addMember'))}</button><span id="merr" class="small err-text"></span></div></section>
+          <div class="row"><span class="spacer"></span><span id="nerr" class="small err-text"></span><a class="btn" href="#/cases">${esc(t('cancel'))}</a><button class="btn primary" type="button" id="go">${esc(t('submitCase'))}</button></div>
+        </div>
+        <aside class="sidecol">
+          <section class="box"><h2>${esc(t('tagHistory'))}</h2><div id="hist" class="small"></div></section>
+          <section class="box"><h2>${esc(t('routePreview'))}</h2><div id="rp" class="small"></div></section>
+        </aside>
+      </div>`);
+    const u = (e) => CF.users[e] || {};
     const fillRoutes = () => {
-      const rs = Object.entries(cf.routes).filter(([, r]) => r.active && r.type === f.type.value);
-      f.route.innerHTML = rs.map(([k, r]) => `<option value="${esc(k)}">${esc(L(r.name))}</option>`).join('');
-      refresh();
+      const rs = Object.entries(cf.routes).filter(([, r]) => r.active && r.type === st.type);
+      $('#nRoute', main).innerHTML = rs.map(([k, r]) => `<option value="${esc(k)}">${esc(L(r.name))} · v${r.version}</option>`).join('');
+      st.route = rs.length ? rs[0][0] : '';
+      drawChain(); refresh();
+    };
+    const drawChain = () => {
+      const r = cf.routes[st.route];
+      $('#chain', main).innerHTML = r ? r.steps.map((s, i) => `${i ? `<span class="to">→</span>` : ''}<span class="ch ${i === 0 ? 'on' : ''}">${s.no} ${esc(L(s.name))}${s.action === 'reply' && s.assignee.startsWith('member') ? ` · ${esc(t('perMember'))}` : ''}${s.action === 'monitor' && s.due ? ` · ${esc(t('upToDays', { n: s.due }))}` : ''}</span>`).join('') : '';
+    };
+    const drawTags = () => {
+      const active = Object.entries(cf.tags).filter(([k, x]) => x.active && !st.l2.includes(k));
+      $('#tags', main).innerHTML = st.l2.map((k) => `<span class="tagon">${esc(tagName(k))}<button type="button" data-rm="${esc(k)}" aria-label="remove">×</button></span>`).join('')
+        + `<select class="tagadd" id="tagAdd"><option value="">${esc(t('addTag'))}</option>${Object.keys(cf.l1).sort().map((l1) => { const xs = active.filter(([, x]) => x.l1 === l1); return xs.length ? `<optgroup label="${esc(l1)} ${esc(L(cf.l1[l1]))}">${xs.map(([k, x]) => `<option value="${esc(k)}">${esc(k)} ${esc(L(x))}</option>`).join('')}</optgroup>` : ''; }).join('')}</select>`;
+      const l1s = [...new Set(st.l2.map((k) => (cf.tags[k] || {}).l1))].filter(Boolean);
+      $('#l1line', main).textContent = l1s.length ? `L1${COL()}${l1s.map((x) => L(cf.l1[x])).join('、')}` : '';
+      $$('[data-rm]', main).forEach((b) => { b.onclick = () => { st.l2 = st.l2.filter((x) => x !== b.dataset.rm); drawTags(); drawHist(); }; });
+      $('#tagAdd', main).onchange = (e) => { if (e.target.value) { st.l2.push(e.target.value); drawTags(); drawHist(); } };
+    };
+    const drawMembers = () => {
+      $('#mcount', main).textContent = t('nMembers', { a: st.members.length, r: st.members.reduce((n, m) => n + m.rids.length, 0) });
+      drawing = true;   // 重畫時輸入框會被移除並觸發 blur，這段期間不要再加 RID
+      $('#mlist', main).innerHTML = st.members.map((m, i) => {
+        const dup = m.rids.filter((r) => pv.ridUsed[r]);
+        return `<div class="mrow2 ${dup.length ? 'dup' : ''}" data-mi="${i}"><div class="mrow2-in">
+          <div class="who2"><div class="mname">${esc(u(m.email).name || m.email)}</div><div class="sub">${esc(L(cf.units[u(m.email).unit]) || '')} · ${esc(t('sup'))} ${esc(uName(u(m.email).sup) || '—')}</div></div>
+          <div class="ridbox">${m.rids.map((r) => `<span class="rid ${pv.ridUsed[r] ? 'bad' : ''}">RID ${esc(r)}<button type="button" data-rr="${esc(r)}" aria-label="remove">×</button></span>`).join('')}<input class="ridin" placeholder="${esc(t('addRid'))}"></div>
+          <button class="btn sm ghost" type="button" data-mx>${esc(t('remove'))}</button></div>
+          ${dup.map((r) => `<div class="duptext">${esc(t('ridInOpen', { r }))} <a href="#/case/${esc(pv.ridUsed[r])}">${esc(pv.ridUsed[r])}</a>${esc(t('ridInOpen2'))}</div>`).join('')}</div>`;
+      }).join('') || `<div class="sub" style="margin:0">${esc(t('noMembers'))}</div>`;
+      drawing = false;
+      $$('[data-mi]', main).forEach((row) => {
+        const m = st.members[Number(row.dataset.mi)];
+        $('[data-mx]', row).onclick = () => { st.members.splice(Number(row.dataset.mi), 1); drawMembers(); refresh(); };
+        $$('[data-rr]', row).forEach((b) => { b.onclick = () => { m.rids = m.rids.filter((x) => x !== b.dataset.rr); drawMembers(); refresh(); }; });
+        const inp = $('.ridin', row);
+        const add = () => { if (drawing) return; const vs = inp.value.split(/[\s,，、]+/).map((x) => x.trim()).filter(Boolean); if (!vs.length) return; vs.forEach((v) => { if (!m.rids.includes(v)) m.rids.push(v); }); drawMembers(); refresh(); setTimeout(() => { const n = $(`[data-mi="${st.members.indexOf(m)}"] .ridin`, main); if (n) n.focus(); }, 0); };
+        inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); add(); } });
+        inp.addEventListener('paste', () => setTimeout(add, 0));
+        inp.addEventListener('blur', add);
+      });
     };
     const addMember = () => {
-      const row = document.createElement('div'); row.className = 'mrow';
-      row.innerHTML = `<select data-m><option value="">${esc(t('pickAgent'))}</option>${agents.map(([e, u]) => `<option value="${esc(e)}">${esc(u.name)}（${esc(uName(u.sup))}）</option>`).join('')}</select>
-        <textarea data-r rows="2" placeholder="${esc(t('rids'))}"></textarea><button class="btn sm ghost" type="button" data-x>${esc(t('remove'))}</button>`;
-      $('[data-x]', row).onclick = () => { row.remove(); refresh(); };
-      $('[data-m]', row).onchange = refresh;
-      $('#mlist', main).appendChild(row);
+      const v = $('#mAdd', main).value.trim().toLowerCase();
+      const hit = CF.users[v] ? v : (agents.find(([, x]) => x.name.toLowerCase() === v) || [])[0];
+      $('#merr', main).textContent = '';
+      if (!hit) { $('#merr', main).textContent = t('notOnList'); return; }
+      if (st.members.some((m) => m.email === hit)) { $('#merr', main).textContent = t('dupMember'); return; }
+      st.members.push({ email: hit, rids: [] }); $('#mAdd', main).value = ''; drawMembers(); refresh();
     };
-    const members = () => $$('.mrow', main).map((r) => ({ email: $('[data-m]', r).value, rids: $('[data-r]', r).value.split(/[\s,，、]+/).filter(Boolean) })).filter((m) => m.email);
+    function drawHist() {
+      const box = $('#hist', main);
+      if (!st.l2.length) { box.innerHTML = `<div class="soft">${esc(t('histEmpty'))}</div>`; return; }
+      const rows = past.filter((s) => (s.l2 || []).some((x) => st.l2.includes(x))).slice(0, 8);
+      const ms = st.members.map((m) => m.email);
+      const repeat = ms.filter((e) => past.some((s) => (s.l2 || []).some((x) => st.l2.includes(x)) && s.members.includes(e)));
+      box.innerHTML = `${repeat.length ? `<div class="warnbox">${esc(t('repeatWarn', { who: repeat.map(uName).join('、') }))}</div>` : ''}
+        <div class="fl" style="margin-top:6px">${esc(t('pastCases'))}</div>
+        ${rows.map((s) => `<div class="hrow"><a href="#/case/${esc(s.id)}">${esc(s.id)}</a> · ${esc(s.title)} · ${s.status === 'open' ? esc(t('st_open')) : esc(s.result ? t('res_' + s.result) : t('st_' + s.status))}</div>`).join('') || `<div class="soft">—</div>`}
+        <div class="sub">${esc(t('annLater'))}</div>`;
+    }
     let seq = 0;
     async function refresh() {
-      const my = ++seq, r = cf.routes[f.route.value];
-      if (!r) return;
+      const my = ++seq;
+      if (!st.route) { $('#rp', main).innerHTML = ''; return; }
       try {
-        const pv = await api('c_preview', { route: f.route.value, members: members() });
+        pv = await api('c_preview', { route: st.route, members: st.members });
         if (my !== seq) return;
-        $('#rp', main).innerHTML = `<ol class="rsteps">${r.steps.map((s) => { const p = pv.find((x) => x.no === s.no) || {};
-          return `<li><b>${esc(L(s.name))}</b>${s.due ? ` <span class="soft">${esc(t('days', { n: s.due }))}</span>` : ''}<div class="${p.ok ? 'muted' : 'err-text'}">${p.ok ? p.who.map((w) => esc(w.name) + (w.actingFor ? ` <span class="chip">${esc(t('actingFor', { who: uName(w.actingFor) }))}</span>` : '')).join('、') : esc(p.err || '')}</div></li>`; }).join('')}</ol>`;
+        const r = cf.routes[st.route];
+        $('#rp', main).innerHTML = r.steps.filter((s) => s.no > 1).map((s) => { const p = pv.steps.find((x) => x.no === s.no) || {};
+          return `<div class="hrow"><b>${esc(L(s.name))}</b>${COL()}<span class="${p.ok ? '' : 'err-text'}">${p.ok ? [...new Set(p.who.map((w) => esc(w.name) + (w.actingFor ? `（${esc(t('actingFor', { who: uName(w.actingFor) }))}）` : '')))].join('、') : esc(p.err || '')}</span></div>`; }).join('');
+        drawMembers(); drawHist();
       } catch (e) { $('#rp', main).textContent = e.message; }
     }
-    f.type.onchange = fillRoutes; f.route.onchange = refresh;
-    $('#addM', main).onclick = addMember;
-    addMember(); fillRoutes();
-    f.onsubmit = async (ev) => {
-      ev.preventDefault();
+    $('#nType', main).onchange = (e) => { st.type = e.target.value; fillRoutes(); };
+    $('#nRoute', main).onchange = (e) => { st.route = e.target.value; drawChain(); refresh(); };
+    $('#mAddBtn', main).onclick = addMember;
+    $('#mAdd', main).addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addMember(); } });
+    drawTags(); drawMembers(); fillRoutes();
+    api('c_list').then((rows) => { past = rows; drawHist(); }).catch(() => {});
+    $('#go', main).onclick = async () => {
       $('#go', main).disabled = true; $('#nerr', main).textContent = '';
       try {
-        const r = await api('c_create', { type: f.type.value, route: f.route.value, title: f.title.value, scenario: f.scenario.value, l2: $$('[name=l2]:checked', f).map((x) => x.value),
-          severity: pick('sev'), source: pick('src'), sopNode: f.sopNode.value, members: members() });
+        const r = await api('c_create', { type: st.type, route: st.route, title: $('#nTitle', main).value, scenario: $('#nScen', main).value, l2: st.l2,
+          severity: $('#nSev', main).value, source: $('#nSrc', main).value, sopNode: $('#nSop', main).value, members: st.members });
         toast(t('created', { id: r.id })); location.hash = '#/case/' + r.id;
       } catch (e) { $('#nerr', main).textContent = e.message; $('#go', main).disabled = false; }
     };
