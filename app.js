@@ -13,6 +13,8 @@
   };
   const p2 = (n) => String(n).padStart(2, '0');
   const fmtD = (ms) => { if (!ms) return '—'; const d = new Date(ms); return `${d.getMonth() + 1}/${d.getDate()}`; };
+  // 期限顯示到分鐘（12/16：24 小時制，例 12/17 11:29）；追蹤步驟的觀察期以天計，只顯示日期
+  const fmtDue = (ms, action) => { if (!ms) return '—'; if (action === 'monitor') return fmtD(ms); const d = new Date(ms); return `${d.getMonth() + 1}/${d.getDate()} ${p2(d.getHours())}:${p2(d.getMinutes())}`; };
   const fmtDT = (ms) => { if (!ms) return '—'; const d = new Date(ms); return `${d.getFullYear()}/${p2(d.getMonth() + 1)}/${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`; };
 
   // ───────── i18n（中英對照；BPO 預設英文、TW 預設中文，右上角可切換）─────────
@@ -312,7 +314,7 @@
   }
   function dueText(s) {
     if (s.status !== 'open' || !s.due) return '<span class="soft">—</span>';
-    return `<span class="${isOverdue(s) ? 'late-text' : ''}">${fmtD(s.due)}</span>`;
+    return `<span class="${isOverdue(s) ? 'late-text' : ''}">${fmtDue(s.due, s.action)}</span>`;
   }
   const tagName = (code) => { const x = CF.conf.tags[code]; return x ? `${code} ${L(x)}` : code; };
 
@@ -436,7 +438,7 @@
       };
       const allPass = (d) => !isClose || !d.c.monitor || d.c.members.filter((m) => m.status !== 'removed').every((m) => DB().monStatus(d.c.monitor, d.mon, m.id, Date.now()).items.every((x) => (x.it.type === 'score' ? x.st.pass >= (x.it.times || 1) : x.st.met || x.it.required === false)));
       $('#bBox', main).innerHTML = `<section class="box">${ds.map((d) => `<div class="brow"><label class="ck"><input type="checkbox" data-bid="${esc(d.c.id)}" ${allPass(d) ? 'checked' : ''}> <b class="mono">${esc(d.c.id)}</b></label>
-          <span class="sub" style="margin:0">${esc(d.c.title)} · ${esc(t('colDue'))} ${fmtD(d.c.due)}${isClose && !allPass(d) ? ` · <span class="late-text">${esc(t('batchNotAll'))}</span>` : ''}</span><span class="spacer"></span><a href="#/case/${esc(d.c.id)}" class="small">${esc(t('batchOne'))}</a>
+          <span class="sub" style="margin:0">${esc(d.c.title)} · ${esc(t('colDue'))} ${fmtDue(d.c.due, step.action)}${isClose && !allPass(d) ? ` · <span class="late-text">${esc(t('batchNotAll'))}</span>` : ''}</span><span class="spacer"></span><a href="#/case/${esc(d.c.id)}" class="small">${esc(t('batchOne'))}</a>
           <details ${ds.length <= 3 ? 'open' : ''}><summary class="small">${esc(t('batchDetail'))}</summary>${detail(d)}</details></div>`).join('')}
         <textarea id="bNote" rows="2" placeholder="${esc(t('note'))}"></textarea>
         <div class="row"><span class="sub" style="margin:0">${esc(t(isClose ? 'batchHintClose' : 'batchHintReview'))}</span><span class="spacer"></span><span id="bErr" class="small err-text"></span><button class="btn primary" type="button" id="bGo"></button></div></section>`;
@@ -759,7 +761,7 @@
     const fillHere = myTurn && (step.action === 'reply' || (['review', 'check'].includes(step.action) && (step.groups || []).length > 0));
     main.innerHTML = `<div><a href="#/cases" class="small">${esc(t('back'))}</a>
         <div class="dhead2"><h1>${esc(c.id)} · ${esc(c.title)}</h1>${statusPill(s0)}</div>
-        <div class="meta">${esc(L(CF.conf.caseTypes[c.type] && CF.conf.caseTypes[c.type].name))}${c.source ? ` · ${esc(t('src_' + c.source))}` : ''} · ${esc(t('severity'))} ${esc(t('sev_' + c.severity))} · ${esc(t('opened', { d: fmtD(c.createdAt), who: uName(c.initiator) }))} · ${esc(t('routeLocked', { v: c.snap.version || 1 }))}${c.batch ? ` · ${esc(t('batchOf', { n: c.batchN }))}${COL()}${batchIds(c).map((x) => x === c.id ? `<b>${esc(x.slice(-3))}</b>` : `<a href="#/case/${esc(x)}">${esc(x.slice(-3))}</a>`).join(' ')}` : ''}${open && c.due ? ` · ${esc(t('colDue'))} <span class="${isOverdue(s0) ? 'late-text' : ''}">${fmtD(c.due)}</span>` : ''}</div></div>
+        <div class="meta">${esc(L(CF.conf.caseTypes[c.type] && CF.conf.caseTypes[c.type].name))}${c.source ? ` · ${esc(t('src_' + c.source))}` : ''} · ${esc(t('severity'))} ${esc(t('sev_' + c.severity))} · ${esc(t('opened', { d: fmtD(c.createdAt), who: uName(c.initiator) }))} · ${esc(t('routeLocked', { v: c.snap.version || 1 }))}${c.batch ? ` · ${esc(t('batchOf', { n: c.batchN }))}${COL()}${batchIds(c).map((x) => x === c.id ? `<b>${esc(x.slice(-3))}</b>` : `<a href="#/case/${esc(x)}">${esc(x.slice(-3))}</a>`).join(' ')}` : ''}${open && c.due ? ` · ${esc(t('colDue'))} <span class="${isOverdue(s0) ? 'late-text' : ''}">${fmtDue(c.due, step.action)}</span>` : ''}</div></div>
       <section class="box stepbar-wrap">${stepBar(c, d.log, memberCount(), d.plan)}</section>
       <div class="cols">
         <div class="maincol">
@@ -1054,7 +1056,7 @@
       if (s.no === c.step) {
         const who = (c.assignees || []).map((a) => uName(a.email) + (a.actingFor ? `（${t('actingFor', { who: uName(a.actingFor) })}）` : ''));
         const prog = ['reply', 'monitor'].includes(s.action) && members > 1 ? `（${t('mDone', { a: doneN, b: members })}）` : '';
-        const due = s.action === 'monitor' && c.monitor && c.monitor.endAt ? t('endsOn', { d: fmtD(c.monitor.endAt) }) : c.due ? t('dueOn', { d: fmtD(c.due) }) : '';
+        const due = s.action === 'monitor' && c.monitor && c.monitor.endAt ? t('endsOn', { d: fmtD(c.monitor.endAt) }) : c.due ? t('dueOn', { d: fmtDue(c.due, s.action) }) : '';
         return { cls: late ? 'now late' : 'now', k: `${late ? t('sbLate') : t('sbNow')}${due ? ' · ' + due : ''}`, who: [...new Set(who)].join('、') + prog };
       }
       const p = (plan || {})[s.no] || [];
