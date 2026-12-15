@@ -352,3 +352,10 @@ details.pp .row { margin-top: 8px; }
 .apwrap { align-items: start; }
 .ap .oth { display: flex; flex-direction: column; gap: 6px; padding-top: 8px; border-top: 1px dashed var(--line); }
 .ap .oth b { font-size: 13px; }
+/* 欄位組編輯器（12/16）：名稱、選項中英並排 */
+.micard .row { flex-wrap: nowrap; }
+.micard .row > input.in { flex: 1; width: auto; min-width: 0; }
+.micard .row:has([data-cin]) { flex-wrap: wrap; }
+.feopts { margin: 6px 0; padding: 8px 10px; background: var(--soft-bg, #f7f8fa); border-radius: 6px; }
+.feopts .row { margin: 4px 0; }
+.feopts .ck { white-space: nowrap; }

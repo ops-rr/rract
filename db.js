@@ -109,7 +109,7 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-16c';
+const VERSION = 'RRACT-dev-2026-12-16i';
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
 // 2026-12-13q：案件類型分錯誤改善／績效輔導；觀察項目可取消、觀察期與額外條件可調；達標方向；爭議與上訴
 // 2026-12-13e：Monitor 觀察項目（6 種類型、多次儲存、TW 唯讀與留言、樣本不足、延長觀察）
@@ -166,6 +166,7 @@ const FIELDS = {
     { key: 'update', lv: 'member', type: 'text', req: true, name: { zh: '追蹤結果', en: 'Monitoring result' } },
   ] },
 };
+const CONTENT_CAUSES = ['rq_handout', 'rq_text', 'rq_trans'];   // 講義、案件文字、翻譯：教材內容的問題
 // 測驗成績改善（12/15，照「測驗成績改善追蹤_路線_建議版」）：起案資料在第 1 步填，一次給齊
 Object.assign(FIELDS, {
   QINFO: { name: { zh: '測驗未達標資料', en: 'Quiz gap details' }, fields: [
@@ -176,11 +177,18 @@ Object.assign(FIELDS, {
     { key: 'std', lv: 'member', type: 'line', req: true, name: { zh: '達標標準', en: 'Pass standard' } },
     { key: 'wj', lv: 'member', type: 'line', req: false, name: { zh: '關聯 WJ 案件（選填）', en: 'Related WJ case (optional)' } },
   ] },
+  // 12/16：主因是講義、文字、翻譯問題時，要寫清楚位置和哪裡不清楚，並回報 Training（showIf：依主因才出現、才必填）
   QRCA: { name: { zh: 'RCA（測驗）', en: 'RCA (quiz)' }, fields: [
     { key: 'cause', lv: 'member', type: 'select', req: true, opts: ['rq_handout', 'rq_text', 'rq_careless', 'rq_trans', 'rq_rule', 'rq_sys', 'rq_other'], name: { zh: '主因', en: 'Main cause' } },
+    { key: 'loc', lv: 'member', type: 'line', req: true, showIf: { key: 'cause', in: CONTENT_CAUSES }, name: { zh: '位置（題號、講義頁碼或段落）', en: 'Where (question no., handout page or section)' } },
+    { key: 'unclear', lv: 'member', type: 'text', req: true, showIf: { key: 'cause', in: CONTENT_CAUSES }, name: { zh: '哪裡不清楚（專員怎麼理解、和正確答案差在哪）', en: 'What is unclear (how the agent read it vs the right answer)' } },
+    { key: 'suggest', lv: 'member', type: 'text', req: false, showIf: { key: 'cause', in: CONTENT_CAUSES }, name: { zh: '建議怎麼改（選填）', en: 'Suggested fix (optional)' } },
+    { key: 'training', lv: 'member', type: 'select', req: true, opts: ['tr_yes'], showIf: { key: 'cause', in: CONTENT_CAUSES }, name: { zh: '已回報 Training', en: 'Reported to Training' } },
     { key: 'detail', lv: 'member', type: 'text', req: true, name: { zh: '說明', en: 'Explanation' } },
     { key: 'basis', lv: 'member', type: 'text', req: true, name: { zh: '依據（專員說法、作答紀錄）', en: 'Basis (agent statement, answer record)' } },
-    { key: 'training', lv: 'member', type: 'select', req: true, opts: ['tr_no', 'tr_yes'], name: { zh: '講義／文字／翻譯問題是否已回報 Training', en: 'Reported to Training (handout/text/translation)' } },
+  ] },
+  QREV: { name: { zh: 'TW 審核確認', en: 'TW review check' }, fields: [
+    { key: 'trainingAck', lv: 'member', type: 'select', req: true, opts: ['ack_yes'], showIf: { g: 'QRCA', key: 'cause', in: CONTENT_CAUSES }, name: { zh: '已確認 Training 收到', en: 'Confirmed Training received it' } },
   ] },
   // 12/16：第 2 步就要完成訪談和複習（專員不在用延期），填的是做完的紀錄；完成日＝這一站送出的日期，不另外填
   QPLAN: { name: { zh: '訪談與複習紀錄', en: 'Interview and review record' }, fields: [
@@ -207,7 +215,7 @@ const OPT_NAME = {
   none: { zh: '未再犯', en: 'None' }, recurred: { zh: '再犯', en: 'Recurred' },
   rq_handout: { zh: '講義說明不清', en: 'Handout unclear' }, rq_text: { zh: '案件文字誤導', en: 'Misleading case text' }, rq_careless: { zh: '專員疏漏', en: 'Agent oversight' },
   rq_trans: { zh: '翻譯問題', en: 'Translation issue' }, rq_rule: { zh: '規則記錯／觀念不熟', en: 'Rule misremembered / concept unclear' }, rq_sys: { zh: '系統資訊不足', en: 'Insufficient system info' }, rq_other: { zh: '其他', en: 'Other' },
-  tr_no: { zh: '不適用（主因不是講義、文字或翻譯）', en: 'Not applicable' }, tr_yes: { zh: '已回報 Training', en: 'Reported to Training' },
+  tr_no: { zh: '不適用（主因不是講義、文字或翻譯）', en: 'Not applicable' }, tr_yes: { zh: '已回報 Training', en: 'Reported to Training' }, ack_yes: { zh: '已確認 Training 收到', en: 'Confirmed' },
   dp_retrain: { zh: '複訓', en: 'Retraining' }, dp_review: { zh: '指定案件 100% 覆核', en: '100% review of set case types' }, dp_nesting: { zh: '延長 Nesting', en: 'Extended nesting' }, dp_other: { zh: '其他', en: 'Other' },
 };
 
@@ -380,7 +388,7 @@ function demoConfig() {
         steps: [
           st(1, '建立測驗改善單', 'Create', 'create', 'initiator', ['QINFO']),
           st(2, 'BPO TL 回覆 RCA 與複習計畫', 'BPO TL RCA & Plan', 'reply', 'member_tl', ['QRCA', 'QPLAN'], 1, [1]),   // 開錯單可退回啟案人
-          st(3, 'TW 管理單位審核', 'TW Review', 'review', 'unit:TWQA', [], 1, [2]),
+          st(3, 'TW 管理單位審核', 'TW Review', 'review', 'unit:TWQA', ['QREV'], 1, [2]),
           st(4, '追蹤後續 X 次成績', 'Track next X scores', 'monitor', 'unit:BPO_MGMT', [], 7),
           st(5, 'TW 管理單位結案', 'TW Close', 'close', 'initiator', [], 1, [4]),
           Object.assign(st(6, '專員處置指示', 'Disposition order', 'reply', 'initiator', ['DISP'], 2), { branch: 'disp' }),
@@ -477,7 +485,20 @@ async function seedPreview() {
 }
 
 // ───────── 設定與使用者（登入時各讀一次）─────────
-async function conf() { if (!CONF) CONF = (await S.get('config/main')) || fail('尚未設定 config/main / Config not found'); return CONF; }
+// ───────── 欄位組：程式裡的是預設值，設定頁改過的存在 config/main.fields、optNames，以設定為準（12/16）─────────
+const BASE_FIELDS = JSON.parse(JSON.stringify(FIELDS));
+const BASE_OPTS = Object.assign({}, OPT_NAME);
+function applyFieldConf(cf) {
+  Object.keys(FIELDS).forEach((k) => { delete FIELDS[k]; });
+  Object.assign(FIELDS, JSON.parse(JSON.stringify(BASE_FIELDS)), JSON.parse(JSON.stringify((cf && cf.fields) || {})));
+  Object.keys(FIELDS).forEach((k) => { if (FIELDS[k] && FIELDS[k].deleted) delete FIELDS[k]; });
+  Object.keys(OPT_NAME).forEach((k) => { delete OPT_NAME[k]; });
+  Object.assign(OPT_NAME, BASE_OPTS, (cf && cf.optNames) || {});
+}
+async function conf() {
+  if (!CONF) { CONF = (await S.get('config/main')) || fail('尚未設定 config/main / Config not found'); applyFieldConf(CONF); }
+  return CONF;
+}
 async function users() { if (!USERS) USERS = ((await S.get('config/users')) || {}).items || {}; return USERS; }
 
 // ───────── 角色與單位（12/15）─────────
@@ -626,10 +647,21 @@ function futureOf(c, step, mids) {
   }));
   return uniq(out);
 }
+/** 欄位的 showIf：依另一個欄位（同組或指定的組）的值才出現、才必填（12/16） */
+function fieldOn(c, mid, g, f) {
+  if (!f.showIf) return true;
+  const src = mid === 'case' ? (c.fields.case || {}) : ((c.fields.m || {})[mid] || {});
+  return f.showIf.in.includes(((src[f.showIf.g || g]) || {})[f.showIf.key]);
+}
 function missingOf(c, step, mid) {
   const out = [];
   (step.groups || []).forEach((g) => (FIELDS[g] ? FIELDS[g].fields : []).forEach((f) => {
     if (!f.req) return;
+    if (f.showIf) {   // 依條件出現的欄位：條件成立才算必填
+      if (f.lv === 'case') { if ((mid === undefined || mid === 'case') && fieldOn(c, 'case', g, f) && !filled(((c.fields.case || {})[g] || {})[f.key])) out.push({ mid: 'case', group: g, key: f.key }); return; }
+      activeMembers(c).filter((m) => mid === undefined || mid === m.id).forEach((m) => { if (fieldOn(c, m.id, g, f) && !filled((((c.fields.m || {})[m.id] || {})[g] || {})[f.key])) out.push({ mid: m.id, group: g, key: f.key }); });
+      return;
+    }
     if (f.lv === 'case') { if ((mid === undefined || mid === 'case') && !filled(((c.fields.case || {})[g] || {})[f.key])) out.push({ mid: 'case', group: g, key: f.key }); return; }
     activeMembers(c).filter((m) => mid === undefined || mid === m.id).forEach((m) => {
       if (!filled((((c.fields.m || {})[m.id] || {})[g] || {})[f.key])) out.push({ mid: m.id, group: g, key: f.key });
@@ -727,7 +759,7 @@ const ACTIONS = {
       people[e] = { name: u.name, unit: u.unit, role: u.role, sup: u.sup || '', active: u.active !== false };
       if (ME.internal) Object.assign(people[e], { src: u.src || 'manual', delegates: u.delegates || [], leave: u.leave || null, lang: u.lang || 'zh' });
     });
-    return { conf: c, users: people, fields: FIELDS, opts: OPT_NAME };
+    return { conf: c, users: people, fields: FIELDS, opts: OPT_NAME, fieldsBase: Object.keys(BASE_FIELDS) };
   },
 
   /** 案件清單：內部看全部摘要；BPO 只查 viewers 有自己的 */
@@ -1254,6 +1286,73 @@ const ACTIONS = {
     CONF = null;
     return { ok: true };
   },
+  /** 欄位組（12/16）：新增或修改。欄位和選項的代碼建立後不改（案件資料靠它對應），選項不刪只停用 */
+  cfg_fields_save: async (b) => {
+    const me = await whoAmI();
+    if (!me.isAdmin) fail('只有管理員可以修改設定 / Admins only');
+    const cf = await conf();
+    const key = String(b.key || '').trim().toUpperCase();
+    if (!/^[A-Z][A-Z0-9_]{1,20}$/.test(key)) fail('欄位組代碼只能用英文大寫、數字、底線，英文開頭 / Group code: A-Z, 0-9, _');
+    if (b.isNew && FIELDS[key]) fail('這個欄位組代碼已經有了 / Group code already exists');
+    if (!b.isNew && !FIELDS[key]) fail('找不到這個欄位組 / Group not found');
+    const x = b.group || {};
+    if (!filled((x.name || {}).zh) || !filled((x.name || {}).en)) fail('請填欄位組名稱（中英） / Group name (zh/en) required');
+    const TYPES = ['text', 'line', 'select', 'date', 'link'];
+    const old = FIELDS[key] || { fields: [] };
+    const optNames = {};
+    const keys = new Set();
+    const fields = (x.fields || []).map((f, i) => {
+      const nm = `欄位 ${i + 1}`;
+      if (!/^[a-z][a-zA-Z0-9_]{0,30}$/.test(f.key || '')) fail(`${nm}：代碼不正確 / Bad field key`);
+      if (keys.has(f.key)) fail(`${nm}：代碼重複 / Duplicate field key`); keys.add(f.key);
+      if (!filled((f.name || {}).zh) || !filled((f.name || {}).en)) fail(`${nm}：請填名稱（中英） / Name (zh/en) required`);
+      if (!TYPES.includes(f.type)) fail(`${nm}：請選類型 / Choose a type`);
+      const prev = old.fields.find((y) => y.key === f.key) || {};
+      const out = Object.assign({}, prev, { key: f.key, lv: f.lv === 'case' ? 'case' : 'member', type: f.type, req: !!f.req, name: { zh: f.name.zh.trim(), en: f.name.en.trim() } });
+      delete out.opts; delete out.optOff; delete out.showIf;
+      if (f.type === 'select') {
+        const os = (f.opts || []).filter((o) => filled(o.zh) || filled(o.en));
+        if (!os.some((o) => !o.off)) fail(`${nm}：下拉選單至少要有一個啟用的選項 / Add at least one option`);
+        os.forEach((o, j) => {
+          if (!/^[a-z][a-zA-Z0-9_]{0,40}$/.test(o.k || '')) fail(`${nm} 選項 ${j + 1}：代碼不正確 / Bad option key`);
+          if (!filled(o.zh) || !filled(o.en)) fail(`${nm} 選項 ${j + 1}：請填中英名稱 / Option name (zh/en) required`);
+          optNames[o.k] = { zh: String(o.zh).trim(), en: String(o.en).trim() };
+        });
+        out.opts = os.map((o) => o.k);
+        const off = os.filter((o) => o.off).map((o) => o.k);
+        if (off.length) out.optOff = off;
+      }
+      if (f.showIf && f.showIf.key && (f.showIf.in || []).length) out.showIf = Object.assign({ key: f.showIf.key, in: f.showIf.in.slice() }, f.showIf.g && f.showIf.g !== key ? { g: f.showIf.g } : {});
+      return out;
+    });
+    if (!fields.length) fail('至少要有一個欄位 / Add at least one field');
+    // 條件要指向存在的下拉欄位
+    fields.forEach((f, i) => { if (!f.showIf) return;
+      const src = f.showIf.g ? (FIELDS[f.showIf.g] || { fields: [] }).fields : fields;
+      const t = src.find((y) => y.key === f.showIf.key && y.type === 'select');
+      if (!t || t.key === f.key) fail(`欄位 ${i + 1}：條件要選一個下拉選單欄位 / Condition must point to a select field`); });
+    const data = { ['fields.' + key]: { name: { zh: x.name.zh.trim(), en: x.name.en.trim() }, fields } };
+    Object.entries(optNames).forEach(([k, v]) => { data['optNames.' + k] = v; });
+    await S.batch([{ op: 'update', path: 'config/main', data }]);
+    CONF = null;
+    return { key };
+  },
+  /** 程式內建的欄位組：還原成預設；自己新增的：刪除（路徑還在用就不能刪） */
+  cfg_fields_reset: async (b) => {
+    const me = await whoAmI();
+    if (!me.isAdmin) fail('只有管理員可以修改設定 / Admins only');
+    const cf = await conf(), key = String(b.key || '');
+    const builtIn = !!BASE_FIELDS[key];
+    if (!builtIn) {
+      const rs = Object.entries(cf.routes).filter(([, r]) => (r.steps || []).some((st) => (st.groups || []).includes(key))).map(([k]) => k);
+      if (rs.length) fail(`路徑 ${rs.join('、')} 還在用這個欄位組，不能刪除 / Used by route(s) ${rs.join(', ')}`);
+    }
+    if (!(cf.fields || {})[key]) fail(builtIn ? '這個欄位組沒有改過 / Not changed' : '找不到這個欄位組 / Group not found');
+    await S.batch([{ op: 'update', path: 'config/main', data: { ['fields.' + key]: S.deleteField() } }]);
+    CONF = null;
+    return { ok: true };
+  },
+
   /** 範本路徑（12/15）：示範資料裡有、正式設定還沒有的路徑，管理員可以一鍵加入（連同案件類型、用到的單位） */
   cfg_templates: async () => {
     const cf = await conf(), demo = demoConfig();

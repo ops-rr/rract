@@ -106,7 +106,8 @@
       appSub: 'RR 輔導追蹤平台', signIn: '請使用公司 Google 帳號登入', signInGoogle: '使用 Google 帳號登入', signOut: '登出', loading: '載入中…',
       reassignHint: '換人處理這一步（管理員）', confirmX: '確定{x}',
       submitBox: '填好了就送出',
-      fillBelow: '請在下方成員區填寫：{g}，填完在最下面按「送出」。', goFill: '前往填寫', actNotePh: 'Remark（選填，會記在處理紀錄）', retNotePh: 'Remark（退回必填：說明原因）', fwdTo: '送出到 → {to}', fwdApprove: '通過，送到 → {to}', fwdClose: '結案', backTo: '退回 → {to}', backTitle: '退回', backTitleClose: '未改善的處理', dispHint: '交給處置分支，處置完成才結案', extUntil: '觀察到', ppAsk: '需要延期？',
+      feLead: '欄位組是每一步要填的表單。程式內建的是預設值，在這裡改過會標「已調整」，可以隨時還原；也可以新增自己的欄位組，再到路徑的步驟裡勾選。', feAdd: '新增欄位組', feCode: '代碼', feName: '名稱', feFields: '欄位', feUsed: '使用中的路徑', feOwn: '自訂', feChanged: '已調整', feBase: '預設', feRestore: '還原預設', feRestoreAsk: '確定把「{n}」還原成程式預設？在這裡改過的都會清掉。', feDelAsk: '確定刪除欄位組「{n}」？', feCondShort: '有條件', reqShort: '必填', lvCase: '整張單', feEditT: '編輯欄位組：{n}', feEditNote: '欄位和選項的代碼建立後不會改，已填的資料靠它對應；用過的選項不能刪，只能停用（舊案件照樣顯示，新填的看不到）。', feFieldN: '欄位 {n}', feType: '類型', feOpts: '下拉選項', feOff: '停用', feAddOpt: '＋ 選項', feCond: '顯示條件', feAlways: '一律顯示', feCondIs: '選了以下任一項才顯示（也才必填）：', feThisGroup: '本組', feAddField: '＋ 欄位', moveUp: '上移', moveDown: '下移',
+      fillBelow: '請在下方成員區填寫：{g}，填完在最下面按「{btn}」。', goFill: '前往填寫', actNotePh: 'Remark（選填，會記在處理紀錄）', retNotePh: 'Remark（退回必填：說明原因）', fwdTo: '送出到 → {to}', fwdApprove: '通過，送到 → {to}', fwdClose: '結案', backTo: '退回 → {to}', backTitle: '退回', backTitleClose: '未改善的處理', dispHint: '交給處置分支，處置完成才結案', extUntil: '觀察到', ppAsk: '需要延期？',
       batchOf: '同批 {n} 張', nCases: '{n} 張', batchGo: '批次處理', batchTitle: '批次處理', batchNone: '這一步已經沒有等你處理的單了', batchLeadReview: '勾選沒問題的單，一次通過；有問題的請點「單張處理」個別退回', batchLeadClose: '勾選已改善的單，一次結案；要延長觀察或轉處置的請點「單張處理」', batchNotAll: '還有項目沒達標，預設不勾', batchOne: '單張處理', batchDetail: '展開內容', batchHintReview: '通過後每張單照原本流程往下一步', batchHintClose: '結案結果都會記為「已改善」', batchApproveN: '通過選取的 {n} 張', batchCloseN: '選取的 {n} 張結案（已改善）', batchDone: '已處理 {n} 張', batchPart: '已處理 {a} / {b} 張，其餘請看錯誤訊息',
       splitCol: '開單方式', splitNo: '一張單多位成員',
       splitL: '每位成員各開一張單', splitNote: '這個案件類型每位專員各開一張單：送出後會建立 {n} 張，標題和輔導原因共用，下面各自的資料分別帶入。', createdN: '已建立 {n} 張：{ids}',
@@ -224,7 +225,8 @@
       appSub: 'RR Coaching & Tracking', signIn: 'Sign in with your company Google account', signInGoogle: 'Sign in with Google', signOut: 'Sign out', loading: 'Loading…',
       reassignHint: 'Give this step to someone else (admin)', confirmX: 'Confirm: {x}',
       submitBox: 'Done? Submit',
-      fillBelow: 'Fill in {g} for each member below, then click Submit at the bottom.', goFill: 'Go to form', actNotePh: 'Remark (optional, saved in the log)', retNotePh: 'Remark (required to return: why)', fwdTo: 'Send to → {to}', fwdApprove: 'Approve, send to → {to}', fwdClose: 'Close', backTo: 'Return → {to}', backTitle: 'Return', backTitleClose: 'If not improved', dispHint: 'Goes to the disposition steps; closes when done', extUntil: 'until', ppAsk: 'Need more time?',
+      feLead: 'Field groups are the forms filled at each step. Built-in groups are defaults: changes made here show as Changed and can be restored. You can also add your own groups and tick them on a route step.', feAdd: 'Add field group', feCode: 'Code', feName: 'Name', feFields: 'Fields', feUsed: 'Used by routes', feOwn: 'Custom', feChanged: 'Changed', feBase: 'Default', feRestore: 'Restore default', feRestoreAsk: 'Restore "{n}" to the built-in default? Changes made here will be cleared.', feDelAsk: 'Delete field group "{n}"?', feCondShort: 'conditional', reqShort: 'Required', lvCase: 'Whole case', feEditT: 'Edit field group: {n}', feEditNote: 'Field and option codes never change once created, because saved answers rely on them. Used options cannot be deleted, only turned off (old cases still show them; new entries cannot pick them).', feFieldN: 'Field {n}', feType: 'Type', feOpts: 'Options', feOff: 'Off', feAddOpt: '+ Option', feCond: 'Show when', feAlways: 'Always', feCondIs: 'Show (and require) only when one of these is chosen:', feThisGroup: 'This group', feAddField: '+ Field', moveUp: 'Up', moveDown: 'Down',
+      fillBelow: 'Fill in {g} for each member below, then click {btn} at the bottom.', goFill: 'Go to form', actNotePh: 'Remark (optional, saved in the log)', retNotePh: 'Remark (required to return: why)', fwdTo: 'Send to → {to}', fwdApprove: 'Approve, send to → {to}', fwdClose: 'Close', backTo: 'Return → {to}', backTitle: 'Return', backTitleClose: 'If not improved', dispHint: 'Goes to the disposition steps; closes when done', extUntil: 'until', ppAsk: 'Need more time?',
       batchOf: 'Batch of {n}', nCases: '{n} cases', batchGo: 'Batch process', batchTitle: 'Batch processing', batchNone: 'No cases are waiting for you at this step', batchLeadReview: 'Tick the cases that are fine and approve them at once; open a case on its own to return it', batchLeadClose: 'Tick the improved cases and close them at once; open a case on its own to extend or dispose', batchNotAll: 'some items not met, unticked by default', batchOne: 'Open case', batchDetail: 'Details', batchHintReview: 'Each approved case moves to its next step', batchHintClose: 'All are closed as Improved', batchApproveN: 'Approve {n} selected', batchCloseN: 'Close {n} selected (Improved)', batchDone: '{n} cases done', batchPart: '{a} of {b} done; see errors for the rest',
       splitCol: 'Cases per member', splitNo: 'One case, many members',
       splitL: 'One case per member', splitNote: 'This case type opens one case per agent: {n} cases will be created with the same title and reason, each with its own details below.', createdN: '{n} cases created: {ids}',
@@ -434,7 +436,7 @@
         if (isClose && c.monitor) return ms.map((m) => { const st = DB().monStatus(c.monitor, d.mon, m.id, Date.now());
           return `<div class="bm"><b>${esc(uName(m.email))}</b> ${st.items.map((x) => `<span class="pill ${x.it.type === 'score' ? (x.st.pass >= (x.it.times || 1) ? 'done' : 'late') : x.st.met ? 'done' : 'late'}">${esc(L(x.it.name))}${COL()}${esc(x.it.type === 'score' ? t('scoreFill', { a: x.st.value || 0, b: x.it.times || 1, p: x.st.pass || 0 }) : x.it.type === 'evidence' ? (x.st.met ? t('done') : '—') : x.st.label || '—')}</span>`).join(' ')}</div>`; }).join('');
         const gs = uniqGroups(c.snap.steps.filter((x) => x.no < c.step));
-        return ms.map((m) => `<div class="bm"><b>${esc(uName(m.email))}</b>${gs.map((g) => groupBlock(g, 'member', ((c.fields.m || {})[m.id] || {})[g] || {}, false, '')).join('')}</div>`).join('');
+        return ms.map((m) => `<div class="bm"><b>${esc(uName(m.email))}</b>${gs.map((g) => groupBlock(g, 'member', ((c.fields.m || {})[m.id] || {})[g] || {}, false, '', (c.fields.m || {})[m.id] || {})).join('')}</div>`).join('');
       };
       const allPass = (d) => !isClose || !d.c.monitor || d.c.members.filter((m) => m.status !== 'removed').every((m) => DB().monStatus(d.c.monitor, d.mon, m.id, Date.now()).items.every((x) => (x.it.type === 'score' ? x.st.pass >= (x.it.times || 1) : x.st.met || x.it.required === false)));
       $('#bBox', main).innerHTML = `<section class="box">${ds.map((d) => `<div class="brow"><label class="ck"><input type="checkbox" data-bid="${esc(d.c.id)}" ${allPass(d) ? 'checked' : ''}> <b class="mono">${esc(d.c.id)}</b></label>
@@ -702,7 +704,7 @@
   function fieldInput(f, v, name) {
     const val = v == null ? '' : v;
     if (f.type === 'text') return `<textarea name="${name}" rows="3">${esc(val)}</textarea>`;
-    if (f.type === 'select') return `<select name="${name}"><option value=""></option>${f.opts.map((o) => `<option value="${o}" ${val === o ? 'selected' : ''}>${esc(L(CF.opts[o]))}</option>`).join('')}</select>`;
+    if (f.type === 'select') return `<select name="${name}"><option value=""></option>${f.opts.filter((o) => !(f.optOff || []).includes(o) || val === o).map((o) => `<option value="${o}" ${val === o ? 'selected' : ''}>${esc(L(CF.opts[o]) || o)}</option>`).join('')}</select>`;
     if (f.type === 'date') return `<input type="date" name="${name}" value="${esc(val)}"${f.noFuture ? ` max="${DB().dayKey(Date.now())}"` : ''}>`;
     return `<input type="text" name="${name}" value="${esc(val)}" ${f.type === 'link' ? 'placeholder="https://"' : ''}>`;
   }
@@ -713,12 +715,22 @@
     return esc(v).replace(/\n/g, '<br>');
   }
   /** 一個欄位組的區塊：可編輯（輪到我、這一步的欄位組）或唯讀 */
-  function groupBlock(g, lv, vals, editable, prefix) {
-    const def = CF.fields[g]; const fs = def.fields.filter((f) => f.lv === lv);
+  /** 欄位組。all＝這位成員（或整張單）所有欄位組的值，用來判斷 showIf（依另一個欄位的值才出現，12/16） */
+  function groupBlock(g, lv, vals, editable, prefix, all) {
+    const def = CF.fields[g]; all = all || { [g]: vals };
+    const on = (f) => !f.showIf || f.showIf.in.includes(((f.showIf.g && f.showIf.g !== g ? all[f.showIf.g] : vals) || {})[f.showIf.key]);
+    // 同一組的條件欄位，編輯時跟著主欄位即時出現或隱藏；其他組的條件，不成立就不畫
+    const fs = def.fields.filter((f) => f.lv === lv && (on(f) || (editable && f.showIf && (!f.showIf.g || f.showIf.g === g))));
     if (!fs.length) return '';
-    return `<div class="fg"><div class="fg-h">${esc(L(def.name))}</div>${fs.map((f) => `<div class="fg-r"><div class="fg-k">${esc(L(f.name))}${f.req && editable ? ' <span class="req">*</span>' : ''}</div>
-      <div class="fg-v">${editable ? fieldInput(f, vals[f.key], `${prefix}|${g}|${f.key}`) : fieldShow(f, vals[f.key])}</div></div>`).join('')}</div>`;
+    return `<div class="fg"><div class="fg-h">${esc(L(def.name))}</div>${fs.map((f) => { const dyn = editable && f.showIf && (!f.showIf.g || f.showIf.g === g);
+      return `<div class="fg-r"${dyn ? ` data-sif="${esc(`${prefix}|${g}|${f.showIf.key}`)}" data-sin="${esc(f.showIf.in.join(','))}"${on(f) ? '' : ' hidden'}` : ''}><div class="fg-k">${esc(L(f.name))}${f.req && editable ? ' <span class="req">*</span>' : ''}</div>
+      <div class="fg-v">${editable ? fieldInput(f, vals[f.key], `${prefix}|${g}|${f.key}`) : fieldShow(f, vals[f.key])}</div></div>`; }).join('')}</div>`;
   }
+  // 條件欄位：主欄位改了，跟著出現或隱藏
+  document.addEventListener('change', (e) => {
+    const n = e.target && e.target.name; if (!n) return;
+    document.querySelectorAll(`[data-sif="${CSS.escape(n)}"]`).forEach((r) => { r.hidden = !r.dataset.sin.split(',').includes(e.target.value); });
+  });
 
   async function viewCase(id) {
     const main = shell('cases', spinBox());
@@ -731,7 +743,7 @@
     const replyStep = ['reply', 'monitor'].includes(step.action);
     // 退回啟案人（第 1 步）時，第 1 步的欄位（例如測驗未達標資料）可以改（12/15）
     const fixing = myTurn && step.action === 'create';
-    const editMid = (mid) => fixing || (myTurn && (replyStep ? (mineAll || d.mine.includes(mid)) && !(c.done || {})[mid] : step.action === 'check' && mineAll));
+    const editMid = (mid) => fixing || (myTurn && (replyStep ? (mineAll || d.mine.includes(mid)) && !(c.done || {})[mid] : ['check', 'review'].includes(step.action) && mineAll));
     const editCase = fixing || (myTurn && replyStep && mineAll && !(c.done || {}).case);
     // 顯示到目前為止走過的步驟的欄位組
     const shownGroups = uniqGroups(c.snap.steps.filter((s) => s.no <= c.step || !open));
@@ -754,11 +766,11 @@
       const pill = !open || !replyStep || (step.action === 'monitor' && c.monitor) ? '' : done ? `<span class="pill done">${esc(t('replyDone'))}</span>` : ed ? `<span class="pill mine">${esc(t('yourReply'))}</span>` : `<span class="pill">${esc(t('waiting'))}</span>`;
       return `<div class="mcard"><div class="mhead"><div><span class="mname">${esc(u.name || m.email)}</span><span class="sub"> · ${esc(t('sup'))} ${esc(uName(u.sup))}</span></div>${pill}</div>
         ${m.rids.length || c.kind !== 'perf' ? `<div class="rids">${ridChips(c, m) || '<span class="soft small">—</span>'}</div>` : ''}${memberDisputeBtn(c, m) ? `<div>${memberDisputeBtn(c, m)}${dFor(c, m.id, '').length ? '' : ''}</div>` : ''}${!m.rids.length && dFor(c, m.id, '').length ? `<div>${dPill(dFor(c, m.id, '').at(-1))}</div>` : ''}
-        ${shownGroups.map((g) => groupBlock(g, 'member', mv[g] || {}, ed && stepGroups.has(g), m.id)).join('')}</div>`;
+        ${shownGroups.map((g) => groupBlock(g, 'member', mv[g] || {}, ed && stepGroups.has(g), m.id, mv)).join('')}</div>`;
     }).join('');
 
     // 要填欄位的步驟（回覆，或有欄位的審核）：上面只放提示，填寫區在下方成員區，送出按鈕放在填完的位置（12/15）
-    const fillHere = myTurn && (step.action === 'reply' || (['review', 'check'].includes(step.action) && (step.groups || []).length > 0));
+    const fillHere = myTurn && (step.action === 'reply' || (['review', 'check'].includes(step.action) && liveGroups(c, step).length > 0));
     main.innerHTML = `<div><a href="#/cases" class="small">${esc(t('back'))}</a>
         <div class="dhead2"><h1>${esc(c.id)} · ${esc(c.title)}</h1>${statusPill(s0)}</div>
         <div class="meta">${esc(L(CF.conf.caseTypes[c.type] && CF.conf.caseTypes[c.type].name))}${c.source ? ` · ${esc(t('src_' + c.source))}` : ''} · ${esc(t('severity'))} ${esc(t('sev_' + c.severity))} · ${esc(t('opened', { d: fmtD(c.createdAt), who: uName(c.initiator) }))} · ${esc(t('routeLocked', { v: c.snap.version || 1 }))}${c.batch ? ` · ${esc(t('batchOf', { n: c.batchN }))}${COL()}${batchIds(c).map((x) => x === c.id ? `<b>${esc(x.slice(-3))}</b>` : `<a href="#/case/${esc(x)}">${esc(x.slice(-3))}</a>`).join(' ')}` : ''}${open && c.due ? ` · ${esc(t('colDue'))} <span class="${isOverdue(s0) ? 'late-text' : ''}">${fmtDue(c.due, step.action)}</span>` : ''}</div></div>
@@ -1081,13 +1093,18 @@
     if (to !== c.step || (c.stepAt && lr.at < c.stepAt - 5000)) return '';
     return `<div class="banner warn"><b>${esc(t('returnedNote'))}</b>${esc(m ? m[2] : lr.note || '')}<span class="sub" style="margin:0"> · ${esc(uName(lr.by))}</span></div>`;
   }
+  /** 這一步實際要填的欄位組：條件欄位（showIf）對所有成員都不成立的組不算（12/16） */
+  function liveGroups(c, step) {
+    const ms = c.members.filter((m) => m.status !== 'removed');
+    return (step.groups || []).filter((g) => CF.fields[g] && CF.fields[g].fields.some((f) => !f.showIf || (f.showIf.g && f.showIf.g !== g ? ms.some((m) => f.showIf.in.includes((((c.fields.m || {})[m.id] || {})[f.showIf.g] || {})[f.showIf.key])) : true)));
+  }
   /** 要填欄位的步驟：最上面只說要填什麼，點一下跳到填寫區 */
   function guideBox(c, step, lastReturn) {
-    const gs = (step.groups || []).filter((g) => CF.fields[g]).map((g) => L(CF.fields[g].name));
+    const gs = liveGroups(c, step).map((g) => L(CF.fields[g].name));
     const rn = ((c.retN || {})[c.step]) || 0;
     return `<section class="box yourstep"><h2>${c.step}. ${esc(L(step.name))}${rn ? ` <span class="pill ${rn >= 2 ? 'late' : 'warn'}">${esc(t('retN', { n: rn }))}</span>` : ''}</h2>
       ${retBanner(c, lastReturn)}
-      <div class="row"><span><b>Action${COL()}</b>${esc(t('fillBelow', { g: gs.join('、') }))}</span><span class="spacer"></span><button class="btn primary" type="button" id="goFill">${esc(t('goFill'))}</button></div></section>`;
+      <div class="row"><span><b>Action${COL()}</b>${esc(t('fillBelow', { g: gs.join('、'), btn: t(['review', 'check'].includes(step.action) ? 'approve' : 'submit') }))}</span><span class="spacer"></span><button class="btn primary" type="button" id="goFill">${esc(t('goFill'))}</button></div></section>`;
   }
   /** 處理區（12/15 改）：左邊藍框往下一站（常用），右邊紅框退回或其他結果；各有自己的 Remark */
   function yourStep(c, step, lastReturn, atBottom) {
@@ -1959,10 +1976,99 @@
     draw();
   }
 
-  function cfgFields(body) {
-    body.innerHTML = `<div class="tbox"><table class="t"><thead><tr><th style="width:18%">${esc(t('groups'))}</th><th style="width:30%">${esc(t('fieldName'))}</th><th style="width:14%">${esc(t('level'))}</th><th style="width:14%">${esc(t('fieldType'))}</th><th>${esc(t('required'))}</th></tr></thead><tbody>
-      ${Object.entries(CF.fields).map(([g, d]) => d.fields.map((f, i) => `<tr>${i === 0 ? `<td rowspan="${d.fields.length}"><b>${esc(L(d.name))}</b><div class="sub mono">${esc(g)}</div></td>` : ''}<td>${esc(L(f.name))}</td><td>${esc(f.lv === 'case' ? t('lvCase') : t('lvMember'))}</td><td>${esc(t('ft_' + f.type))}</td><td>${f.req ? esc(t('yes')) : '<span class="soft">—</span>'}</td></tr>`).join('')).join('')}
-      </tbody></table></div><p class="note2">${esc(t('fieldsNote'))}</p>`;
+  // ───────── 欄位組編輯器（12/16）：程式裡的是預設值，在這裡改過的以設定為準 ─────────
+  const FT = ['text', 'line', 'select', 'date', 'link'];
+  const rid = (p) => p + Date.now().toString(36).slice(-5) + Math.random().toString(36).slice(2, 5);
+  function cfgFields(body, editKey, draftIn) {
+    const cf = CF.conf, base = new Set(CF.fieldsBase || []);
+    const usedBy = (g) => Object.entries(cf.routes).filter(([, r]) => (r.steps || []).some((s) => (s.groups || []).includes(g))).map(([, r]) => `${L((cf.caseTypes[r.type] || {}).name) || r.type} · ${L(r.name)}`);
+    const optLabel = (k) => L(CF.opts[k]) || k;
+    if (!editKey) {
+      body.innerHTML = `<p class="note2">${esc(t('feLead'))}</p>
+        ${me.isAdmin ? `<div class="row"><span class="spacer"></span><button class="btn" type="button" id="feNew">${esc(t('feAdd'))}</button></div>` : ''}
+        <div class="tbox"><table class="t" style="min-width:0"><thead><tr><th style="width:14%">${esc(t('feCode'))}</th><th style="width:20%">${esc(t('feName'))}</th><th>${esc(t('feFields'))}</th><th style="width:20%">${esc(t('feUsed'))}</th><th style="width:9%">${esc(t('colStatus'))}</th><th style="width:14%"></th></tr></thead><tbody>
+        ${Object.entries(CF.fields).map(([g, d]) => { const changed = !!(cf.fields || {})[g], own = !base.has(g);
+          return `<tr><td class="mono">${esc(g)}</td><td><b>${esc(L(d.name))}</b></td>
+            <td>${d.fields.map((f) => `<div class="small">${esc(L(f.name))}<span class="soft"> · ${esc(t('ft_' + f.type))}${f.lv === 'case' ? ' · ' + esc(t('lvCase')) : ''}${f.req ? ' · ' + esc(t('reqShort')) : ''}${f.showIf ? ' · ' + esc(t('feCondShort')) : ''}</span></div>`).join('')}</td>
+            <td class="small">${usedBy(g).map(esc).join('<br>') || '<span class="soft">—</span>'}</td>
+            <td>${own ? `<span class="pill mine">${esc(t('feOwn'))}</span>` : changed ? `<span class="pill warn">${esc(t('feChanged'))}</span>` : `<span class="pill">${esc(t('feBase'))}</span>`}</td>
+            <td class="nowrap">${me.isAdmin ? `<button class="btn sm ghost" type="button" data-feedit="${esc(g)}">${esc(t('edit'))}</button>${own ? ` <button class="btn sm ghost danger" type="button" data-fereset="${esc(g)}">${esc(t('remove'))}</button>` : changed ? ` <button class="btn sm ghost" type="button" data-fereset="${esc(g)}">${esc(t('feRestore'))}</button>` : ''}` : ''}</td></tr>`; }).join('')}
+        </tbody></table></div>`;
+      if (!me.isAdmin) return;
+      $('#feNew', body).onclick = () => cfgFields(body, '+');
+      $$('[data-feedit]', body).forEach((b) => { b.onclick = () => cfgFields(body, b.dataset.feedit); });
+      $$('[data-fereset]', body).forEach((b) => { b.onclick = async () => {
+        const g = b.dataset.fereset;
+        if (!confirm(t(base.has(g) ? 'feRestoreAsk' : 'feDelAsk', { n: L(CF.fields[g].name) }))) return;
+        try { await api('cfg_fields_reset', { key: g }); await reloadCfg(); toast(t('saved')); cfgFields(body); } catch (e) { toast(e.message); }
+      }; });
+      return;
+    }
+    // 編輯：草稿放在 d，結構改變（加欄位、加選項、改類型）就先讀畫面再重畫
+    const isNew = editKey === '+';
+    const src = isNew ? { name: { zh: '', en: '' }, fields: [] } : CF.fields[editKey];
+    const d = draftIn || { key: isNew ? '' : editKey, name: Object.assign({}, src.name), fields: src.fields.map((f) => ({
+      key: f.key, name: Object.assign({}, f.name), type: f.type, lv: f.lv, req: !!f.req, old: true,
+      opts: (f.opts || []).map((k) => ({ k, zh: (CF.opts[k] || {}).zh || k, en: (CF.opts[k] || {}).en || k, off: (f.optOff || []).includes(k), old: true })),
+      showIf: f.showIf ? { g: f.showIf.g || '', key: f.showIf.key, in: f.showIf.in.slice() } : null })) };
+    // 條件可以選的下拉欄位：這一組的（草稿）＋其他組的
+    const condSrc = () => d.fields.filter((f) => f.type === 'select').map((f) => ({ id: `|${f.key}`, label: `${t('feThisGroup')} · ${f.name.zh || f.key}`, g: '', key: f.key, opts: f.opts.map((o) => ({ k: o.k, label: o.zh || o.k })) }))
+      .concat(Object.entries(CF.fields).filter(([g]) => g !== editKey).flatMap(([g, gd]) => gd.fields.filter((f) => f.type === 'select').map((f) => ({ id: `${g}|${f.key}`, label: `${L(gd.name)} · ${L(f.name)}`, g, key: f.key, opts: f.opts.map((k) => ({ k, label: optLabel(k) })) }))));
+    const cs = condSrc();
+    const fieldCard = (f, i) => {
+      const ci = f.showIf ? `${f.showIf.g || ''}|${f.showIf.key}` : '';
+      const cur = cs.find((x) => x.id === ci);
+      return `<div class="micard" data-fi="${i}"><div class="row"><b>${esc(t('feFieldN', { n: i + 1 }))}</b><span class="sub mono" style="margin:0">${esc(f.key)}</span><span class="spacer"></span>
+          <button class="btn sm ghost" type="button" data-fmv="${i}|-1" ${i ? '' : 'disabled'}>${esc(t('moveUp'))}</button><button class="btn sm ghost" type="button" data-fmv="${i}|1" ${i < d.fields.length - 1 ? '' : 'disabled'}>${esc(t('moveDown'))}</button><button class="btn sm ghost danger" type="button" data-fdel="${i}">${esc(t('remove'))}</button></div>
+        <div class="row"><input class="in" data-k="zh" value="${esc(f.name.zh)}" placeholder="中文名稱"><input class="in" data-k="en" value="${esc(f.name.en)}" placeholder="English name"></div>
+        <div class="row"><label class="tg">${esc(t('feType'))} <select class="in" data-k="type" style="width:auto">${FT.map((x) => `<option value="${x}" ${f.type === x ? 'selected' : ''}>${esc(t('ft_' + x))}</option>`).join('')}</select></label>
+          <label class="tg">${esc(t('level'))} <select class="in" data-k="lv" style="width:auto"><option value="member" ${f.lv !== 'case' ? 'selected' : ''}>${esc(t('lvMember'))}</option><option value="case" ${f.lv === 'case' ? 'selected' : ''}>${esc(t('lvCase'))}</option></select></label>
+          <label class="ck"><input type="checkbox" data-k="req" ${f.req ? 'checked' : ''}> ${esc(t('reqShort'))}</label></div>
+        ${f.type === 'select' ? `<div class="feopts"><div class="sub" style="margin:0">${esc(t('feOpts'))}</div>${f.opts.map((o, j) => `<div class="row" data-oi="${j}"><input class="in" data-o="zh" value="${esc(o.zh)}" placeholder="中文"><input class="in" data-o="en" value="${esc(o.en)}" placeholder="English">
+            ${o.old ? `<label class="ck"><input type="checkbox" data-o="off" ${o.off ? 'checked' : ''}> ${esc(t('feOff'))}</label>` : `<button class="btn sm ghost danger" type="button" data-odel="${j}">${esc(t('remove'))}</button>`}</div>`).join('')}
+            <button class="btn sm" type="button" data-oadd>${esc(t('feAddOpt'))}</button></div>` : ''}
+        <div class="row"><label class="tg">${esc(t('feCond'))} <select class="in" data-k="cond" style="width:auto"><option value="">${esc(t('feAlways'))}</option>${cs.filter((x) => !(x.g === '' && x.key === f.key)).map((x) => `<option value="${esc(x.id)}" ${x.id === ci ? 'selected' : ''}>${esc(x.label)}</option>`).join('')}</select></label>
+          ${cur ? `<span class="sub" style="margin:0">${esc(t('feCondIs'))}</span>${cur.opts.map((o) => `<label class="ck"><input type="checkbox" data-cin="${esc(o.k)}" ${f.showIf.in.includes(o.k) ? 'checked' : ''}> ${esc(o.label)}</label>`).join('')}` : ''}</div></div>`;
+    };
+    body.innerHTML = `<section class="box"><h2>${esc(isNew ? t('feAdd') : t('feEditT', { n: L(src.name) }))}</h2>
+        <div class="row">${isNew ? `<label class="tg">${esc(t('feCode'))} <input class="in" id="feKey" value="${esc(d.key)}" placeholder="QUIZ_FIX" style="width:160px"></label>` : `<span class="mono">${esc(editKey)}</span>`}
+          <input class="in" id="feZh" value="${esc(d.name.zh)}" placeholder="中文名稱"><input class="in" id="feEn" value="${esc(d.name.en)}" placeholder="English name"></div>
+        <p class="note2">${esc(t('feEditNote'))}</p></section>
+      ${d.fields.map(fieldCard).join('')}
+      <div class="row"><button class="btn" type="button" id="feAddF">${esc(t('feAddField'))}</button><span class="spacer"></span><span id="feErr" class="small err-text"></span>
+        <button class="btn" type="button" id="feCancel">${esc(t('cancel'))}</button><button class="btn primary" type="button" id="feSave">${esc(t('save'))}</button></div>`;
+    const read = () => {
+      if ($('#feKey', body)) d.key = $('#feKey', body).value;
+      d.name = { zh: $('#feZh', body).value, en: $('#feEn', body).value };
+      $$('[data-fi]', body).forEach((card) => {
+        const f = d.fields[Number(card.dataset.fi)]; const g = (k) => $(`[data-k=${k}]`, card);
+        f.name = { zh: g('zh').value, en: g('en').value }; f.type = g('type').value; f.lv = g('lv').value; f.req = g('req').checked;
+        $$('[data-oi]', card).forEach((r) => { const o = f.opts[Number(r.dataset.oi)]; o.zh = $('[data-o=zh]', r).value; o.en = $('[data-o=en]', r).value; const off = $('[data-o=off]', r); if (off) o.off = off.checked; });
+        const cv = g('cond').value;
+        if (!cv) f.showIf = null;
+        else { const [cg, ck] = cv.split('|'); const same = f.showIf && `${f.showIf.g || ''}|${f.showIf.key}` === cv;
+          f.showIf = { g: cg, key: ck, in: same ? $$('[data-cin]', card).filter((x) => x.checked).map((x) => x.dataset.cin) : [] }; }
+      });
+      return d;
+    };
+    const redraw = () => cfgFields(body, editKey, read());
+    $('#feAddF', body).onclick = () => { read(); d.fields.push({ key: rid('f'), name: { zh: '', en: '' }, type: 'line', lv: 'member', req: false, opts: [], showIf: null }); cfgFields(body, editKey, d); };
+    $$('[data-fdel]', body).forEach((b) => { b.onclick = () => { read(); d.fields.splice(Number(b.dataset.fdel), 1); cfgFields(body, editKey, d); }; });
+    $$('[data-fmv]', body).forEach((b) => { b.onclick = () => { read(); const [i, dir] = b.dataset.fmv.split('|').map(Number); const [x] = d.fields.splice(i, 1); d.fields.splice(i + dir, 0, x); cfgFields(body, editKey, d); }; });
+    $$('[data-fi]', body).forEach((card) => {
+      const f = () => d.fields[Number(card.dataset.fi)];
+      ['type', 'cond'].forEach((k) => $(`[data-k=${k}]`, card).addEventListener('change', redraw));
+      const oa = $('[data-oadd]', card); if (oa) oa.onclick = () => { read(); f().opts.push({ k: rid('o_'), zh: '', en: '', off: false }); cfgFields(body, editKey, d); };
+      $$('[data-odel]', card).forEach((b) => { b.onclick = () => { read(); f().opts.splice(Number(b.dataset.odel), 1); cfgFields(body, editKey, d); }; });
+    });
+    $('#feCancel', body).onclick = () => cfgFields(body);
+    $('#feSave', body).onclick = async () => {
+      read(); $('#feSave', body).disabled = true;
+      try {
+        const r = await api('cfg_fields_save', { key: d.key, isNew, group: { name: d.name, fields: d.fields } });
+        await reloadCfg(); toast(t('saved')); cfgFields(body);
+      } catch (e) { $('#feErr', body).textContent = e.message; $('#feSave', body).disabled = false; }
+    };
   }
 
   function cfgTags(body, editing, draftIn) {
