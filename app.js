@@ -104,7 +104,7 @@
       appSub: 'RR 輔導追蹤平台', signIn: '請使用公司 Google 帳號登入', signInGoogle: '使用 Google 帳號登入', signOut: '登出', loading: '載入中…',
       reassignHint: '換人處理這一步（管理員）', confirmX: '確定{x}',
       submitBox: '填好了就送出',
-      fillBelow: '請在下方成員區填寫：{g}，填完在最下面按「送出」。', goFill: '前往填寫', actNotePh: '送出時的備註（選填，會記在處理紀錄）', ppAsk: '需要延期？',
+      fillBelow: '請在下方成員區填寫：{g}，填完在最下面按「送出」。', goFill: '前往填寫', actNotePh: 'Remark（選填，會記在處理紀錄）', retNotePh: 'Remark（退回必填：說明原因）', fwdTo: '送出到 → {to}', fwdApprove: '通過，送到 → {to}', fwdClose: '結案', backTo: '退回 → {to}', backTitle: '退回', backTitleClose: '未改善的處理', dispHint: '交給處置分支，處置完成才結案', extUntil: '觀察到', ppAsk: '需要延期？',
       batchOf: '同批 {n} 張', nCases: '{n} 張', batchGo: '批次處理', batchTitle: '批次處理', batchNone: '這一步已經沒有等你處理的單了', batchLeadReview: '勾選沒問題的單，一次通過；有問題的請點「單張處理」個別退回', batchLeadClose: '勾選已改善的單，一次結案；要延長觀察或轉處置的請點「單張處理」', batchNotAll: '還有項目沒達標，預設不勾', batchOne: '單張處理', batchDetail: '展開內容', batchHintReview: '通過後每張單照原本流程往下一步', batchHintClose: '結案結果都會記為「已改善」', batchApproveN: '通過選取的 {n} 張', batchCloseN: '選取的 {n} 張結案（已改善）', batchDone: '已處理 {n} 張', batchPart: '已處理 {a} / {b} 張，其餘請看錯誤訊息',
       splitCol: '開單方式', splitNo: '一張單多位成員',
       splitL: '每位成員各開一張單', splitNote: '這個案件類型每位專員各開一張單：送出後會建立 {n} 張，標題和輔導原因共用，下面各自的資料分別帶入。', createdN: '已建立 {n} 張：{ids}',
@@ -126,7 +126,7 @@
       // 詳情
       back: '返回案件', facts: '案件內容', initiator: '啟案人', createdAt: '建立時間', steps: '流程', log: '處理紀錄', yourTurn: '輪到你處理',
       waitFor: '等待 {who} 處理', fieldsFor: '{name} 的回覆', caseLevel: '整張單', notFilled: '未填', saved: '已儲存', save: '儲存', submit: '送出',
-      approve: '通過', returnTo: '退回到', returnBtn: '退回', note: '備註', reasonReq: '原因（必填）', correction: '要求更正', correctionHint: '判斷沒問題、但單子內容錯了（算錯人、RID 貼錯、情境寫錯），退回啟案人修正',
+      approve: '通過', returnTo: '退回到', returnBtn: '退回', note: 'Remark', reasonReq: '原因（必填）', correction: '要求更正', correctionHint: '判斷沒問題、但單子內容錯了（算錯人、RID 貼錯、情境寫錯），退回啟案人修正',
       resubmit: '修正後重新送出', closeAs: '結案結果', closeBtn: '結案', cancelCase: '撤銷案件', reassign: '改派', reassignTo: '改派給',
       cancelAsk: '確定撤銷 {id}？', submittedPart: '已送出，等其他成員完成後才會進到下一步', advanced: '已送出，進到下一步',
       act_create: '建立', act_approve: '通過', act_return: '退回', act_submit: '送出', act_close: '結案', act_cancel: '撤銷', act_correction: '要求更正', act_resubmit: '修正後重送', act_reassign: '改派',
@@ -222,7 +222,7 @@
       appSub: 'RR Coaching & Tracking', signIn: 'Sign in with your company Google account', signInGoogle: 'Sign in with Google', signOut: 'Sign out', loading: 'Loading…',
       reassignHint: 'Give this step to someone else (admin)', confirmX: 'Confirm: {x}',
       submitBox: 'Done? Submit',
-      fillBelow: 'Fill in {g} for each member below, then click Submit at the bottom.', goFill: 'Go to form', actNotePh: 'Note with this action (optional, saved in the log)', ppAsk: 'Need more time?',
+      fillBelow: 'Fill in {g} for each member below, then click Submit at the bottom.', goFill: 'Go to form', actNotePh: 'Remark (optional, saved in the log)', retNotePh: 'Remark (required to return: why)', fwdTo: 'Send to → {to}', fwdApprove: 'Approve, send to → {to}', fwdClose: 'Close', backTo: 'Return → {to}', backTitle: 'Return', backTitleClose: 'If not improved', dispHint: 'Goes to the disposition steps; closes when done', extUntil: 'until', ppAsk: 'Need more time?',
       batchOf: 'Batch of {n}', nCases: '{n} cases', batchGo: 'Batch process', batchTitle: 'Batch processing', batchNone: 'No cases are waiting for you at this step', batchLeadReview: 'Tick the cases that are fine and approve them at once; open a case on its own to return it', batchLeadClose: 'Tick the improved cases and close them at once; open a case on its own to extend or dispose', batchNotAll: 'some items not met, unticked by default', batchOne: 'Open case', batchDetail: 'Details', batchHintReview: 'Each approved case moves to its next step', batchHintClose: 'All are closed as Improved', batchApproveN: 'Approve {n} selected', batchCloseN: 'Close {n} selected (Improved)', batchDone: '{n} cases done', batchPart: '{a} of {b} done; see errors for the rest',
       splitCol: 'Cases per member', splitNo: 'One case, many members',
       splitL: 'One case per member', splitNote: 'This case type opens one case per agent: {n} cases will be created with the same title and reason, each with its own details below.', createdN: '{n} cases created: {ids}',
@@ -242,7 +242,7 @@
       routePreview: 'Route and assignees', previewHint: 'Pick a route and members to see who handles each step', create: 'Create', cancel: 'Cancel', created: '{id} created',
       back: 'Back to cases', facts: 'Case details', initiator: 'Initiator', createdAt: 'Created', steps: 'Workflow', log: 'Activity', yourTurn: 'Your turn',
       waitFor: 'Waiting for {who}', fieldsFor: 'Reply for {name}', caseLevel: 'Whole case', notFilled: 'Not filled', saved: 'Saved', save: 'Save', submit: 'Submit',
-      approve: 'Approve', returnTo: 'Return to', returnBtn: 'Return', note: 'Note', reasonReq: 'Reason (required)', correction: 'Request correction', correctionHint: 'The judgement stands but the case details are wrong (wrong agent, RID or scenario): send back to the initiator',
+      approve: 'Approve', returnTo: 'Return to', returnBtn: 'Return', note: 'Remark', reasonReq: 'Reason (required)', correction: 'Request correction', correctionHint: 'The judgement stands but the case details are wrong (wrong agent, RID or scenario): send back to the initiator',
       resubmit: 'Resubmit', closeAs: 'Result', closeBtn: 'Close case', cancelCase: 'Cancel case', reassign: 'Reassign', reassignTo: 'Reassign to',
       cancelAsk: 'Cancel {id}?', submittedPart: 'Submitted. The case moves on when all members are done', advanced: 'Submitted, moved to the next step',
       act_create: 'Created', act_approve: 'Approved', act_return: 'Returned', act_submit: 'Submitted', act_close: 'Closed', act_cancel: 'Cancelled', act_correction: 'Correction requested', act_resubmit: 'Resubmitted', act_reassign: 'Reassigned',
@@ -1079,26 +1079,38 @@
       ${lastReturn && (lastReturn.note || '').includes('→') ? `<div class="banner warn">${esc(t('returnedNote'))}${esc(lastReturn.note)}</div>` : ''}
       <div class="row"><span>${esc(t('fillBelow', { g: gs.join('、') }))}</span><span class="spacer"></span><button class="btn primary" type="button" id="goFill">${esc(t('goFill'))}</button></div></section>`;
   }
-  /** 輪到我：放在左欄最上面，主要動作都在這裡 */
+  /** 處理區（12/15 改）：左邊藍框往下一站（常用），右邊紅框退回或其他結果；各有自己的 Remark */
   function yourStep(c, step, lastReturn, atBottom) {
-    const retOpts = (step.returnTo || []).map((n) => { const s = c.snap.steps.find((x) => x.no === n); return `<option value="${n}">${n}. ${esc(L(s && s.name))}</option>`; }).join('');
-    const parts = [];
-    if (c.step === 1) parts.push(`<button class="btn primary" type="button" data-a="resubmit">${esc(t('resubmit'))}</button>`);
+    const nm = (n) => { const x = c.snap.steps.find((y) => y.no === n); return x ? `${n}. ${L(x.name)}` : ''; };
+    const next = c.snap.steps.find((x) => x.no === c.step + 1 && !!x.branch === !!step.branch);
     const ppLeft = step.action === 'reply' ? (c.snap.postponeDays || 0) - (((c.postponed || {})[c.step]) || 0) : 0;
     // 延期收在「需要延期？」裡，平常不佔位置
-    if (ppLeft > 0) parts.push(`<details class="pp"><summary>${esc(t('ppAsk'))}</summary><div class="row"><span class="sub" style="margin:0">${esc(t('ppLeft', { n: ppLeft }))}</span><label class="tg">${esc(t('ppDays'))} <input class="in num" type="number" min="1" max="${ppLeft}" id="ppDays" value="1" style="width:64px"></label><select id="ppReason" title="${esc(t('ppReason'))}"><option value="leave">${esc(t('pp_leave'))}</option><option value="other">${esc(t('pp_other'))}</option></select><button class="btn" type="button" data-a="postpone">${esc(t('postponeBtn'))}</button></div></details><span class="spacer"></span>`);
-    if (['reply', 'monitor'].includes(step.action)) parts.push(`<button class="btn" type="button" data-a="save">${esc(t('saveDraft'))}</button><button class="btn primary" type="button" data-a="submit">${esc(t('submit'))}</button>`);
-    if (['review', 'check'].includes(step.action)) parts.push(`${(step.groups || []).length ? `<button class="btn" type="button" data-a="save">${esc(t('saveDraft'))}</button>` : ''}<button class="btn primary" type="button" data-a="approve">${esc(t('approve'))}</button>`);
-    if (step.action === 'close' && !step.branch && c.monitor) parts.push(`<span class="spacer"></span>${c.monitor.items.some((it) => it.type === 'score') ? `<label class="tg">${esc(t('addTimes'))} <input class="in num" type="number" min="0" id="extAdd" value="0" style="width:70px"> ${esc(t('addTimesU'))}</label>` : ''}<input class="in" type="date" id="extDate" style="width:auto"><button class="btn" type="button" data-a="extend">${esc(t('extendBtn'))}</button>`);
-    if (step.action === 'close' && step.branch) parts.unshift(`<button class="btn primary" type="button" data-a="close">${esc(t('closeDisp'))}</button>`);
-    else if (step.action === 'close') parts.unshift(`${c.snap.steps.some((s) => s.branch) ? `<button class="btn danger" type="button" data-a="dispose">${esc(t('disposeBtn'))}</button>` : ''}<select id="res"><option value="improved">${esc(t('res_improved'))}</option><option value="not_improved">${esc(t('res_not_improved'))}</option></select><button class="btn primary" type="button" data-a="close">${esc(t('closeBtn'))}</button>`);
+    const pp = ppLeft > 0 ? `<details class="pp"><summary>${esc(t('ppAsk'))}</summary><div class="row"><span class="sub" style="margin:0">${esc(t('ppLeft', { n: ppLeft }))}</span><label class="tg">${esc(t('ppDays'))} <input class="in num" type="number" min="1" max="${ppLeft}" id="ppDays" value="1" style="width:64px"></label><select id="ppReason" title="${esc(t('ppReason'))}"><option value="leave">${esc(t('pp_leave'))}</option><option value="other">${esc(t('pp_other'))}</option></select><button class="btn" type="button" data-a="postpone">${esc(t('postponeBtn'))}</button></div></details>` : '';
+    const save = `<button class="btn" type="button" data-a="save">${esc(t('saveDraft'))}</button>`;
+    let fwdT = '', fwdB = '';
+    if (c.step === 1) { fwdT = t('fwdTo', { to: nm(c.returnedFrom || 2) }); fwdB = `<button class="btn primary" type="button" data-a="resubmit">${esc(t('resubmit'))}</button>`; }
+    else if (['reply', 'monitor'].includes(step.action)) { fwdT = next ? t('fwdTo', { to: nm(next.no) }) : t('submit'); fwdB = save + `<button class="btn primary" type="button" data-a="submit">${esc(t('submit'))}</button>`; }
+    else if (['review', 'check'].includes(step.action)) { fwdT = next ? t('fwdApprove', { to: nm(next.no) }) : t('approve'); fwdB = ((step.groups || []).length ? save : '') + `<button class="btn primary" type="button" data-a="approve">${esc(t('approve'))}</button>`; }
+    else if (step.action === 'close' && step.branch) { fwdT = t('closeDisp'); fwdB = `<button class="btn primary" type="button" data-a="close">${esc(t('closeDisp'))}</button>`; }
+    else if (step.action === 'close') { fwdT = t('fwdClose'); fwdB = `<select id="res"><option value="improved">${esc(t('res_improved'))}</option><option value="not_improved">${esc(t('res_not_improved'))}</option></select><button class="btn primary" type="button" data-a="close">${esc(t('closeBtn'))}</button>`; }
+    // 右邊：退回，以及結案步驟的延長觀察、轉處置
+    const rets = step.returnTo || [];
+    // 紅框（退回）：標題就是退回到哪一步，下面說明原因、按退回；可退回的步驟不只一個時，標題旁邊選
+    const backBox = rets.length ? `<div class="ap back"><div class="ap-h">${rets.length === 1 ? `${esc(t('backTo', { to: nm(rets[0]) }))}<input type="hidden" id="retTo" value="${rets[0]}">`
+        : `${esc(t('returnBtn'))} → <select id="retTo" class="in" style="width:auto">${rets.map((n) => `<option value="${n}">${esc(nm(n))}</option>`).join('')}</select>`}</div>
+      <textarea id="retNote" rows="2" placeholder="${esc(t('retNotePh'))}"></textarea><div class="row"><span class="spacer"></span><button class="btn back-btn" type="button" data-a="return">${esc(t('returnBtn'))}</button></div></div>` : '';
+    const back = [];
+    if (step.action === 'close' && !step.branch && c.monitor) back.push(`<div class="oth"><b>${esc(t('fl_ext'))}</b><div class="row">${c.monitor.items.some((it) => it.type === 'score') ? `<label class="tg">${esc(t('addTimes'))} <input class="in num" type="number" min="0" id="extAdd" value="0" style="width:56px"> ${esc(t('addTimesU'))}</label>` : ''}<label class="tg">${esc(t('extUntil'))} <input class="in" type="date" id="extDate" style="width:auto"></label><span class="spacer"></span><button class="btn" type="button" data-a="extend">${esc(t('fl_ext'))}</button></div></div>`);
+    if (step.action === 'close' && !step.branch && c.snap.steps.some((x) => x.branch)) back.push(`<div class="oth"><b>${esc(t('fl_dispGo'))}</b><div class="row"><span class="sub" style="margin:0">${esc(t('dispHint'))}</span><span class="spacer"></span><button class="btn danger" type="button" data-a="dispose">${esc(t('disposeBtn'))}</button></div></div>`);
     const rn = ((c.retN || {})[c.step]) || 0;
     return `<section class="box yourstep" id="actBox"><h2>${esc(t(atBottom ? 'submitBox' : 'yourTurn'))} <span class="h-sub">${c.step}. ${esc(L(step.name))}</span>${rn ? ` <span class="pill ${rn >= 2 ? 'late' : 'warn'}">${esc(t('retN', { n: rn }))}</span>` : ''}</h2>
       ${c.step === 1 && lastReturn ? `<div class="banner warn">${esc(t('returnedNote'))}${esc(lastReturn.note)}</div>` : ''}
       ${step.action === 'monitor' && !c.monitor ? `<div class="sub">${esc(t('monitorSoon'))}</div>` : ''}
-      ${['reply', 'monitor'].includes(step.action) ? `<div class="sub">${esc(t('replyHint'))}</div>` : ''}
-      <textarea id="actNote" rows="1" placeholder="${esc(t('actNotePh'))}"></textarea>
-      <div class="row">${parts.join('')}${retOpts ? `<span class="spacer"></span><select id="retTo">${retOpts}</select><button class="btn" type="button" data-a="return">${esc(t('returnBtn'))}</button>` : ''}</div>
+      <div class="apwrap ${back.length || backBox ? '' : 'one'}">
+        <div class="ap fwd"><div class="ap-h">${esc(fwdT)}</div><textarea id="actNote" rows="2" placeholder="${esc(t('actNotePh'))}"></textarea>
+          <div class="row">${pp}<span class="spacer"></span>${fwdB}</div></div>
+        ${backBox || back.length ? `<div class="apcol">${backBox}${back.length ? `<div class="ap other"><div class="ap-h">${esc(t('backTitleClose'))}</div><textarea id="othNote" rows="1" placeholder="${esc(t('actNotePh'))}"></textarea>${back.join('')}</div>` : ''}</div>` : ''}
+      </div>
       <div id="aerr" class="small err-text"></div></section>`;
   }
   /** 右欄「動作」：要求更正、改派、撤銷（原型 Actions） */
@@ -1130,7 +1142,7 @@
   }
   function bindCaseActions(main, c, step) {
     $$('[data-a]', main).forEach((b) => b.addEventListener('click', async () => {
-      const a = b.dataset.a, note = ((b.closest('.sidecol') ? $('#sideNote', main) : $('#actNote', main)) || {}).value || '';
+      const a = b.dataset.a, note = ((b.closest('.sidecol') ? $('#sideNote', main) : b.closest('.ap.back') ? $('#retNote', main) : b.closest('.ap.other') ? $('#othNote', main) : $('#actNote', main)) || {}).value || '';
       const err = (m) => { const e = b.closest('.sidecol') ? $('#aerr2', main) : $('#aerr', main); if (e) e.textContent = m; else toast(m); };
       if (a === 'cancel' && !confirm(t('cancelAsk', { id: c.id }))) return;
       if (a === 'dispose' && !confirm(t('disposeAsk'))) return;

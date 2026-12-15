@@ -327,3 +327,28 @@ tr.pending td { background: #FFFBEF; }
 details.pp summary { cursor: pointer; font-size: 13px; color: var(--muted); }
 details.pp[open] { flex: 1 1 100%; }
 details.pp .row { margin-top: 8px; }
+
+/* 其他動作：點了才展開（12/15） */
+.act { cursor: pointer; }
+.act.on { border-color: var(--brand); background: var(--brand-soft); }
+.sideform { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+
+/* 處理區：左藍（往下一站）右紅（退回）（12/15） */
+.apwrap { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 12px; }
+.apwrap.one { grid-template-columns: 1fr; }
+.ap { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; background: #fff; }
+.ap.fwd { border: 1.5px solid var(--brand); }
+.ap.back { border: 1.5px solid #e51d25; }
+.ap.other { border: 1.5px solid var(--late-ink); }
+.apcol { display: flex; flex-direction: column; gap: 12px; }
+.btn.back-btn { background: #e51d25; border-color: #e51d25; color: #fff; font-weight: 600; }
+.btn.back-btn:hover { background: #c4161d; border-color: #c4161d; }
+.ap-h { font-weight: 600; font-size: 14px; }
+.ap.fwd .ap-h { color: var(--info); }
+.ap.back .ap-h { color: #e51d25; }
+.ap.other .ap-h { color: var(--late-ink); }
+.ap textarea { width: 100%; box-sizing: border-box; }
+@media (max-width: 900px) { .apwrap { grid-template-columns: 1fr; } }
+.apwrap { align-items: start; }
+.ap .oth { display: flex; flex-direction: column; gap: 6px; padding-top: 8px; border-top: 1px dashed var(--line); }
+.ap .oth b { font-size: 13px; }
