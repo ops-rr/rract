@@ -1149,7 +1149,8 @@
       $$('[data-a]', main).forEach((x) => { x.disabled = true; });
       try {
         const hasFields = $$('[name*="|"]', main).length > 0;
-        if (hasFields && ['save', 'submit', 'approve', 'resubmit'].includes(a)) await api('c_save', { id: c.id, vals: collectVals(main) });
+        // 會重新載入頁面的動作，先把已填的內容存成草稿，避免消失（12/16：申請延期、退回、要求更正）
+        if (hasFields && ['save', 'submit', 'approve', 'resubmit', 'postpone', 'return', 'correction'].includes(a)) await api('c_save', { id: c.id, vals: collectVals(main) });
         if (a === 'save') { toast(t('saved')); viewCase(c.id); return; }
         const p = { id: c.id, act: a, note };
         if (a === 'return') p.to = $('#retTo', main).value;
