@@ -359,3 +359,5 @@ details.pp .row { margin-top: 8px; }
 .feopts { margin: 6px 0; padding: 8px 10px; background: var(--soft-bg, #f7f8fa); border-radius: 6px; }
 .feopts .row { margin: 4px 0; }
 .feopts .ck { white-space: nowrap; }
+.fecond { margin: 6px 0 2px; padding: 8px 12px; border-left: 3px solid var(--brand); background: #f5f6fb; border-radius: 0 6px 6px 0; }
+.fecond .row { margin: 4px 0; }

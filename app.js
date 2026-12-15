@@ -106,7 +106,7 @@
       appSub: 'RR 輔導追蹤平台', signIn: '請使用公司 Google 帳號登入', signInGoogle: '使用 Google 帳號登入', signOut: '登出', loading: '載入中…',
       reassignHint: '換人處理這一步（管理員）', confirmX: '確定{x}',
       submitBox: '填好了就送出',
-      feLead: '欄位組是每一步要填的表單。程式內建的是預設值，在這裡改過會標「已調整」，可以隨時還原；也可以新增自己的欄位組，再到路徑的步驟裡勾選。', feAdd: '新增欄位組', feCode: '代碼', feName: '名稱', feFields: '欄位', feUsed: '使用中的路徑', feOwn: '自訂', feChanged: '已調整', feBase: '預設', feRestore: '還原預設', feRestoreAsk: '確定把「{n}」還原成程式預設？在這裡改過的都會清掉。', feDelAsk: '確定刪除欄位組「{n}」？', feCondShort: '有條件', reqShort: '必填', lvCase: '整張單', feEditT: '編輯欄位組：{n}', feEditNote: '欄位和選項的代碼建立後不會改，已填的資料靠它對應；用過的選項不能刪，只能停用（舊案件照樣顯示，新填的看不到）。', feFieldN: '欄位 {n}', feType: '類型', feOpts: '下拉選項', feOff: '停用', feAddOpt: '＋ 選項', feCond: '顯示條件', feAlways: '一律顯示', feCondIs: '選了以下任一項才顯示（也才必填）：', feThisGroup: '本組', feAddField: '＋ 欄位', moveUp: '上移', moveDown: '下移',
+      feLead: '欄位組是每一步要填的表單。程式內建的是預設值，在這裡改過會標「已調整」，可以隨時還原；也可以新增自己的欄位組，再到路徑的步驟裡勾選。', feAdd: '新增欄位組', feCode: '代碼', feName: '名稱', feFields: '欄位', feUsed: '使用中的路徑', feOwn: '自訂', feChanged: '已調整', feBase: '預設', feRestore: '還原預設', feRestoreAsk: '確定把「{n}」還原成程式預設？在這裡改過的都會清掉。', feDelAsk: '確定刪除欄位組「{n}」？', feCondShort: '有條件', reqShort: '必填', lvCase: '整張單', feEditT: '編輯欄位組：{n}', feEditNote: '欄位和選項的代碼建立後不會改，已填的資料靠它對應；用過的選項不能刪，只能停用（舊案件照樣顯示，新填的看不到）。', feFieldN: '欄位 {n}', feType: '類型', feOpts: '下拉選項', feOff: '停用', feAddOpt: '＋ 選項', feCond: '顯示條件', feAlways: '一律顯示', feCondOn: '依其他欄位的答案決定', feWhen: '當', feChose: '選了以下任一項時，才顯示這個欄位：', feCondHint: '沒勾到的情況下這個欄位會隱藏，也不用填；顯示時是否必填，依上面的「必填」。', feCondEmpty: '欄位 {n}：顯示條件請至少勾一個選項', feThisGroup: '本組', feAddField: '＋ 欄位', moveUp: '上移', moveDown: '下移',
       fillBelow: '請在下方成員區填寫：{g}，填完在最下面按「{btn}」。', goFill: '前往填寫', actNotePh: 'Remark（選填，會記在處理紀錄）', retNotePh: 'Remark（退回必填：說明原因）', fwdTo: '送出到 → {to}', fwdApprove: '通過，送到 → {to}', fwdClose: '結案', backTo: '退回 → {to}', backTitle: '退回', backTitleClose: '未改善的處理', dispHint: '交給處置分支，處置完成才結案', extUntil: '觀察到', ppAsk: '需要延期？',
       batchOf: '同批 {n} 張', nCases: '{n} 張', batchGo: '批次處理', batchTitle: '批次處理', batchNone: '這一步已經沒有等你處理的單了', batchLeadReview: '勾選沒問題的單，一次通過；有問題的請點「單張處理」個別退回', batchLeadClose: '勾選已改善的單，一次結案；要延長觀察或轉處置的請點「單張處理」', batchNotAll: '還有項目沒達標，預設不勾', batchOne: '單張處理', batchDetail: '展開內容', batchHintReview: '通過後每張單照原本流程往下一步', batchHintClose: '結案結果都會記為「已改善」', batchApproveN: '通過選取的 {n} 張', batchCloseN: '選取的 {n} 張結案（已改善）', batchDone: '已處理 {n} 張', batchPart: '已處理 {a} / {b} 張，其餘請看錯誤訊息',
       splitCol: '開單方式', splitNo: '一張單多位成員',
@@ -225,7 +225,7 @@
       appSub: 'RR Coaching & Tracking', signIn: 'Sign in with your company Google account', signInGoogle: 'Sign in with Google', signOut: 'Sign out', loading: 'Loading…',
       reassignHint: 'Give this step to someone else (admin)', confirmX: 'Confirm: {x}',
       submitBox: 'Done? Submit',
-      feLead: 'Field groups are the forms filled at each step. Built-in groups are defaults: changes made here show as Changed and can be restored. You can also add your own groups and tick them on a route step.', feAdd: 'Add field group', feCode: 'Code', feName: 'Name', feFields: 'Fields', feUsed: 'Used by routes', feOwn: 'Custom', feChanged: 'Changed', feBase: 'Default', feRestore: 'Restore default', feRestoreAsk: 'Restore "{n}" to the built-in default? Changes made here will be cleared.', feDelAsk: 'Delete field group "{n}"?', feCondShort: 'conditional', reqShort: 'Required', lvCase: 'Whole case', feEditT: 'Edit field group: {n}', feEditNote: 'Field and option codes never change once created, because saved answers rely on them. Used options cannot be deleted, only turned off (old cases still show them; new entries cannot pick them).', feFieldN: 'Field {n}', feType: 'Type', feOpts: 'Options', feOff: 'Off', feAddOpt: '+ Option', feCond: 'Show when', feAlways: 'Always', feCondIs: 'Show (and require) only when one of these is chosen:', feThisGroup: 'This group', feAddField: '+ Field', moveUp: 'Up', moveDown: 'Down',
+      feLead: 'Field groups are the forms filled at each step. Built-in groups are defaults: changes made here show as Changed and can be restored. You can also add your own groups and tick them on a route step.', feAdd: 'Add field group', feCode: 'Code', feName: 'Name', feFields: 'Fields', feUsed: 'Used by routes', feOwn: 'Custom', feChanged: 'Changed', feBase: 'Default', feRestore: 'Restore default', feRestoreAsk: 'Restore "{n}" to the built-in default? Changes made here will be cleared.', feDelAsk: 'Delete field group "{n}"?', feCondShort: 'conditional', reqShort: 'Required', lvCase: 'Whole case', feEditT: 'Edit field group: {n}', feEditNote: 'Field and option codes never change once created, because saved answers rely on them. Used options cannot be deleted, only turned off (old cases still show them; new entries cannot pick them).', feFieldN: 'Field {n}', feType: 'Type', feOpts: 'Options', feOff: 'Off', feAddOpt: '+ Option', feCond: 'Show', feAlways: 'Always', feCondOn: 'Depending on another answer', feWhen: 'When', feChose: 'is one of these, show this field:', feCondHint: 'Otherwise the field is hidden and not needed. When shown, Required above applies.', feCondEmpty: 'Field {n}: tick at least one option for the condition', feThisGroup: 'This group', feAddField: '+ Field', moveUp: 'Up', moveDown: 'Down',
       fillBelow: 'Fill in {g} for each member below, then click {btn} at the bottom.', goFill: 'Go to form', actNotePh: 'Remark (optional, saved in the log)', retNotePh: 'Remark (required to return: why)', fwdTo: 'Send to → {to}', fwdApprove: 'Approve, send to → {to}', fwdClose: 'Close', backTo: 'Return → {to}', backTitle: 'Return', backTitleClose: 'If not improved', dispHint: 'Goes to the disposition steps; closes when done', extUntil: 'until', ppAsk: 'Need more time?',
       batchOf: 'Batch of {n}', nCases: '{n} cases', batchGo: 'Batch process', batchTitle: 'Batch processing', batchNone: 'No cases are waiting for you at this step', batchLeadReview: 'Tick the cases that are fine and approve them at once; open a case on its own to return it', batchLeadClose: 'Tick the improved cases and close them at once; open a case on its own to extend or dispose', batchNotAll: 'some items not met, unticked by default', batchOne: 'Open case', batchDetail: 'Details', batchHintReview: 'Each approved case moves to its next step', batchHintClose: 'All are closed as Improved', batchApproveN: 'Approve {n} selected', batchCloseN: 'Close {n} selected (Improved)', batchDone: '{n} cases done', batchPart: '{a} of {b} done; see errors for the rest',
       splitCol: 'Cases per member', splitNo: 'One case, many members',
@@ -2012,8 +2012,8 @@
       opts: (f.opts || []).map((k) => ({ k, zh: (CF.opts[k] || {}).zh || k, en: (CF.opts[k] || {}).en || k, off: (f.optOff || []).includes(k), old: true })),
       showIf: f.showIf ? { g: f.showIf.g || '', key: f.showIf.key, in: f.showIf.in.slice() } : null })) };
     // 條件可以選的下拉欄位：這一組的（草稿）＋其他組的
-    const condSrc = () => d.fields.filter((f) => f.type === 'select').map((f) => ({ id: `|${f.key}`, label: `${t('feThisGroup')} · ${f.name.zh || f.key}`, g: '', key: f.key, opts: f.opts.map((o) => ({ k: o.k, label: o.zh || o.k })) }))
-      .concat(Object.entries(CF.fields).filter(([g]) => g !== editKey).flatMap(([g, gd]) => gd.fields.filter((f) => f.type === 'select').map((f) => ({ id: `${g}|${f.key}`, label: `${L(gd.name)} · ${L(f.name)}`, g, key: f.key, opts: f.opts.map((k) => ({ k, label: optLabel(k) })) }))));
+    const condSrc = () => d.fields.filter((f) => f.type === 'select').map((f) => ({ id: `|${f.key}`, glabel: t('feThisGroup'), label: f.name.zh || f.key, g: '', key: f.key, opts: f.opts.map((o) => ({ k: o.k, label: o.zh || o.k })) }))
+      .concat(Object.entries(CF.fields).filter(([g]) => g !== editKey).flatMap(([g, gd]) => gd.fields.filter((f) => f.type === 'select').map((f) => ({ id: `${g}|${f.key}`, glabel: L(gd.name), label: L(f.name), g, key: f.key, opts: f.opts.map((k) => ({ k, label: optLabel(k) })) }))));
     const cs = condSrc();
     const fieldCard = (f, i) => {
       const ci = f.showIf ? `${f.showIf.g || ''}|${f.showIf.key}` : '';
@@ -2027,8 +2027,11 @@
         ${f.type === 'select' ? `<div class="feopts"><div class="sub" style="margin:0">${esc(t('feOpts'))}</div>${f.opts.map((o, j) => `<div class="row" data-oi="${j}"><input class="in" data-o="zh" value="${esc(o.zh)}" placeholder="中文"><input class="in" data-o="en" value="${esc(o.en)}" placeholder="English">
             ${o.old ? `<label class="ck"><input type="checkbox" data-o="off" ${o.off ? 'checked' : ''}> ${esc(t('feOff'))}</label>` : `<button class="btn sm ghost danger" type="button" data-odel="${j}">${esc(t('remove'))}</button>`}</div>`).join('')}
             <button class="btn sm" type="button" data-oadd>${esc(t('feAddOpt'))}</button></div>` : ''}
-        <div class="row"><label class="tg">${esc(t('feCond'))} <select class="in" data-k="cond" style="width:auto"><option value="">${esc(t('feAlways'))}</option>${cs.filter((x) => !(x.g === '' && x.key === f.key)).map((x) => `<option value="${esc(x.id)}" ${x.id === ci ? 'selected' : ''}>${esc(x.label)}</option>`).join('')}</select></label>
-          ${cur ? `<span class="sub" style="margin:0">${esc(t('feCondIs'))}</span>${cur.opts.map((o) => `<label class="ck"><input type="checkbox" data-cin="${esc(o.k)}" ${f.showIf.in.includes(o.k) ? 'checked' : ''}> ${esc(o.label)}</label>`).join('')}` : ''}</div></div>`;
+        <div class="row"><label class="tg">${esc(t('feCond'))} <select class="in" data-k="cmode" style="width:auto"><option value="">${esc(t('feAlways'))}</option><option value="on" ${f.showIf ? 'selected' : ''}>${esc(t('feCondOn'))}</option></select></label></div>
+        ${f.showIf ? (() => { const avail = cs.filter((x) => !(x.g === '' && x.key === f.key)); const grp = {}; avail.forEach((x) => { (grp[x.glabel] = grp[x.glabel] || []).push(x); });
+          return `<div class="fecond"><div class="row" style="flex-wrap:wrap"><span>${esc(t('feWhen'))}</span><select class="in" data-k="cond" style="width:auto">${Object.entries(grp).map(([gl, xs]) => `<optgroup label="${esc(gl)}">${xs.map((x) => `<option value="${esc(x.id)}" ${x.id === ci ? 'selected' : ''}>${esc(x.label)}</option>`).join('')}</optgroup>`).join('')}</select><span>${esc(t('feChose'))}</span></div>
+            <div class="row" style="flex-wrap:wrap;gap:4px 16px">${cur ? cur.opts.map((o) => `<label class="ck"><input type="checkbox" data-cin="${esc(o.k)}" ${f.showIf.in.includes(o.k) ? 'checked' : ''}> ${esc(o.label)}</label>`).join('') : ''}</div>
+            <div class="sub" style="margin:0">${esc(t('feCondHint'))}</div></div>`; })() : ''}</div></div>`;
     };
     body.innerHTML = `<section class="box"><h2>${esc(isNew ? t('feAdd') : t('feEditT', { n: L(src.name) }))}</h2>
         <div class="row">${isNew ? `<label class="tg">${esc(t('feCode'))} <input class="in" id="feKey" value="${esc(d.key)}" placeholder="QUIZ_FIX" style="width:160px"></label>` : `<span class="mono">${esc(editKey)}</span>`}
@@ -2044,7 +2047,9 @@
         const f = d.fields[Number(card.dataset.fi)]; const g = (k) => $(`[data-k=${k}]`, card);
         f.name = { zh: g('zh').value, en: g('en').value }; f.type = g('type').value; f.lv = g('lv').value; f.req = g('req').checked;
         $$('[data-oi]', card).forEach((r) => { const o = f.opts[Number(r.dataset.oi)]; o.zh = $('[data-o=zh]', r).value; o.en = $('[data-o=en]', r).value; const off = $('[data-o=off]', r); if (off) o.off = off.checked; });
-        const cv = g('cond').value;
+        const cm = g('cmode').value, cel = g('cond');
+        const first = cs.find((x) => !(x.g === '' && x.key === f.key));
+        const cv = !cm ? '' : cel ? cel.value : first ? first.id : '';
         if (!cv) f.showIf = null;
         else { const [cg, ck] = cv.split('|'); const same = f.showIf && `${f.showIf.g || ''}|${f.showIf.key}` === cv;
           f.showIf = { g: cg, key: ck, in: same ? $$('[data-cin]', card).filter((x) => x.checked).map((x) => x.dataset.cin) : [] }; }
@@ -2057,13 +2062,16 @@
     $$('[data-fmv]', body).forEach((b) => { b.onclick = () => { read(); const [i, dir] = b.dataset.fmv.split('|').map(Number); const [x] = d.fields.splice(i, 1); d.fields.splice(i + dir, 0, x); cfgFields(body, editKey, d); }; });
     $$('[data-fi]', body).forEach((card) => {
       const f = () => d.fields[Number(card.dataset.fi)];
-      ['type', 'cond'].forEach((k) => $(`[data-k=${k}]`, card).addEventListener('change', redraw));
+      ['type', 'cond', 'cmode'].forEach((k) => { const el = $(`[data-k=${k}]`, card); if (el) el.addEventListener('change', redraw); });
       const oa = $('[data-oadd]', card); if (oa) oa.onclick = () => { read(); f().opts.push({ k: rid('o_'), zh: '', en: '', off: false }); cfgFields(body, editKey, d); };
       $$('[data-odel]', card).forEach((b) => { b.onclick = () => { read(); f().opts.splice(Number(b.dataset.odel), 1); cfgFields(body, editKey, d); }; });
     });
     $('#feCancel', body).onclick = () => cfgFields(body);
     $('#feSave', body).onclick = async () => {
-      read(); $('#feSave', body).disabled = true;
+      read();
+      const bad = d.fields.findIndex((f) => f.showIf && !f.showIf.in.length);
+      if (bad >= 0) { $('#feErr', body).textContent = t('feCondEmpty', { n: bad + 1 }); return; }
+      $('#feSave', body).disabled = true;
       try {
         const r = await api('cfg_fields_save', { key: d.key, isNew, group: { name: d.name, fields: d.fields } });
         await reloadCfg(); toast(t('saved')); cfgFields(body);

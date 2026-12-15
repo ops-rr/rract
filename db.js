@@ -109,7 +109,7 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-16i';
+const VERSION = 'RRACT-dev-2026-12-16j';
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
 // 2026-12-13q：案件類型分錯誤改善／績效輔導；觀察項目可取消、觀察期與額外條件可調；達標方向；爭議與上訴
 // 2026-12-13e：Monitor 觀察項目（6 種類型、多次儲存、TW 唯讀與留言、樣本不足、延長觀察）
@@ -1322,6 +1322,7 @@ const ACTIONS = {
         const off = os.filter((o) => o.off).map((o) => o.k);
         if (off.length) out.optOff = off;
       }
+      if (f.showIf && f.showIf.key && !(f.showIf.in || []).length) fail(`${nm}：顯示條件請至少勾一個選項 / Tick at least one option for the condition`);
       if (f.showIf && f.showIf.key && (f.showIf.in || []).length) out.showIf = Object.assign({ key: f.showIf.key, in: f.showIf.in.slice() }, f.showIf.g && f.showIf.g !== key ? { g: f.showIf.g } : {});
       return out;
     });
