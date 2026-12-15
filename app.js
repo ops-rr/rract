@@ -35,6 +35,9 @@
       disputesNote: '啟案人、成員和成員的直屬主管一律不能擔任裁決者；最多上訴一次。爭議成立時，有設定成績修正的話，先由負責人在原系統修正成績並在這裡確認，該筆 RID 才移出案件。',
       monitorTitle: 'Monitor 觀察項目', monitorNext: '觀察項目（案件監控、成績、證據、定期報告、每日指標、比率）下一輪做，目前追蹤步驟先用文字回報。',
       addStep: '＋ 步驟', saveRoute: '儲存路徑', newRoute: '複製成新路徑', editRoute: '編輯這條路徑', savedV: '已儲存（v{v}）',
+      fl_title: '流程圖', fl_hint: '點方塊可跳到下方該步驟', fl_main: '主線', fl_loop: '退回／延長觀察', fl_endL: '結案', fl_done: '完成', fl_ret: '退回', fl_ext: '延長觀察',
+      fl_go_create: '送出', fl_go_reply: '送出', fl_go_review: '通過', fl_go_check: '通過', fl_go_monitor: '送回', fl_go_close: '結案', fl_items: '觀察 {n} 項', fl_noGroups: '不用填欄位', fl_empty: '還沒有步驟',
+      fl_disp: '爭議不在主線上：任何步驟都可以對成員或 RID 提出，裁決和上訴的人見下方「爭議設定」。',
       routeEditNote: '第 1 步固定是「建立」、最後一步固定是「結案」；複核和結案不能交給成員或成員的 TL。步驟有改動會升一版，進行中的單照舊版本走完。',
       actionsFixed: '動作固定在程式裡：建立、審核、回覆、複核、追蹤、結案；路徑只負責排列。', fieldName: '欄位', fieldType: '類型', required: '必填', yes: '是',
       ft_text: '多行文字', ft_line: '單行文字', ft_select: '選項', ft_date: '日期', ft_link: '連結', fieldsNote: '欄位組寫在程式裡，路徑只能選要填哪些欄位組；要新增欄位請跟開發者說。',
@@ -129,6 +132,9 @@
       disputesNote: 'The initiator, members and their direct supervisors are always excluded as deciders. One appeal at most. If upheld and a score correction owner is set, they fix the score in the source system and confirm here before the RID leaves the case.',
       monitorTitle: 'Monitor items', monitorNext: 'Monitor items (case log, score, evidence, periodic report, daily metric, rate) come next round. For now the Monitor step uses a text report.',
       addStep: '+ Step', saveRoute: 'Save route', newRoute: 'Copy as new route', editRoute: 'Edit this route', savedV: 'Saved (v{v})',
+      fl_title: 'Flow', fl_hint: 'Click a box to jump to that step below', fl_main: 'Main path', fl_loop: 'Return / extend', fl_endL: 'Close', fl_done: 'Done', fl_ret: 'Return', fl_ext: 'Extend',
+      fl_go_create: 'Submit', fl_go_reply: 'Submit', fl_go_review: 'Approve', fl_go_check: 'Approve', fl_go_monitor: 'Send back', fl_go_close: 'Close', fl_items: '{n} monitor item(s)', fl_noGroups: 'No fields', fl_empty: 'No steps yet',
+      fl_disp: 'Disputes are not on the main path: they can be raised on a member or RID at any step. See Dispute settings below for who decides.',
       routeEditNote: 'Step 1 is always Create and the last step is always Close. Check and Close cannot go to the member or their TL. Changing steps creates a new version; open cases finish on their version.',
       actionsFixed: 'Actions are fixed in code: Create, Review, Reply, Check, Monitor, Close. Routes only arrange them.', fieldName: 'Field', fieldType: 'Type', required: 'Required', yes: 'Yes',
       ft_text: 'Long text', ft_line: 'Short text', ft_select: 'Options', ft_date: 'Date', ft_link: 'Link', fieldsNote: 'Field groups are defined in code; routes only choose which groups to fill. Ask the developer for new fields.',
@@ -1308,6 +1314,90 @@
   }
   async function reloadCfg() { CF = await api('cfg'); }
 
+  // ───────── 路徑流程圖（12/15）：照路徑設定自動畫，不寫死步驟 ─────────
+  // 主線＝步驟順序；虛線＝「可退回到」和結案的「延長觀察」，依跨度分層排開避免疊在一起
+  const txtPx = (str, fs) => { let u = 0; for (const ch of String(str)) u += ch.charCodeAt(0) > 255 ? 1.05 : 0.62; return Math.ceil(u * fs); };
+  const fitPx = (str, max, fs) => { str = String(str ?? ''); if (txtPx(str, fs) <= max) return str; let o = ''; for (const ch of str) { if (txtPx(o + ch + '…', fs) > max) break; o += ch; } return o + '…'; };
+  const FL_TAG = { create: ['#F1F2F4', '#16191D'], reply: ['#E5E6F5', '#000184'], review: ['#E5E6F5', '#000184'], check: ['#E5E6F5', '#000184'], monitor: ['#E3F3E8', '#14632F'], close: ['#E3F3E8', '#14632F'] };
+  const FL_C = { main: '#000184', loop: '#B4410A', ok: '#14632F' };
+  function flowSvg(r) {
+    const steps = r.steps || [];
+    if (!steps.length) return `<div class="soft small">${esc(t('fl_empty'))}</div>`;
+    const COLW = 220, W = 184, H = 92, PX = 12, TOP = 12, LANE = 28;
+    const nx = (i) => PX + i * COLW;
+    const last = steps[steps.length - 1];
+    const hasEnd = last.action === 'close';
+    // 迴圈：from、to 都是第幾步（1 起算）
+    const loops = [];
+    steps.forEach((s, i) => (s.returnTo || []).map(Number).filter((n) => n >= 1 && n <= i).forEach((n) => loops.push({ from: i + 1, to: n, kind: 'ret' })));
+    const monIdx = steps.findIndex((s) => s.action === 'monitor');
+    if (hasEnd && monIdx >= 0 && r.monitorItems && r.monitorItems.length) loops.push({ from: steps.length, to: monIdx + 1, kind: 'ext' });
+    // 分層：跨度小的放上層；同一層的區間不能重疊
+    loops.sort((a, b) => (a.from - a.to) - (b.from - b.to) || a.from - b.from);
+    const lanes = [];
+    loops.forEach((lp) => {
+      let k = 0;
+      while ((lanes[k] || []).some((x) => !(lp.from < x.to || lp.to > x.from))) k++;
+      (lanes[k] = lanes[k] || []).push(lp); lp.lane = k;
+    });
+    const nLane = lanes.length;
+    const cols = steps.length + (hasEnd ? 1 : 0);
+    const EW = 120;   // 「完成」方塊窄一點
+    const width = PX * 2 + (cols - 1) * COLW + (hasEnd ? EW : W);
+    const yMid = TOP + H / 2, yBot = TOP + H;
+    const height = yBot + (nLane ? 24 + nLane * LANE : 16);
+    const pill = (x, y, label, c) => { const w = txtPx(label, 12) + 18; return `<rect x="${x - w / 2}" y="${y - 10}" width="${w}" height="20" rx="10" fill="#fff" stroke="${c}" stroke-opacity=".35"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="12" font-weight="600" fill="${c}">${esc(label)}</text>`; };
+    const arrow = (k) => `<marker id="fl_${k}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="${FL_C[k]}"/></marker>`;
+    // 主線
+    let edges = steps.slice(0, -1).map((s, i) => {
+      const x1 = nx(i) + W, x2 = nx(i + 1) - 6;
+      return `<path d="M ${x1} ${yMid} L ${x2} ${yMid}" stroke="${FL_C.main}" stroke-width="1.8" fill="none" marker-end="url(#fl_main)"><title>${esc(t('fl_go_' + s.action))}</title></path>`;
+    }).join('');
+    if (hasEnd) edges += `<path d="M ${nx(steps.length - 1) + W} ${yMid} L ${nx(steps.length) - 6} ${yMid}" stroke="${FL_C.ok}" stroke-width="1.8" fill="none" marker-end="url(#fl_ok)"/>`;
+    // 迴圈（虛線，從下方繞回）
+    edges += loops.map((lp) => {
+      const yb = yBot + 24 + lp.lane * LANE;
+      const x1 = nx(lp.from - 1) + W * 0.3 - lp.lane * 12, x2 = nx(lp.to - 1) + W * 0.7 + lp.lane * 12;
+      const d = `M ${x1} ${yBot} L ${x1} ${yb - 6} Q ${x1} ${yb} ${x1 - 6} ${yb} L ${x2 + 6} ${yb} Q ${x2} ${yb} ${x2} ${yb - 6} L ${x2} ${yBot + 6}`;
+      return `<path d="${d}" stroke="${FL_C.loop}" stroke-width="1.6" stroke-dasharray="5 3" fill="none" marker-end="url(#fl_loop)"/>${pill((x1 + x2) / 2, yb, t(lp.kind === 'ext' ? 'fl_ext' : 'fl_ret'), FL_C.loop)}`;
+    }).join('');
+    // 方塊
+    const nodes = steps.map((s, i) => {
+      const [bg, fg] = FL_TAG[s.action] || FL_TAG.create;
+      const tag = `${i + 1}. ${t('a_' + s.action)}`, tw = txtPx(tag, 12) + 16;
+      const name = L(s.name) || '—', who = rulePlain(s.assignee);
+      const extra = s.action === 'monitor' ? t('fl_items', { n: (r.monitorItems || []).length }) : (s.groups || []).filter((g) => CF.fields[g]).map((g) => L(CF.fields[g].name)).join('、') || (s.action === 'create' ? '' : t('fl_noGroups'));
+      return `<g class="fl-node" data-fl="${i}" transform="translate(${nx(i)}, ${TOP})"><title>${esc(name)}｜${esc(who)}${extra ? '｜' + esc(extra) : ''}</title>
+        <rect class="fl-rect" width="${W}" height="${H}" rx="8" fill="#fff" stroke="#CDD2D9" stroke-width="1.2"/>
+        <rect x="10" y="9" width="${tw}" height="20" rx="10" fill="${bg}"/><text x="${10 + tw / 2}" y="23" text-anchor="middle" font-size="12" font-weight="600" fill="${fg}">${esc(tag)}</text>
+        ${s.due ? `<text x="${W - 10}" y="23" text-anchor="end" font-size="12" font-weight="600" fill="#5A6270">${esc(t('days', { n: s.due }))}</text>` : ''}
+        <text x="10" y="47" font-size="13" font-weight="700" fill="#16191D">${esc(fitPx(name, W - 20, 13))}</text>
+        <text x="10" y="65" font-size="12" fill="#5A6270">${esc(fitPx(who, W - 20, 12))}</text>
+        <text x="10" y="82" font-size="11" fill="#8A919C">${esc(fitPx(extra, W - 20, 11))}</text></g>`;
+    }).join('');
+    const end = hasEnd ? `<g transform="translate(${nx(steps.length)}, ${TOP})"><rect width="${EW}" height="${H}" rx="20" fill="#F6F7F9" stroke="#8A919C" stroke-width="1.2" stroke-dasharray="4 2"/>
+        <text x="${EW / 2}" y="${H / 2 + 5}" text-anchor="middle" font-size="13" font-weight="700" fill="#14632F">${esc(t('fl_done'))}</text></g>` : '';
+    return `<svg class="fl-svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><defs>${['main', 'loop', 'ok'].map(arrow).join('')}</defs>${edges}${nodes}${end}</svg>`;
+  }
+  function flowBox(r) {
+    return `<section class="box"><div class="row"><h2>${esc(t('fl_title'))}</h2>
+        <div class="fl-legend"><span><i class="fl-l-main"></i>${esc(t('fl_main'))}</span><span><i class="fl-l-loop"></i>${esc(t('fl_loop'))}</span><span><i class="fl-l-ok"></i>${esc(t('fl_endL'))}</span></div>
+        <span class="spacer"></span><span class="sub" style="margin:0">${esc(t('fl_hint'))}</span></div>
+      <div class="fl-wrap" id="flowBox">${flowSvg(r)}</div><p class="note2">${esc(t('fl_disp'))}</p></section>`;
+  }
+  /** 點流程圖方塊：捲到下方步驟那一列並標示；編輯模式順便把游標放到名稱欄 */
+  function bindFlow(body) {
+    $$('[data-fl]', body).forEach((g) => g.addEventListener('click', () => {
+      const i = g.dataset.fl;
+      const tr = $(`[data-si="${i}"]`, body) || $(`[data-row="${i}"]`, body);
+      if (!tr) return;
+      $$('tr.hl', body).forEach((x) => x.classList.remove('hl'));
+      tr.classList.add('hl');
+      tr.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      const inp = $('input', tr); if (inp) inp.focus({ preventScroll: true });
+    }));
+  }
+
   function cfgRoutes(body, editing, draftIn) {
     const cf = CF.conf;
     const keys = Object.keys(cf.routes);
@@ -1328,7 +1418,7 @@
         <td><input class="in num" type="number" min="0" data-f="due" value="${s.due || 0}"></td>
         <td><input class="in" data-f="ret" value="${esc((s.returnTo || []).join(', '))}" placeholder="1, 3"></td>
         <td class="nowrap"><button class="btn sm ghost" type="button" data-mv="-1">↑</button><button class="btn sm ghost" type="button" data-mv="1">↓</button><button class="btn sm ghost danger" type="button" data-del>${esc(t('remove'))}</button></td></tr>`
-      : `<tr><td>${s.no}</td><td>${esc(L(s.name))}</td><td>${esc(actName(s.action))}${['check', 'close'].includes(s.action) ? ` <span class="pill">${esc(t('sod'))}</span>` : ''}</td><td>${esc(rulePlain(s.assignee))}</td><td>${esc(grpNames(s.groups))}</td><td>${esc(lvOf(s.groups))}</td><td>${s.due || '—'}</td><td>${(s.returnTo || []).length ? esc(t('stepN', { n: s.returnTo.join(t('or')) })) : '—'}</td></tr>`).join('');
+      : `<tr data-row="${i}"><td>${s.no}</td><td>${esc(L(s.name))}</td><td>${esc(actName(s.action))}${['check', 'close'].includes(s.action) ? ` <span class="pill">${esc(t('sod'))}</span>` : ''}</td><td>${esc(rulePlain(s.assignee))}</td><td>${esc(grpNames(s.groups))}</td><td>${esc(lvOf(s.groups))}</td><td>${s.due || '—'}</td><td>${(s.returnTo || []).length ? esc(t('stepN', { n: s.returnTo.join(t('or')) })) : '—'}</td></tr>`).join('');
     const head = editing ? `<th style="width:4%">#</th><th style="width:18%">${esc(t('stepName'))}</th><th style="width:11%">${esc(t('action'))}</th><th style="width:17%">${esc(t('assignee'))}</th><th style="width:20%">${esc(t('groups'))}</th><th style="width:7%">${esc(t('dueDays'))}</th><th style="width:9%">${esc(t('retTo'))}</th><th></th>`
       : `<th style="width:6%">${esc(t('stepNo'))}</th><th style="width:16%">${esc(t('stepName'))}</th><th style="width:11%">${esc(t('action'))}</th><th style="width:20%">${esc(t('assignee'))}</th><th style="width:20%">${esc(t('groups'))}</th><th style="width:9%">${esc(t('level'))}</th><th style="width:8%">${esc(t('dueDays'))}</th><th style="width:10%">${esc(t('retTo'))}</th>`;
     const meta = editing ? `<section class="box"><div class="fgrid">
@@ -1398,12 +1488,14 @@
       : `<div class="row"><span class="spacer"></span><button class="btn" type="button" id="rNew">${esc(t('newRoute'))}</button><button class="btn primary" type="button" id="rEdit">${esc(t('editRoute'))}</button></div>`) : '';
     body.innerHTML = `${editing ? '' : `<section class="box" id="typesBox">${typesHtml(null)}</section>`}<div class="rpills"><span class="sub" style="margin:0">${esc(t('typeRoute'))}</span>${pills}${isNew ? `<span class="rpill on">${esc(t('newRoute'))}</span>` : ''}</div>
       ${meta}
-      <div class="tbox"><table class="t"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>
+      ${flowBox(r)}
+      <div class="tbox" id="stepTbl"><table class="t"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>
       ${bar}
       ${editing ? `<p class="note2">${esc(t('routeEditNote'))}</p>` : ''}
       ${monitor}${disputes}
       <p class="note2">${esc(t('actionsFixed'))}</p>`;
     $$('[data-rk]', body).forEach((b) => b.addEventListener('click', () => { cfgRoute = b.dataset.rk; cfgRoutes(body, false); }));
+    bindFlow(body);
     if (!editing) bindTypes($('#typesBox', body), () => cfgRoutes(body, false));
     if (!me.isAdmin) return;
     if (!editing) {
@@ -1433,6 +1525,9 @@
       return r;
     };
     const redraw = () => cfgRoutes(body, true, Object.assign(r, { isNew, }));
+    // 編輯時流程圖即時更新：只重畫圖，不重畫表格（避免游標跑掉）
+    const liveFlow = () => { read(); $('#flowBox', body).innerHTML = flowSvg(r); bindFlow(body); };
+    ['input', 'change'].forEach((ev) => $('#stepTbl', body).addEventListener(ev, liveFlow));
     $$('[data-si]', body).forEach((tr) => {
       const i = Number(tr.dataset.si);
       $('[data-del]', tr).onclick = () => { read(); r.steps.splice(i, 1); redraw(); };

@@ -279,3 +279,16 @@ tr.pending td { background: #FFFBEF; }
 .utabs .seg button { border-bottom: 0; margin-bottom: 0; padding: 5px 14px; color: var(--ink); font-weight: 400; }
 .utabs .seg button.on { color: #fff; }
 .top { z-index: 200; }   /* 編輯器（TOAST UI）內部有 z-index，頂列要蓋在上面 */
+
+/* 路徑流程圖（12/15） */
+.fl-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: #FAFBFD; padding: 12px; }
+.fl-svg { display: block; user-select: none; }
+.fl-node { cursor: pointer; }
+.fl-node:hover .fl-rect { stroke: var(--brand); stroke-width: 2; }
+.fl-legend { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; font-size: 12px; color: var(--muted); }
+.fl-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.fl-legend i { display: inline-block; width: 18px; height: 0; }
+.fl-l-main { border-top: 2px solid #000184; }
+.fl-l-loop { border-top: 2px dashed #B4410A; }
+.fl-l-ok { border-top: 2px solid #14632F; }
+.t tr.hl td { background: var(--brand-soft); }
