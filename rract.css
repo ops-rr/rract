@@ -304,3 +304,12 @@ tr.pending td { background: #FFFBEF; }
 .skipbox .tg { margin-right: 16px; }
 .fl-l-disp { border-top: 2px solid #B42318; }
 .chain .ch.br { background: #FDECEC; color: #B42318; }
+
+/* 步驟卡片：處理人、時間寫在每一步下面（12/15） */
+.stepbar-wrap.flat { padding: 4px 0 0; }
+.sb .s { margin-top: 2px; line-height: 1.5; }
+.sb.now.late { border-top-color: var(--err); } .sb.now.late .k { color: var(--err); }
+.sb.skip { opacity: .5; }
+.sb.br { border-top-color: #F1B5AE; }
+.sb.br.now { border-top-color: var(--err); } .sb.br.done { border-top-color: #2E8B57; }
+.sb-brl { font-size: 12px; font-weight: 600; color: #B42318; margin: 14px 0 6px; }

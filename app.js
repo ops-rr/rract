@@ -102,6 +102,8 @@
       act_d_raise: '提出爭議', act_d_decide: '裁決爭議', act_d_arbitrate: '仲裁上訴', act_d_appeal: '提出上訴', act_d_correct: '確認成績已修正', act_d_remove: '移除 RID', act_d_member_out: '成員退出',
       ct_groups: 'SeaTalk 群組',
       appSub: 'RR 輔導追蹤平台', signIn: '請使用公司 Google 帳號登入', signInGoogle: '使用 Google 帳號登入', signOut: '登出', loading: '載入中…',
+      sbSkip: '未經過', sbLate: '逾期', sbBrL: '未達標轉處置時', sbCreateNow: '建立（你）', monDaysS: '觀察 {n} 天',
+      cfgExport: '匯出設定', cfgExportHint: '下載目前的路徑、案件類型、單位、L1/L2，給預覽模式匯入測試', cfgExported: '已下載設定檔，到預覽模式的設定頁按「匯入正式設定」', cfgImport: '匯入正式設定', cfgImported: '已匯入 {n} 條路徑', cfgImpMissing: '；這些單位沒有示範使用者，相關步驟會找不到處理人：{u}（可以在「使用者與角色」新增）',
       previewPick: '預覽模式：選一位示範使用者登入', previewReset: '重設示範資料', previewTag: '預覽',
       navTodo: '我的待辦', navCases: '案件', navNew: '建立案件', navAnn: '公告', navDash: 'Dashboard', navConfig: '設定', soon: '下一輪',
       errTitle: '發生錯誤', reLogin: '登入已失效，請重新登入',
@@ -211,6 +213,8 @@
       act_d_raise: 'Dispute raised', act_d_decide: 'Dispute decided', act_d_arbitrate: 'Appeal decided', act_d_appeal: 'Appeal raised', act_d_correct: 'Score correction confirmed', act_d_remove: 'RID removed', act_d_member_out: 'Member left the case',
       ct_groups: 'SeaTalk groups',
       appSub: 'RR Coaching & Tracking', signIn: 'Sign in with your company Google account', signInGoogle: 'Sign in with Google', signOut: 'Sign out', loading: 'Loading…',
+      sbSkip: 'Skipped', sbLate: 'Overdue', sbBrL: 'If not met, disposition', sbCreateNow: 'Create (you)', monDaysS: 'monitor {n} days',
+      cfgExport: 'Export settings', cfgExportHint: 'Download routes, case types, units and L1/L2 to import into preview mode', cfgExported: 'Settings file downloaded. In preview mode, open Settings and click Import live settings', cfgImport: 'Import live settings', cfgImported: '{n} route(s) imported', cfgImpMissing: '; no demo users in these units, so their steps have no assignee: {u} (add users under Users and roles)',
       previewPick: 'Preview: pick a demo user', previewReset: 'Reset demo data', previewTag: 'Preview',
       navTodo: 'My tasks', navCases: 'Cases', navNew: 'New case', navAnn: 'Announcements', navDash: 'Dashboard', navConfig: 'Settings', soon: 'Next round',
       errTitle: 'Something went wrong', reLogin: 'Session expired, please sign in again',
@@ -446,7 +450,7 @@
             <div class="g2"><label class="fl">${esc(t('type'))}<select class="in" id="nType">${types.map(([k, x]) => `<option value="${esc(k)}">${esc(L(x.name))}</option>`).join('')}</select></label>
               <label class="fl">${esc(t('route'))}<select class="in" id="nRoute"></select></label></div>
             <div class="sub" style="margin:0">${esc(t('routeLockNote'))}</div>
-            <div class="chain" id="chain"></div>
+            <div class="stepbar-wrap flat" id="chain"></div>
             <div id="monbox"></div></section>
           <section class="box"><h2 id="secWhat">${esc(t('secWhat'))}</h2>
             <label class="fl">${esc(t('title'))}<input class="in" id="nTitle" maxlength="80"></label>
@@ -464,7 +468,6 @@
         </div>
         <aside class="sidecol">
           <section class="box"><h2 id="histH">${esc(t('tagHistory'))}</h2><div id="hist" class="small"></div></section>
-          <section class="box"><h2>${esc(t('routePreview'))}</h2><div id="rp" class="small"></div></section>
         </aside>
       </div>`);
     const u = (e) => CF.users[e] || {};
@@ -511,10 +514,17 @@
     };
     // 第 1 步的欄位組（整張單層級）在建立頁就填（12/15）
     const drawS1 = () => { const r = cf.routes[st.route]; $('#s1f', main).innerHTML = r ? (r.steps[0].groups || []).filter((g) => CF.fields[g]).map((g) => groupBlock(g, 'case', {}, true, 'case')).join('') : ''; };
+    // 步驟卡片（12/15）：每一步下面寫處理人和期限，處理人等 c_preview 算好後補上
     const drawChain = () => {
       drawS1();
       const r = cf.routes[st.route];
-      $('#chain', main).innerHTML = r ? r.steps.map((s, i) => `${i ? `<span class="to">${s.branch && !r.steps[i - 1].branch ? esc(t('chainDisp')) : '→'}</span>` : ''}<span class="ch ${i === 0 ? 'on' : ''} ${s.branch ? 'br' : ''}">${s.no} ${esc(L(s.name))}${s.action === 'reply' && s.assignee.startsWith('member') ? ` · ${esc(t('perMember'))}` : ''}${s.action === 'monitor' && s.due ? ` · ${esc(t('upToDays', { n: s.due }))}` : ''}</span>`).join('') : '';
+      if (!r) { $('#chain', main).innerHTML = ''; return; }
+      $('#chain', main).innerHTML = stepCards(r.steps, (s) => {
+        if (s.no === 1) return { cls: 'now', k: t('sbCreateNow'), who: me.name || me.email };
+        const p = (pv.route === st.route ? pv.steps : []).find((x) => x.no === s.no);
+        const who = !p ? '…' : p.waitMembers ? t('afterMembers') : p.ok ? [...new Set(p.who.map((w) => w.name + (w.actingFor ? `（${t('actingFor', { who: uName(w.actingFor) })}）` : '')))].join('、') : p.err;
+        return { cls: 'later', k: `${t('a_' + s.action)}${stepDays(s) ? ' · ' + stepDays(s) : ''}`, who, whoCls: p && !p.ok ? 'err-text' : p && p.waitMembers ? 'soft' : '' };
+      }, t('sbBrL'));
     };
     const drawTags = () => {
       const active = Object.entries(cf.tags).filter(([k, x]) => x.active && !st.l2.includes(k));
@@ -578,15 +588,14 @@
     let seq = 0;
     async function refresh() {
       const my = ++seq;
-      if (!st.route) { $('#rp', main).innerHTML = ''; return; }
+      if (!st.route) { drawChain(); return; }
       try {
         pv = await api('c_preview', { route: st.route, members: st.members });
         if (my !== seq) return;
         const r = cf.routes[st.route];
-        $('#rp', main).innerHTML = r.steps.filter((s) => s.no > 1).map((s) => { const p = pv.steps.find((x) => x.no === s.no) || {};
-          return `<div class="hrow"><b>${esc(L(s.name))}</b>${COL()}<span class="${p.ok ? (p.waitMembers ? 'soft' : '') : 'err-text'}">${p.waitMembers ? esc(t('afterMembers')) : p.ok ? [...new Set(p.who.map((w) => esc(w.name) + (w.actingFor ? `（${esc(t('actingFor', { who: uName(w.actingFor) }))}）` : '')))].join('、') : esc(p.err || '')}</span></div>`; }).join('');
+        pv.route = st.route; drawChain();
         drawMembers(); drawHist();
-      } catch (e) { $('#rp', main).textContent = e.message; }
+      } catch (e) { toast(e.message); }
     }
     $('#nType', main).onchange = (e) => { st.type = e.target.value; applyType(); fillRoutes(); };
     $('#nRoute', main).onchange = (e) => { st.route = e.target.value; drawChain(); drawMon(); refresh(); };
@@ -664,7 +673,7 @@
     main.innerHTML = `<div><a href="#/cases" class="small">${esc(t('back'))}</a>
         <div class="dhead2"><h1>${esc(c.id)} · ${esc(c.title)}</h1>${statusPill(s0)}</div>
         <div class="meta">${esc(L(CF.conf.caseTypes[c.type] && CF.conf.caseTypes[c.type].name))}${c.source ? ` · ${esc(t('src_' + c.source))}` : ''} · ${esc(t('severity'))} ${esc(t('sev_' + c.severity))} · ${esc(t('opened', { d: fmtD(c.createdAt), who: uName(c.initiator) }))} · ${esc(t('routeLocked', { v: c.snap.version || 1 }))}${open && c.due ? ` · ${esc(t('colDue'))} <span class="${isOverdue(s0) ? 'late-text' : ''}">${fmtD(c.due)}</span>` : ''}</div></div>
-      <section class="box stepbar-wrap">${stepBar(c, d.log, memberCount())}</section>
+      <section class="box stepbar-wrap">${stepBar(c, d.log, memberCount(), d.plan)}</section>
       <div class="cols">
         <div class="maincol">
           ${myTurn && !(step.action === 'monitor' && c.monitor) ? yourStep(c, step, lastReturn) : open && !myTurn ? `<div class="waitbox">${esc(t('waitFor', { who: (c.assignees || []).map((a) => uName(a.email)).join('、') }))}</div>` : ''}
@@ -921,22 +930,39 @@
   function uniqGroups(steps) { const out = []; steps.forEach((s) => (s.groups || []).forEach((g) => { if (!out.includes(g)) out.push(g); })); return out; }
   const uniq = (a) => [...new Set(a.filter(Boolean))];
   /** 橫向流程列（原型）：完成・日期 / 現在・期限 / 下一步 / 之後 */
-  function stepBar(c, log, doneN) {
+  /** 步驟卡片（12/15）：每一步下面直接寫處理人和時間，主線一列、處置分支另一列
+   *  info(s) 回傳 { cls, k（上排：狀態・時間）, who（處理人）} */
+  function stepCards(steps, info, brLabel) {
+    const card = (s) => { const x = info(s); return `<div class="sb ${x.cls || ''} ${s.branch ? 'br' : ''}"><div class="k">${esc(x.k)}</div><div class="n">${s.no}. ${esc(L(s.name))}</div><div class="s ${x.whoCls || ''}">${esc(x.who || '—')}</div></div>`; };
+    const main = steps.filter((s) => !s.branch), br = steps.filter((s) => s.branch);
+    return `<div class="stepbar" style="grid-template-columns:repeat(${main.length},minmax(140px,1fr))">${main.map(card).join('')}</div>`
+      + (br.length ? `<div class="sb-brl">${esc(brLabel)}</div><div class="stepbar" style="grid-template-columns:repeat(${main.length},minmax(140px,1fr))">${br.map(card).join('')}</div>` : '');
+  }
+  const stepDays = (s) => (s.action === 'monitor' ? t('monDaysS', { n: s.due || 0 }) : s.due ? t('days', { n: s.due }) : '');
+  /** 案件頁的步驟列：完成的寫完成日和誰做的；目前這步寫期限和處理人（逾期標紅）；之後的寫期限天數和預計處理人 */
+  function stepBar(c, log, doneN, plan) {
     const open = c.status === 'open';
     const members = c.members.filter((m) => m.status !== 'removed').length;
-    const doneAt = (no) => { const l = [...log].reverse().find((x) => x.step === no && ['create', 'approve', 'submit', 'close', 'resubmit'].includes(x.act)); return l ? fmtD(l.at) : ''; };
-    // 處置分支（12/15）：還沒轉處置時只顯示主線；轉處置後顯示主線＋分支
+    const doneLog = (no) => log.filter((x) => x.step === no && ['create', 'approve', 'submit', 'close', 'resubmit', 'dispose'].includes(x.act));
+    // 處置分支：還沒轉處置時只顯示主線；轉處置後顯示主線＋分支
     const inBr = c.snap.steps.some((s) => s.branch && s.no <= c.step) || c.result === 'disposed';
     const list = c.snap.steps.filter((s) => !s.branch || inBr);
-    return `<div class="stepbar" style="grid-template-columns:repeat(${list.length},minmax(130px,1fr))">${list.map((s) => {
-      let cls = 'later', k = t('sbLater'), sub = s.due ? t('days', { n: s.due }) : rulePlain(s.assignee);
-      if (!open || s.no < c.step) { cls = 'done'; k = `${t('sbDone')}${doneAt(s.no) ? ' · ' + doneAt(s.no) : ''}`; sub = rulePlain(s.assignee); }
-      else if (s.no === c.step) {
-        cls = 'now'; k = `${t('sbNow')}${c.due ? ' · ' + t('dueOn', { d: fmtD(c.due) }) : ''}`;
-        sub = s.action === 'monitor' && c.monitor && c.monitor.endAt ? t('endsOn', { d: fmtD(c.monitor.endAt) }) : ['reply', 'monitor'].includes(s.action) && members > 1 ? t('mDone', { a: doneN, b: members }) : (c.assignees || []).map((a) => uName(a.email)).join('、');
-      } else if (s.no === c.step + 1) { cls = 'next'; k = t('sbNext'); }
-      return `<div class="sb ${cls}"><div class="k">${esc(k)}</div><div class="n">${esc(L(s.name))}</div><div class="s">${esc(sub)}</div></div>`;
-    }).join('')}</div>`;
+    const late = open && c.due && c.due < Date.now();
+    return stepCards(list, (s) => {
+      const ls = doneLog(s.no), last = ls[ls.length - 1];
+      if (!open || s.no < c.step) {
+        if (!last) return { cls: 'skip', k: t('sbSkip'), who: '' };
+        return { cls: 'done', k: `${t('sbDone')} · ${fmtD(last.at)}`, who: [...new Set(ls.map((l) => uName(l.by)))].join('、') };
+      }
+      if (s.no === c.step) {
+        const who = (c.assignees || []).map((a) => uName(a.email) + (a.actingFor ? `（${t('actingFor', { who: uName(a.actingFor) })}）` : ''));
+        const prog = ['reply', 'monitor'].includes(s.action) && members > 1 ? `（${t('mDone', { a: doneN, b: members })}）` : '';
+        const due = s.action === 'monitor' && c.monitor && c.monitor.endAt ? t('endsOn', { d: fmtD(c.monitor.endAt) }) : c.due ? t('dueOn', { d: fmtD(c.due) }) : '';
+        return { cls: late ? 'now late' : 'now', k: `${late ? t('sbLate') : t('sbNow')}${due ? ' · ' + due : ''}`, who: [...new Set(who)].join('、') + prog };
+      }
+      const p = (plan || {})[s.no] || [];
+      return { cls: s.no === c.step + 1 ? 'next' : 'later', k: `${s.no === c.step + 1 ? t('sbNext') : t('sbLater')}${stepDays(s) ? ' · ' + stepDays(s) : ''}`, who: [...new Set(p.map(uName))].join('、') || rulePlain(s.assignee) };
+    }, t('sbBrL'));
   }
   function rulePlain(r) {
     r = String(r || '');
@@ -1377,11 +1403,28 @@
   }
   function viewConfig() {
     const main = shell('config', `<div class="pagehead"><div><h1>${esc(t('navConfig'))}</h1><p class="lead">${esc(me.isAdmin ? t('cfgLeadAdmin') : t('cfgLead'))}</p></div>
-        ${DB().preview ? `<button class="btn" id="reset" type="button">${esc(t('previewReset'))}</button>` : ''}</div>
+        <div class="row">${DB().preview ? `<label class="btn" style="display:inline-flex;align-items:center">${esc(t('cfgImport'))}<input type="file" id="cfgImp" accept=".json,application/json" hidden></label><button class="btn" id="reset" type="button">${esc(t('previewReset'))}</button>`
+          : me.isAdmin ? `<button class="btn" id="cfgExp" type="button" title="${esc(t('cfgExportHint'))}">${esc(t('cfgExport'))}</button>` : ''}</div></div>
       <div class="utabs" id="ctabs">${['routes', 'fields', 'tags', 'units', 'users', 'groups'].map((k) => `<button type="button" data-ct="${k}" class="${cfgTab === k ? 'on' : ''}">${esc(t('ct_' + k))}</button>`).join('')}</div>
       <div id="cbody" class="cbody"></div>`);
     $$('[data-ct]', main).forEach((b) => b.addEventListener('click', () => { cfgTab = b.dataset.ct; viewConfig(); }));
     if ($('#reset', main)) $('#reset', main).onclick = async () => { await api('dev_reset'); CF = await api('cfg'); toast('OK'); viewConfig(); };
+    // 匯出／匯入設定（12/15）：正式站下載 JSON → 預覽模式匯入，用正式的路徑測試
+    if ($('#cfgExp', main)) $('#cfgExp', main).onclick = async () => {
+      try {
+        const r = await api('cfg_export');
+        const blob = new Blob([JSON.stringify(r, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `rract-config-${new Date().toISOString().slice(0, 10)}.json`; a.click(); URL.revokeObjectURL(a.href);
+        toast(t('cfgExported'));
+      } catch (e) { toast(e.message); }
+    };
+    if ($('#cfgImp', main)) $('#cfgImp', main).onchange = async (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      try {
+        const r = await api('dev_import_conf', { data: JSON.parse(await f.text()) });
+        CF = await api('cfg'); toast(t('cfgImported', { n: r.routes }) + (r.missing.length ? t('cfgImpMissing', { u: r.missing.join('、') }) : '')); viewConfig();
+      } catch (err) { toast(err.message); }
+    };
     const body = $('#cbody', main);
     if (cfgTab === 'routes') cfgRoutes(body, false);
     else if (cfgTab === 'fields') cfgFields(body);

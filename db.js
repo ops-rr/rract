@@ -109,7 +109,7 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-15g';
+const VERSION = 'RRACT-dev-2026-12-15i';
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
 // 2026-12-13q：案件類型分錯誤改善／績效輔導；觀察項目可取消、觀察期與額外條件可調；達標方向；爭議與上訴
 // 2026-12-13e：Monitor 觀察項目（6 種類型、多次儲存、TW 唯讀與留言、樣本不足、延長觀察）
@@ -799,7 +799,10 @@ const ACTIONS = {
     if (!me.internal && !(c.viewers || []).includes(me.email)) fail('沒有權限查看這張單 / No access to this case');
     const log = (await S.list(`cases/${b.id}/log`)).sort((x, y) => x.at - y.at);
     const mon = c.monitor ? (await S.list(`cases/${b.id}/mon`)).sort((x, y) => x.at - y.at) : [];
-    return { c, log, mon, mine: myAssign(c).map((a) => a.mid || '*'), canAct: canAct(c) };
+    // 之後每一步預計的處理人（步驟列顯示用；找不到人就空白）
+    const us = await users(), plan = {};
+    if (c.status === 'open') c.snap.steps.filter((s) => s.no > c.step).forEach((s) => { try { plan[s.no] = resolveStep(s, c, us, now()).map((a) => a.email); } catch (_) { plan[s.no] = []; } });
+    return { c, log, mon, plan, mine: myAssign(c).map((a) => a.mid || '*'), canAct: canAct(c) };
   },
 
   /** 儲存回覆欄位（可以多次儲存，不會進到下一步）；vals＝{ case: {group:{k:v}}, m: { m1: {group:{k:v}} } } */
@@ -1516,6 +1519,25 @@ const ACTIONS = {
   },
 
   /** 預覽：清掉資料重新放示範資料 */
+  /** 匯出設定（12/15）：正式站的 config/main（路徑、案件類型、單位、L1/L2、SeaTalk 群組名稱；webhook 不在這裡），給預覽模式匯入測試用 */
+  cfg_export: async () => {
+    const me = await whoAmI();
+    if (!me.isAdmin) fail('只有管理員可以匯出設定 / Admins only');
+    return { at: new Date().toISOString(), by: me.email, conf: JSON.parse(JSON.stringify(await conf())) };
+  },
+  /** 預覽模式匯入正式設定：只換 config/main，示範使用者照舊；已有的示範案件用自己的路徑快照，不受影響 */
+  dev_import_conf: async (b) => {
+    if (!PREVIEW) fail('Preview only');
+    const x = (b && b.data && b.data.conf) || (b && b.data) || {};
+    ['routes', 'caseTypes', 'units', 'l1', 'tags'].forEach((k) => { if (!x[k] || typeof x[k] !== 'object') fail('這不是 RRACT 匯出的設定檔（缺少 ' + k + '） / Not an RRACT config export'); });
+    await S.batch([{ op: 'set', path: 'config/main', data: x }]);
+    CONF = null; ME = null;
+    // 示範使用者沒有的單位，列出來提醒（那些步驟會找不到處理人）
+    const us = await users();
+    const used = new Set(Object.values(x.routes).flatMap((r) => (r.steps || []).map((st) => st.assignee).concat([r.disputeDecider, r.appealArbiter, r.correctionOwner])).filter((v) => String(v || '').startsWith('unit:')).map((v) => v.slice(5)));
+    const missing = [...used].filter((u) => !Object.values(us).some((p) => p.unit === u && p.active !== false));
+    return { routes: Object.keys(x.routes).length, missing };
+  },
   dev_reset: async () => { if (!PREVIEW) fail('Preview only'); S.reset(); CONF = null; USERS = null; const keep = currentEmail; await seedPreview(); currentEmail = keep; ME = null; return { ok: true }; },
 };
 
