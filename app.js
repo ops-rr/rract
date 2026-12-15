@@ -43,6 +43,8 @@
       postponeBtn: '申請延期', ppDays: '延幾天', ppReason: '原因', pp_leave: '專員休假', pp_other: '其他（寫在備註）', ppLeft: '這一步還可以延 {n} 天', act_postpone: '延期', retN: '已退回 {n} 次',
       fl_noDisp: '這條路徑不開放爭議。',
       filledShort: '已填滿', monSendRuleScore: '測驗成績要填滿才能送回 TW（沒達標也照實填，結案時判定）；觀察期滿還沒填滿會自動展延，每天要填分數或勾沒考試的原因。', chainDisp: '｜未達標轉處置：',
+      monInCell: '觀察項目在下方設定（目前 {n} 項）', monInCellV: '觀察項目 {n} 項', monOfStep: '步驟 {n}「{name}」', monNoStep: '這條路徑沒有追蹤步驟。要設定觀察項目，請把某一步的動作改成「追蹤」。',
+      delRoute: '刪除路徑', delRouteAsk: '確定刪除路徑「{n}」？已結案的單不受影響；有進行中的單時不能刪。', delRouteDone: '已刪除路徑',
       timesV: '測驗 {n} 次', tplAdd: '加入範本路徑', tplDone: '已加入範本路徑',
       fl_title: '流程圖', fl_hint: '點方塊可跳到下方該步驟', fl_main: '主線', fl_loop: '退回／延長觀察', fl_endL: '結案', fl_done: '完成', fl_ret: '退回', fl_ext: '延長觀察',
       fl_go_create: '送出', fl_go_reply: '送出', fl_go_review: '通過', fl_go_check: '通過', fl_go_monitor: '送回', fl_go_close: '結案', fl_items: '觀察 {n} 項', fl_noGroups: '不用填欄位', fl_empty: '還沒有步驟',
@@ -149,6 +151,8 @@
       postponeBtn: 'Postpone', ppDays: 'Days', ppReason: 'Reason', pp_leave: 'Agent on leave', pp_other: 'Other (explain in note)', ppLeft: 'Up to {n} more day(s) for this step', act_postpone: 'Postponed', retN: 'Returned {n} time(s)',
       fl_noDisp: 'Disputes are not open on this route.',
       filledShort: 'filled', monSendRuleScore: 'All score slots must be filled before sending to TW (enter every score as taken; TW judges at close). If the period ends first it extends automatically: each day needs a score or a reason for no test.', chainDisp: '| if not met, dispose: ',
+      monInCell: 'Set monitor items below ({n} now)', monInCellV: '{n} monitor item(s)', monOfStep: 'Step {n} "{name}"', monNoStep: 'This route has no Monitor step. To set monitor items, change a step\'s action to Monitor.',
+      delRoute: 'Delete route', delRouteAsk: 'Delete route "{n}"? Closed cases are not affected. Routes with open cases cannot be deleted.', delRouteDone: 'Route deleted',
       timesV: '{n} tests', tplAdd: 'Add template route', tplDone: 'Template route added',
       fl_title: 'Flow', fl_hint: 'Click a box to jump to that step below', fl_main: 'Main path', fl_loop: 'Return / extend', fl_endL: 'Close', fl_done: 'Done', fl_ret: 'Return', fl_ext: 'Extend',
       fl_go_create: 'Submit', fl_go_reply: 'Submit', fl_go_review: 'Approve', fl_go_check: 'Approve', fl_go_monitor: 'Send back', fl_go_close: 'Close', fl_items: '{n} monitor item(s)', fl_noGroups: 'No fields', fl_empty: 'No steps yet',
@@ -1502,11 +1506,12 @@
           <select class="in" data-f="branch"><option value="">${esc(t('br_main'))}</option><option value="disp" ${s.branch ? 'selected' : ''}>${esc(t('br_disp'))}</option></select></td>
         <td><select class="in" data-f="action">${['create', 'review', 'reply', 'check', 'monitor', 'close'].map((a) => `<option value="${a}" ${s.action === a ? 'selected' : ''}>${esc(actName(a))}</option>`).join('')}</select></td>
         <td><select class="in" data-f="assignee">${ruleOptions(s.assignee)}</select></td>
-        <td>${Object.entries(CF.fields).map(([g, d]) => `<label class="ck"><input type="checkbox" data-g="${g}" ${(s.groups || []).includes(g) ? 'checked' : ''}> ${esc(L(d.name))}</label>`).join('')}</td>
+        <td>${s.action === 'monitor' ? `<div class="sub" style="margin:0">${esc(t('monInCell', { n: (r.monitorItems || []).length }))}</div>`
+          : Object.entries(CF.fields).filter(([g]) => g !== 'MONITOR' || (s.groups || []).includes(g)).map(([g, d]) => `<label class="ck"><input type="checkbox" data-g="${g}" ${(s.groups || []).includes(g) ? 'checked' : ''}> ${esc(L(d.name))}</label>`).join('')}</td>
         <td><input class="in num" type="number" min="0" data-f="due" value="${s.due || 0}"></td>
         <td><input class="in" data-f="ret" value="${esc((s.returnTo || []).join(', '))}" placeholder="1, 3"></td>
         <td class="nowrap"><button class="btn sm ghost" type="button" data-mv="-1">↑</button><button class="btn sm ghost" type="button" data-mv="1">↓</button><button class="btn sm ghost danger" type="button" data-del>${esc(t('remove'))}</button></td></tr>`
-      : `<tr data-row="${i}"><td>${s.no}</td><td>${esc(L(s.name))}${s.branch ? ` <span class="pill late">${esc(t('br_disp'))}</span>` : ''}</td><td>${esc(actName(s.action))}${['check', 'close'].includes(s.action) ? ` <span class="pill">${esc(t('sod'))}</span>` : ''}</td><td>${esc(rulePlain(s.assignee))}</td><td>${esc(grpNames(s.groups))}</td><td>${esc(lvOf(s.groups))}</td><td>${s.due || '—'}</td><td>${(s.returnTo || []).length ? esc(t('stepN', { n: s.returnTo.join(t('or')) })) : '—'}</td></tr>`).join('');
+      : `<tr data-row="${i}"><td>${s.no}</td><td>${esc(L(s.name))}${s.branch ? ` <span class="pill late">${esc(t('br_disp'))}</span>` : ''}</td><td>${esc(actName(s.action))}${['check', 'close'].includes(s.action) ? ` <span class="pill">${esc(t('sod'))}</span>` : ''}</td><td>${esc(rulePlain(s.assignee))}</td><td>${s.action === 'monitor' ? esc(t('monInCellV', { n: (r.monitorItems || []).length })) : esc(grpNames(s.groups))}</td><td>${s.action === 'monitor' ? esc(t('lvMember')) : esc(lvOf(s.groups))}</td><td>${s.due || '—'}</td><td>${(s.returnTo || []).length ? esc(t('stepN', { n: s.returnTo.join(t('or')) })) : '—'}</td></tr>`).join('');
     const head = editing ? `<th style="width:4%">#</th><th style="width:18%">${esc(t('stepName'))}</th><th style="width:11%">${esc(t('action'))}</th><th style="width:17%">${esc(t('assignee'))}</th><th style="width:20%">${esc(t('groups'))}</th><th style="width:7%">${esc(t('dueDays'))}</th><th style="width:9%">${esc(t('retTo'))}</th><th></th>`
       : `<th style="width:6%">${esc(t('stepNo'))}</th><th style="width:16%">${esc(t('stepName'))}</th><th style="width:11%">${esc(t('action'))}</th><th style="width:20%">${esc(t('assignee'))}</th><th style="width:20%">${esc(t('groups'))}</th><th style="width:9%">${esc(t('level'))}</th><th style="width:8%">${esc(t('dueDays'))}</th><th style="width:10%">${esc(t('retTo'))}</th>`;
     const meta = editing ? `<section class="box"><div class="fgrid">
@@ -1557,11 +1562,14 @@
         <div class="mirow"><span class="lab">${esc(t('itemType'))}</span><select class="in" data-k="type" style="width:auto">${typeOpts(it.type)}</select><span class="sub" style="margin:0">${esc(t('th_' + it.type))}</span></div>
         <div class="mirow"><span class="lab">${esc(t('r_rule'))}</span><span class="sent">${ruleLine(it)}</span></div>
         <div class="mirow"><span class="lab">${esc(t('r_adj'))}</span><span class="sent">${adjLine(it)}</span></div></div>`).join('');
-    const monitor = editing ? `<section class="box"><h2>${esc(t('monitorTitle'))} · ${esc(L(r.name) || '—')}</h2>${periodRow}
+    // 觀察項目屬於動作是「追蹤」的那一步（12/15）：沒有追蹤步驟就不顯示
+    const monIdxR = (r.steps || []).findIndex((s) => s.action === 'monitor');
+    const monHead = monIdxR < 0 ? '' : `${esc(t('monitorTitle'))} <span class="h-sub">${esc(t('monOfStep', { n: monIdxR + 1, name: L(r.steps[monIdxR].name) || '—' }))}</span>`;
+    const monitor = editing ? `<section class="box"><h2>${monHead}</h2>${periodRow}
       ${miCards || `<div class="soft small">${esc(t('noItems'))}</div>`}
       <div class="row"><button class="btn sm" type="button" id="addItem">${esc(t('addItem'))}</button></div>
       <div class="explain"><div>${esc(t('typeGuide'))}</div><div>${esc(t('adjExplain2'))}</div></div></section>`
-      : `<section class="box"><h2>${esc(t('monitorTitle'))} · ${esc(L(r.name) || '—')}</h2>${periodRow}
+      : `<section class="box"><h2>${monHead}</h2>${periodRow}
       <div class="tbox"><table class="t" style="min-width:0"><thead><tr><th style="width:12%">${esc(t('itemCode'))}</th><th style="width:22%">${esc(t('itemName'))}</th><th style="width:14%">${esc(t('itemType'))}</th><th style="width:10%">${esc(t('target'))}</th><th style="width:16%">${esc(t('adjRange'))}</th><th style="width:14%">${esc(t('itemExtra'))}</th><th>${esc(t('mustCol'))}</th>${editing ? '<th></th>' : ''}</tr></thead><tbody>
       ${mItems.map((it, i) => editing ? `<tr data-mi2="${i}"><td><input class="in" data-k="id" value="${esc(it.id)}"></td><td><input class="in" data-k="zh" value="${esc(it.name.zh)}" placeholder="中文"><input class="in" data-k="en" value="${esc(it.name.en)}" placeholder="English"></td>
           <td><select class="in" data-k="type">${typeOpts(it.type)}</select><div class="sub">${esc(t('th_' + it.type))}</div></td>
@@ -1574,7 +1582,7 @@
       </tbody></table></div>${editing ? `<div class="row"><button class="btn sm" type="button" id="addItem">${esc(t('addItem'))}</button></div>
       <div class="explain"><div>${esc(t('typeGuide'))}</div><div><b>${esc(t('adjRange'))}</b>${COL()}${esc(t('adjExplain'))}</div><div><b>${esc(t('itemExtra'))}</b>${COL()}${esc(t('extraExplain'))}</div></div>` : ''}<p class="note2">${esc(t('monItemsNote'))}</p></section>`;
     const bar = me.isAdmin ? (editing ? `<div class="row"><button class="btn sm" type="button" id="addStep">${esc(t('addStep'))}</button><span class="spacer"></span><span id="rerr" class="small err-text"></span><button class="btn" type="button" id="rCancel">${esc(t('cancel'))}</button><button class="btn primary" type="button" id="rSave">${esc(t('saveRoute'))}</button></div>`
-      : `<div class="row"><span id="tplBox" class="row"></span><span class="spacer"></span><button class="btn" type="button" id="rNew">${esc(t('newRoute'))}</button><button class="btn primary" type="button" id="rEdit">${esc(t('editRoute'))}</button></div>`) : '';
+      : `<div class="row"><span id="tplBox" class="row"></span><span class="spacer"></span><button class="btn danger" type="button" id="rDel">${esc(t('delRoute'))}</button><button class="btn" type="button" id="rNew">${esc(t('newRoute'))}</button><button class="btn primary" type="button" id="rEdit">${esc(t('editRoute'))}</button></div>`) : '';
     body.innerHTML = `${editing ? '' : `<section class="box" id="typesBox">${typesHtml(null)}</section>`}<div class="rpills"><span class="sub" style="margin:0">${esc(t('typeRoute'))}</span>${pills}${isNew ? `<span class="rpill on">${esc(t('newRoute'))}</span>` : ''}</div>
       ${meta}
       ${flowBox(r)}
@@ -1586,7 +1594,7 @@
       <div class="tbox" id="stepTbl"><table class="t"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>
       ${bar}
       ${editing ? `<p class="note2">${esc(t('routeEditNote'))}</p>` : ''}
-      ${monitor}${disputes}
+      ${monIdxR < 0 ? (editing ? `<section class="box"><h2>${esc(t('monitorTitle'))}</h2><div class="sub" style="margin:0">${esc(t('monNoStep'))}</div></section>` : '') : monitor}${disputes}
       <p class="note2">${esc(t('actionsFixed'))}</p>`;
     $$('[data-rk]', body).forEach((b) => b.addEventListener('click', () => { cfgRoute = b.dataset.rk; cfgRoutes(body, false); }));
     bindFlow(body);
@@ -1604,6 +1612,11 @@
         };
       }).catch(() => {});
       $('#rEdit', body).onclick = () => cfgRoutes(body, true);
+      $('#rDel', body).onclick = async () => {
+        if (!confirm(t('delRouteAsk', { n: `${typeName(cf.routes[cfgRoute])} · ${L(cf.routes[cfgRoute].name)}` }))) return;
+        try { await api('cfg_route_delete', { key: cfgRoute }); await reloadCfg(); cfgRoute = ''; toast(t('delRouteDone')); cfgRoutes(body, false); }
+        catch (e) { toast(e.message); }
+      };
       $('#rNew', body).onclick = () => cfgRoutes(body, true, Object.assign(JSON.parse(JSON.stringify(cf.routes[cfgRoute])), { isNew: true, name: { zh: '', en: '' }, version: 1 }));
       return;
     }
@@ -1620,7 +1633,7 @@
       }));
       if (isNew) r.newKey = $('#rKey', body).value;
       if ($('#pdMin', body)) { r.monDaysMin = $('#pdMin', body).value; r.monDaysMax = $('#pdMax', body).value; }
-      r.monitorItems = $$('[data-mi2]', body).map((tr) => {
+      if ($('#addItem', body)) r.monitorItems = $$('[data-mi2]', body).map((tr) => {
         const g = (k) => $(`[data-k=${k}]`, tr); const type = g('type').value;
         const x = { id: g('id').value.trim(), type, evidenceReq: g('evreq') ? g('evreq').checked : undefined, name: { zh: g('zh').value, en: g('en').value }, target: g('target') ? Number(g('target').value) || 0 : 1, dir: g('dir') ? g('dir').value : 'ge', min: !g('min') || g('min').value === '' ? null : Number(g('min').value), max: !g('max') || g('max').value === '' ? null : Number(g('max').value), required: g('req').checked };
         if (type === 'daily') x.minDays = g('extra') ? Number(g('extra').value) || 1 : 1;
@@ -1632,6 +1645,7 @@
       return r;
     };
     const redraw = () => cfgRoutes(body, true, Object.assign(r, { isNew, }));
+    $$('[data-si] [data-f=action]', body).forEach((sel) => sel.addEventListener('change', () => { read(); redraw(); }));   // 改成「追蹤」才出現觀察項目
     // 編輯時流程圖即時更新：只重畫圖，不重畫表格（避免游標跑掉）
     const liveFlow = () => { read(); $('#flowBox', body).innerHTML = flowSvg(r); bindFlow(body); };
     ['input', 'change'].forEach((ev) => $('#stepTbl', body).addEventListener(ev, liveFlow));
@@ -1643,7 +1657,7 @@
     if (isNew && r.newKey) $('#rKey', body).value = r.newKey;
     $$('[data-mi2] [data-k=type]', body).forEach((sel) => sel.addEventListener('change', () => { read(); redraw(); }));
     $$('[data-mi2]', body).forEach((tr) => { $('[data-mdel]', tr).onclick = () => { read(); r.monitorItems.splice(Number(tr.dataset.mi2), 1); redraw(); }; });
-    $('#addItem', body).onclick = () => { read(); let n = r.monitorItems.length + 1; while (r.monitorItems.some((x) => x.id === 'item' + n)) n++; r.monitorItems.push({ id: 'item' + n, type: 'caselog', name: { zh: '', en: '' }, target: 10, min: null, max: null, required: true }); redraw(); };
+    if ($('#addItem', body)) $('#addItem', body).onclick = () => { read(); let n = r.monitorItems.length + 1; while (r.monitorItems.some((x) => x.id === 'item' + n)) n++; r.monitorItems.push({ id: 'item' + n, type: 'caselog', name: { zh: '', en: '' }, target: 10, min: null, max: null, required: true }); redraw(); };
     $('#addStep', body).onclick = () => { read(); r.steps.splice(Math.max(r.steps.length - 1, 0), 0, { name: { zh: '', en: '' }, action: 'reply', assignee: 'member_tl', groups: [], due: 3, returnTo: [] }); redraw(); };
     $('#rCancel', body).onclick = () => cfgRoutes(body, false);
     $('#rSave', body).onclick = async () => {
