@@ -109,7 +109,7 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-15r';
+const VERSION = 'RRACT-dev-2026-12-16c';
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
 // 2026-12-13q：案件類型分錯誤改善／績效輔導；觀察項目可取消、觀察期與額外條件可調；達標方向；爭議與上訴
 // 2026-12-13e：Monitor 觀察項目（6 種類型、多次儲存、TW 唯讀與留言、樣本不足、延長觀察）
@@ -182,12 +182,13 @@ Object.assign(FIELDS, {
     { key: 'basis', lv: 'member', type: 'text', req: true, name: { zh: '依據（專員說法、作答紀錄）', en: 'Basis (agent statement, answer record)' } },
     { key: 'training', lv: 'member', type: 'select', req: true, opts: ['tr_no', 'tr_yes'], name: { zh: '講義／文字／翻譯問題是否已回報 Training', en: 'Reported to Training (handout/text/translation)' } },
   ] },
-  QPLAN: { name: { zh: '複習計畫', en: 'Review plan' }, fields: [
+  // 12/16：第 2 步就要完成訪談和複習（專員不在用延期），填的是做完的紀錄；完成日＝這一站送出的日期，不另外填
+  QPLAN: { name: { zh: '訪談與複習紀錄', en: 'Interview and review record' }, fields: [
     { key: 'topic', lv: 'member', type: 'text', req: true, name: { zh: '複習主題（Q1／Q2 哪些選項）', en: 'Topics (which Q1/Q2 options)' } },
     { key: 'method', lv: 'member', type: 'text', req: true, name: { zh: '方式（重讀講義、案例練習、陪同審件）', en: 'Method (handout, practice, shadowing)' } },
     { key: 'times', lv: 'member', type: 'line', req: true, name: { zh: '次數', en: 'Sessions' } },
     { key: 'pic', lv: 'member', type: 'line', req: true, name: { zh: 'PIC', en: 'PIC' } },
-    { key: 'doneDate', lv: 'member', type: 'date', req: true, name: { zh: '預計完成日', en: 'Planned completion' } },
+    { key: 'evidence', lv: 'member', type: 'link', req: true, name: { zh: '紀錄連結（訪談、練習紀錄）', en: 'Record link (interview, practice)' } },
   ] },
   DISP: { name: { zh: '專員處置', en: 'Agent disposition' }, fields: [
     { key: 'dtype', lv: 'member', type: 'select', req: true, opts: ['dp_retrain', 'dp_review', 'dp_nesting', 'dp_other'], name: { zh: '處置類型', en: 'Disposition' } },
@@ -375,7 +376,6 @@ function demoConfig() {
         disputeDecider: '', appealArbiter: '', correctionOwner: '', monDaysMin: 5, monDaysMax: 14, noDispute: true, noCorrection: true, extendMax: 1, postponeDays: 3,
         monitorItems: [
           { id: 'quiz', type: 'score', name: { zh: '後續每日測驗', en: 'Daily quiz' }, target: 85, min: 80, max: 95, times: 3, extraMin: 2, extraMax: 5, required: true },
-          { id: 'review', type: 'evidence', name: { zh: '複習完成證據', en: 'Review evidence' }, target: 1, min: null, max: null, required: true, evidenceReq: true },
         ],
         steps: [
           st(1, '建立測驗改善單', 'Create', 'create', 'initiator', ['QINFO']),
@@ -618,6 +618,14 @@ function cleanDraft(x) {
 // ───────── 欄位完成度 ─────────
 const filled = (v) => v != null && String(v).trim() !== '';
 /** 這一步還缺什麼：[{ mid（case＝整張單）, group, key }] */
+/** 日期欄位設了 noFuture（例如完成日）不能填未來的日期（12/16） */
+function futureOf(c, step, mids) {
+  const today = dayKey(now()), out = [];
+  (step.groups || []).forEach((g) => (FIELDS[g] ? FIELDS[g].fields : []).filter((f) => f.type === 'date' && f.noFuture && f.lv === 'member').forEach((f) => {
+    mids.forEach((mid) => { const v = (((c.fields.m || {})[mid] || {})[g] || {})[f.key]; if (v && String(v) > today) out.push(f.name.zh); });
+  }));
+  return uniq(out);
+}
 function missingOf(c, step, mid) {
   const out = [];
   (step.groups || []).forEach((g) => (FIELDS[g] ? FIELDS[g].fields : []).forEach((f) => {
@@ -1068,6 +1076,8 @@ const ACTIONS = {
       const mids = activeMembers(c).map((m) => m.id).filter((mid) => me.isAdmin || mine.includes('') || mine.includes(mid));
       const miss = mids.flatMap((mid) => missingOf(c, step, mid)).concat(hasCaseLevel(step) && (me.isAdmin || mine.includes('')) ? missingOf(c, step, 'case') : []);
       if (miss.length) fail(`還有 ${miss.length} 個必填欄位沒填 / ${miss.length} required field(s) missing`);
+      const fut = futureOf(c, step, mids);
+      if (fut.length) fail(`${fut.join('、')}不能是未來的日期：要做完再送出，專員不在請申請延期 / Dates cannot be in the future; postpone if the agent is away`);
       mids.forEach((mid) => { c.done[mid] = true; });
       if (hasCaseLevel(step) && (me.isAdmin || mine.includes(''))) c.done.case = true;
       const allDone = activeMembers(c).every((m) => c.done[m.id]) && (!hasCaseLevel(step) || c.done.case);

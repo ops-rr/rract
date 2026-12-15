@@ -701,7 +701,7 @@
     const val = v == null ? '' : v;
     if (f.type === 'text') return `<textarea name="${name}" rows="3">${esc(val)}</textarea>`;
     if (f.type === 'select') return `<select name="${name}"><option value=""></option>${f.opts.map((o) => `<option value="${o}" ${val === o ? 'selected' : ''}>${esc(L(CF.opts[o]))}</option>`).join('')}</select>`;
-    if (f.type === 'date') return `<input type="date" name="${name}" value="${esc(val)}">`;
+    if (f.type === 'date') return `<input type="date" name="${name}" value="${esc(val)}"${f.noFuture ? ` max="${DB().dayKey(Date.now())}"` : ''}>`;
     return `<input type="text" name="${name}" value="${esc(val)}" ${f.type === 'link' ? 'placeholder="https://"' : ''}>`;
   }
   function fieldShow(f, v) {
