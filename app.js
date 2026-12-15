@@ -102,6 +102,7 @@
       act_d_raise: '提出爭議', act_d_decide: '裁決爭議', act_d_arbitrate: '仲裁上訴', act_d_appeal: '提出上訴', act_d_correct: '確認成績已修正', act_d_remove: '移除 RID', act_d_member_out: '成員退出',
       ct_groups: 'SeaTalk 群組',
       appSub: 'RR 輔導追蹤平台', signIn: '請使用公司 Google 帳號登入', signInGoogle: '使用 Google 帳號登入', signOut: '登出', loading: '載入中…',
+      brNote: '結案時若未達標，可以轉處置（另外 {n} 步），轉處置後才會出現在案件上。',
       sbSkip: '未經過', sbLate: '逾期', sbBrL: '未達標轉處置時', sbCreateNow: '建立（你）', monDaysS: '觀察 {n} 天',
       cfgExport: '匯出設定', cfgExportHint: '下載目前的路徑、案件類型、單位、L1/L2，給預覽模式匯入測試', cfgExported: '已下載設定檔，到預覽模式的設定頁按「匯入正式設定」', cfgImport: '匯入正式設定', cfgImported: '已匯入 {n} 條路徑', cfgImpMissing: '；這些單位沒有示範使用者，相關步驟會找不到處理人：{u}（可以在「使用者與角色」新增）',
       previewPick: '預覽模式：選一位示範使用者登入', previewReset: '重設示範資料', previewTag: '預覽',
@@ -213,6 +214,7 @@
       act_d_raise: 'Dispute raised', act_d_decide: 'Dispute decided', act_d_arbitrate: 'Appeal decided', act_d_appeal: 'Appeal raised', act_d_correct: 'Score correction confirmed', act_d_remove: 'RID removed', act_d_member_out: 'Member left the case',
       ct_groups: 'SeaTalk groups',
       appSub: 'RR Coaching & Tracking', signIn: 'Sign in with your company Google account', signInGoogle: 'Sign in with Google', signOut: 'Sign out', loading: 'Loading…',
+      brNote: 'If not met at close, the case can go to disposition ({n} more steps); they appear on the case only after that.',
       sbSkip: 'Skipped', sbLate: 'Overdue', sbBrL: 'If not met, disposition', sbCreateNow: 'Create (you)', monDaysS: 'monitor {n} days',
       cfgExport: 'Export settings', cfgExportHint: 'Download routes, case types, units and L1/L2 to import into preview mode', cfgExported: 'Settings file downloaded. In preview mode, open Settings and click Import live settings', cfgImport: 'Import live settings', cfgImported: '{n} route(s) imported', cfgImpMissing: '; no demo users in these units, so their steps have no assignee: {u} (add users under Users and roles)',
       previewPick: 'Preview: pick a demo user', previewReset: 'Reset demo data', previewTag: 'Preview',
@@ -513,18 +515,27 @@
       if ($('#mDays', main)) $('#mDays', main).addEventListener('input', (e) => { st.monDays = Number(e.target.value); });
     };
     // 第 1 步的欄位組（整張單層級）在建立頁就填（12/15）
-    const drawS1 = () => { const r = cf.routes[st.route]; $('#s1f', main).innerHTML = r ? (r.steps[0].groups || []).filter((g) => CF.fields[g]).map((g) => groupBlock(g, 'case', {}, true, 'case')).join('') : ''; };
+    // 只有換路徑時才重畫；同一條路徑（例如加成員後重算處理人）保留已經填的內容
+    const drawS1 = () => {
+      if (st.s1Route === st.route) return;
+      const keep = (collectVals($('#s1f', main)).case) || {};
+      st.s1Route = st.route;
+      const r = cf.routes[st.route];
+      $('#s1f', main).innerHTML = r ? (r.steps[0].groups || []).filter((g) => CF.fields[g]).map((g) => groupBlock(g, 'case', keep[g] || {}, true, 'case')).join('') : '';
+    };
     // 步驟卡片（12/15）：每一步下面寫處理人和期限，處理人等 c_preview 算好後補上
     const drawChain = () => {
       drawS1();
       const r = cf.routes[st.route];
       if (!r) { $('#chain', main).innerHTML = ''; return; }
-      $('#chain', main).innerHTML = stepCards(r.steps, (s) => {
+      // 處置分支（12/15）：建立時只顯示主線，分支等轉處置後才在案件頁出現；這裡留一行提示
+      const brN = r.steps.filter((s) => s.branch).length;
+      $('#chain', main).innerHTML = stepCards(r.steps.filter((s) => !s.branch), (s) => {
         if (s.no === 1) return { cls: 'now', k: t('sbCreateNow'), who: me.name || me.email };
         const p = (pv.route === st.route ? pv.steps : []).find((x) => x.no === s.no);
         const who = !p ? '…' : p.waitMembers ? t('afterMembers') : p.ok ? [...new Set(p.who.map((w) => w.name + (w.actingFor ? `（${t('actingFor', { who: uName(w.actingFor) })}）` : '')))].join('、') : p.err;
         return { cls: 'later', k: `${t('a_' + s.action)}${stepDays(s) ? ' · ' + stepDays(s) : ''}`, who, whoCls: p && !p.ok ? 'err-text' : p && p.waitMembers ? 'soft' : '' };
-      }, t('sbBrL'));
+      }, t('sbBrL')) + (brN ? `<div class="sub" style="margin:10px 0 0">${esc(t('brNote', { n: brN }))}</div>` : '');
     };
     const drawTags = () => {
       const active = Object.entries(cf.tags).filter(([k, x]) => x.active && !st.l2.includes(k));
