@@ -35,10 +35,18 @@
       disputesNote: '啟案人、成員和成員的直屬主管一律不能擔任裁決者；最多上訴一次。爭議成立時，有設定成績修正的話，先由負責人在原系統修正成績並在這裡確認，該筆 RID 才移出案件。',
       monitorTitle: 'Monitor 觀察項目', monitorNext: '觀察項目（案件監控、成績、證據、定期報告、每日指標、比率）下一輪做，目前追蹤步驟先用文字回報。',
       addStep: '＋ 步驟', saveRoute: '儲存路徑', newRoute: '複製成新路徑', editRoute: '編輯這條路徑', savedV: '已儲存（v{v}）',
+      xScore: '測驗次數', r_times: '次，每次照實填分數', r_adjTimes: '次數', slotN: '第 {n} 次', slotPass: '達標', slotFail: '未達標', scoreFill: '已填 {a} / {b} · 達標 {p}', scorePh: '分數', scoreFix: '修改分數',
+      waitTest: '等待測驗', extN: '已自動展延 {n} 天', skipH: '觀察期已過，測驗成績還沒填滿。每一天填上那天的分數，或勾選沒考試的原因，就會自動展延 1 天；有一天沒處理，隔天起算逾期。', skipNone: '有考試請填上面的分數', skip_leave: '休假', skip_off: '沒排班', todayL: '今天',
+      scoreBlank: '測驗成績要填滿才能送出，還差：', addTimes: '追加測驗', addTimesU: '次',
+      fl_dispGo: '未達標，轉處置', fl_dispTag: '處置', fl_dispL: '處置分支', fl_doneOk: '已改善', fl_doneDisp: '已處置', br_main: '主線', br_disp: '處置分支', disposeBtn: '未達標，轉處置', disposeAsk: '確定轉處置？案件會交給處置分支的第一步。', act_dispose: '轉處置', res_disposed: '已處置', closeDisp: '確認處置完成並結案',
+      ruleTitle: '路徑規則', noDispute: '不開放爭議（例如測驗類，分數客觀）', extendMax: '延長觀察最多', extendMaxU: '次（空白＝不限）', postponeDays: '回覆步驟可自行延期，每步最多', postponeDaysU: '天（0＝不開放）', disputeOff: '不開放爭議', extendLim: '延長觀察 {n} 次為限', extendNoLim: '延長觀察不限次數', postponeOn: '回覆可自行延期 {n} 天', postponeOff: '回覆不能自行延期',
+      postponeBtn: '申請延期', ppDays: '延幾天', ppReason: '原因', pp_leave: '專員休假', pp_other: '其他（寫在備註）', ppLeft: '這一步還可以延 {n} 天', act_postpone: '延期', retN: '已退回 {n} 次',
+      fl_noDisp: '這條路徑不開放爭議。',
+      filledShort: '已填滿', monSendRuleScore: '測驗成績要填滿才能送回 TW（沒達標也照實填，結案時判定）；觀察期滿還沒填滿會自動展延，每天要填分數或勾沒考試的原因。', chainDisp: '｜未達標轉處置：',
       fl_title: '流程圖', fl_hint: '點方塊可跳到下方該步驟', fl_main: '主線', fl_loop: '退回／延長觀察', fl_endL: '結案', fl_done: '完成', fl_ret: '退回', fl_ext: '延長觀察',
       fl_go_create: '送出', fl_go_reply: '送出', fl_go_review: '通過', fl_go_check: '通過', fl_go_monitor: '送回', fl_go_close: '結案', fl_items: '觀察 {n} 項', fl_noGroups: '不用填欄位', fl_empty: '還沒有步驟',
       fl_disp: '爭議不在主線上：任何步驟都可以對成員或 RID 提出，裁決和上訴的人見下方「爭議設定」。',
-      routeEditNote: '第 1 步固定是「建立」、最後一步固定是「結案」；複核和結案不能交給成員或成員的 TL。步驟有改動會升一版，進行中的單照舊版本走完。',
+      routeEditNote: '第 1 步固定是「建立」、最後一步固定是「結案」；處置分支的步驟放在最後，接在主線結案後面，最後一步也要是「結案」；複核和結案不能交給成員或成員的 TL。步驟有改動會升一版，進行中的單照舊版本走完。',
       actionsFixed: '動作固定在程式裡：建立、審核、回覆、複核、追蹤、結案；路徑只負責排列。', fieldName: '欄位', fieldType: '類型', required: '必填', yes: '是',
       ft_text: '多行文字', ft_line: '單行文字', ft_select: '選項', ft_date: '日期', ft_link: '連結', fieldsNote: '欄位組寫在程式裡，路徑只能選要填哪些欄位組；要新增欄位請跟開發者說。',
       tagsNote: '代碼不能刪除，只能停用，避免舊案件的統計對不上；停用的 L2 建立案件時選不到。', editTags: '編輯 L1 / L2', addL1: '＋ L1', addL2: '＋ L2', enabled: '啟用', disabled: '停用',
@@ -67,7 +75,7 @@
       extraExplain: '只有兩種類型需要：「每日指標」要填至少幾天達標（例如觀察 10 天、至少 8 天達標）；「比率」要填最少樣本數（例如至少看 20 筆才算數）。這個數字也可以設可調整範圍，觀察期天數也一樣，起案時依案件調整，不用為了數字不同開新路徑。',
       xRange: '起案時可調整', adjShort: '可調', periodL: '觀察期', periodDef: '預設為 Monitor 步驟的期限', dayUnit: '天',
       dirGe: '≥ 越高越好', dirLe: '≤ 越低越好',
-      th_caselog: '之後的案件逐筆登記 RID、對或錯，達到 N 筆', th_score: '一次測驗的分數，達到門檻', th_evidence: '做完一件事附連結，例如輔導紀錄', th_report: '主管寫文字回報，達到 N 次',
+      th_caselog: '之後的案件逐筆登記 RID、對或錯，達到 N 筆', th_score: '之後 X 次測驗照實填分數，填滿才能送出，結案時看達標幾次', th_evidence: '做完一件事附連結，例如輔導紀錄', th_report: '主管寫文字回報，達到 N 次',
       th_daily: '每天填一個數字，N 天中有 M 天達標', th_rate: '整段期間一個百分比，例如正確率',
       typeGuide: '怎麼選類型：要逐筆看後續案件對錯 → 案件監控；考一次試 → 測驗成績；做完某件事附證明 → 完成證據；主管寫進度文字 → 定期回報；每天一個數字（產能、當天 WJ 筆數）→ 每日指標；整段期間一個百分比（正確率）→ 比率。',
       opGe: '≥ 以上', opLe: '≤ 以下', itemN: '項目 {n}', nameZh: '名稱（中文）', nameEn: 'Name (English)', r_rule: '達標條件', r_adj: '起案時可調整', to: '到',
@@ -132,10 +140,18 @@
       disputesNote: 'The initiator, members and their direct supervisors are always excluded as deciders. One appeal at most. If upheld and a score correction owner is set, they fix the score in the source system and confirm here before the RID leaves the case.',
       monitorTitle: 'Monitor items', monitorNext: 'Monitor items (case log, score, evidence, periodic report, daily metric, rate) come next round. For now the Monitor step uses a text report.',
       addStep: '+ Step', saveRoute: 'Save route', newRoute: 'Copy as new route', editRoute: 'Edit this route', savedV: 'Saved (v{v})',
+      xScore: 'Tests', r_times: ' tests, enter every score as taken', r_adjTimes: 'Tests', slotN: 'Test {n}', slotPass: 'Pass', slotFail: 'Below', scoreFill: '{a} / {b} entered · {p} passed', scorePh: 'Score', scoreFix: 'Correct score',
+      waitTest: 'Waiting for tests', extN: 'auto-extended {n} day(s)', skipH: 'The period has ended but score slots are not full. For each day, enter that day\'s score or choose why there was no test, and the deadline moves 1 day. A day left blank becomes overdue the next day.', skipNone: 'Took a test: enter the score above', skip_leave: 'On leave', skip_off: 'Not scheduled', todayL: 'today',
+      scoreBlank: 'All score slots must be filled before sending. Still needed: ', addTimes: 'Add tests', addTimesU: '',
+      fl_dispGo: 'Not met → dispose', fl_dispTag: 'Disp.', fl_dispL: 'Disposition', fl_doneOk: 'Improved', fl_doneDisp: 'Disposed', br_main: 'Main', br_disp: 'Disposition', disposeBtn: 'Not met, dispose', disposeAsk: 'Send this case to the disposition steps?', act_dispose: 'Sent to disposition', res_disposed: 'Disposed', closeDisp: 'Confirm and close',
+      ruleTitle: 'Route rules', noDispute: 'No disputes (e.g. quizzes with objective scores)', extendMax: 'Extend monitoring at most', extendMaxU: 'times (empty = no limit)', postponeDays: 'Reply steps can be postponed by up to', postponeDaysU: 'days per step (0 = off)', disputeOff: 'No disputes', extendLim: 'Extend up to {n} time(s)', extendNoLim: 'No extension limit', postponeOn: 'Replies can be postponed up to {n} days', postponeOff: 'No postponing',
+      postponeBtn: 'Postpone', ppDays: 'Days', ppReason: 'Reason', pp_leave: 'Agent on leave', pp_other: 'Other (explain in note)', ppLeft: 'Up to {n} more day(s) for this step', act_postpone: 'Postponed', retN: 'Returned {n} time(s)',
+      fl_noDisp: 'Disputes are not open on this route.',
+      filledShort: 'filled', monSendRuleScore: 'All score slots must be filled before sending to TW (enter every score as taken; TW judges at close). If the period ends first it extends automatically: each day needs a score or a reason for no test.', chainDisp: '| if not met, dispose: ',
       fl_title: 'Flow', fl_hint: 'Click a box to jump to that step below', fl_main: 'Main path', fl_loop: 'Return / extend', fl_endL: 'Close', fl_done: 'Done', fl_ret: 'Return', fl_ext: 'Extend',
       fl_go_create: 'Submit', fl_go_reply: 'Submit', fl_go_review: 'Approve', fl_go_check: 'Approve', fl_go_monitor: 'Send back', fl_go_close: 'Close', fl_items: '{n} monitor item(s)', fl_noGroups: 'No fields', fl_empty: 'No steps yet',
       fl_disp: 'Disputes are not on the main path: they can be raised on a member or RID at any step. See Dispute settings below for who decides.',
-      routeEditNote: 'Step 1 is always Create and the last step is always Close. Check and Close cannot go to the member or their TL. Changing steps creates a new version; open cases finish on their version.',
+      routeEditNote: 'Step 1 is always Create and the last step is always Close. Disposition steps go at the end, after the main Close, and also end with Close. Check and Close cannot go to the member or their TL. Changing steps creates a new version; open cases finish on their version.',
       actionsFixed: 'Actions are fixed in code: Create, Review, Reply, Check, Monitor, Close. Routes only arrange them.', fieldName: 'Field', fieldType: 'Type', required: 'Required', yes: 'Yes',
       ft_text: 'Long text', ft_line: 'Short text', ft_select: 'Options', ft_date: 'Date', ft_link: 'Link', fieldsNote: 'Field groups are defined in code; routes only choose which groups to fill. Ask the developer for new fields.',
       tagsNote: 'Codes cannot be deleted, only deactivated, so old case statistics stay consistent. Inactive L2 tags cannot be picked for new cases.', editTags: 'Edit L1 / L2', addL1: '+ L1', addL2: '+ L2', enabled: 'Active', disabled: 'Inactive',
@@ -164,7 +180,7 @@
       extraExplain: 'Only two types need it: Daily metric = how many days must meet the target (e.g. 8 of 10 days); Rate = minimum sample size (e.g. at least 20 cases). It can have an adjustable range too, as can the monitoring period, so different numbers never need a new route.',
       xRange: 'Initiator can adjust', adjShort: 'adjustable', periodL: 'Monitoring period', periodDef: 'defaults to the Monitor step due days', dayUnit: 'days',
       dirGe: '≥ higher', dirLe: '≤ lower',
-      th_caselog: 'Log each later case (RID, correct or WJ) until N cases', th_score: 'One test score, pass at threshold', th_evidence: 'Attach a link once done, e.g. coaching record', th_report: 'Supervisor writes a text update, N times',
+      th_caselog: 'Log each later case (RID, correct or WJ) until N cases', th_score: 'Enter the next X test scores as taken; send when all are filled, TW judges at close', th_evidence: 'Attach a link once done, e.g. coaching record', th_report: 'Supervisor writes a text update, N times',
       th_daily: 'One number per day; met on at least M days', th_rate: 'One percentage for the period, e.g. accuracy',
       typeGuide: 'Which type: check each later case → Case log; one test → Score; proof that something was done → Evidence; supervisor progress notes → Periodic report; one number per day (output, WJ count that day) → Daily metric; one percentage for the period (accuracy) → Rate.',
       opGe: '≥ at least', opLe: '≤ at most', itemN: 'Item {n}', nameZh: '名稱（中文）', nameEn: 'Name (English)', r_rule: 'Met when', r_adj: 'Initiator can adjust', to: 'to',
@@ -427,6 +443,7 @@
           <section class="box"><h2 id="secWhat">${esc(t('secWhat'))}</h2>
             <label class="fl">${esc(t('title'))}<input class="in" id="nTitle" maxlength="80"></label>
             <label class="fl"><span id="scenL">${esc(t('scenario'))}</span><textarea class="in" id="nScen" rows="4"></textarea></label>
+            <div id="s1f" class="casefields"></div>
             <div class="g3"><label class="fl" data-show="source">${esc(t('source'))}<select class="in" id="nSrc"><option value="online">${esc(t('src_online'))}</option><option value="offline">${esc(t('src_offline'))}</option></select></label>
               <label class="fl">${esc(t('severity'))}<select class="in" id="nSev"><option value="high">${esc(t('sev_high'))}</option><option value="medium" selected>${esc(t('sev_medium'))}</option><option value="low">${esc(t('sev_low'))}</option></select></label>
               <label class="fl" data-show="sopNode">${esc(t('sopNode'))}<input class="in" id="nSop" maxlength="40"></label></div>
@@ -472,9 +489,9 @@
         <div class="tiles">${items.map((it) => `<div class="tile2" data-tile="${esc(it.id)}"><div class="n">${it.required === false ? `<label class="ck"><input type="checkbox" data-mon-on="${esc(it.id)}" checked> ${esc(L(it.name))}</label>` : `${esc(L(it.name))} <span class="pill" style="font-weight:400">${esc(t('mustShort'))}</span>`}</div><div class="sub" style="margin:0">${esc(L(MT()[it.type]))}</div>
           ${it.type === 'evidence' ? `<div class="sub" style="margin:0">${esc(it.evidenceReq !== false ? t('linkReq') : t('r_evidence'))}</div>`
             : `<label class="tg">${esc(t('target'))} <input class="in num" type="number" data-mt="${esc(it.id)}" value="${it.target}" ${it.min == null ? 'disabled' : `min="${it.min}" max="${it.max}"`}> ${esc(L(MT()[it.type].unit))} <span class="soft">${it.min == null ? esc(t('fixed')) : `(${it.min}–${it.max})`}</span></label>`}
-          ${['daily', 'rate'].includes(it.type) ? `<label class="tg">${esc(t(it.type === 'daily' ? 'xDaily' : 'xRate'))} <input class="in num" type="number" data-mx="${esc(it.id)}" value="${it.type === 'daily' ? it.minDays || 1 : it.minSample || 0}" ${it.extraMin == null ? 'disabled' : `min="${it.extraMin}" max="${it.extraMax}"`}> <span class="soft">${it.extraMin == null ? esc(t('fixed')) : `(${it.extraMin}–${it.extraMax})`}</span></label>` : ''}</div>`).join('')}</div>
+          ${['daily', 'rate', 'score'].includes(it.type) ? `<label class="tg">${esc(t(it.type === 'daily' ? 'xDaily' : it.type === 'rate' ? 'xRate' : 'xScore'))} <input class="in num" type="number" data-mx="${esc(it.id)}" value="${it.type === 'daily' ? it.minDays || 1 : it.type === 'rate' ? it.minSample || 0 : it.times || 1}" ${it.extraMin == null ? 'disabled' : `min="${it.extraMin}" max="${it.extraMax}"`}> <span class="soft">${it.extraMin == null ? esc(t('fixed')) : `(${it.extraMin}–${it.extraMax})`}</span></label>` : ''}</div>`).join('')}</div>
         ${ms ? `<label class="tg">${esc(t('periodL'))} <input class="in num" type="number" id="mDays" value="${ms.due || 14}" ${r.monDaysMin == null ? 'disabled' : `min="${r.monDaysMin}" max="${r.monDaysMax}"`}> ${esc(t('dayUnit'))} <span class="soft">${r.monDaysMin == null ? esc(t('fixed')) : `(${r.monDaysMin}–${r.monDaysMax})`}</span></label>` : ''}
-        <div class="sub" style="margin:0">${esc(t('monSendRule'))}</div></div>` : '';
+        <div class="sub" style="margin:0">${esc(t(items.some((it) => it.type === 'score') ? 'monSendRuleScore' : 'monSendRule'))}</div></div>` : '';
       $$('[data-mt]', main).forEach((el) => el.addEventListener('input', () => { st.monTargets[el.dataset.mt] = Number(el.value); }));
       $$('[data-mx]', main).forEach((el) => el.addEventListener('input', () => { st.monExtras[el.dataset.mx] = Number(el.value); }));
       st.monOff = [];
@@ -484,9 +501,12 @@
       }));
       if ($('#mDays', main)) $('#mDays', main).addEventListener('input', (e) => { st.monDays = Number(e.target.value); });
     };
+    // 第 1 步的欄位組（整張單層級）在建立頁就填（12/15）
+    const drawS1 = () => { const r = cf.routes[st.route]; $('#s1f', main).innerHTML = r ? (r.steps[0].groups || []).filter((g) => CF.fields[g]).map((g) => groupBlock(g, 'case', {}, true, 'case')).join('') : ''; };
     const drawChain = () => {
+      drawS1();
       const r = cf.routes[st.route];
-      $('#chain', main).innerHTML = r ? r.steps.map((s, i) => `${i ? `<span class="to">→</span>` : ''}<span class="ch ${i === 0 ? 'on' : ''}">${s.no} ${esc(L(s.name))}${s.action === 'reply' && s.assignee.startsWith('member') ? ` · ${esc(t('perMember'))}` : ''}${s.action === 'monitor' && s.due ? ` · ${esc(t('upToDays', { n: s.due }))}` : ''}</span>`).join('') : '';
+      $('#chain', main).innerHTML = r ? r.steps.map((s, i) => `${i ? `<span class="to">${s.branch && !r.steps[i - 1].branch ? esc(t('chainDisp')) : '→'}</span>` : ''}<span class="ch ${i === 0 ? 'on' : ''} ${s.branch ? 'br' : ''}">${s.no} ${esc(L(s.name))}${s.action === 'reply' && s.assignee.startsWith('member') ? ` · ${esc(t('perMember'))}` : ''}${s.action === 'monitor' && s.due ? ` · ${esc(t('upToDays', { n: s.due }))}` : ''}</span>`).join('') : '';
     };
     const drawTags = () => {
       const active = Object.entries(cf.tags).filter(([k, x]) => x.active && !st.l2.includes(k));
@@ -570,7 +590,7 @@
       $('#go', main).disabled = true; $('#nerr', main).textContent = '';
       try {
         const r = await api('c_create', { type: st.type, route: st.route, title: $('#nTitle', main).value, scenario: $('#nScen', main).value, l2: st.l2,
-          severity: $('#nSev', main).value, source: $('#nSrc', main).value, sopNode: $('#nSop', main).value, members: st.members, monTargets: st.monTargets, monExtras: st.monExtras, monDays: st.monDays, monOff: st.monOff });
+          severity: $('#nSev', main).value, source: $('#nSrc', main).value, sopNode: $('#nSop', main).value, members: st.members, monTargets: st.monTargets, monExtras: st.monExtras, monDays: st.monDays, monOff: st.monOff, vals: collectVals($('#s1f', main)) });
         toast(t('created', { id: r.id })); location.hash = '#/case/' + r.id;
       } catch (e) { $('#nerr', main).textContent = e.message; $('#go', main).disabled = false; }
     };
@@ -669,17 +689,27 @@
     const last = [...d.log].reverse().find((l) => l.act === 'mon_update');
     return `<section class="box period"><div><div class="k">${esc(t('mPeriod'))}</div><div class="v">${esc(t('dayOf', { a: day, b: total }))} · ${esc(t('endsOn', { d: fmtD(m.endAt) }))}</div></div>
       <div><div class="k">${esc(t('mLast'))}</div><div class="v">${last ? esc(fmtDT(last.at)) : '—'}</div></div>
-      ${m.small ? `<div><span class="pill late">${esc(t('smallSample'))}</span></div>` : ''}<div class="sub" style="margin:0;flex:1 1 260px">${esc(t('mSaveHint'))}</div></section>`;
+      ${m.small ? `<div><span class="pill late">${esc(t('smallSample'))}</span></div>` : ''}${monWaitPill(c, d)}<div class="sub" style="margin:0;flex:1 1 260px">${esc(t('mSaveHint'))}</div></section>`;
+  }
+  // 測驗成績自動展延（12/15）：每位成員的等待狀態，期限以 db.js 的 monWait 為準
+  const monW = (c, d, mid) => DB().monWait(c.monitor, d.mon, mid, Date.now());
+  function monWaitPill(c, d) {
+    const ws = c.members.filter((m) => m.status !== 'removed').map((m) => monW(c, d, m.id)).filter((w) => w.wait);
+    if (!ws.length) return '';
+    const ext = Math.max(...ws.map((w) => w.ext));
+    return `<div><span class="pill warn">${esc(t('waitTest'))}${ext ? ' · ' + esc(t('extN', { n: ext })) : ''}</span></div>`;
   }
   function tile(it, st) {
     let v = st.label || '—', sub = '';
     if (it.type === 'caselog') sub = st.wj ? `<span class="late-text">${esc(t('wjN', { n: st.wj }))}</span>` : esc(t('wj0'));
-    else if (it.type === 'score' || it.type === 'rate') sub = esc(t('passAt', { op: it.dir === 'le' ? '≤' : '≥', n: it.target })) + (it.type === 'rate' && it.minSample ? ` · n ≥ ${it.minSample}` : '');
+    else if (it.type === 'score') { v = t('scoreFill', { a: st.value || 0, b: it.times || 1, p: st.pass || 0 }); sub = esc(t('passAt', { op: '≥', n: it.target })); }
+    else if (it.type === 'rate') sub = esc(t('passAt', { op: it.dir === 'le' ? '≤' : '≥', n: it.target })) + (it.type === 'rate' && it.minSample ? ` · n ≥ ${it.minSample}` : '');
     else if (it.type === 'evidence') { v = st.met ? t('done') : '—'; sub = st.link ? `<a href="${esc(st.link)}" target="_blank" rel="noopener">${esc(t('openLink'))}</a>` : ''; }
     else if (it.type === 'daily') sub = esc(t('dailyRule', { op: it.dir === 'le' ? '≤' : '≥', n: it.target, m: it.minDays || 1 })) + (st.missed && st.missed.length ? ` · <span class="late-text">${esc(t('missedN', { n: st.missed.length }))}</span>` : '');
     else if (it.type === 'report') sub = esc(t('timesTarget', { n: it.target }));
     const pct = it.type === 'caselog' || it.type === 'report' ? Math.min(100, Math.round((st.value || 0) / Math.max(1, it.target) * 100)) : null;
-    return `<div class="tile ${st.met ? 'met' : ''}"><div class="k">${esc(L(it.name))}</div><div class="v">${esc(v)}</div>${pct != null ? `<div class="bar"><i style="width:${pct}%"></i></div>` : ''}<div class="s">${sub}</div></div>`;
+    const green = it.type === 'score' ? st.met && st.pass >= (it.times || 1) : st.met;   // 測驗成績：填滿不等於達標，全部達標才標綠
+    return `<div class="tile ${green ? 'met' : ''}"><div class="k">${esc(L(it.name))}</div><div class="v">${esc(v)}</div>${pct != null ? `<div class="bar"><i style="width:${pct}%"></i></div>` : ''}<div class="s">${sub}</div></div>`;
   }
   /** 可以填的成員區塊（輪到我、Monitor 步驟） */
   function monEditCard(c, d, m) {
@@ -698,7 +728,15 @@
         <div class="addrow" data-cl="${k}"><label>${esc(t('date'))}<input class="in" type="date" data-x="date" value="${today}"></label><label>RID<input class="in mono" data-x="rid" placeholder="Return ID"></label>
           <label>${esc(t('result'))}<select class="in" data-x="result"><option value="ok">${esc(t('correct'))}</option><option value="wj">WJ</option></select></label><label style="flex:1 1 200px">${esc(t('note'))}<input class="in" data-x="note"></label>
           <button class="btn" type="button" data-addcase>${esc(t('addCase'))}</button></div></div>`;
-      if (it.type === 'score') return `<div class="mblk"><label class="fl">${esc(L(it.name))} <span class="h-sub">${esc(t('passAt', { op: it.dir === 'le' ? '≤' : '≥', n: it.target }))}</span><input class="in" type="number" min="0" max="100" data-mv="${k}" data-f="value" style="max-width:160px" placeholder="%"></label></div>`;
+      if (it.type === 'score') {
+        // 12/15：X 格，每格一次測驗；已填的格子顯示分數，輸入新分數就是修改
+        const s2 = st.items.find((x) => x.it.id === it.id).st;
+        return `<div class="mblk"><div class="fl">${esc(L(it.name))} <span class="h-sub">${esc(t('passAt', { op: '≥', n: it.target }))}</span></div>
+          <div class="slots">${Array.from({ length: it.times || 1 }, (_, i) => { const e = s2.slots[i]; const ok = e && Number(e.value) >= it.target;
+            return `<div class="slot ${e ? (ok ? 'pass' : 'fail') : ''}"><span class="sn">${esc(t('slotN', { n: i + 1 }))}</span>
+              ${e ? `<span class="sv">${esc(e.date.slice(5).replace('-', '/'))} · ${esc(e.value)}%</span><span class="pill ${ok ? 'done' : 'late'}">${esc(t(ok ? 'slotPass' : 'slotFail'))}</span>` : ''}
+              <input class="in" type="date" data-mv="${k}|${i + 1}" data-f="date" value="${e ? e.date : today}" style="max-width:170px"><input class="in num" type="number" min="0" max="100" data-mv="${k}|${i + 1}" data-f="value" placeholder="${esc(e ? t('scoreFix') : t('scorePh'))}" style="width:110px"></div>`; }).join('')}</div></div>`;
+      }
       if (it.type === 'rate') return `<div class="mblk"><div class="fl">${esc(L(it.name))} <span class="h-sub">${esc(t('passAt', { op: it.dir === 'le' ? '≤' : '≥', n: it.target }))}${it.minSample ? ` · n ≥ ${it.minSample}` : ''}</span></div><div class="row"><input class="in" type="number" data-mv="${k}" data-f="value" style="max-width:140px" placeholder="%"><input class="in" type="number" data-mv="${k}" data-f="sample" style="max-width:140px" placeholder="${esc(t('sampleN'))}"></div></div>`;
       if (it.type === 'evidence') return `<div class="mblk"><div class="fl">${esc(L(it.name))}${st.items.find((x) => x.it.id === it.id).st.met ? ` <span class="pill done">${esc(t('done'))}</span>` : ''}</div><div class="row"><input class="in" data-mv="${k}" data-f="link" placeholder="https://" style="flex:1 1 300px"><input class="in" data-mv="${k}" data-f="note" placeholder="${esc(t('note'))}" style="flex:1 1 200px"></div></div>`;
       if (it.type === 'daily') return `<div class="mblk"><div class="fl">${esc(L(it.name))} <span class="h-sub">${esc(t('dailyRule', { op: it.dir === 'le' ? '≤' : '≥', n: it.target, m: it.minDays || 1 }))}</span></div>
@@ -710,7 +748,16 @@
     }).join('');
     return `<section class="box mcard2" data-mon="${m.id}"><div class="mhead"><div><span class="mname">${esc(u.name || m.email)}</span><span class="sub"> · ${esc(t('sup'))} ${esc(uName(u.sup))}</span></div>
         <span class="pill ${st.met ? 'done' : ''}">${esc(t('metOf', { a: st.metN, b: st.total }))}</span></div>
-      <div class="tiles">${st.items.map((x) => tile(x.it, x.st)).join('')}</div>${blocks}</section>`;
+      <div class="tiles">${st.items.map((x) => tile(x.it, x.st)).join('')}</div>${blocks}${skipBlock(c, d, m)}</section>`;
+  }
+  /** 自動展延：觀察期過了還有空格，每一天要填分數或勾原因（12/15） */
+  function skipBlock(c, d, m) {
+    const w = monW(c, d, m.id);
+    if (!w.wait) return '';
+    const today = DB().dayKey(Date.now());
+    return `<div class="mblk skipbox"><div class="sub" style="margin:0 0 8px">${esc(t('skipH'))}${w.ext ? ' ' + esc(t('extN', { n: w.ext })) : ''}</div>
+      ${w.todo.map((x) => `<label class="tg">${esc(x.slice(5).replace('-', '/'))}${x === today ? `（${esc(t('todayL'))}）` : ''}
+        <select class="in" data-mv="${m.id}|_skip|${x}" data-f="skip" style="width:auto"><option value="">${esc(t('skipNone'))}</option><option value="leave">${esc(t('skip_leave'))}</option><option value="off">${esc(t('skip_off'))}</option></select></label>`).join('')}</div>`;
   }
   /** TW 唯讀總覽（原型 MonitorTW） */
   function monTable(c, d) {
@@ -720,7 +767,7 @@
     return `<div class="tbox"><table class="t"><thead><tr><th>${esc(t('member'))}</th>${c.monitor.items.map((it) => `<th>${esc(L(it.name))}</th>`).join('')}<th>${esc(t('mLast'))}</th><th>${esc(t('targets'))}</th></tr></thead><tbody>
       ${ms.map((m) => { const st = monSt(c, d.mon, m.id); const lu = lastBy(m.id); const old = lu && (Date.now() - lu) / 86400e3 > stale;
         return `<tr><td><b>${esc(uName(m.email))}</b><div class="sub">${esc(t('sup'))} ${esc(uName((CF.users[m.email] || {}).sup))}</div></td>
-        ${st.items.map((x) => `<td>${x.it.type === 'evidence' ? (x.st.met ? esc(t('done')) : '—') : esc(x.st.label || '—')}${x.it.type === 'caselog' && x.st.wj ? `<div class="late-text small">${esc(t('wjN', { n: x.st.wj }))}</div>` : ''}${x.st.met ? ` <span class="pill done">${esc(t('metShort'))}</span>` : ''}</td>`).join('')}
+        ${st.items.map((x) => `<td>${x.it.type === 'evidence' ? (x.st.met ? esc(t('done')) : '—') : x.it.type === 'score' ? esc(t('scoreFill', { a: x.st.value || 0, b: x.it.times || 1, p: x.st.pass || 0 })) : esc(x.st.label || '—')}${x.it.type === 'caselog' && x.st.wj ? `<div class="late-text small">${esc(t('wjN', { n: x.st.wj }))}</div>` : ''}${x.st.met ? (x.it.type === 'score' ? ` <span class="pill ${x.st.pass >= (x.it.times || 1) ? 'done' : 'warn'}">${esc(t('filledShort'))}</span>` : ` <span class="pill done">${esc(t('metShort'))}</span>`) : ''}</td>`).join('')}
         <td class="${old ? 'late-text' : ''}">${lu ? esc(fmtDT(lu)) : '—'}${old ? `<div class="small">${esc(t('staleN', { n: Math.floor((Date.now() - lu) / 86400e3) }))}</div>` : ''}</td><td>${esc(t('metOf', { a: st.metN, b: st.total }))}</td></tr>`; }).join('')}
       </tbody></table></div>`;
   }
@@ -744,12 +791,16 @@
     }
     return `<section class="box"><h2>${esc(t('monTitle'))} ${atMon ? `<span class="h-sub">${esc(t('monRO'))}</span>` : ''}</h2>${atMon ? monPeriod(c, d).replace('class="box period"', 'class="period flat"') : ''}${c.monitor.small ? `<div class="banner warn">${esc(t('smallSampleNote'))}</div>` : ''}${monTable(c, d)}</section>` + (atMon ? box + hist : (updates.length ? hist : ''));
   }
+  const scoreBlanks = (c, d) => c.members.filter((m) => m.status !== 'removed').map((m) => ({ m, st: monSt(c, d.mon, m.id) })).filter((x) => x.st.items.some((y) => y.it.type === 'score' && !y.st.met));
   function monMissing(c, d) {
+    const bl = scoreBlanks(c, d);
+    if (bl.length) return esc(t('scoreBlank')) + bl.map((x) => `${esc(uName(x.m.email))}${COL()}${x.st.items.filter((y) => y.it.type === 'score' && !y.st.met).map((y) => `${esc(L(y.it.name))} ${y.st.value || 0} / ${y.it.times || 1}`).join('、')}`).join('；');
     const short = c.members.filter((m) => m.status !== 'removed').map((m) => ({ m, st: monSt(c, d.mon, m.id) })).filter((x) => !x.st.met);
     if (!short.length) return esc(t('allMet'));
     return esc(t('sendLocked')) + short.map((x) => `${esc(uName(x.m.email))}${COL()}${x.st.items.filter((y) => !y.st.met && y.it.required !== false).map((y) => esc(L(y.it.name))).join('、')}`).join('；') + esc(t('afterEnd', { d: fmtD(c.monitor.endAt) }));
   }
-  const monCanSend = (c, d) => Date.now() >= c.monitor.endAt || c.members.filter((m) => m.status !== 'removed').every((m) => monSt(c, d.mon, m.id).met);
+  // 測驗成績有空格一律不能送（期限到了會自動展延）；其他項目照舊：全部達標，或觀察期滿
+  const monCanSend = (c, d) => !scoreBlanks(c, d).length && (Date.now() >= c.monitor.endAt || c.members.filter((m) => m.status !== 'removed').every((m) => monSt(c, d.mon, m.id).met));
   function bindMon(main, c, d) {
     const pend = {};   // 還沒儲存的案件監控（按「儲存更新」才寫入）
     $$('[data-cl]', main).forEach((row) => {
@@ -768,7 +819,13 @@
       Object.entries(pend).forEach(([k, list]) => { const [mid, item] = k.split('|'); list.forEach((x) => out.push(Object.assign({ mid, item }, x))); });
       const byKey = {};
       $$('[data-mv]', main).forEach((el) => { if (el.value.trim() === '' || (el.dataset.f === 'date')) return; (byKey[el.dataset.mv] = byKey[el.dataset.mv] || {})[el.dataset.f] = el.value.trim(); });
-      Object.entries(byKey).forEach(([k, v]) => { const [mid, item] = k.split('|'); const dt = $(`[data-mv="${k}"][data-f=date]`, main); out.push(Object.assign({ mid, item, date: dt ? dt.value : '' }, v)); });
+      Object.entries(byKey).forEach(([k, v]) => {
+        const [mid, item, x3] = k.split('|'); const dt = $(`[data-mv="${k}"][data-f=date]`, main);
+        const o = Object.assign({ mid, item, date: dt ? dt.value : '' }, v);
+        if (item === '_skip') o.date = x3;          // 自動展延：第三段是日期
+        else if (x3) o.slot = Number(x3);           // 測驗成績：第三段是第幾格
+        out.push(o);
+      });
       return out;
     };
     if ($('#monSave', main)) $('#monSave', main).onclick = async () => {
@@ -795,7 +852,7 @@
   const dLabel = (d) => t('ds_' + (d.status === 'open' && d.level === 2 ? 'appeal' : d.status));
   const dPill = (d) => `<span class="pill ${d.status === 'open' || d.status === 'correcting' ? 'late' : d.status === 'done' || d.status === 'upheld' ? 'done' : ''}">${esc(dLabel(d))}</span>`;
   /** 前端判斷能不能提出爭議（後端會再檢查一次） */
-  const canRaiseUI = (c, m) => c.status === 'open' && (me.isAdmin || (me.email !== c.initiator && (me.email === m.email || me.email === (CF.users[m.email] || {}).sup || me.unit === 'BPO_MGMT' || (c.assignees || []).some((a) => a.email === me.email))));
+  const canRaiseUI = (c, m) => c.status === 'open' && !c.snap.noDispute && (me.isAdmin || (me.email !== c.initiator && (me.email === m.email || me.email === (CF.users[m.email] || {}).sup || me.unit === 'BPO_MGMT' || (c.assignees || []).some((a) => a.email === me.email))));
   const dFor = (c, mid, rid) => (c.disputes || []).filter((x) => x.mid === mid && (x.rid || '') === (rid || ''));
   /** RID 標籤：顯示爭議狀態，可以提出爭議的人旁邊有「爭議」連結 */
   function ridChips(c, m) {
@@ -860,7 +917,10 @@
     const open = c.status === 'open';
     const members = c.members.filter((m) => m.status !== 'removed').length;
     const doneAt = (no) => { const l = [...log].reverse().find((x) => x.step === no && ['create', 'approve', 'submit', 'close', 'resubmit'].includes(x.act)); return l ? fmtD(l.at) : ''; };
-    return `<div class="stepbar" style="grid-template-columns:repeat(${c.snap.steps.length},minmax(130px,1fr))">${c.snap.steps.map((s) => {
+    // 處置分支（12/15）：還沒轉處置時只顯示主線；轉處置後顯示主線＋分支
+    const inBr = c.snap.steps.some((s) => s.branch && s.no <= c.step) || c.result === 'disposed';
+    const list = c.snap.steps.filter((s) => !s.branch || inBr);
+    return `<div class="stepbar" style="grid-template-columns:repeat(${list.length},minmax(130px,1fr))">${list.map((s) => {
       let cls = 'later', k = t('sbLater'), sub = s.due ? t('days', { n: s.due }) : rulePlain(s.assignee);
       if (!open || s.no < c.step) { cls = 'done'; k = `${t('sbDone')}${doneAt(s.no) ? ' · ' + doneAt(s.no) : ''}`; sub = rulePlain(s.assignee); }
       else if (s.no === c.step) {
@@ -885,13 +945,17 @@
     const retOpts = (step.returnTo || []).map((n) => { const s = c.snap.steps.find((x) => x.no === n); return `<option value="${n}">${n}. ${esc(L(s && s.name))}</option>`; }).join('');
     const parts = [];
     if (c.step === 1) parts.push(`<button class="btn primary" type="button" data-a="resubmit">${esc(t('resubmit'))}</button>`);
+    const ppLeft = step.action === 'reply' ? (c.snap.postponeDays || 0) - (((c.postponed || {})[c.step]) || 0) : 0;
+    if (ppLeft > 0) parts.push(`<label class="tg">${esc(t('ppDays'))} <input class="in num" type="number" min="1" max="${ppLeft}" id="ppDays" value="1" style="width:64px"></label><select id="ppReason" title="${esc(t('ppReason'))}"><option value="leave">${esc(t('pp_leave'))}</option><option value="other">${esc(t('pp_other'))}</option></select><button class="btn" type="button" data-a="postpone" title="${esc(t('ppLeft', { n: ppLeft }))}">${esc(t('postponeBtn'))}</button><span class="spacer"></span>`);
     if (['reply', 'monitor'].includes(step.action)) parts.push(`<button class="btn" type="button" data-a="save">${esc(t('saveDraft'))}</button><button class="btn primary" type="button" data-a="submit">${esc(t('submit'))}</button>`);
     if (['review', 'check'].includes(step.action)) parts.push(`${(step.groups || []).length ? `<button class="btn" type="button" data-a="save">${esc(t('saveDraft'))}</button>` : ''}<button class="btn primary" type="button" data-a="approve">${esc(t('approve'))}</button>`);
-    if (step.action === 'close' && c.monitor) parts.push(`<span class="spacer"></span><input class="in" type="date" id="extDate" style="width:auto"><button class="btn" type="button" data-a="extend">${esc(t('extendBtn'))}</button>`);
-    if (step.action === 'close') parts.unshift(`<select id="res"><option value="improved">${esc(t('res_improved'))}</option><option value="not_improved">${esc(t('res_not_improved'))}</option></select><button class="btn primary" type="button" data-a="close">${esc(t('closeBtn'))}</button>`);
-    return `<section class="box yourstep"><h2>${esc(t('yourTurn'))} <span class="h-sub">${c.step}. ${esc(L(step.name))}</span></h2>
+    if (step.action === 'close' && !step.branch && c.monitor) parts.push(`<span class="spacer"></span>${c.monitor.items.some((it) => it.type === 'score') ? `<label class="tg">${esc(t('addTimes'))} <input class="in num" type="number" min="0" id="extAdd" value="0" style="width:70px"> ${esc(t('addTimesU'))}</label>` : ''}<input class="in" type="date" id="extDate" style="width:auto"><button class="btn" type="button" data-a="extend">${esc(t('extendBtn'))}</button>`);
+    if (step.action === 'close' && step.branch) parts.unshift(`<button class="btn primary" type="button" data-a="close">${esc(t('closeDisp'))}</button>`);
+    else if (step.action === 'close') parts.unshift(`${c.snap.steps.some((s) => s.branch) ? `<button class="btn danger" type="button" data-a="dispose">${esc(t('disposeBtn'))}</button>` : ''}<select id="res"><option value="improved">${esc(t('res_improved'))}</option><option value="not_improved">${esc(t('res_not_improved'))}</option></select><button class="btn primary" type="button" data-a="close">${esc(t('closeBtn'))}</button>`);
+    const rn = ((c.retN || {})[c.step]) || 0;
+    return `<section class="box yourstep"><h2>${esc(t('yourTurn'))} <span class="h-sub">${c.step}. ${esc(L(step.name))}</span>${rn ? ` <span class="pill ${rn >= 2 ? 'late' : 'warn'}">${esc(t('retN', { n: rn }))}</span>` : ''}</h2>
       ${c.step === 1 && lastReturn ? `<div class="banner warn">${esc(t('returnedNote'))}${esc(lastReturn.note)}</div>` : ''}
-      ${step.action === 'monitor' ? `<div class="sub">${esc(t('monitorSoon'))}</div>` : ''}
+      ${step.action === 'monitor' && !c.monitor ? `<div class="sub">${esc(t('monitorSoon'))}</div>` : ''}
       ${['reply', 'monitor'].includes(step.action) ? `<div class="sub">${esc(t('replyHint'))}</div>` : ''}
       <textarea id="actNote" rows="2" placeholder="${esc(t('note'))}"></textarea>
       <div class="row">${parts.join('')}${retOpts ? `<span class="spacer"></span><select id="retTo">${retOpts}</select><button class="btn" type="button" data-a="return">${esc(t('returnBtn'))}</button>` : ''}</div>
@@ -921,6 +985,7 @@
       const a = b.dataset.a, note = ((b.closest('.sidecol') ? $('#sideNote', main) : $('#actNote', main)) || {}).value || '';
       const err = (m) => { const e = b.closest('.sidecol') ? $('#aerr2', main) : $('#aerr', main); if (e) e.textContent = m; else toast(m); };
       if (a === 'cancel' && !confirm(t('cancelAsk', { id: c.id }))) return;
+      if (a === 'dispose' && !confirm(t('disposeAsk'))) return;
       $$('[data-a]', main).forEach((x) => { x.disabled = true; });
       try {
         const hasFields = $$('[name*="|"]', main).length > 0;
@@ -928,9 +993,10 @@
         if (a === 'save') { toast(t('saved')); viewCase(c.id); return; }
         const p = { id: c.id, act: a, note };
         if (a === 'return') p.to = $('#retTo', main).value;
-        if (a === 'close') p.result = $('#res', main).value;
-        if (a === 'extend') p.date = $('#extDate', main).value;
+        if (a === 'close' && $('#res', main)) p.result = $('#res', main).value;
+        if (a === 'extend') { p.date = $('#extDate', main).value; if ($('#extAdd', main)) p.addTimes = Number($('#extAdd', main).value) || 0; }
         if (a === 'reassign') p.to = $('#rsTo', main).value;
+        if (a === 'postpone') { p.days = Number($('#ppDays', main).value) || 0; p.reason = $('#ppReason', main).value; }
         const r = await api('c_act', p);
         if (a === 'submit') toast(r.advanced ? t('advanced') : t('submittedPart'));
         viewCase(c.id);
@@ -1318,56 +1384,74 @@
   // 主線＝步驟順序；虛線＝「可退回到」和結案的「延長觀察」，依跨度分層排開避免疊在一起
   const txtPx = (str, fs) => { let u = 0; for (const ch of String(str)) u += ch.charCodeAt(0) > 255 ? 1.05 : 0.62; return Math.ceil(u * fs); };
   const fitPx = (str, max, fs) => { str = String(str ?? ''); if (txtPx(str, fs) <= max) return str; let o = ''; for (const ch of str) { if (txtPx(o + ch + '…', fs) > max) break; o += ch; } return o + '…'; };
-  const FL_TAG = { create: ['#F1F2F4', '#16191D'], reply: ['#E5E6F5', '#000184'], review: ['#E5E6F5', '#000184'], check: ['#E5E6F5', '#000184'], monitor: ['#E3F3E8', '#14632F'], close: ['#E3F3E8', '#14632F'] };
-  const FL_C = { main: '#000184', loop: '#B4410A', ok: '#14632F' };
+  const FL_TAG = { create: ['#F1F2F4', '#16191D'], reply: ['#E5E6F5', '#000184'], review: ['#E5E6F5', '#000184'], check: ['#E5E6F5', '#000184'], monitor: ['#E3F3E8', '#14632F'], close: ['#E3F3E8', '#14632F'], disp: ['#FDECEC', '#B42318'] };
+  const FL_C = { main: '#000184', loop: '#B4410A', ok: '#14632F', disp: '#B42318' };
   function flowSvg(r) {
     const steps = r.steps || [];
     if (!steps.length) return `<div class="soft small">${esc(t('fl_empty'))}</div>`;
-    const COLW = 220, W = 184, H = 92, PX = 12, TOP = 12, LANE = 28;
-    const nx = (i) => PX + i * COLW;
-    const last = steps[steps.length - 1];
-    const hasEnd = last.action === 'close';
-    // 迴圈：from、to 都是第幾步（1 起算）
-    const loops = [];
-    steps.forEach((s, i) => (s.returnTo || []).map(Number).filter((n) => n >= 1 && n <= i).forEach((n) => loops.push({ from: i + 1, to: n, kind: 'ret' })));
-    const monIdx = steps.findIndex((s) => s.action === 'monitor');
-    if (hasEnd && monIdx >= 0 && r.monitorItems && r.monitorItems.length) loops.push({ from: steps.length, to: monIdx + 1, kind: 'ext' });
-    // 分層：跨度小的放上層；同一層的區間不能重疊
-    loops.sort((a, b) => (a.from - a.to) - (b.from - b.to) || a.from - b.from);
-    const lanes = [];
-    loops.forEach((lp) => {
-      let k = 0;
-      while ((lanes[k] || []).some((x) => !(lp.from < x.to || lp.to > x.from))) k++;
-      (lanes[k] = lanes[k] || []).push(lp); lp.lane = k;
-    });
-    const nLane = lanes.length;
-    const cols = steps.length + (hasEnd ? 1 : 0);
-    const EW = 120;   // 「完成」方塊窄一點
-    const width = PX * 2 + (cols - 1) * COLW + (hasEnd ? EW : W);
-    const yMid = TOP + H / 2, yBot = TOP + H;
-    const height = yBot + (nLane ? 24 + nLane * LANE : 16);
+    const COLW = 220, W = 184, H = 92, EW = 120, PX = 12, TOP = 12, LANE = 28, GAP = 36;
+    // 主線一列；處置分支（12/15）放第二列，從主線結案的正下方開始
+    const bk = steps.findIndex((s) => s.branch);
+    const main = bk >= 0 ? steps.slice(0, bk) : steps, br = bk >= 0 ? steps.slice(bk) : [];
+    const mainEnd = main.length && main[main.length - 1].action === 'close';
+    const brEnd = br.length && br[br.length - 1].action === 'close';
+    // 迴圈：from、to 都是第幾步（1 起算）；分層：跨度小的放上層，同一層的區間不能重疊
+    const loopsOf = (list, off) => {
+      const out = [];
+      list.forEach((s, j) => { const i = off + j; (s.returnTo || []).map(Number).filter((n) => n >= off + 1 && n <= i).forEach((n) => out.push({ from: i + 1, to: n, kind: 'ret' })); });
+      return out;
+    };
+    const lanesOf = (loops) => {
+      loops.sort((a, b) => (a.from - a.to) - (b.from - b.to) || a.from - b.from);
+      const lanes = [];
+      loops.forEach((lp) => { let k = 0; while ((lanes[k] || []).some((x) => !(lp.from < x.to || lp.to > x.from))) k++; (lanes[k] = lanes[k] || []).push(lp); lp.lane = k; });
+      return lanes.length;
+    };
+    const mLoops = loopsOf(main, 0);
+    const monIdx = main.findIndex((s) => s.action === 'monitor');
+    if (mainEnd && monIdx >= 0 && r.monitorItems && r.monitorItems.length) mLoops.push({ from: main.length, to: monIdx + 1, kind: 'ext' });
+    const bLoops = loopsOf(br, bk);
+    const mLanes = lanesOf(mLoops), bLanes = lanesOf(bLoops);
+    // 位置：第 n 步在哪一欄、哪一列
+    const pos = (no) => (bk >= 0 && no > bk ? { col: bk - 1 + (no - bk - 1), row: 1 } : { col: no - 1, row: 0 });
+    const row0 = TOP, row1 = TOP + H + (mLanes ? 24 + mLanes * LANE : 0) + GAP;
+    const ny = (row) => (row ? row1 : row0);
+    const nx = (col) => PX + col * COLW;
+    const lastCol = Math.max(main.length - 1 + (mainEnd ? 1 : 0), br.length ? bk - 1 + br.length - 1 + (brEnd ? 1 : 0) : 0);
+    const width = PX * 2 + lastCol * COLW + W;
+    const height = (br.length ? row1 + H + (bLanes ? 24 + bLanes * LANE : 16) : row0 + H + (mLanes ? 24 + mLanes * LANE : 16));
     const pill = (x, y, label, c) => { const w = txtPx(label, 12) + 18; return `<rect x="${x - w / 2}" y="${y - 10}" width="${w}" height="20" rx="10" fill="#fff" stroke="${c}" stroke-opacity=".35"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="12" font-weight="600" fill="${c}">${esc(label)}</text>`; };
     const arrow = (k) => `<marker id="fl_${k}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="${FL_C[k]}"/></marker>`;
-    // 主線
-    let edges = steps.slice(0, -1).map((s, i) => {
-      const x1 = nx(i) + W, x2 = nx(i + 1) - 6;
-      return `<path d="M ${x1} ${yMid} L ${x2} ${yMid}" stroke="${FL_C.main}" stroke-width="1.8" fill="none" marker-end="url(#fl_main)"><title>${esc(t('fl_go_' + s.action))}</title></path>`;
-    }).join('');
-    if (hasEnd) edges += `<path d="M ${nx(steps.length - 1) + W} ${yMid} L ${nx(steps.length) - 6} ${yMid}" stroke="${FL_C.ok}" stroke-width="1.8" fill="none" marker-end="url(#fl_ok)"/>`;
+    const line = (x1, y, x2, k, tip) => `<path d="M ${x1} ${y} L ${x2} ${y}" stroke="${FL_C[k]}" stroke-width="1.8" fill="none" marker-end="url(#fl_${k})">${tip ? `<title>${esc(tip)}</title>` : ''}</path>`;
+    let edges = '';
+    // 主線、分支的直線
+    [[main, 0, 'main'], [br, bk, 'disp']].forEach(([list, off, k]) => list.slice(0, -1).forEach((s, j) => {
+      const a = pos(off + j + 1), b2 = pos(off + j + 2), y = ny(a.row) + H / 2;
+      edges += line(nx(a.col) + W, y, nx(b2.col) - 6, k, t('fl_go_' + s.action));
+    }));
+    if (mainEnd) { const a = pos(main.length); edges += line(nx(a.col) + W, row0 + H / 2, nx(a.col + 1) - 6, 'ok'); }
+    if (brEnd) { const a = pos(steps.length); edges += line(nx(a.col) + W, row1 + H / 2, nx(a.col + 1) - 6, 'disp'); }
+    // 結案 → 處置分支（往下）
+    if (br.length) {
+      const a = pos(bk), x = nx(a.col) + W * 0.86, y1 = row0 + H, y2 = row1 - 6;
+      edges += `<path d="M ${x} ${y1} L ${x} ${y2}" stroke="${FL_C.disp}" stroke-width="1.8" fill="none" marker-end="url(#fl_disp)"/>${pill(x, row1 - GAP / 2 - 4, t('fl_dispGo'), FL_C.disp)}`;
+    }
     // 迴圈（虛線，從下方繞回）
-    edges += loops.map((lp) => {
-      const yb = yBot + 24 + lp.lane * LANE;
-      const x1 = nx(lp.from - 1) + W * 0.3 - lp.lane * 12, x2 = nx(lp.to - 1) + W * 0.7 + lp.lane * 12;
-      const d = `M ${x1} ${yBot} L ${x1} ${yb - 6} Q ${x1} ${yb} ${x1 - 6} ${yb} L ${x2 + 6} ${yb} Q ${x2} ${yb} ${x2} ${yb - 6} L ${x2} ${yBot + 6}`;
+    const loopSvg = (lp) => {
+      const a = pos(lp.from), b2 = pos(lp.to), yB = ny(a.row) + H, yb = yB + 24 + lp.lane * LANE;
+      const x1 = nx(a.col) + W * 0.3 - lp.lane * 12, x2 = nx(b2.col) + W * 0.7 + lp.lane * 12;
+      const d = `M ${x1} ${yB} L ${x1} ${yb - 6} Q ${x1} ${yb} ${x1 - 6} ${yb} L ${x2 + 6} ${yb} Q ${x2} ${yb} ${x2} ${yb - 6} L ${x2} ${yB + 6}`;
       return `<path d="${d}" stroke="${FL_C.loop}" stroke-width="1.6" stroke-dasharray="5 3" fill="none" marker-end="url(#fl_loop)"/>${pill((x1 + x2) / 2, yb, t(lp.kind === 'ext' ? 'fl_ext' : 'fl_ret'), FL_C.loop)}`;
-    }).join('');
+    };
+    edges += mLoops.concat(bLoops).map(loopSvg).join('');
     // 方塊
     const nodes = steps.map((s, i) => {
-      const [bg, fg] = FL_TAG[s.action] || FL_TAG.create;
-      const tag = `${i + 1}. ${t('a_' + s.action)}`, tw = txtPx(tag, 12) + 16;
+      const [bg, fg] = s.branch ? FL_TAG.disp : FL_TAG[s.action] || FL_TAG.create;
+      const tag = `${i + 1}. ${s.branch ? t('fl_dispTag') + ' · ' : ''}${t('a_' + s.action)}`, tw = txtPx(tag, 12) + 16;
       const name = L(s.name) || '—', who = rulePlain(s.assignee);
       const extra = s.action === 'monitor' ? t('fl_items', { n: (r.monitorItems || []).length }) : (s.groups || []).filter((g) => CF.fields[g]).map((g) => L(CF.fields[g].name)).join('、') || (s.action === 'create' ? '' : t('fl_noGroups'));
-      return `<g class="fl-node" data-fl="${i}" transform="translate(${nx(i)}, ${TOP})"><title>${esc(name)}｜${esc(who)}${extra ? '｜' + esc(extra) : ''}</title>
+      const p0 = pos(i + 1);
+      return `<g class="fl-node" data-fl="${i}" transform="translate(${nx(p0.col)}, ${ny(p0.row)})"><title>${esc(name)}｜${esc(who)}${extra ? '｜' + esc(extra) : ''}</title>
         <rect class="fl-rect" width="${W}" height="${H}" rx="8" fill="#fff" stroke="#CDD2D9" stroke-width="1.2"/>
         <rect x="10" y="9" width="${tw}" height="20" rx="10" fill="${bg}"/><text x="${10 + tw / 2}" y="23" text-anchor="middle" font-size="12" font-weight="600" fill="${fg}">${esc(tag)}</text>
         ${s.due ? `<text x="${W - 10}" y="23" text-anchor="end" font-size="12" font-weight="600" fill="#5A6270">${esc(t('days', { n: s.due }))}</text>` : ''}
@@ -1375,15 +1459,16 @@
         <text x="10" y="65" font-size="12" fill="#5A6270">${esc(fitPx(who, W - 20, 12))}</text>
         <text x="10" y="82" font-size="11" fill="#8A919C">${esc(fitPx(extra, W - 20, 11))}</text></g>`;
     }).join('');
-    const end = hasEnd ? `<g transform="translate(${nx(steps.length)}, ${TOP})"><rect width="${EW}" height="${H}" rx="20" fill="#F6F7F9" stroke="#8A919C" stroke-width="1.2" stroke-dasharray="4 2"/>
-        <text x="${EW / 2}" y="${H / 2 + 5}" text-anchor="middle" font-size="13" font-weight="700" fill="#14632F">${esc(t('fl_done'))}</text></g>` : '';
-    return `<svg class="fl-svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><defs>${['main', 'loop', 'ok'].map(arrow).join('')}</defs>${edges}${nodes}${end}</svg>`;
+    const endNode = (col, y, label, color) => `<g transform="translate(${nx(col)}, ${y})"><rect width="${EW}" height="${H}" rx="20" fill="#F6F7F9" stroke="#8A919C" stroke-width="1.2" stroke-dasharray="4 2"/>
+        <text x="${EW / 2}" y="${H / 2 + 5}" text-anchor="middle" font-size="13" font-weight="700" fill="${color}">${esc(label)}</text></g>`;
+    const ends = (mainEnd ? endNode(pos(main.length).col + 1, row0, t(br.length ? 'fl_doneOk' : 'fl_done'), FL_C.ok) : '') + (brEnd ? endNode(pos(steps.length).col + 1, row1, t('fl_doneDisp'), FL_C.disp) : '');
+    return `<svg class="fl-svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><defs>${['main', 'loop', 'ok', 'disp'].map(arrow).join('')}</defs>${edges}${nodes}${ends}</svg>`;
   }
   function flowBox(r) {
     return `<section class="box"><div class="row"><h2>${esc(t('fl_title'))}</h2>
-        <div class="fl-legend"><span><i class="fl-l-main"></i>${esc(t('fl_main'))}</span><span><i class="fl-l-loop"></i>${esc(t('fl_loop'))}</span><span><i class="fl-l-ok"></i>${esc(t('fl_endL'))}</span></div>
+        <div class="fl-legend"><span><i class="fl-l-main"></i>${esc(t('fl_main'))}</span><span><i class="fl-l-loop"></i>${esc(t('fl_loop'))}</span><span><i class="fl-l-ok"></i>${esc(t('fl_endL'))}</span>${(r.steps || []).some((s) => s.branch) ? `<span><i class="fl-l-disp"></i>${esc(t('fl_dispL'))}</span>` : ''}</div>
         <span class="spacer"></span><span class="sub" style="margin:0">${esc(t('fl_hint'))}</span></div>
-      <div class="fl-wrap" id="flowBox">${flowSvg(r)}</div><p class="note2">${esc(t('fl_disp'))}</p></section>`;
+      <div class="fl-wrap" id="flowBox">${flowSvg(r)}</div><p class="note2">${esc(t(r.noDispute ? 'fl_noDisp' : 'fl_disp'))}</p></section>`;
   }
   /** 點流程圖方塊：捲到下方步驟那一列並標示；編輯模式順便把游標放到名稱欄 */
   function bindFlow(body) {
@@ -1411,14 +1496,15 @@
     const lvOf = (gs) => { const lv = new Set(); (gs || []).forEach((g) => CF.fields[g].fields.forEach((f) => lv.add(f.lv))); return lv.size === 2 ? t('lvBoth') : lv.has('case') ? t('lvCase') : lv.has('member') ? t('lvMember') : '—'; };
     const rows = r.steps.map((s, i) => editing ? `<tr data-si="${i}">
         <td>${i + 1}</td>
-        <td><input class="in" data-f="zh" value="${esc(s.name.zh)}" placeholder="中文"><input class="in" data-f="en" value="${esc(s.name.en)}" placeholder="English"></td>
+        <td><input class="in" data-f="zh" value="${esc(s.name.zh)}" placeholder="中文"><input class="in" data-f="en" value="${esc(s.name.en)}" placeholder="English">
+          <select class="in" data-f="branch"><option value="">${esc(t('br_main'))}</option><option value="disp" ${s.branch ? 'selected' : ''}>${esc(t('br_disp'))}</option></select></td>
         <td><select class="in" data-f="action">${['create', 'review', 'reply', 'check', 'monitor', 'close'].map((a) => `<option value="${a}" ${s.action === a ? 'selected' : ''}>${esc(actName(a))}</option>`).join('')}</select></td>
         <td><select class="in" data-f="assignee">${ruleOptions(s.assignee)}</select></td>
         <td>${Object.entries(CF.fields).map(([g, d]) => `<label class="ck"><input type="checkbox" data-g="${g}" ${(s.groups || []).includes(g) ? 'checked' : ''}> ${esc(L(d.name))}</label>`).join('')}</td>
         <td><input class="in num" type="number" min="0" data-f="due" value="${s.due || 0}"></td>
         <td><input class="in" data-f="ret" value="${esc((s.returnTo || []).join(', '))}" placeholder="1, 3"></td>
         <td class="nowrap"><button class="btn sm ghost" type="button" data-mv="-1">↑</button><button class="btn sm ghost" type="button" data-mv="1">↓</button><button class="btn sm ghost danger" type="button" data-del>${esc(t('remove'))}</button></td></tr>`
-      : `<tr data-row="${i}"><td>${s.no}</td><td>${esc(L(s.name))}</td><td>${esc(actName(s.action))}${['check', 'close'].includes(s.action) ? ` <span class="pill">${esc(t('sod'))}</span>` : ''}</td><td>${esc(rulePlain(s.assignee))}</td><td>${esc(grpNames(s.groups))}</td><td>${esc(lvOf(s.groups))}</td><td>${s.due || '—'}</td><td>${(s.returnTo || []).length ? esc(t('stepN', { n: s.returnTo.join(t('or')) })) : '—'}</td></tr>`).join('');
+      : `<tr data-row="${i}"><td>${s.no}</td><td>${esc(L(s.name))}${s.branch ? ` <span class="pill late">${esc(t('br_disp'))}</span>` : ''}</td><td>${esc(actName(s.action))}${['check', 'close'].includes(s.action) ? ` <span class="pill">${esc(t('sod'))}</span>` : ''}</td><td>${esc(rulePlain(s.assignee))}</td><td>${esc(grpNames(s.groups))}</td><td>${esc(lvOf(s.groups))}</td><td>${s.due || '—'}</td><td>${(s.returnTo || []).length ? esc(t('stepN', { n: s.returnTo.join(t('or')) })) : '—'}</td></tr>`).join('');
     const head = editing ? `<th style="width:4%">#</th><th style="width:18%">${esc(t('stepName'))}</th><th style="width:11%">${esc(t('action'))}</th><th style="width:17%">${esc(t('assignee'))}</th><th style="width:20%">${esc(t('groups'))}</th><th style="width:7%">${esc(t('dueDays'))}</th><th style="width:9%">${esc(t('retTo'))}</th><th></th>`
       : `<th style="width:6%">${esc(t('stepNo'))}</th><th style="width:16%">${esc(t('stepName'))}</th><th style="width:11%">${esc(t('action'))}</th><th style="width:20%">${esc(t('assignee'))}</th><th style="width:20%">${esc(t('groups'))}</th><th style="width:9%">${esc(t('level'))}</th><th style="width:8%">${esc(t('dueDays'))}</th><th style="width:10%">${esc(t('retTo'))}</th>`;
     const meta = editing ? `<section class="box"><div class="fgrid">
@@ -1448,7 +1534,7 @@
     const ruleLine = (it) => {
       const u = L(MT()[it.type].unit);
       if (it.type === 'caselog') return `${esc(t('r_case1'))} ${nIn('target', it.target)} ${esc(u)}${esc(t('r_case2'))}`;
-      if (it.type === 'score') return `${esc(t('r_score'))} ≥ ${nIn('target', it.target)} %`;
+      if (it.type === 'score') return `${esc(t('r_score'))} ≥ ${nIn('target', it.target)} %，${esc(t('xScore'))} ${nIn('extra', it.times || 1)} ${esc(t('r_times'))}`;
       if (it.type === 'report') return `${esc(t('r_report'))} ${nIn('target', it.target)} ${esc(u)}`;
       if (it.type === 'evidence') return `${esc(t('r_evidence'))}<label class="ck" style="margin-left:12px"><input type="checkbox" data-k="evreq" ${it.evidenceReq !== false ? 'checked' : ''}> ${esc(t('r_evLink'))}</label>`;
       if (it.type === 'daily') return `${esc(t('r_daily1'))} ${dirSel(it)} ${nIn('target', it.target)}${esc(t('r_daily2'))} ${nIn('extra', it.minDays || 1)} ${esc(t('r_daily3'))}`;
@@ -1459,6 +1545,7 @@
       if (it.type === 'evidence') return `<span class="soft">${esc(t('r_noAdj'))}</span>`;
       let h = `${esc(t('r_adjTarget'))} ${nIn('min', it.min, t('lowest'))} ${esc(t('to'))} ${nIn('max', it.max, t('highest'))}`;
       if (it.type === 'daily') h += `<span class="gap"></span>${esc(t('r_adjDays'))} ${nIn('exMin', it.extraMin, t('lowest'))} ${esc(t('to'))} ${nIn('exMax', it.extraMax, t('highest'))}`;
+      if (it.type === 'score') h += `<span class="gap"></span>${esc(t('r_adjTimes'))} ${nIn('exMin', it.extraMin, t('lowest'))} ${esc(t('to'))} ${nIn('exMax', it.extraMax, t('highest'))}`;
       if (it.type === 'rate') h += `<span class="gap"></span>${esc(t('r_adjSample'))} ${nIn('exMin', it.extraMin, t('lowest'))} ${esc(t('to'))} ${nIn('exMax', it.extraMax, t('highest'))}`;
       return h + ` <span class="soft">${esc(t('r_blankFixed'))}</span>`;
     };
@@ -1489,6 +1576,11 @@
     body.innerHTML = `${editing ? '' : `<section class="box" id="typesBox">${typesHtml(null)}</section>`}<div class="rpills"><span class="sub" style="margin:0">${esc(t('typeRoute'))}</span>${pills}${isNew ? `<span class="rpill on">${esc(t('newRoute'))}</span>` : ''}</div>
       ${meta}
       ${flowBox(r)}
+      ${editing ? `<section class="box"><h2>${esc(t('ruleTitle'))}</h2><div class="row" style="gap:24px">
+          <label class="ck"><input type="checkbox" id="rNoD" ${r.noDispute ? 'checked' : ''}> ${esc(t('noDispute'))}</label>
+          <label class="tg">${esc(t('extendMax'))} <input class="in num" type="number" min="0" id="rExtMax" value="${r.extendMax ?? ''}"> ${esc(t('extendMaxU'))}</label>
+          <label class="tg">${esc(t('postponeDays'))} <input class="in num" type="number" min="0" id="rPp" value="${r.postponeDays || 0}"> ${esc(t('postponeDaysU'))}</label></div></section>`
+        : `<div class="sub" style="margin:0">${esc(t('ruleTitle'))}${COL()}${esc(r.noDispute ? t('disputeOff') : '')}${r.noDispute ? '・' : ''}${esc(r.extendMax != null ? t('extendLim', { n: r.extendMax }) : t('extendNoLim'))}・${esc(r.postponeDays ? t('postponeOn', { n: r.postponeDays }) : t('postponeOff'))}</div>`}
       <div class="tbox" id="stepTbl"><table class="t"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>
       ${bar}
       ${editing ? `<p class="note2">${esc(t('routeEditNote'))}</p>` : ''}
@@ -1507,10 +1599,12 @@
     const read = () => {
       r.type = $('#rType', body).value; r.name = { zh: $('#rZh', body).value, en: $('#rEn', body).value }; r.active = $('#rAct', body).checked;
       r.disputeDecider = $('#dDec', body).value; r.appealArbiter = $('#dArb', body).value; r.correctionOwner = $('#dCor', body).value;
+      r.noDispute = $('#rNoD', body).checked; r.extendMax = $('#rExtMax', body).value === '' ? null : Number($('#rExtMax', body).value); r.postponeDays = Number($('#rPp', body).value) || 0;
       r.steps = $$('[data-si]', body).map((tr) => ({
         name: { zh: $('[data-f=zh]', tr).value, en: $('[data-f=en]', tr).value }, action: $('[data-f=action]', tr).value, assignee: $('[data-f=assignee]', tr).value,
         groups: $$('[data-g]', tr).filter((x) => x.checked).map((x) => x.dataset.g), due: Number($('[data-f=due]', tr).value) || 0,
         returnTo: $('[data-f=ret]', tr).value.split(/[\s,，、]+/).filter(Boolean).map(Number),
+        branch: $('[data-f=branch]', tr).value,
       }));
       if (isNew) r.newKey = $('#rKey', body).value;
       if ($('#pdMin', body)) { r.monDaysMin = $('#pdMin', body).value; r.monDaysMax = $('#pdMax', body).value; }
@@ -1519,6 +1613,7 @@
         const x = { id: g('id').value.trim(), type, evidenceReq: g('evreq') ? g('evreq').checked : undefined, name: { zh: g('zh').value, en: g('en').value }, target: g('target') ? Number(g('target').value) || 0 : 1, dir: g('dir') ? g('dir').value : 'ge', min: !g('min') || g('min').value === '' ? null : Number(g('min').value), max: !g('max') || g('max').value === '' ? null : Number(g('max').value), required: g('req').checked };
         if (type === 'daily') x.minDays = g('extra') ? Number(g('extra').value) || 1 : 1;
         if (type === 'rate') x.minSample = g('extra') ? Number(g('extra').value) || 0 : 0;
+        if (type === 'score') x.times = g('extra') ? Number(g('extra').value) || 1 : 1;
         if (g('exMin')) { x.extraMin = g('exMin').value === '' ? null : Number(g('exMin').value); x.extraMax = g('exMax').value === '' ? null : Number(g('exMax').value); }
         return x;
       });

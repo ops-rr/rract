@@ -292,3 +292,15 @@ tr.pending td { background: #FFFBEF; }
 .fl-l-loop { border-top: 2px dashed #B4410A; }
 .fl-l-ok { border-top: 2px solid #14632F; }
 .t tr.hl td { background: var(--brand-soft); }
+
+/* 測驗成績格子與自動展延（12/15） */
+.slots { display: flex; flex-direction: column; gap: 8px; }
+.slot { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.slot.pass { border-left: 4px solid var(--ok); }
+.slot.fail { border-left: 4px solid var(--late-ink); }
+.slot .sn { font-weight: 600; min-width: 64px; }
+.slot .sv { color: var(--muted); font-size: 13px; }
+.skipbox { background: #FFF8F2; border: 1px solid #F1C9A8; border-radius: 8px; padding: 12px 14px; }
+.skipbox .tg { margin-right: 16px; }
+.fl-l-disp { border-top: 2px solid #B42318; }
+.chain .ch.br { background: #FDECEC; color: #B42318; }
