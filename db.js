@@ -109,7 +109,7 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-15d';
+const VERSION = 'RRACT-dev-2026-12-15g';
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
 // 2026-12-13q：案件類型分錯誤改善／績效輔導；觀察項目可取消、觀察期與額外條件可調；達標方向；爭議與上訴
 // 2026-12-13e：Monitor 觀察項目（6 種類型、多次儲存、TW 唯讀與留言、樣本不足、延長觀察）
@@ -411,8 +411,8 @@ function demoConfig() {
       '0801': { l1: '08', zh: '退款金額計算或輸入錯誤', en: 'Refund amount calculation or input error', active: true },
     },
     units: {
-      TWQA: { zh: 'TW QA', en: 'TW QA' }, TWOPS: { zh: 'TW OPS', en: 'TW OPS' }, SOP: { zh: 'SOP', en: 'SOP' }, TRAINING: { zh: 'Training', en: 'Training' },
-      BPO: { zh: 'BPO', en: 'BPO' }, BPO_MGMT: { zh: 'BPO 管理層', en: 'BPO Management' },
+      TWQA: { zh: 'TW QA', en: 'TW QA', ext: false }, TWOPS: { zh: 'TW OPS', en: 'TW OPS', ext: false }, SOP: { zh: 'SOP', en: 'SOP', ext: false }, TRAINING: { zh: 'Training', en: 'Training', ext: false },
+      BPO: { zh: 'BPO', en: 'BPO', ext: true }, BPO_MGMT: { zh: 'BPO 管理層', en: 'BPO Management', ext: true },
     },
     settings: { remindHour: 10, monitorStaleDays: 3 },
     // SeaTalk 群組：這裡只存名稱和代碼；webhook 另存 hooks/seatalk（只有 TW 讀得到）
@@ -425,16 +425,16 @@ function demoConfig() {
 }
 // 示範使用者：預覽登入畫面依這份名單讓你選身分
 function demoUsers() {
-  const u = (name, unit, role, sup, lang, extra) => Object.assign({ name, unit, role, sup: sup || '', lang, delegates: [], leave: null, active: true, src: /^BPO/.test(unit) ? 'BPO' : 'TW' }, extra || {});
+  const u = (name, unit, role, sup, lang, extra) => Object.assign({ name, unit, role, sup: sup || '', lang, delegates: [], leave: null, active: true, src: /^BPO/.test(unit) ? 'BPO' : 'TW', ext: /^BPO/.test(unit) }, extra || {});
   return {
     'chris.chouyh@shopee.com': u('Chris', 'SOP', 'admin', '', 'zh'),
     'amy.qa@shopee.com': u('Amy（TW QA）', 'TWQA', 'staff', 'qa.lead@shopee.com', 'zh', { delegates: ['ben.qa@shopee.com'] }),
     'ben.qa@shopee.com': u('Ben（TW QA）', 'TWQA', 'staff', 'qa.lead@shopee.com', 'zh'),
-    'qa.lead@shopee.com': u('QA Lead', 'TWQA', 'lead', '', 'zh'),
+    'qa.lead@shopee.com': u('QA Lead', 'TWQA', 'staff', '', 'zh'),
     'sop.ivy@shopee.com': u('Ivy（SOP）', 'SOP', 'staff', '', 'zh'),
-    'rommel.tl@shopeemobile-external.com': u('Rommel（BPO TL）', 'BPO', 'tl', 'bpo.mgr@shopeemobile-external.com', 'en'),
-    'jane.tl@shopeemobile-external.com': u('Jane（BPO TL）', 'BPO', 'tl', 'bpo.mgr@shopeemobile-external.com', 'en'),
-    'bpo.mgr@shopeemobile-external.com': u('Mark（BPO Mgmt）', 'BPO_MGMT', 'mgmt', '', 'en'),
+    'rommel.tl@shopeemobile-external.com': u('Rommel（BPO TL）', 'BPO', 'staff', 'bpo.mgr@shopeemobile-external.com', 'en'),
+    'jane.tl@shopeemobile-external.com': u('Jane（BPO TL）', 'BPO', 'staff', 'bpo.mgr@shopeemobile-external.com', 'en'),
+    'bpo.mgr@shopeemobile-external.com': u('Mark（BPO Mgmt）', 'BPO_MGMT', 'staff', '', 'en'),
     'agent.a@shopeemobile-external.com': u('Agent A', 'BPO', 'agent', 'rommel.tl@shopeemobile-external.com', 'en'),
     'agent.b@shopeemobile-external.com': u('Agent B', 'BPO', 'agent', 'rommel.tl@shopeemobile-external.com', 'en'),
     'agent.c@shopeemobile-external.com': u('Agent C', 'BPO', 'agent', 'jane.tl@shopeemobile-external.com', 'en'),
@@ -480,6 +480,14 @@ async function seedPreview() {
 async function conf() { if (!CONF) CONF = (await S.get('config/main')) || fail('尚未設定 config/main / Config not found'); return CONF; }
 async function users() { if (!USERS) USERS = ((await S.get('config/users')) || {}).items || {}; return USERS; }
 
+// ───────── 角色與單位（12/15）─────────
+// 角色只分三類：專員、非專員（TL、主管、TW 人員）、管理員；誰處理哪一步看「單位」和「直屬主管」
+// 舊資料的 tl / mgmt / staff / lead 一律當「非專員」
+const ROLES = ['agent', 'staff', 'admin'];
+const roleOf = (r) => (r === 'admin' || r === 'agent' ? r : 'staff');
+// 外部單位（BPO）：只看得到跟自己有關的單。單位設定沒有 ext 的舊資料，代碼 BPO 開頭當外部
+const unitExt = (cf, code) => { const x = ((cf && cf.units) || {})[code]; return x && x.ext != null ? !!x.ext : /^BPO/.test(code || ''); };
+
 async function whoAmI() {
   if (ME && ME.email === currentEmail) return ME;
   const email = currentEmail;
@@ -488,9 +496,9 @@ async function whoAmI() {
   const isOwner = email === String(CFG.OWNER || '').toLowerCase();
   if ((!u || u.active === false) && !isOwner) fail('你不在 RRACT 使用者名單裡，請聯絡管理員 / You are not on the RRACT user list (' + email + ')');
   const x = u || { name: email, unit: '', role: 'admin', lang: 'zh' };
-  const role = isOwner ? 'admin' : x.role;
-  // 內部＝TW 各單位（看得到全部案件清單）；BPO 只看得到跟自己有關的
-  const internal = role === 'admin' || !/^BPO/.test(x.unit || '');
+  const role = isOwner ? 'admin' : roleOf(x.role);
+  // 內部＝TW 各單位（看得到全部案件清單）；BPO 只看得到跟自己有關的。users/{email} 的 ext 由管理員存檔時依單位設定寫入（安全規則也看這個）
+  const internal = role === 'admin' || !(x.ext != null ? x.ext : /^BPO/.test(x.unit || ''));
   ME = { email, isOwner, name: x.name || email, unit: x.unit || '', role, lang: x.lang || 'zh', isAdmin: role === 'admin', internal, version: VERSION };
   return ME;
 }
@@ -593,7 +601,7 @@ const annBrief = (a) => ({ id: a.id, status: a.status, nature: a.nature, l2: a.l
 function expandAudience(au, us) {
   const units = au.units || [], roles = au.roles || [], tls = au.tls || [];
   return Object.entries(us).filter(([, u]) => u.active !== false && u.role !== 'admin'
-    && (!units.length || units.includes(u.unit)) && (!roles.length || roles.includes(u.role)) && (!tls.length || tls.includes(u.sup))).map(([e]) => e).sort();
+    && (!units.length || units.includes(u.unit)) && (!roles.length || roles.map(roleOf).includes(roleOf(u.role))) && (!tls.length || tls.includes(u.sup))).map(([e]) => e).sort();
 }
 function cleanDraft(x) {
   const s = (v) => String(v || '');
@@ -1123,6 +1131,7 @@ const ACTIONS = {
       if (bk === steps.length - 1 && steps[bk].action === 'close') fail('處置分支至少要有一步處理，再接「結案」 / Add at least one disposition step before its Close');
       steps.slice(bk).forEach((s) => { if ((s.returnTo || []).some((n) => n <= bk)) fail(`步驟 ${s.no}：處置分支只能退回分支裡的步驟 / Disposition steps can only return within the branch`); });
     }
+    if (steps.filter((s) => s.action === 'monitor').length > 1) fail('一條路徑只能有一個「追蹤」步驟 / Only one Monitor step per route');
     const closeOk = (s) => s.no === steps.length || (bk >= 0 && s.no === bk);   // 結案只能在主線最後一步、分支最後一步
     const ACTS = ['create', 'review', 'reply', 'check', 'monitor', 'close'];
     if (steps.length < 2) fail('至少要有建立和結案兩步 / At least Create and Close');
@@ -1142,8 +1151,7 @@ const ACTIONS = {
       if (s.action === 'monitor' && !s.groups.length && !(r.monitorItems || []).length) fail(`${nm}：追蹤步驟要設定觀察項目 / add monitor items`);
     });
     const old = cf.routes[key];
-    const sig = (x) => JSON.stringify((x && x.steps) || []);
-    const version = old ? (sig(old) === JSON.stringify(steps) && JSON.stringify(old.monitorItems || []) === JSON.stringify(r.monitorItems || []) ? old.version : (old.version || 1) + 1) : 1;
+    const sig = (x) => JSON.stringify(((x && x.steps) || []).map((st) => Object.assign({}, st, { branch: st.branch || '' })));   // 舊資料沒有 branch，當主線比較，避免只改名稱也升版
     const okRule = (v) => !v || rules.includes(v);
     ['disputeDecider', 'appealArbiter', 'correctionOwner'].forEach((k) => { if (!okRule(r[k])) fail('爭議設定的執行者不正確 / invalid dispute setting'); });
     if (['member', 'member_tl'].includes(r.disputeDecider)) fail('爭議裁決不能由成員或成員的 TL 決定 / Separation of duties');
@@ -1174,6 +1182,8 @@ const ACTIONS = {
     const dMin = r.monDaysMin === '' || r.monDaysMin == null ? null : Number(r.monDaysMin), dMax = r.monDaysMax === '' || r.monDaysMax == null ? null : Number(r.monDaysMax);
     if (monStep && ((dMin == null) !== (dMax == null) || (dMin != null && !(dMin <= monStep.due && monStep.due <= dMax)))) fail('觀察期的可調整範圍要包含 Monitor 步驟的期限 / period range must include the monitor step due days');
     monitorItems.filter((x) => x.type === 'daily').forEach((x) => { const top = dMax != null ? dMax : (monStep ? monStep.due : 0); if ((x.extraMax != null ? x.extraMax : x.minDays) > top && monStep) fail(`觀察項目 ${x.id}：至少達標天數不能超過觀察期 / days to meet exceed the period`); });
+    // 步驟或觀察項目有改才升版；只改名稱、規則不升版（比較整理過的觀察項目，不比畫面送來的原始資料）
+    const version = old ? (sig(old) === JSON.stringify(steps) && JSON.stringify(old.monitorItems || []) === JSON.stringify(monitorItems) ? old.version : (old.version || 1) + 1) : 1;
     const route = { type: r.type, name: { zh: r.name.zh.trim(), en: r.name.en.trim() }, version, active: r.active !== false, monitorItems, monDaysMin: dMin, monDaysMax: dMax,
       disputeDecider: r.disputeDecider || '', appealArbiter: r.appealArbiter || '', correctionOwner: r.correctionOwner || '', steps,
       // 路徑規則（12/15）：不開放爭議、延長觀察上限（空白＝不限）、回覆步驟可自行延期的天數（0＝不開放）
@@ -1183,6 +1193,18 @@ const ACTIONS = {
     return { key, version };
   },
 
+  /** 刪除路徑（12/15）：已開的單用自己的路徑快照，不受影響；還有進行中的單就不能刪（請改成停用） */
+  cfg_route_delete: async (b) => {
+    const me = await whoAmI();
+    if (!me.isAdmin) fail('只有管理員可以修改設定 / Admins only');
+    const cf = await conf(), key = String(b.key || '');
+    if (!cf.routes[key]) fail('找不到這條路徑 / Route not found');
+    const open = (await S.list('caseSummaries')).filter((x) => x.route === key && x.status === 'open');
+    if (open.length) fail(`還有 ${open.length} 張進行中的單用這條路徑（${open.slice(0, 3).map((x) => x.id).join('、')}），不能刪除，可以先改成停用 / ${open.length} open case(s) use this route; deactivate it instead`);
+    await S.batch([{ op: 'update', path: 'config/main', data: { ['routes.' + key]: S.deleteField() } }]);
+    CONF = null;
+    return { ok: true };
+  },
   /** 範本路徑（12/15）：示範資料裡有、正式設定還沒有的路徑，管理員可以一鍵加入（連同案件類型、用到的單位） */
   cfg_templates: async () => {
     const cf = await conf(), demo = demoConfig();
@@ -1275,6 +1297,44 @@ const ACTIONS = {
     return { ok: true };
   },
 
+  /** 單位（12/15）：管理員新增、改名、設定內部或外部（BPO）。改了內外部，這個單位所有人的 users/{email}.ext 一起更新 */
+  cfg_unit_save: async (b) => {
+    const me = await whoAmI();
+    if (!me.isAdmin) fail('只有管理員可以修改設定 / Admins only');
+    const cf = await conf(), us = await users();
+    const key = String(b.key || '').trim().toUpperCase();
+    if (!/^[A-Z0-9_]{2,20}$/.test(key)) fail('單位代碼只能用英文大寫、數字、底線 / Unit code: A-Z, 0-9, _');
+    const x = b.unit || {};
+    if (b.isNew && cf.units[key]) fail('這個單位代碼已經有了 / Unit code already exists');
+    if (!b.isNew && !cf.units[key]) fail('找不到這個單位 / Unit not found');
+    if (!filled(x.zh) || !filled(x.en)) fail('請填單位名稱（中英） / Name (zh/en) required');
+    const unit = { zh: String(x.zh).trim(), en: String(x.en).trim(), ext: !!x.ext };
+    const ops = [{ op: 'update', path: 'config/main', data: { ['units.' + key]: unit } }];
+    const items = {};
+    Object.entries(us).filter(([, u]) => u.unit === key && !!u.ext !== unit.ext).forEach(([e, u]) => {
+      const nu = Object.assign({}, u, { ext: unit.ext });
+      ops.push({ op: 'set', path: 'users/' + e, data: nu }); items[e] = nu;
+    });
+    if (Object.keys(items).length) ops.push({ op: 'set', path: 'config/users', data: { items }, merge: true });
+    await S.batch(ops);
+    CONF = null; USERS = null; ME = null;
+    return { key, moved: Object.keys(items).length };
+  },
+  cfg_unit_delete: async (b) => {
+    const me = await whoAmI();
+    if (!me.isAdmin) fail('只有管理員可以修改設定 / Admins only');
+    const cf = await conf(), us = await users(), key = String(b.key || '');
+    if (!cf.units[key]) fail('找不到這個單位 / Unit not found');
+    const n = Object.values(us).filter((u) => u.unit === key).length;
+    if (n) fail(`還有 ${n} 位使用者在這個單位，不能刪除 / ${n} user(s) still in this unit`);
+    const rule = 'unit:' + key;
+    const rs = Object.entries(cf.routes).filter(([, r]) => (r.steps || []).some((s) => s.assignee === rule) || [r.disputeDecider, r.appealArbiter, r.correctionOwner].includes(rule)).map(([k]) => k);
+    if (rs.length) fail(`路徑 ${rs.join('、')} 還用到這個單位，不能刪除 / Used by route(s) ${rs.join(', ')}`);
+    await S.batch([{ op: 'update', path: 'config/main', data: { ['units.' + key]: S.deleteField() } }]);
+    CONF = null;
+    return { ok: true };
+  },
+
   /** 使用者：基本資料（姓名、單位、主管、在職）來自 TW、BPO 名單同步；RRACT 自己的欄位在這裡改
    *  manual＝名單同步還沒上線前，管理員手動新增的人（同步時若名單裡有，改用名單資料） */
   user_save: async (b) => {
@@ -1286,8 +1346,7 @@ const ACTIONS = {
     if (!/^[^@\s]+@(shopee\.com|shopeemobile-external\.com|sea\.com)$/.test(email)) fail('email 只能是公司或 BPO 網域 / Company or BPO email only');
     const old = us[email] || null;
     const x = b.user || {};
-    const roles = ['admin', 'staff', 'lead', 'tl', 'mgmt', 'agent'];
-    if (!roles.includes(x.role)) fail('請選擇角色 / Choose a role');
+    if (!ROLES.includes(x.role)) fail('請選擇角色 / Choose a role');
     const delegates = (x.delegates || []).map((d) => String(d || '').toLowerCase()).filter(Boolean);
     delegates.forEach((d) => { if (!us[d]) fail('代理人不在名單 / Delegate not on list: ' + d); if (d === email) fail('不能代理自己 / Cannot delegate to yourself'); });
     const leave = x.leaveFrom ? { from: new Date(x.leaveFrom + 'T00:00:00').getTime(), to: new Date((x.leaveTo || x.leaveFrom) + 'T00:00:00').getTime() } : null;
@@ -1295,12 +1354,12 @@ const ACTIONS = {
     let u;
     if (old && old.src && old.src !== 'manual') {
       // 名單同步來的人：只改 RRACT 欄位
-      u = Object.assign({}, old, { role: x.role, delegates, leave, lang: x.lang === 'en' ? 'en' : 'zh' });
+      u = Object.assign({}, old, { role: x.role, delegates, leave, lang: x.lang === 'en' ? 'en' : 'zh', ext: unitExt(cf, old.unit) });
     } else {
       if (!filled(x.name)) fail('請填姓名 / Name required');
       if (!cf.units[x.unit]) fail('請選擇單位 / Choose a unit');
       if (x.sup && !us[x.sup]) fail('直屬主管不在名單 / Supervisor not on list');
-      u = { name: x.name.trim(), unit: x.unit, sup: x.sup || '', active: x.active !== false, src: 'manual', role: x.role, delegates, leave, lang: x.lang === 'en' ? 'en' : 'zh' };
+      u = { name: x.name.trim(), unit: x.unit, sup: x.sup || '', active: x.active !== false, src: 'manual', role: x.role, delegates, leave, lang: x.lang === 'en' ? 'en' : 'zh', ext: unitExt(cf, x.unit) };
     }
     await S.batch([
       { op: 'set', path: 'users/' + email, data: u },
@@ -1481,7 +1540,7 @@ async function api(action, payload) {
   window.RRACT_DB = {
     preview: PREVIEW,
     api,
-    FIELDS, OPT_NAME, MON_TYPES, monStatus, monWait, dayKey, typeShow, KIND_DEFAULT,
+    FIELDS, OPT_NAME, MON_TYPES, monStatus, monWait, roleOf, unitExt, dayKey, typeShow, KIND_DEFAULT,
     signIn: async (email) => { try { await S.auth.signIn(email); } catch (e) { throw new Error(friendly(e)); } },
     signOut: () => { ME = null; currentEmail = null; return S.auth.signOut(); },
     onAuth: (cb) => S.auth.onAuth((u) => { ME = null; currentEmail = u ? u.email : null; cb(u); }),

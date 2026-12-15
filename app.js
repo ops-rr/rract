@@ -22,13 +22,13 @@
       myTurn: '輪到我', me: '我', nMembers: '{a} 人 / {r} 筆 RID', stepOf: '{n} / {m}', casesLead: '你建立、審核、回覆或追蹤的輔導改善案件。',
       searchL: '搜尋', allTypes: '全部類型', allTags: '全部分類', allSrc: '線上＋線下', tab_mine: '我的待辦', tab_open: '全部進行中', tab_done: '已結束',
       stMine: '等我處理', stMineSub: '其中 {n} 張逾期', stLate: '逾期', stLateSub: '超過步驟期限', stOpen: '進行中', stOpenSub: '共 {n} 位成員', stClosed: '本月結案', stClosedSub: '{n} 張已改善',
-      role_admin: '管理員', role_staff: 'TW', role_lead: '主管', role_tl: 'TL', role_mgmt: '管理層', role_agent: '專員',
+      role_admin: '管理員', role_staff: '非專員', role_lead: '非專員', role_tl: '非專員', role_mgmt: '非專員', role_agent: '專員',
       replyDone: '已完成回覆', yourReply: '待你回覆', waiting: '等待回覆', opened: '{d} 由 {who} 建立', routeLocked: '路徑 v{v} 已鎖定',
       factsSub: '整張單共用', membersSub: '每位成員分開填寫', sbLater: '之後', sbDone: '完成', sbNow: '目前', sbNext: '下一步', dueOn: '期限 {d}', mDone: '{a} / {b} 位成員完成',
       rule_initiator: '啟案人', rule_initiator_sup: '啟案人的主管', rule_member: '成員本人', rule_member_tl: '成員的 TL',
       saveDraft: '儲存草稿', replyHint: '可以先儲存草稿，之後再回來填；按送出後才算完成。', actions: '其他動作', cancelHint: '整張單不再處理，需填原因',
       cfgLead: '路徑、L1/L2 由管理員維護；使用者基本資料來自 TW、BPO 名單同步。', cfgLeadAdmin: '路徑、L1/L2 可以直接修改，改了只影響新開的單；使用者基本資料來自 TW、BPO 名單同步，RRACT 角色、代理人、休假在這裡設定。',
-      ct_routes: '路徑', ct_fields: '欄位組', ct_tags: 'L1 / L2', ct_users: '使用者與角色', typeRoute: '案件類型與路徑', inactive: '停用', none: '無',
+      ct_routes: '路徑', ct_fields: '欄位組', ct_tags: 'L1 / L2', ct_users: '使用者與角色', ct_units: '單位', typeRoute: '案件類型與路徑', inactive: '停用', none: '無',
       a_create: '建立', a_review: '審核', a_reply: '回覆', a_check: '複核', a_monitor: '追蹤', a_close: '結案', lvCase: '整張單', lvMember: '每位成員', lvBoth: '整張單＋成員',
       dueDays: '期限（天）', level: '填寫層級', stepN: '步驟 {n}', or: ' 或 ', routeCode: '路徑代碼', routeName: '路徑名稱', activeRoute: '啟用（建立案件時可選）',
       disputesTitle: '各路徑的爭議設定', decidedBy: '爭議裁決', arbiter: '上訴仲裁（選填）', correctionOwner: '成績修正（選填）',
@@ -43,6 +43,7 @@
       postponeBtn: '申請延期', ppDays: '延幾天', ppReason: '原因', pp_leave: '專員休假', pp_other: '其他（寫在備註）', ppLeft: '這一步還可以延 {n} 天', act_postpone: '延期', retN: '已退回 {n} 次',
       fl_noDisp: '這條路徑不開放爭議。',
       filledShort: '已填滿', monSendRuleScore: '測驗成績要填滿才能送回 TW（沒達標也照實填，結案時判定）；觀察期滿還沒填滿會自動展延，每天要填分數或勾沒考試的原因。', chainDisp: '｜未達標轉處置：',
+      unitsLead: '流程每一步由誰處理，是用「單位」或「成員的 TL」決定；角色只分專員、非專員、管理員。外部（BPO）單位的人只看得到跟自己有關的單。', unitCode: '單位代碼', unitKind: '類型', unitInt: '內部（TW）', unitExt: '外部（BPO）', unitUsers: '人數', unitAdd: '新增單位', unitSaved: '已儲存單位', unitMoved: '已儲存，{n} 位使用者的內外部一起更新', unitDelAsk: '確定刪除單位「{n}」？', unitDelDone: '已刪除單位', unitExtWarn: '改成內部，這個單位的人就看得到所有案件。確定嗎？', roleHint: '專員：可以被加進案件；非專員：TL、主管、TW 人員；管理員：可以改設定',
       monInCell: '觀察項目在下方設定（目前 {n} 項）', monInCellV: '觀察項目 {n} 項', monOfStep: '步驟 {n}「{name}」', monNoStep: '這條路徑沒有追蹤步驟。要設定觀察項目，請把某一步的動作改成「追蹤」。',
       delRoute: '刪除路徑', delRouteAsk: '確定刪除路徑「{n}」？已結案的單不受影響；有進行中的單時不能刪。', delRouteDone: '已刪除路徑',
       timesV: '測驗 {n} 次', tplAdd: '加入範本路徑', tplDone: '已加入範本路徑',
@@ -130,13 +131,13 @@
       myTurn: 'My turn', me: 'Me', nMembers: '{a} agents / {r} RIDs', stepOf: '{n} of {m}', casesLead: 'Coaching and improvement cases you start, review, reply to or follow.',
       searchL: 'Search', allTypes: 'All types', allTags: 'All tags', allSrc: 'Online + Offline', tab_mine: 'My tasks', tab_open: 'All open', tab_done: 'Closed',
       stMine: 'WAITING ON ME', stMineSub: '{n} overdue', stLate: 'OVERDUE', stLateSub: 'Past the step due date', stOpen: 'OPEN', stOpenSub: '{n} members in total', stClosed: 'CLOSED THIS MONTH', stClosedSub: '{n} improved',
-      role_admin: 'Admin', role_staff: 'TW', role_lead: 'Lead', role_tl: 'TL', role_mgmt: 'Management', role_agent: 'Agent',
+      role_admin: 'Admin', role_staff: 'Non-agent', role_lead: 'Non-agent', role_tl: 'Non-agent', role_mgmt: 'Non-agent', role_agent: 'Agent',
       replyDone: 'Reply complete', yourReply: 'Your reply', waiting: 'Waiting', opened: 'Opened {d} by {who}', routeLocked: 'Route v{v} locked',
       factsSub: 'filled once for the whole case', membersSub: 'each member is filled separately', sbLater: 'LATER', sbDone: 'DONE', sbNow: 'NOW', sbNext: 'NEXT', dueOn: 'due {d}', mDone: '{a} of {b} members done',
       rule_initiator: 'Initiator', rule_initiator_sup: "Initiator's supervisor", rule_member: 'Member', rule_member_tl: "Member's TL",
       saveDraft: 'Save draft', replyHint: 'You can save a draft and come back later. It only counts once you submit.', actions: 'Actions', cancelHint: 'Stop handling this case. A reason is required',
       cfgLead: 'Routes and L1/L2 are maintained by admins; user basics are synced from the TW and BPO rosters.', cfgLeadAdmin: 'Edit routes and L1/L2 here; changes apply to new cases only. User basics are synced from the TW and BPO rosters; set RRACT roles, delegates and leave here.',
-      ct_routes: 'Routes', ct_fields: 'Field groups', ct_tags: 'Tags (L1 / L2)', ct_users: 'Users and roles', typeRoute: 'Case type and route', inactive: 'inactive', none: 'None',
+      ct_routes: 'Routes', ct_fields: 'Field groups', ct_tags: 'Tags (L1 / L2)', ct_users: 'Users and roles', ct_units: 'Units', typeRoute: 'Case type and route', inactive: 'inactive', none: 'None',
       a_create: 'Create', a_review: 'Review', a_reply: 'Reply', a_check: 'Check', a_monitor: 'Monitor', a_close: 'Close', lvCase: 'Case', lvMember: 'Member', lvBoth: 'Case + member',
       dueDays: 'Due days', level: 'Level', stepN: 'Step {n}', or: ' or ', routeCode: 'Route code', routeName: 'Route name', activeRoute: 'Active (selectable when creating cases)',
       disputesTitle: 'Disputes by route', decidedBy: 'Decided by', arbiter: 'Appeal arbiter (optional)', correctionOwner: 'Score correction (optional)',
@@ -151,6 +152,7 @@
       postponeBtn: 'Postpone', ppDays: 'Days', ppReason: 'Reason', pp_leave: 'Agent on leave', pp_other: 'Other (explain in note)', ppLeft: 'Up to {n} more day(s) for this step', act_postpone: 'Postponed', retN: 'Returned {n} time(s)',
       fl_noDisp: 'Disputes are not open on this route.',
       filledShort: 'filled', monSendRuleScore: 'All score slots must be filled before sending to TW (enter every score as taken; TW judges at close). If the period ends first it extends automatically: each day needs a score or a reason for no test.', chainDisp: '| if not met, dispose: ',
+      unitsLead: 'Who handles each step is set by unit or by the member\'s TL; roles are only Agent, Non-agent and Admin. People in external (BPO) units only see cases related to them.', unitCode: 'Unit code', unitKind: 'Type', unitInt: 'Internal (TW)', unitExt: 'External (BPO)', unitUsers: 'Users', unitAdd: 'Add unit', unitSaved: 'Unit saved', unitMoved: 'Saved; {n} user(s) updated', unitDelAsk: 'Delete unit "{n}"?', unitDelDone: 'Unit deleted', unitExtWarn: 'Making this unit internal lets its people see all cases. Continue?', roleHint: 'Agent: can be added to cases; Non-agent: TL, leads, TW staff; Admin: can change settings',
       monInCell: 'Set monitor items below ({n} now)', monInCellV: '{n} monitor item(s)', monOfStep: 'Step {n} "{name}"', monNoStep: 'This route has no Monitor step. To set monitor items, change a step\'s action to Monitor.',
       delRoute: 'Delete route', delRouteAsk: 'Delete route "{n}"? Closed cases are not affected. Routes with open cases cannot be deleted.', delRouteDone: 'Route deleted',
       timesV: '{n} tests', tplAdd: 'Add template route', tplDone: 'Template route added',
@@ -1230,7 +1232,9 @@
     let L3 = lang === 'en' ? 'en' : 'zh', view = 'edit';
     // 先打開有內容的語言（例如只寫了英文版，就從英文開始）
     if (base && base.html && !filled((base.html[L3] || '').replace(/<[^>]+>/g, '')) && filled((base.html[L3 === 'zh' ? 'en' : 'zh'] || '').replace(/<[^>]+>/g, ''))) L3 = L3 === 'zh' ? 'en' : 'zh';
-    const tls = Object.entries(CF.users).filter(([, u]) => u.active && u.role === 'tl').sort((x, y) => x[1].name.localeCompare(y[1].name));
+    // TL 名單：有專員掛在他底下的人（角色不再分 TL，12/15）
+    const supOf = new Set(Object.values(CF.users).filter((u) => u.active && u.role === 'agent').map((u) => u.sup).filter(Boolean));
+    const tls = Object.entries(CF.users).filter(([e, u]) => u.active && supOf.has(e)).sort((x, y) => x[1].name.localeCompare(y[1].name));
     const ck = (name, val, on, label) => `<label class="ck"><input type="checkbox" data-au="${name}" value="${esc(val)}" ${on ? 'checked' : ''}> ${esc(label)}</label>`;
     main.innerHTML = `<div class="pagehead"><div><a href="#/ann" class="small">${esc(U('返回公告', 'Back to announcements'))}</a><h1 style="margin-top:8px">${esc(a ? `${a.id}${a.ver ? ' · v' + a.ver : ''}` : U('新增公告', 'New announcement'))} <span class="h-sub" id="savedAt"></span></h1></div>
         <div class="row">${a && a.status === 'draft' ? `<button class="btn ghost danger" type="button" id="delDraft">${esc(U('刪除草稿', 'Delete draft'))}</button>` : ''}<button class="btn" type="button" id="saveDraft">${esc(U('儲存草稿', 'Save draft'))}</button><button class="btn primary" type="button" id="goPub">${esc(published ? U('發布新版本', 'Publish new version') : U('發布', 'Publish'))}</button></div></div>
@@ -1242,7 +1246,7 @@
         <label class="fl" id="relBox">${esc(U('相關輔導案件（提醒用，用逗號分隔）', 'Related cases (comma separated)'))}<input class="in" id="eRel" value="${esc(st.related)}" placeholder="ACT-2612-001"></label>
         <div class="fl">${esc(U('發送對象', 'Audience'))} <span class="h-sub">${esc(U('沒勾的條件不限制；三個條件都有勾時取交集', 'Unchecked groups are not limited; checked groups combine'))}</span>
           <div class="aurow"><span class="lab">${esc(U('單位', 'Unit'))}</span>${Object.entries(cf.units).map(([k, x]) => ck('units', k, (st.audience.units || []).includes(k), L(x))).join('')}</div>
-          <div class="aurow"><span class="lab">${esc(U('角色', 'Role'))}</span>${['agent', 'tl', 'mgmt', 'staff'].map((r) => ck('roles', r, (st.audience.roles || []).includes(r), t('role_' + r))).join('')}</div>
+          <div class="aurow"><span class="lab">${esc(U('角色', 'Role'))}</span>${['agent', 'staff'].map((r) => ck('roles', r, (st.audience.roles || []).includes(r), t('role_' + r))).join('')}</div>
           <div class="aurow"><span class="lab">${esc(U('組別（TL）', 'Team (TL)'))}</span>${tls.map(([e, u]) => ck('tls', e, (st.audience.tls || []).includes(e), u.name)).join('') || '<span class="soft">—</span>'}</div>
           <div class="sub" style="margin:0" id="auCount"></div></div></section>
       <div class="utabs"><button type="button" data-v="edit" class="on">${esc(U('編輯', 'Edit'))}</button><button type="button" data-v="preview">${esc(U('以專員身分預覽', 'Preview as agent'))}</button><span class="spacer"></span>
@@ -1292,8 +1296,9 @@
       $('#auCount', main).textContent = U(`共 ${r.emails.length} 人：`, `${r.emails.length} people: `) + r.emails.slice(0, 8).map(uName).join('、') + (r.emails.length > 8 ? '…' : '');
       // 依對象預先勾選 SeaTalk 群組：對象有 BPO 就勾 BPO 群組，有 TW 就勾 TW 群組（可以再改）
       if (!$$('[data-sg]', main).some((x) => x.dataset.touched)) {
-        const bpo = r.emails.some((e) => /^BPO/.test((CF.users[e] || {}).unit)), tw = r.emails.some((e) => !/^BPO/.test((CF.users[e] || {}).unit));
-        $$('[data-sg]', main).forEach((x) => { x.checked = (/^BPO/.test(x.dataset.sg) && bpo && (/ALL/.test(x.dataset.sg) || (st.audience.roles || []).includes('tl'))) || (/^TW/.test(x.dataset.sg) && tw); });
+        const ext = (e) => DB().unitExt(CF.conf, (CF.users[e] || {}).unit);
+        const bpo = r.emails.some(ext), tw = r.emails.some((e) => !ext(e));
+        $$('[data-sg]', main).forEach((x) => { x.checked = (/^BPO/.test(x.dataset.sg) && bpo && (/ALL/.test(x.dataset.sg) || (st.audience.roles || []).map(DB().roleOf).includes('staff'))) || (/^TW/.test(x.dataset.sg) && tw); });
       }
     };
     $$('[data-au]', main).forEach((x) => x.addEventListener('change', drawAud));
@@ -1373,7 +1378,7 @@
   function viewConfig() {
     const main = shell('config', `<div class="pagehead"><div><h1>${esc(t('navConfig'))}</h1><p class="lead">${esc(me.isAdmin ? t('cfgLeadAdmin') : t('cfgLead'))}</p></div>
         ${DB().preview ? `<button class="btn" id="reset" type="button">${esc(t('previewReset'))}</button>` : ''}</div>
-      <div class="utabs" id="ctabs">${['routes', 'fields', 'tags', 'users', 'groups'].map((k) => `<button type="button" data-ct="${k}" class="${cfgTab === k ? 'on' : ''}">${esc(t('ct_' + k))}</button>`).join('')}</div>
+      <div class="utabs" id="ctabs">${['routes', 'fields', 'tags', 'units', 'users', 'groups'].map((k) => `<button type="button" data-ct="${k}" class="${cfgTab === k ? 'on' : ''}">${esc(t('ct_' + k))}</button>`).join('')}</div>
       <div id="cbody" class="cbody"></div>`);
     $$('[data-ct]', main).forEach((b) => b.addEventListener('click', () => { cfgTab = b.dataset.ct; viewConfig(); }));
     if ($('#reset', main)) $('#reset', main).onclick = async () => { await api('dev_reset'); CF = await api('cfg'); toast('OK'); viewConfig(); };
@@ -1382,6 +1387,7 @@
     else if (cfgTab === 'fields') cfgFields(body);
     else if (cfgTab === 'tags') cfgTags(body, false);
     else if (cfgTab === 'groups') cfgGroups(body).catch((e) => showError(e, body));
+    else if (cfgTab === 'units') cfgUnits(body);
     else cfgUsers(body);
   }
   async function reloadCfg() { CF = await api('cfg'); }
@@ -1715,6 +1721,44 @@
   }
 
   // SeaTalk 群組（12/14）：代碼、名稱、webhook；webhook 只有管理員在這裡看得到，另存在只有 TW 讀得到的地方
+  // 單位（12/15）：新增、改名、內部或外部（BPO）；有人或路徑在用就不能刪
+  function cfgUnits(body, editKey) {
+    const cf = CF.conf;
+    const cnt = (k) => Object.values(CF.users).filter((u) => u.unit === k).length;
+    const rows = Object.entries(cf.units).sort((a, b) => a[0].localeCompare(b[0])).concat(editKey === '+' ? [['', { zh: '', en: '', ext: true }]] : []);
+    body.innerHTML = `<p class="note2">${esc(t('unitsLead'))}</p>
+      ${me.isAdmin && !editKey ? `<div class="row"><span class="spacer"></span><button class="btn" type="button" id="unNew">${esc(t('unitAdd'))}</button></div>` : ''}
+      <div class="tbox"><table class="t" style="min-width:0"><thead><tr><th style="width:16%">${esc(t('unitCode'))}</th><th style="width:22%">中文</th><th style="width:22%">English</th><th style="width:16%">${esc(t('unitKind'))}</th><th style="width:8%">${esc(t('unitUsers'))}</th><th></th></tr></thead><tbody>
+      ${rows.map(([k, x]) => { const isExt = k ? DB().unitExt(cf, k) : x.ext;
+        return editKey === (k || '+') ? `<tr data-unedit="${esc(k)}"><td>${k ? `<b class="mono">${esc(k)}</b>` : `<input class="in" data-uk="key" placeholder="BPO_QA">`}</td>
+          <td><input class="in" data-uk="zh" value="${esc(x.zh)}"></td><td><input class="in" data-uk="en" value="${esc(x.en)}"></td>
+          <td><select class="in" data-uk="ext"><option value="0" ${isExt ? '' : 'selected'}>${esc(t('unitInt'))}</option><option value="1" ${isExt ? 'selected' : ''}>${esc(t('unitExt'))}</option></select></td>
+          <td>${k ? cnt(k) : '—'}</td><td class="nowrap"><span id="unErr" class="small err-text"></span> <button class="btn sm" type="button" data-uncancel>${esc(t('cancel'))}</button> <button class="btn sm primary" type="button" data-unsave>${esc(t('save'))}</button></td></tr>`
+        : `<tr><td class="mono">${esc(k)}</td><td>${esc(x.zh)}</td><td>${esc(x.en)}</td><td>${isExt ? `<span class="pill late">${esc(t('unitExt'))}</span>` : `<span class="pill">${esc(t('unitInt'))}</span>`}</td><td>${cnt(k)}</td>
+          <td class="nowrap">${me.isAdmin && !editKey ? `<button class="btn sm ghost" type="button" data-unedit-btn="${esc(k)}">${esc(t('edit'))}</button> <button class="btn sm ghost danger" type="button" data-undel="${esc(k)}">${esc(t('remove'))}</button>` : ''}</td></tr>`; }).join('')}
+      </tbody></table></div>`;
+    if (!me.isAdmin) return;
+    if ($('#unNew', body)) $('#unNew', body).onclick = () => cfgUnits(body, '+');
+    $$('[data-unedit-btn]', body).forEach((b) => { b.onclick = () => cfgUnits(body, b.dataset.uneditBtn); });
+    $$('[data-undel]', body).forEach((b) => { b.onclick = async () => {
+      const k = b.dataset.undel; if (!confirm(t('unitDelAsk', { n: `${k} ${L(cf.units[k])}` }))) return;
+      try { await api('cfg_unit_delete', { key: k }); await reloadCfg(); toast(t('unitDelDone')); cfgUnits(body); } catch (e) { toast(e.message); }
+    }; });
+    const tr = $('[data-unedit]', body);
+    if (!tr) return;
+    $('[data-uncancel]', tr).onclick = () => cfgUnits(body);
+    $('[data-unsave]', tr).onclick = async () => {
+      const g = (k) => $(`[data-uk=${k}]`, tr);
+      const isNew = !tr.dataset.unedit, key = isNew ? g('key').value : tr.dataset.unedit, ext = g('ext').value === '1';
+      if (!isNew && DB().unitExt(cf, key) && !ext && !confirm(t('unitExtWarn'))) return;
+      $('[data-unsave]', tr).disabled = true;
+      try {
+        const r = await api('cfg_unit_save', { key, isNew, unit: { zh: g('zh').value, en: g('en').value, ext } });
+        await reloadCfg(); toast(r.moved ? t('unitMoved', { n: r.moved }) : t('unitSaved')); cfgUnits(body);
+      } catch (e) { $('#unErr', tr).textContent = e.message; $('[data-unsave]', tr).disabled = false; }
+    };
+  }
+
   async function cfgGroups(body) {
     const hooks = me.isAdmin ? (await api('cfg_hooks', {})).groups : {};
     const list = Object.entries(CF.conf.seatalkGroups || {}).map(([code, g]) => ({ code, zh: g.zh, en: g.en, lang: g.lang, hook: hooks[code] || '' }));
@@ -1788,7 +1832,7 @@
       const q = $('#uq', body).value.trim().toLowerCase();
       $('#ub', body).innerHTML = list.filter(([e, u]) => !q || (e + ' ' + u.name).toLowerCase().includes(q)).map(([e, u]) => `<tr class="${me.isAdmin ? 'click' : ''}" data-u="${esc(e)}">
         <td><div class="ttl">${esc(u.name)}${u.active ? '' : ` <span class="pill">${esc(t('inactiveU'))}</span>`}</div><div class="sub">${esc(e)}</div></td>
-        <td>${esc(L(cf.units[u.unit]) || u.unit)}</td><td>${esc(t('role_' + u.role))}</td><td>${esc(uName(u.sup) || '—')}</td>
+        <td>${esc(L(cf.units[u.unit]) || u.unit)}</td><td>${esc(t('role_' + DB().roleOf(u.role)))}</td><td>${esc(uName(u.sup) || '—')}</td>
         <td>${(u.delegates || []).map((x, i) => `${i + 1}. ${esc(uName(x))}`).join('<br>') || '<span class="soft">—</span>'}</td><td>${esc(fmtLeave(u.leave))}</td>
         <td><span class="pill">${esc(t('src_' + (u.src || 'manual')))}</span></td></tr>`).join('');
       if (me.isAdmin) $$('[data-u]', body).forEach((tr) => tr.addEventListener('click', () => editUser(tr.dataset.u)));
@@ -1806,12 +1850,13 @@
       const box = $('#uEdit', body);
       box.innerHTML = `<section class="box uedit"><h2>${esc(email ? u.name : t('addUser'))} ${email ? `<span class="h-sub">${esc(email)}</span>` : ''}</h2>
         ${synced ? `<div class="sub" style="margin:0">${esc(t('syncedNote', { src: t('src_' + u.src) }))}</div>` : ''}
+        <div class="sub" style="margin:0">${esc(t('roleHint'))}</div>
         <div class="fgrid">
           ${email ? '' : `<label>Email<input class="in" id="ueEmail" placeholder="name@shopeemobile-external.com"></label>`}
           <label>${esc(t('name'))}<input class="in" id="ueName" value="${esc(u.name)}" ${synced ? 'disabled' : ''}></label>
           <label>${esc(t('unit'))}<select class="in" id="ueUnit" ${synced ? 'disabled' : ''}>${Object.entries(cf.units).map(([k, x]) => `<option value="${esc(k)}" ${u.unit === k ? 'selected' : ''}>${esc(L(x))}</option>`).join('')}</select></label>
           <label>${esc(t('sup'))}${synced ? `<input class="in" value="${esc(uName(u.sup) || '—')}" disabled>` : pick('ueSup', u.sup)}</label>
-          <label>${esc(t('role'))}<select class="in" id="ueRole">${['agent', 'tl', 'mgmt', 'staff', 'lead', 'admin'].map((r) => `<option value="${r}" ${u.role === r ? 'selected' : ''}>${esc(t('role_' + r))}</option>`).join('')}</select></label>
+          <label>${esc(t('role'))}<select class="in" id="ueRole">${['agent', 'staff', 'admin'].map((r) => `<option value="${r}" ${DB().roleOf(u.role) === r ? 'selected' : ''}>${esc(t('role_' + r))}</option>`).join('')}</select></label>
           <label>${esc(t('langL'))}<select class="in" id="ueLang"><option value="zh" ${u.lang !== 'en' ? 'selected' : ''}>中文</option><option value="en" ${u.lang === 'en' ? 'selected' : ''}>English</option></select></label>
           <label>${esc(t('delegateN', { n: 1 }))}${pick('ueD1', (u.delegates || [])[0])}</label>
           <label>${esc(t('delegateN', { n: 2 }))}${pick('ueD2', (u.delegates || [])[1])}</label>
