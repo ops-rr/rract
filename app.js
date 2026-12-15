@@ -41,7 +41,7 @@
       fl_dispGo: '未達標，轉處置', fl_dispTag: '處置', fl_dispL: '處置分支', fl_doneOk: '已改善', fl_doneDisp: '已處置', br_main: '主線', br_disp: '處置分支', disposeBtn: '未達標，轉處置', disposeAsk: '確定轉處置？案件會交給處置分支的第一步。', act_dispose: '轉處置', res_disposed: '已處置', closeDisp: '確認處置完成並結案',
       ruleTitle: '路徑規則', noDispute: '不開放爭議（例如測驗類，分數客觀）', extendMax: '延長觀察最多', extendMaxU: '次（空白＝不限）', postponeDays: '回覆步驟可自行延期，每步最多', postponeDaysU: '天（0＝不開放）', disputeOff: '不開放爭議', extendLim: '延長觀察 {n} 次為限', extendNoLim: '延長觀察不限次數', postponeOn: '回覆可自行延期 {n} 天', postponeOff: '回覆不能自行延期',
       postponeBtn: '申請延期', ppDays: '延幾天', ppReason: '原因', pp_leave: '專員休假', pp_other: '其他（寫在備註）', ppLeft: '這一步還可以延 {n} 天', act_postpone: '延期', retN: '已退回 {n} 次',
-      fl_noDisp: '這條路徑不開放爭議。',
+      fl_noDisp: '這條路徑不開放爭議。', fl_corr: '要求更正不在流程線上：第 2 步以後的處理人發現單子本身寫錯（開錯人、資料填錯），都可以退回啟案人修正，修好後回到原本那一步。', fl_noCorr: '這條路徑不開放要求更正。', noCorrection: '不開放要求更正（單子寫錯只能由啟案人撤銷重開）', correctionOff: '不開放要求更正',
       filledShort: '已填滿', monSendRuleScore: '測驗成績要填滿才能送回 TW（沒達標也照實填，結案時判定）；觀察期滿還沒填滿會自動展延，每天要填分數或勾沒考試的原因。', chainDisp: '｜未達標轉處置：',
       unitsLead: '流程每一步由誰處理，是用「單位」或「成員的 TL」決定；角色只分專員、非專員、管理員。外部（BPO）單位的人只看得到跟自己有關的單。', unitCode: '單位代碼', unitKind: '類型', unitInt: '內部（TW）', unitExt: '外部（BPO）', unitUsers: '人數', unitAdd: '新增單位', unitSaved: '已儲存單位', unitMoved: '已儲存，{n} 位使用者的內外部一起更新', unitDelAsk: '確定刪除單位「{n}」？', unitDelDone: '已刪除單位', unitExtWarn: '改成內部，這個單位的人就看得到所有案件。確定嗎？', roleHint: '專員：可以被加進案件；非專員：TL、主管、TW 人員；管理員：可以改設定',
       monInCell: '觀察項目在下方設定（目前 {n} 項）', monInCellV: '觀察項目 {n} 項', monOfStep: '步驟 {n}「{name}」', monNoStep: '這條路徑沒有追蹤步驟。要設定觀察項目，請把某一步的動作改成「追蹤」。',
@@ -102,6 +102,7 @@
       act_d_raise: '提出爭議', act_d_decide: '裁決爭議', act_d_arbitrate: '仲裁上訴', act_d_appeal: '提出上訴', act_d_correct: '確認成績已修正', act_d_remove: '移除 RID', act_d_member_out: '成員退出',
       ct_groups: 'SeaTalk 群組',
       appSub: 'RR 輔導追蹤平台', signIn: '請使用公司 Google 帳號登入', signInGoogle: '使用 Google 帳號登入', signOut: '登出', loading: '載入中…',
+      reassignHint: '換人處理這一步（管理員）', confirmX: '確定{x}',
       submitBox: '填好了就送出',
       fillBelow: '請在下方成員區填寫：{g}，填完在最下面按「送出」。', goFill: '前往填寫', actNotePh: '送出時的備註（選填，會記在處理紀錄）', ppAsk: '需要延期？',
       batchOf: '同批 {n} 張', nCases: '{n} 張', batchGo: '批次處理', batchTitle: '批次處理', batchNone: '這一步已經沒有等你處理的單了', batchLeadReview: '勾選沒問題的單，一次通過；有問題的請點「單張處理」個別退回', batchLeadClose: '勾選已改善的單，一次結案；要延長觀察或轉處置的請點「單張處理」', batchNotAll: '還有項目沒達標，預設不勾', batchOne: '單張處理', batchDetail: '展開內容', batchHintReview: '通過後每張單照原本流程往下一步', batchHintClose: '結案結果都會記為「已改善」', batchApproveN: '通過選取的 {n} 張', batchCloseN: '選取的 {n} 張結案（已改善）', batchDone: '已處理 {n} 張', batchPart: '已處理 {a} / {b} 張，其餘請看錯誤訊息',
@@ -158,7 +159,7 @@
       fl_dispGo: 'Not met → dispose', fl_dispTag: 'Disp.', fl_dispL: 'Disposition', fl_doneOk: 'Improved', fl_doneDisp: 'Disposed', br_main: 'Main', br_disp: 'Disposition', disposeBtn: 'Not met, dispose', disposeAsk: 'Send this case to the disposition steps?', act_dispose: 'Sent to disposition', res_disposed: 'Disposed', closeDisp: 'Confirm and close',
       ruleTitle: 'Route rules', noDispute: 'No disputes (e.g. quizzes with objective scores)', extendMax: 'Extend monitoring at most', extendMaxU: 'times (empty = no limit)', postponeDays: 'Reply steps can be postponed by up to', postponeDaysU: 'days per step (0 = off)', disputeOff: 'No disputes', extendLim: 'Extend up to {n} time(s)', extendNoLim: 'No extension limit', postponeOn: 'Replies can be postponed up to {n} days', postponeOff: 'No postponing',
       postponeBtn: 'Postpone', ppDays: 'Days', ppReason: 'Reason', pp_leave: 'Agent on leave', pp_other: 'Other (explain in note)', ppLeft: 'Up to {n} more day(s) for this step', act_postpone: 'Postponed', retN: 'Returned {n} time(s)',
-      fl_noDisp: 'Disputes are not open on this route.',
+      fl_noDisp: 'Disputes are not open on this route.', fl_corr: 'Correction requests are not on the flow lines: from step 2 on, whoever handles a step can send the case back to the initiator if the case itself is wrong (wrong agent, wrong details); it then returns to that step.', fl_noCorr: 'Correction requests are off on this route.', noCorrection: 'No correction requests (a wrong case can only be cancelled and reopened by the initiator)', correctionOff: 'No correction requests',
       filledShort: 'filled', monSendRuleScore: 'All score slots must be filled before sending to TW (enter every score as taken; TW judges at close). If the period ends first it extends automatically: each day needs a score or a reason for no test.', chainDisp: '| if not met, dispose: ',
       unitsLead: 'Who handles each step is set by unit or by the member\'s TL; roles are only Agent, Non-agent and Admin. People in external (BPO) units only see cases related to them.', unitCode: 'Unit code', unitKind: 'Type', unitInt: 'Internal (TW)', unitExt: 'External (BPO)', unitUsers: 'Users', unitAdd: 'Add unit', unitSaved: 'Unit saved', unitMoved: 'Saved; {n} user(s) updated', unitDelAsk: 'Delete unit "{n}"?', unitDelDone: 'Unit deleted', unitExtWarn: 'Making this unit internal lets its people see all cases. Continue?', roleHint: 'Agent: can be added to cases; Non-agent: TL, leads, TW staff; Admin: can change settings',
       monInCell: 'Set monitor items below ({n} now)', monInCellV: '{n} monitor item(s)', monOfStep: 'Step {n} "{name}"', monNoStep: 'This route has no Monitor step. To set monitor items, change a step\'s action to Monitor.',
@@ -219,6 +220,7 @@
       act_d_raise: 'Dispute raised', act_d_decide: 'Dispute decided', act_d_arbitrate: 'Appeal decided', act_d_appeal: 'Appeal raised', act_d_correct: 'Score correction confirmed', act_d_remove: 'RID removed', act_d_member_out: 'Member left the case',
       ct_groups: 'SeaTalk groups',
       appSub: 'RR Coaching & Tracking', signIn: 'Sign in with your company Google account', signInGoogle: 'Sign in with Google', signOut: 'Sign out', loading: 'Loading…',
+      reassignHint: 'Give this step to someone else (admin)', confirmX: 'Confirm: {x}',
       submitBox: 'Done? Submit',
       fillBelow: 'Fill in {g} for each member below, then click Submit at the bottom.', goFill: 'Go to form', actNotePh: 'Note with this action (optional, saved in the log)', ppAsk: 'Need more time?',
       batchOf: 'Batch of {n}', nCases: '{n} cases', batchGo: 'Batch process', batchTitle: 'Batch processing', batchNone: 'No cases are waiting for you at this step', batchLeadReview: 'Tick the cases that are fine and approve them at once; open a case on its own to return it', batchLeadClose: 'Tick the improved cases and close them at once; open a case on its own to extend or dispose', batchNotAll: 'some items not met, unticked by default', batchOne: 'Open case', batchDetail: 'Details', batchHintReview: 'Each approved case moves to its next step', batchHintClose: 'All are closed as Improved', batchApproveN: 'Approve {n} selected', batchCloseN: 'Close {n} selected (Improved)', batchDone: '{n} cases done', batchPart: '{a} of {b} done; see errors for the rest',
@@ -725,8 +727,10 @@
     const myTurn = open && d.canAct;
     const mineAll = d.mine.includes('') || d.mine.includes('*') || me.isAdmin;
     const replyStep = ['reply', 'monitor'].includes(step.action);
-    const editMid = (mid) => myTurn && (replyStep ? (mineAll || d.mine.includes(mid)) && !(c.done || {})[mid] : step.action === 'check' && mineAll);
-    const editCase = myTurn && replyStep && mineAll && !(c.done || {}).case;
+    // 退回啟案人（第 1 步）時，第 1 步的欄位（例如測驗未達標資料）可以改（12/15）
+    const fixing = myTurn && step.action === 'create';
+    const editMid = (mid) => fixing || (myTurn && (replyStep ? (mineAll || d.mine.includes(mid)) && !(c.done || {})[mid] : step.action === 'check' && mineAll));
+    const editCase = fixing || (myTurn && replyStep && mineAll && !(c.done || {}).case);
     // 顯示到目前為止走過的步驟的欄位組
     const shownGroups = uniqGroups(c.snap.steps.filter((s) => s.no <= c.step || !open));
     const stepGroups = new Set(step.groups || []);
@@ -776,6 +780,14 @@
         </aside>
       </div>`;
     bindCaseActions(main, c, step);
+    // 其他動作：點了才展開原因和確認
+    $$('[data-side]', main).forEach((btn) => btn.addEventListener('click', () => {
+      const k = btn.dataset.side, f = $('#sideForm', main);
+      $$('[data-side]', main).forEach((x) => x.classList.toggle('on', x === btn));
+      $$('[data-sfor]', f).forEach((x) => { x.hidden = x.dataset.sfor !== k; });
+      f.hidden = false; $('#sideNote', f).focus();
+    }));
+    if ($('#sideCancel', main)) $('#sideCancel', main).onclick = () => { $('#sideForm', main).hidden = true; $$('[data-side]', main).forEach((x) => x.classList.remove('on')); };
     if ($('#goFill', main)) $('#goFill', main).onclick = () => { const f = $('#ff', main); f.scrollIntoView({ behavior: 'smooth', block: 'start' }); const x = $('textarea, select, input', f); if (x) setTimeout(() => x.focus({ preventScroll: true }), 400); };
     bindMon(main, c, d);
     bindDisputes(main, c);
@@ -1090,13 +1102,21 @@
       <div id="aerr" class="small err-text"></div></section>`;
   }
   /** 右欄「動作」：要求更正、改派、撤銷（原型 Actions） */
+  /** 右欄「其他動作」（12/15 改）：平常只列動作，點了哪一個才展開原因欄和確認按鈕 */
   function sideActions(c, step) {
-    const items = [];
-    if (c.step !== 1 && (myAssigned(c) || me.isAdmin)) items.push(`<button class="act" type="button" data-a="correction">${esc(t('correction'))}<div>${esc(t('correctionHint'))}</div></button>`);
-    if (me.isAdmin) items.push(`<div class="act"><span>${esc(t('reassign'))}</span><div class="row"><select id="rsTo">${Object.entries(CF.users).filter(([, u]) => u.active).map(([e, u]) => `<option value="${esc(e)}">${esc(u.name)}</option>`).join('')}</select><button class="btn sm" type="button" data-a="reassign">${esc(t('reassign'))}</button></div></div>`);
-    if (c.initiator === me.email || me.isAdmin) items.push(`<button class="act danger" type="button" data-a="cancel">${esc(t('cancelCase'))}<div>${esc(t('cancelHint'))}</div></button>`);
-    if (!items.length) return '';
-    return `<section class="box"><h2>${esc(t('actions'))}</h2><textarea id="sideNote" rows="2" placeholder="${esc(t('reasonReq'))}"></textarea><div class="acts">${items.join('')}</div><div id="aerr2" class="small err-text"></div></section>`;
+    const acts = [];
+    if (c.step !== 1 && !c.snap.noCorrection && (myAssigned(c) || me.isAdmin)) acts.push(['correction', t('correction'), t('correctionHint'), '']);
+    if (me.isAdmin) acts.push(['reassign', t('reassign'), t('reassignHint'), '']);
+    if (c.initiator === me.email || me.isAdmin) acts.push(['cancel', t('cancelCase'), t('cancelHint'), 'danger']);
+    if (!acts.length) return '';
+    const people = Object.entries(CF.users).filter(([, u]) => u.active).map(([e, u]) => `<option value="${esc(e)}">${esc(u.name)}</option>`).join('');
+    return `<section class="box"><h2>${esc(t('actions'))}</h2><div class="acts">${acts.map(([k, n, h, cls]) => `<button class="act ${cls}" type="button" data-side="${k}">${esc(n)}<div>${esc(h)}</div></button>`).join('')}</div>
+      <div id="sideForm" class="sideform" hidden>
+        <div class="row" data-sfor="reassign" hidden><label class="tg">${esc(t('reassignTo'))} <select id="rsTo">${people}</select></label></div>
+        <textarea id="sideNote" rows="2" placeholder="${esc(t('reasonReq'))}"></textarea>
+        <div class="row"><button class="btn sm" type="button" id="sideCancel">${esc(t('cancel'))}</button><span class="spacer"></span>
+          ${acts.map(([k, n, , cls]) => `<button class="btn sm ${cls === 'danger' ? 'danger' : 'primary'}" type="button" data-a="${k}" data-sfor="${k}" hidden>${esc(t('confirmX', { x: n }))}</button>`).join('')}</div>
+      </div><div id="aerr2" class="small err-text"></div></section>`;
   }
   const myAssigned = (c) => (c.assignees || []).some((a) => a.email === me.email);
   function collectVals(main) {
@@ -1117,7 +1137,7 @@
       $$('[data-a]', main).forEach((x) => { x.disabled = true; });
       try {
         const hasFields = $$('[name*="|"]', main).length > 0;
-        if (hasFields && ['save', 'submit', 'approve'].includes(a)) await api('c_save', { id: c.id, vals: collectVals(main) });
+        if (hasFields && ['save', 'submit', 'approve', 'resubmit'].includes(a)) await api('c_save', { id: c.id, vals: collectVals(main) });
         if (a === 'save') { toast(t('saved')); viewCase(c.id); return; }
         const p = { id: c.id, act: a, note };
         if (a === 'return') p.to = $('#retTo', main).value;
@@ -1617,7 +1637,7 @@
     return `<section class="box"><div class="row"><h2>${esc(t('fl_title'))}</h2>
         <div class="fl-legend"><span><i class="fl-l-main"></i>${esc(t('fl_main'))}</span><span><i class="fl-l-loop"></i>${esc(t('fl_loop'))}</span><span><i class="fl-l-ok"></i>${esc(t('fl_endL'))}</span>${(r.steps || []).some((s) => s.branch) ? `<span><i class="fl-l-disp"></i>${esc(t('fl_dispL'))}</span>` : ''}</div>
         <span class="spacer"></span><span class="sub" style="margin:0">${esc(t('fl_hint'))}</span></div>
-      <div class="fl-wrap" id="flowBox">${flowSvg(r)}</div><p class="note2">${esc(t(r.noDispute ? 'fl_noDisp' : 'fl_disp'))}</p></section>`;
+      <div class="fl-wrap" id="flowBox">${flowSvg(r)}</div><p class="note2">${esc(t(r.noCorrection ? 'fl_noCorr' : 'fl_corr'))}<br>${esc(t(r.noDispute ? 'fl_noDisp' : 'fl_disp'))}</p></section>`;
   }
   /** 點流程圖方塊：捲到下方步驟那一列並標示；編輯模式順便把游標放到名稱欄 */
   function bindFlow(body) {
@@ -1731,9 +1751,10 @@
       ${flowBox(r)}
       ${editing ? `<section class="box"><h2>${esc(t('ruleTitle'))}</h2><div class="row" style="gap:24px">
           <label class="ck"><input type="checkbox" id="rNoD" ${r.noDispute ? 'checked' : ''}> ${esc(t('noDispute'))}</label>
+          <label class="ck"><input type="checkbox" id="rNoC" ${r.noCorrection ? 'checked' : ''}> ${esc(t('noCorrection'))}</label>
           <label class="tg">${esc(t('extendMax'))} <input class="in num" type="number" min="0" id="rExtMax" value="${r.extendMax ?? ''}"> ${esc(t('extendMaxU'))}</label>
           <label class="tg">${esc(t('postponeDays'))} <input class="in num" type="number" min="0" id="rPp" value="${r.postponeDays || 0}"> ${esc(t('postponeDaysU'))}</label></div></section>`
-        : `<div class="sub" style="margin:0">${esc(t('ruleTitle'))}${COL()}${esc(r.noDispute ? t('disputeOff') : '')}${r.noDispute ? '・' : ''}${esc(r.extendMax != null ? t('extendLim', { n: r.extendMax }) : t('extendNoLim'))}・${esc(r.postponeDays ? t('postponeOn', { n: r.postponeDays }) : t('postponeOff'))}</div>`}
+        : `<div class="sub" style="margin:0">${esc(t('ruleTitle'))}${COL()}${esc(r.noDispute ? t('disputeOff') + '・' : '')}${esc(r.noCorrection ? t('correctionOff') + '・' : '')}${esc(r.extendMax != null ? t('extendLim', { n: r.extendMax }) : t('extendNoLim'))}・${esc(r.postponeDays ? t('postponeOn', { n: r.postponeDays }) : t('postponeOff'))}</div>`}
       <div class="tbox" id="stepTbl"><table class="t"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>
       ${bar}
       ${editing ? `<p class="note2">${esc(t('routeEditNote'))}</p>` : ''}
@@ -1767,7 +1788,7 @@
     const read = () => {
       r.type = $('#rType', body).value; r.name = { zh: $('#rZh', body).value, en: $('#rEn', body).value }; r.active = $('#rAct', body).checked;
       r.disputeDecider = $('#dDec', body).value; r.appealArbiter = $('#dArb', body).value; r.correctionOwner = $('#dCor', body).value;
-      r.noDispute = $('#rNoD', body).checked; r.extendMax = $('#rExtMax', body).value === '' ? null : Number($('#rExtMax', body).value); r.postponeDays = Number($('#rPp', body).value) || 0;
+      r.noDispute = $('#rNoD', body).checked; r.noCorrection = $('#rNoC', body).checked; r.extendMax = $('#rExtMax', body).value === '' ? null : Number($('#rExtMax', body).value); r.postponeDays = Number($('#rPp', body).value) || 0;
       r.steps = $$('[data-si]', body).map((tr) => ({
         name: { zh: $('[data-f=zh]', tr).value, en: $('[data-f=en]', tr).value }, action: $('[data-f=action]', tr).value, assignee: $('[data-f=assignee]', tr).value,
         groups: $$('[data-g]', tr).filter((x) => x.checked).map((x) => x.dataset.g), due: Number($('[data-f=due]', tr).value) || 0,

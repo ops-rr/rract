@@ -109,7 +109,7 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-15m';
+const VERSION = 'RRACT-dev-2026-12-15r';
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
 // 2026-12-13q：案件類型分錯誤改善／績效輔導；觀察項目可取消、觀察期與額外條件可調；達標方向；爭議與上訴
 // 2026-12-13e：Monitor 觀察項目（6 種類型、多次儲存、TW 唯讀與留言、樣本不足、延長觀察）
@@ -372,14 +372,14 @@ function demoConfig() {
         ] },
       // 12/15 草案：測驗成績改善追蹤（BPO、無 RID）；審核單位待確認，天數照 PDF 黃框的初期設定
       QUIZ_STD: { type: 'QUIZ', name: { zh: '標準', en: 'Standard' }, version: 1, active: true,
-        disputeDecider: '', appealArbiter: '', correctionOwner: '', monDaysMin: 5, monDaysMax: 14, noDispute: true, extendMax: 1, postponeDays: 3,
+        disputeDecider: '', appealArbiter: '', correctionOwner: '', monDaysMin: 5, monDaysMax: 14, noDispute: true, noCorrection: true, extendMax: 1, postponeDays: 3,
         monitorItems: [
           { id: 'quiz', type: 'score', name: { zh: '後續每日測驗', en: 'Daily quiz' }, target: 85, min: 80, max: 95, times: 3, extraMin: 2, extraMax: 5, required: true },
           { id: 'review', type: 'evidence', name: { zh: '複習完成證據', en: 'Review evidence' }, target: 1, min: null, max: null, required: true, evidenceReq: true },
         ],
         steps: [
           st(1, '建立測驗改善單', 'Create', 'create', 'initiator', ['QINFO']),
-          st(2, 'BPO TL 回覆 RCA 與複習計畫', 'BPO TL RCA & Plan', 'reply', 'member_tl', ['QRCA', 'QPLAN'], 1),
+          st(2, 'BPO TL 回覆 RCA 與複習計畫', 'BPO TL RCA & Plan', 'reply', 'member_tl', ['QRCA', 'QPLAN'], 1, [1]),   // 開錯單可退回啟案人
           st(3, 'TW 管理單位審核', 'TW Review', 'review', 'unit:TWQA', [], 1, [2]),
           st(4, '追蹤後續 X 次成績', 'Track next X scores', 'monitor', 'unit:BPO_MGMT', [], 7),
           st(5, 'TW 管理單位結案', 'TW Close', 'close', 'initiator', [], 1, [4]),
@@ -1012,6 +1012,7 @@ const ACTIONS = {
 
     if (b.act === 'correction') {
       if (c.step === 1) fail('已經在啟案人這一步 / Already with the initiator');
+      if (c.snap.noCorrection) fail('這條路徑不開放要求更正 / Correction requests are off on this route');
       if (!note) fail('請說明要更正的內容 / Describe what to correct');
       const from = c.step;
       c.step = 1; c.stepAt = now(); c.done = {}; c.due = 0; c.returnedFrom = from;
@@ -1020,6 +1021,8 @@ const ACTIONS = {
     }
     if (b.act === 'resubmit') {
       if (c.step !== 1) fail('不是啟案人修正的步驟 / Not at the initiator step');
+      const miss1 = missingOf(c, stepOf(c, 1));
+      if (miss1.length) fail(`還有 ${miss1.length} 個必填欄位沒填 / ${miss1.length} required field(s) missing`);
       const back = c.returnedFrom || 2;
       ['title', 'scenario', 'sopNode', 'severity', 'source'].forEach((k) => { if (b.patch && filled(b.patch[k])) c[k] = String(b.patch[k]).trim(); });
       if (b.patch && Array.isArray(b.patch.l2)) c.l2 = b.patch.l2;
@@ -1223,7 +1226,7 @@ const ACTIONS = {
     const route = { type: r.type, name: { zh: r.name.zh.trim(), en: r.name.en.trim() }, version, active: r.active !== false, monitorItems, monDaysMin: dMin, monDaysMax: dMax,
       disputeDecider: r.disputeDecider || '', appealArbiter: r.appealArbiter || '', correctionOwner: r.correctionOwner || '', steps,
       // 路徑規則（12/15）：不開放爭議、延長觀察上限（空白＝不限）、回覆步驟可自行延期的天數（0＝不開放）
-      noDispute: !!r.noDispute, extendMax: r.extendMax === '' || r.extendMax == null ? null : Math.max(0, Number(r.extendMax) || 0), postponeDays: Math.max(0, Number(r.postponeDays) || 0) };
+      noDispute: !!r.noDispute, noCorrection: !!r.noCorrection, extendMax: r.extendMax === '' || r.extendMax == null ? null : Math.max(0, Number(r.extendMax) || 0), postponeDays: Math.max(0, Number(r.postponeDays) || 0) };
     await S.batch([{ op: 'update', path: 'config/main', data: { ['routes.' + key]: route } }]);
     CONF = null;
     return { key, version };
