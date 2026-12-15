@@ -132,7 +132,7 @@
       resubmit: '修正後重新送出', closeAs: '結案結果', closeBtn: '結案', cancelCase: '撤銷案件', reassign: '改派', reassignTo: '改派給',
       cancelAsk: '確定撤銷 {id}？', submittedPart: '已送出，等其他成員完成後才會進到下一步', advanced: '已送出，進到下一步',
       act_create: '建立', act_approve: '通過', act_return: '退回', act_submit: '送出', act_close: '結案', act_cancel: '撤銷', act_correction: '要求更正', act_resubmit: '修正後重送', act_reassign: '改派',
-      actingFor: '代理 {who}', returnedNote: '被退回修正：', missingN: '還有 {n} 個必填欄位', doneTag: '已送出', sod: '職責分離',
+      actingFor: '代理 {who}', returnedNote: '退回原因：', missingN: '還有 {n} 個必填欄位', doneTag: '已送出', sod: '職責分離',
       monitorSoon: 'Monitor 的觀察項目（案件監控、成績、每日指標等）下一輪做，現在先用文字回報追蹤結果。',
       // 設定
       users: '使用者', unit: '單位', role: '角色', sup: '直屬主管',
@@ -248,7 +248,7 @@
       resubmit: 'Resubmit', closeAs: 'Result', closeBtn: 'Close case', cancelCase: 'Cancel case', reassign: 'Reassign', reassignTo: 'Reassign to',
       cancelAsk: 'Cancel {id}?', submittedPart: 'Submitted. The case moves on when all members are done', advanced: 'Submitted, moved to the next step',
       act_create: 'Created', act_approve: 'Approved', act_return: 'Returned', act_submit: 'Submitted', act_close: 'Closed', act_cancel: 'Cancelled', act_correction: 'Correction requested', act_resubmit: 'Resubmitted', act_reassign: 'Reassigned',
-      actingFor: 'on behalf of {who}', returnedNote: 'Returned for correction: ', missingN: '{n} required field(s) left', doneTag: 'Submitted', sod: 'Separation of duties',
+      actingFor: 'on behalf of {who}', returnedNote: 'Reason for return: ', missingN: '{n} required field(s) left', doneTag: 'Submitted', sod: 'Separation of duties',
       monitorSoon: 'Monitor items (case log, scores, daily metrics, etc.) come next round. For now, report the result as text.',
       users: 'Users', unit: 'Unit', role: 'Role', sup: 'Supervisor',
       stepNo: 'Step', stepName: 'Name', action: 'Action', assignee: 'Assignee', groups: 'Field groups', due: 'Due', days: '{n} days', retTo: 'Can return to',
@@ -1051,7 +1051,7 @@
       const ls = doneLog(s.no), last = ls[ls.length - 1];
       if (!open || s.no < c.step) {
         if (!last) return { cls: 'skip', k: t('sbSkip'), who: '' };
-        return { cls: 'done', k: `${t('sbDone')} · ${fmtD(last.at)}`, who: [...new Set(ls.map((l) => uName(l.by)))].join('、') };
+        return { cls: 'done', k: `${t('sbDone')} · ${fmtDue(last.at)}`, who: [...new Set(ls.map((l) => uName(l.by)))].join('、') };
       }
       if (s.no === c.step) {
         const who = (c.assignees || []).map((a) => uName(a.email) + (a.actingFor ? `（${t('actingFor', { who: uName(a.actingFor) })}）` : ''));
@@ -1073,12 +1073,20 @@
     return `<div class="logl">${[...log].reverse().map((l) => `<div class="li"><div class="t2">${esc(fmtDT(l.at))} · ${esc(t('stepNo'))} ${l.step}</div>
       <div><b>${esc(t('act_' + l.act))}</b> · ${esc(uName(l.by))}${l.actingFor ? `（${esc(t('actingFor', { who: uName(l.actingFor) }))}）` : ''}${l.note ? `：${esc(l.note)}` : ''}</div></div>`).join('')}</div>`;
   }
+  /** 退回原因（12/16）：只在這一步是被退回來的時候顯示；紀錄裡的「→ 2：」是給處理紀錄看的，這裡拿掉 */
+  function retBanner(c, lr) {
+    if (!lr) return '';
+    const m = String(lr.note || '').match(/^→\s*(\d+)[:：]\s*([\s\S]*)$/);
+    const to = lr.act === 'correction' ? 1 : m ? Number(m[1]) : 0;
+    if (to !== c.step || (c.stepAt && lr.at < c.stepAt - 5000)) return '';
+    return `<div class="banner warn"><b>${esc(t('returnedNote'))}</b>${esc(m ? m[2] : lr.note || '')}<span class="sub" style="margin:0"> · ${esc(uName(lr.by))}</span></div>`;
+  }
   /** 要填欄位的步驟：最上面只說要填什麼，點一下跳到填寫區 */
   function guideBox(c, step, lastReturn) {
     const gs = (step.groups || []).filter((g) => CF.fields[g]).map((g) => L(CF.fields[g].name));
     const rn = ((c.retN || {})[c.step]) || 0;
     return `<section class="box yourstep"><h2>${c.step}. ${esc(L(step.name))}${rn ? ` <span class="pill ${rn >= 2 ? 'late' : 'warn'}">${esc(t('retN', { n: rn }))}</span>` : ''}</h2>
-      ${lastReturn && (lastReturn.note || '').includes('→') ? `<div class="banner warn">${esc(t('returnedNote'))}${esc(lastReturn.note)}</div>` : ''}
+      ${retBanner(c, lastReturn)}
       <div class="row"><span><b>Action${COL()}</b>${esc(t('fillBelow', { g: gs.join('、') }))}</span><span class="spacer"></span><button class="btn primary" type="button" id="goFill">${esc(t('goFill'))}</button></div></section>`;
   }
   /** 處理區（12/15 改）：左邊藍框往下一站（常用），右邊紅框退回或其他結果；各有自己的 Remark */
@@ -1106,7 +1114,7 @@
     if (step.action === 'close' && !step.branch && c.snap.steps.some((x) => x.branch)) back.push(`<div class="oth"><b>${esc(t('fl_dispGo'))}</b><div class="row"><span class="sub" style="margin:0">${esc(t('dispHint'))}</span><span class="spacer"></span><button class="btn danger" type="button" data-a="dispose">${esc(t('disposeBtn'))}</button></div></div>`);
     const rn = ((c.retN || {})[c.step]) || 0;
     return `<section class="box yourstep" id="actBox"><h2>${atBottom ? 'Action' : `${c.step}. ${esc(L(step.name))}`}${rn ? ` <span class="pill ${rn >= 2 ? 'late' : 'warn'}">${esc(t('retN', { n: rn }))}</span>` : ''}</h2>
-      ${c.step === 1 && lastReturn ? `<div class="banner warn">${esc(t('returnedNote'))}${esc(lastReturn.note)}</div>` : ''}
+      ${c.step === 1 ? retBanner(c, lastReturn) : ''}
       ${step.action === 'monitor' && !c.monitor ? `<div class="sub">${esc(t('monitorSoon'))}</div>` : ''}
       <div class="apwrap ${back.length || backBox ? '' : 'one'}">
         <div class="ap fwd"><div class="ap-h">${esc(fwdT)}</div><textarea id="actNote" rows="2" placeholder="${esc(t('actNotePh'))}"></textarea>
