@@ -109,7 +109,7 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-15i';
+const VERSION = 'RRACT-dev-2026-12-15m';
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
 // 2026-12-13q：案件類型分錯誤改善／績效輔導；觀察項目可取消、觀察期與額外條件可調；達標方向；爭議與上訴
 // 2026-12-13e：Monitor 觀察項目（6 種類型、多次儲存、TW 唯讀與留言、樣本不足、延長觀察）
@@ -169,12 +169,12 @@ const FIELDS = {
 // 測驗成績改善（12/15，照「測驗成績改善追蹤_路線_建議版」）：起案資料在第 1 步填，一次給齊
 Object.assign(FIELDS, {
   QINFO: { name: { zh: '測驗未達標資料', en: 'Quiz gap details' }, fields: [
-    { key: 'trigger', lv: 'case', type: 'text', req: true, name: { zh: '觸發原因（未達標原因）', en: 'Trigger (why flagged)' } },
-    { key: 'recent', lv: 'case', type: 'line', req: true, name: { zh: '近期正確率', en: 'Recent accuracy' } },
-    { key: 'q1', lv: 'case', type: 'line', req: false, name: { zh: 'Q1 真實退貨原因正確率', en: 'Q1 real return reason accuracy' } },
-    { key: 'q2', lv: 'case', type: 'line', req: false, name: { zh: 'Q2 協議判定正確率', en: 'Q2 agreement accuracy' } },
-    { key: 'std', lv: 'case', type: 'line', req: true, name: { zh: '達標標準', en: 'Pass standard' } },
-    { key: 'wj', lv: 'case', type: 'line', req: false, name: { zh: '關聯 WJ 案件（選填）', en: 'Related WJ case (optional)' } },
+    { key: 'trigger', lv: 'member', type: 'text', req: true, name: { zh: '觸發原因（未達標原因）', en: 'Trigger (why flagged)' } },
+    { key: 'recent', lv: 'member', type: 'line', req: true, name: { zh: '近期正確率', en: 'Recent accuracy' } },
+    { key: 'q1', lv: 'member', type: 'line', req: false, name: { zh: 'Q1 真實退貨原因正確率', en: 'Q1 real return reason accuracy' } },
+    { key: 'q2', lv: 'member', type: 'line', req: false, name: { zh: 'Q2 協議判定正確率', en: 'Q2 agreement accuracy' } },
+    { key: 'std', lv: 'member', type: 'line', req: true, name: { zh: '達標標準', en: 'Pass standard' } },
+    { key: 'wj', lv: 'member', type: 'line', req: false, name: { zh: '關聯 WJ 案件（選填）', en: 'Related WJ case (optional)' } },
   ] },
   QRCA: { name: { zh: 'RCA（測驗）', en: 'RCA (quiz)' }, fields: [
     { key: 'cause', lv: 'member', type: 'select', req: true, opts: ['rq_handout', 'rq_text', 'rq_careless', 'rq_trans', 'rq_rule', 'rq_sys', 'rq_other'], name: { zh: '主因', en: 'Main cause' } },
@@ -326,7 +326,7 @@ function demoConfig() {
       BPO_WJ: { name: { zh: 'BPO WJ', en: 'BPO WJ' }, active: true, kind: 'error', show: KIND_DEFAULT.error },
       TW_COACH: { name: { zh: 'TW 輔導', en: 'TW Coaching' }, active: true, kind: 'error', show: KIND_DEFAULT.error },
       PERF: { name: { zh: '績效輔導', en: 'Performance coaching' }, active: true, kind: 'perf', show: KIND_DEFAULT.perf },
-      QUIZ: { name: { zh: '測驗成績改善', en: 'Quiz improvement' }, active: true, kind: 'perf', show: KIND_DEFAULT.perf },
+      QUIZ: { name: { zh: '測驗成績改善', en: 'Quiz improvement' }, active: true, kind: 'perf', show: KIND_DEFAULT.perf, split: true },
     },
     routes: {
       WJ_STD: { type: 'BPO_WJ', name: { zh: '標準', en: 'Standard' }, version: 1, active: true,
@@ -643,6 +643,7 @@ function summaryOf(c, us) {
     members: activeMembers(c).map((m) => m.email), memberNames: activeMembers(c).map((m) => (us[m.email] || {}).name || m.email),
     initiator: c.initiator, initiatorName: (us[c.initiator] || {}).name || c.initiator,
     viewers: c.viewers, createdAt: c.createdAt, updatedAt: c.updatedAt, closedAt: c.closedAt || 0, result: c.result || '',
+    batch: c.batch || '', batchN: c.batchN || 0,
   };
 }
 function viewersOf(c, us) {
@@ -770,27 +771,47 @@ const ACTIONS = {
       const dup = rids.filter((x) => used[x]);
       if (dup.length) fail('這些 RID 已在進行中的單裡 / RIDs already in an open case: ' + dup.map((x) => `${x}（${used[x]}）`).join('、'));
     }
+    // 每位成員各開一張單（12/15，案件類型設定 split）：一次選多位專員，送出後拆成多張，標題和說明共用，第 1 步的成員欄位各自帶入
+    const split = !!(cf.caseTypes[b.type] || {}).split && ms.length > 1;
+    const groups = split ? ms.map((m) => [m]) : [ms];
     const yymm = new Date().toISOString().slice(2, 7).replace('-', '');
-    const n = await S.nextIds('case' + yymm, 1);
-    const id = `ACT-${yymm}-${String(n).padStart(3, '0')}`;
+    const s1 = r.steps[0];
+    const build = (gms, id) => {
     const c = {
       id, type: b.type, route: b.route, routeName: r.name, snap: JSON.parse(JSON.stringify(r)),   // 路徑快照：之後改設定只影響新開的單
       title: b.title.trim(), scenario: b.scenario.trim(), kind: cf.caseTypes[b.type].kind || 'error', l2: show.l2 ? b.l2 || [] : [], severity: b.severity || 'medium', source: show.source ? b.source || 'online' : '', sopNode: show.sopNode ? (b.sopNode || '').trim() : '',
       initiator: me.email, createdAt: now(), status: 'open', result: '',
-      members: ms.map((m, i) => ({ id: 'm' + (i + 1), email: m.email, tlAtCreate: (us[m.email] || {}).sup || '', status: 'active', rids: (m.rids || []).map((x) => String(x).trim()).filter(Boolean).map((rid) => ({ rid, dispute: '' })) })),
+      members: gms.map((m, i) => ({ id: 'm' + (i + 1), email: m.email, tlAtCreate: (us[m.email] || {}).sup || '', status: 'active', rids: (m.rids || []).map((x) => String(x).trim()).filter(Boolean).map((rid) => ({ rid, dispute: '' })) })),
       fields: { case: {}, m: {} }, done: {}, viewers: [], monitor: monSnapshot(r, b.monTargets, b.monExtras, b.monDays, b.monOff),
     };
-    // 第 1 步的欄位組（整張單層級，例如測驗未達標資料）建立時就要填（12/15）
-    const s1 = r.steps[0];
-    (s1.groups || []).forEach((g) => { if (!FIELDS[g]) return; const kv = (((b.vals || {}).case || {})[g]) || {}; const keep = {};
-      FIELDS[g].fields.filter((f) => f.lv === 'case').forEach((f) => { if (filled(kv[f.key])) keep[f.key] = String(kv[f.key]).trim(); }); c.fields.case[g] = keep; });
-    const miss1 = missingOf(c, s1, 'case');
-    if (miss1.length) fail(`還有 ${miss1.length} 個必填欄位沒填 / ${miss1.length} required field(s) missing`);
+    // 第 1 步的欄位組建立時就要填（12/15）：整張單層級從 vals.case，成員層級從 vals.m[email]（例如每位專員各自的測驗未達標資料）
+    (s1.groups || []).forEach((g) => { if (!FIELDS[g]) return;
+      const pick = (kv, lv) => { const keep = {}; FIELDS[g].fields.filter((f) => f.lv === lv).forEach((f) => { if (filled((kv || {})[f.key])) keep[f.key] = String(kv[f.key]).trim(); }); return keep; };
+      c.fields.case[g] = pick((((b.vals || {}).case || {})[g]), 'case');
+      c.members.forEach((m) => { const kv = ((((b.vals || {}).m || {})[m.email]) || {})[g]; const keep = pick(kv, 'member'); if (Object.keys(keep).length) { c.fields.m[m.id] = c.fields.m[m.id] || {}; c.fields.m[m.id][g] = keep; } });
+    });
+    const miss1 = missingOf(c, s1);
+    if (miss1.length) {
+      const who = [...new Set(miss1.filter((x) => x.mid !== 'case').map((x) => (us[(c.members.find((m) => m.id === x.mid) || {}).email] || {}).name))].filter(Boolean);
+      fail(`還有 ${miss1.length} 個必填欄位沒填${who.length ? '（' + who.join('、') + '）' : ''} / ${miss1.length} required field(s) missing`);
+    }
     // 先把每一步都試算一次，有違反職責分離或找不到人就擋下
-    r.steps.forEach((s) => resolveStep(s, c, us, now()));
-    enterStep(c, 2, us);
-    await commit(c, [{ act: 'create', step: 1, note: '' }], us);
-    return { id };
+    r.steps.forEach((st) => resolveStep(st, c, us, now()));
+    return c;
+    };
+    // 全部先檢查過（必填、處理人），沒問題才開單，避免拆單開到一半失敗
+    groups.forEach((gms) => build(gms, 'ACT-CHECK'));
+    const first = await S.nextIds('case' + yymm, groups.length);
+    const ids = [];
+    for (let k = 0; k < groups.length; k++) {
+      const id = `ACT-${yymm}-${String(first + k).padStart(3, '0')}`;
+      const c = build(groups[k], id);
+      if (split) { c.batch = `ACT-${yymm}-${String(first).padStart(3, '0')}`; c.batchN = groups.length; }   // 同批開的單：記第一張單號和張數（12/15）
+      enterStep(c, 2, us);
+      await commit(c, [{ act: 'create', step: 1, note: split ? `批次建立（${groups.length} 張）` : '' }], us);
+      ids.push(id);
+    }
+    return { id: ids[0], ids };
   },
 
   c_get: async (b) => {
@@ -863,6 +884,18 @@ const ACTIONS = {
     const acting = (myAssign(c)[0] || {}).actingFor || '';
     await commit(c, [{ act: 'mon_update', step: c.step, actingFor: acting, note: (note ? note + ' ' : '') + `（${ops.length}）` }], us);
     return { ok: true, n: ops.length };
+  },
+
+  /** 批次處理（12/15）：同一步的多張單一次「通過」（審核、複核）或「結案（已改善）」；每張照一般流程檢查，個別失敗不影響其他張 */
+  c_batch: async (b) => {
+    await whoAmI();
+    if (!['approve', 'close'].includes(b.act)) fail('批次只能通過或結案 / Batch supports approve or close only');
+    const ok = [], bad = [];
+    for (const id of (b.ids || []).slice(0, 50)) {
+      try { await ACTIONS.c_act({ id, act: b.act, note: b.note || '', result: b.act === 'close' ? 'improved' : undefined }); ok.push(id); }
+      catch (e) { bad.push({ id, msg: e.message }); }
+    }
+    return { ok, bad };
   },
 
   /** 提出爭議：rid 空白＝對整位成員（沒有 RID 的案件，例如績效輔導） */
@@ -1241,7 +1274,7 @@ const ACTIONS = {
     if (!filled(x.name && x.name.zh) || !filled(x.name && x.name.en)) fail('請填類型名稱（中英） / Name (zh/en) required');
     const kind = x.kind === 'perf' ? 'perf' : 'error';
     const show = {}; ['source', 'sopNode', 'l2', 'rids'].forEach((k) => { show[k] = !!(x.show || {})[k]; });
-    await S.batch([{ op: 'update', path: 'config/main', data: { ['caseTypes.' + key]: { name: { zh: x.name.zh.trim(), en: x.name.en.trim() }, active: x.active !== false, kind, show } } }]);
+    await S.batch([{ op: 'update', path: 'config/main', data: { ['caseTypes.' + key]: { name: { zh: x.name.zh.trim(), en: x.name.en.trim() }, active: x.active !== false, kind, show, split: !!x.split } } }]);
     CONF = null;
     return { key };
   },

@@ -102,6 +102,8 @@
       act_d_raise: '提出爭議', act_d_decide: '裁決爭議', act_d_arbitrate: '仲裁上訴', act_d_appeal: '提出上訴', act_d_correct: '確認成績已修正', act_d_remove: '移除 RID', act_d_member_out: '成員退出',
       ct_groups: 'SeaTalk 群組',
       appSub: 'RR 輔導追蹤平台', signIn: '請使用公司 Google 帳號登入', signInGoogle: '使用 Google 帳號登入', signOut: '登出', loading: '載入中…',
+      batchOf: '同批 {n} 張', nCases: '{n} 張', batchGo: '批次處理', batchTitle: '批次處理', batchNone: '這一步已經沒有等你處理的單了', batchLeadReview: '勾選沒問題的單，一次通過；有問題的請點「單張處理」個別退回', batchLeadClose: '勾選已改善的單，一次結案；要延長觀察或轉處置的請點「單張處理」', batchNotAll: '還有項目沒達標，預設不勾', batchOne: '單張處理', batchDetail: '展開內容', batchHintReview: '通過後每張單照原本流程往下一步', batchHintClose: '結案結果都會記為「已改善」', batchApproveN: '通過選取的 {n} 張', batchCloseN: '選取的 {n} 張結案（已改善）', batchDone: '已處理 {n} 張', batchPart: '已處理 {a} / {b} 張，其餘請看錯誤訊息',
+      splitL: '每位成員各開一張單', splitNote: '這個案件類型每位專員各開一張單：送出後會建立 {n} 張，標題和輔導原因共用，下面各自的資料分別帶入。', createdN: '已建立 {n} 張：{ids}',
       brNote: '結案時若未達標，可以轉處置（另外 {n} 步），轉處置後才會出現在案件上。',
       sbSkip: '未經過', sbLate: '逾期', sbBrL: '未達標轉處置時', sbCreateNow: '建立（你）', monDaysS: '觀察 {n} 天',
       cfgExport: '匯出設定', cfgExportHint: '下載目前的路徑、案件類型、單位、L1/L2，給預覽模式匯入測試', cfgExported: '已下載設定檔，到預覽模式的設定頁按「匯入正式設定」', cfgImport: '匯入正式設定', cfgImported: '已匯入 {n} 條路徑', cfgImpMissing: '；這些單位沒有示範使用者，相關步驟會找不到處理人：{u}（可以在「使用者與角色」新增）',
@@ -214,6 +216,8 @@
       act_d_raise: 'Dispute raised', act_d_decide: 'Dispute decided', act_d_arbitrate: 'Appeal decided', act_d_appeal: 'Appeal raised', act_d_correct: 'Score correction confirmed', act_d_remove: 'RID removed', act_d_member_out: 'Member left the case',
       ct_groups: 'SeaTalk groups',
       appSub: 'RR Coaching & Tracking', signIn: 'Sign in with your company Google account', signInGoogle: 'Sign in with Google', signOut: 'Sign out', loading: 'Loading…',
+      batchOf: 'Batch of {n}', nCases: '{n} cases', batchGo: 'Batch process', batchTitle: 'Batch processing', batchNone: 'No cases are waiting for you at this step', batchLeadReview: 'Tick the cases that are fine and approve them at once; open a case on its own to return it', batchLeadClose: 'Tick the improved cases and close them at once; open a case on its own to extend or dispose', batchNotAll: 'some items not met, unticked by default', batchOne: 'Open case', batchDetail: 'Details', batchHintReview: 'Each approved case moves to its next step', batchHintClose: 'All are closed as Improved', batchApproveN: 'Approve {n} selected', batchCloseN: 'Close {n} selected (Improved)', batchDone: '{n} cases done', batchPart: '{a} of {b} done; see errors for the rest',
+      splitL: 'One case per member', splitNote: 'This case type opens one case per agent: {n} cases will be created with the same title and reason, each with its own details below.', createdN: '{n} cases created: {ids}',
       brNote: 'If not met at close, the case can go to disposition ({n} more steps); they appear on the case only after that.',
       sbSkip: 'Skipped', sbLate: 'Overdue', sbBrL: 'If not met, disposition', sbCreateNow: 'Create (you)', monDaysS: 'monitor {n} days',
       cfgExport: 'Export settings', cfgExportHint: 'Download routes, case types, units and L1/L2 to import into preview mode', cfgExported: 'Settings file downloaded. In preview mode, open Settings and click Import live settings', cfgImport: 'Import live settings', cfgImported: '{n} route(s) imported', cfgImpMissing: '; no demo users in these units, so their steps have no assignee: {u} (add users under Users and roles)',
@@ -368,6 +372,7 @@
     if (page === 'ann') return viewAnnList();
     if (page === 'ann-edit' && arg && me.internal) return viewAnnEdit(decodeURIComponent(arg));
     if (page === 'config' && me.internal) return viewConfig();
+    if (page === 'batch' && arg) return viewBatch(decodeURIComponent(arg));
     return viewCases(page === 'todo' ? 'mine' : '');
   }
   window.addEventListener('hashchange', route);
@@ -389,6 +394,56 @@
       }).join('')}</tbody></table>`;
   }
   function bindRows(box) { $$('[data-case]', box).forEach((tr) => tr.addEventListener('click', (e) => { if (e.target.closest('a')) return; location.hash = '#/case/' + tr.dataset.case; })); }
+
+  // ───────── 批次處理（12/15）：同一條路徑、停在同一步的審核或結案，可以一次處理 ─────────
+  const batchIds = (c) => { const m = String(c.batch).match(/^(ACT-\d{4}-)(\d+)$/); if (!m) return [c.id]; return Array.from({ length: c.batchN || 1 }, (_, i) => m[1] + String(Number(m[2]) + i).padStart(3, '0')); };
+  function batchGroups(mine) {
+    const g = {};
+    mine.filter((s) => ['review', 'check', 'close'].includes(s.action) && !(s.dWho || []).includes(me.email)).forEach((s) => { const k = `${s.route}~${s.step}`; (g[k] = g[k] || []).push(s); });
+    return Object.entries(g).filter(([, list]) => list.length >= 2);
+  }
+  function batchBanner(mine) {
+    const gs = batchGroups(mine);
+    if (!gs.length) return '';
+    return `<div class="batchbar">${gs.map(([k, list]) => `<div class="bb"><div><b>${esc(L(list[0].stepName))}</b><span class="sub" style="margin:0"> · ${esc(L(CF.conf.caseTypes[list[0].type] && CF.conf.caseTypes[list[0].type].name))} · ${esc(t('nCases', { n: list.length }))}</span></div>
+      <a class="btn sm primary" href="#/batch/${encodeURIComponent(k)}">${esc(t('batchGo'))}</a></div>`).join('')}</div>`;
+  }
+  async function viewBatch(key) {
+    const [rk, sno] = key.split('~');
+    const main = shell('cases', `<div><a href="#/todo" class="small">${esc(t('back'))}</a><h1 style="margin-top:8px">${esc(t('batchTitle'))}</h1><p class="lead" id="bLead"></p></div><div id="bBox">${spinBox()}</div>`);
+    try {
+      const rows = (await api('c_list')).filter((s) => isMine(s) && s.route === rk && String(s.step) === sno);
+      if (!rows.length) { $('#bBox', main).innerHTML = `<div class="empty-state">${esc(t('batchNone'))}</div>`; return; }
+      const ds = await Promise.all(rows.map((s) => api('c_get', { id: s.id })));
+      const step = ds[0].c.snap.steps.find((x) => x.no === Number(sno));
+      const isClose = step.action === 'close';
+      $('#bLead', main).textContent = `${L(step.name)} · ${t(isClose ? 'batchLeadClose' : 'batchLeadReview')}`;
+      // 每張單要看的內容：審核看前面步驟填的成員欄位（RCA、計畫）；結案看觀察結果。結案時沒全部達標的預設不勾
+      const detail = (d) => {
+        const c = d.c, ms = c.members.filter((m) => m.status !== 'removed');
+        if (isClose && c.monitor) return ms.map((m) => { const st = DB().monStatus(c.monitor, d.mon, m.id, Date.now());
+          return `<div class="bm"><b>${esc(uName(m.email))}</b> ${st.items.map((x) => `<span class="pill ${x.it.type === 'score' ? (x.st.pass >= (x.it.times || 1) ? 'done' : 'late') : x.st.met ? 'done' : 'late'}">${esc(L(x.it.name))}${COL()}${esc(x.it.type === 'score' ? t('scoreFill', { a: x.st.value || 0, b: x.it.times || 1, p: x.st.pass || 0 }) : x.it.type === 'evidence' ? (x.st.met ? t('done') : '—') : x.st.label || '—')}</span>`).join(' ')}</div>`; }).join('');
+        const gs = uniqGroups(c.snap.steps.filter((x) => x.no < c.step));
+        return ms.map((m) => `<div class="bm"><b>${esc(uName(m.email))}</b>${gs.map((g) => groupBlock(g, 'member', ((c.fields.m || {})[m.id] || {})[g] || {}, false, '')).join('')}</div>`).join('');
+      };
+      const allPass = (d) => !isClose || !d.c.monitor || d.c.members.filter((m) => m.status !== 'removed').every((m) => DB().monStatus(d.c.monitor, d.mon, m.id, Date.now()).items.every((x) => (x.it.type === 'score' ? x.st.pass >= (x.it.times || 1) : x.st.met || x.it.required === false)));
+      $('#bBox', main).innerHTML = `<section class="box">${ds.map((d) => `<div class="brow"><label class="ck"><input type="checkbox" data-bid="${esc(d.c.id)}" ${allPass(d) ? 'checked' : ''}> <b class="mono">${esc(d.c.id)}</b></label>
+          <span class="sub" style="margin:0">${esc(d.c.title)} · ${esc(t('colDue'))} ${fmtD(d.c.due)}${isClose && !allPass(d) ? ` · <span class="late-text">${esc(t('batchNotAll'))}</span>` : ''}</span><span class="spacer"></span><a href="#/case/${esc(d.c.id)}" class="small">${esc(t('batchOne'))}</a>
+          <details ${ds.length <= 3 ? 'open' : ''}><summary class="small">${esc(t('batchDetail'))}</summary>${detail(d)}</details></div>`).join('')}
+        <textarea id="bNote" rows="2" placeholder="${esc(t('note'))}"></textarea>
+        <div class="row"><span class="sub" style="margin:0">${esc(t(isClose ? 'batchHintClose' : 'batchHintReview'))}</span><span class="spacer"></span><span id="bErr" class="small err-text"></span><button class="btn primary" type="button" id="bGo"></button></div></section>`;
+      const sel = () => $$('[data-bid]', main).filter((x) => x.checked).map((x) => x.dataset.bid);
+      const label = () => { const n = sel().length; $('#bGo', main).textContent = t(isClose ? 'batchCloseN' : 'batchApproveN', { n }); $('#bGo', main).disabled = !n; };
+      $$('[data-bid]', main).forEach((x) => x.addEventListener('change', label)); label();
+      $('#bGo', main).onclick = async () => {
+        const ids = sel(); if (!ids.length) return;
+        $('#bGo', main).disabled = true;
+        const r = await api('c_batch', { ids, act: isClose ? 'close' : 'approve', note: $('#bNote', main).value });
+        if (r.bad.length) { $('#bErr', main).innerHTML = r.bad.map((x) => `${esc(x.id)}${COL()}${esc(x.msg)}`).join('<br>'); toast(t('batchPart', { a: r.ok.length, b: ids.length })); setTimeout(() => viewBatch(key), 2500); }
+        else { toast(t('batchDone', { n: r.ok.length })); location.hash = '#/todo'; }
+      };
+    } catch (e) { showError(e, $('#bBox', main)); }
+  }
 
   async function viewCases(startTab) {
     const cf = CF.conf;
@@ -413,7 +468,7 @@
       const list = rows.filter(TABS[tab]).filter((s) => (!ty || s.type === ty) && (!l2 || (s.l2 || []).includes(l2)) && (!src || s.source === src))
         .filter((s) => !q || [s.id, s.title].concat(s.memberNames, s.members, s.rids || []).join(' ').toLowerCase().includes(q));
       if (tab === 'mine') list.sort((a, b) => (a.due || 9e15) - (b.due || 9e15));
-      $('#box', main).innerHTML = tab === 'mine' && !list.length && !q ? `<div class="empty-state">${esc(t('todoEmpty'))}</div>` : caseRows(list);
+      $('#box', main).innerHTML = (tab === 'mine' ? batchBanner(rows.filter(isMine)) : '') + (tab === 'mine' && !list.length && !q ? `<div class="empty-state">${esc(t('todoEmpty'))}</div>` : caseRows(list));
       bindRows(main);
     };
     ['#q', '#fType', '#fL2', '#fSrc'].forEach((id) => $(id, main).addEventListener('input', draw));
@@ -546,7 +601,12 @@
       $$('[data-rm]', main).forEach((b) => { b.onclick = () => { st.l2 = st.l2.filter((x) => x !== b.dataset.rm); drawTags(); drawHist(); }; });
       $('#tagAdd', main).onchange = (e) => { if (e.target.value) { st.l2.push(e.target.value); drawTags(); drawHist(); } };
     };
+    // 第 1 步的成員層級欄位（12/15，例如每位專員各自的測驗未達標資料）：重畫前先把已填的值收起來
+    st.mvals = st.mvals || {};
+    const keepMvals = () => $$('[name^="mem:"]', main).forEach((el) => { const [mk, g, k] = el.name.split('|'); const em = mk.slice(4); ((st.mvals[em] = st.mvals[em] || {})[g] = st.mvals[em][g] || {})[k] = el.value; });
+    const s1MemberGroups = () => { const r = cf.routes[st.route]; return r ? (r.steps[0].groups || []).filter((g) => CF.fields[g] && CF.fields[g].fields.some((f) => f.lv === 'member')) : []; };
     const drawMembers = () => {
+      keepMvals();
       $('#mcount', main).textContent = typeShowNow().rids ? t('nMembers', { a: st.members.length, r: st.members.reduce((n, m) => n + m.rids.length, 0) }) : t('nPeople', { a: st.members.length });
       drawing = true;   // 重畫時輸入框會被移除並觸發 blur，這段期間不要再加 RID
       $('#mlist', main).innerHTML = st.members.map((m, i) => {
@@ -555,8 +615,11 @@
           <div class="who2"><div class="mname">${esc(u(m.email).name || m.email)}</div><div class="sub">${esc(L(cf.units[u(m.email).unit]) || '')} · ${esc(t('sup'))} ${esc(uName(u(m.email).sup) || '—')}</div></div>
           <div class="ridbox" ${typeShowNow().rids ? '' : 'hidden'}>${m.rids.map((r) => `<span class="rid ${pv.ridUsed[r] ? 'bad' : ''}">RID ${esc(r)}<button type="button" data-rr="${esc(r)}" aria-label="remove">×</button></span>`).join('')}<input class="ridin" placeholder="${esc(t('addRid'))}"></div>
           <button class="btn sm ghost" type="button" data-mx>${esc(t('remove'))}</button></div>
-          ${dup.map((r) => `<div class="duptext">${esc(t('ridInOpen', { r }))} <a href="#/case/${esc(pv.ridUsed[r])}">${esc(pv.ridUsed[r])}</a>${esc(t('ridInOpen2'))}</div>`).join('')}</div>`;
+          ${dup.map((r) => `<div class="duptext">${esc(t('ridInOpen', { r }))} <a href="#/case/${esc(pv.ridUsed[r])}">${esc(pv.ridUsed[r])}</a>${esc(t('ridInOpen2'))}</div>`).join('')}
+          ${s1MemberGroups().length ? `<div class="mfields">${s1MemberGroups().map((g) => groupBlock(g, 'member', ((st.mvals[m.email] || {})[g]) || {}, true, 'mem:' + m.email)).join('')}</div>` : ''}</div>`;
       }).join('') || `<div class="sub" style="margin:0">${esc(t('noMembers'))}</div>`;
+      const ct = cf.caseTypes[st.type] || {};
+      if (ct.split && st.members.length > 1) $('#mlist', main).insertAdjacentHTML('beforeend', `<div class="banner info" style="margin-top:4px">${esc(t('splitNote', { n: st.members.length }))}</div>`);
       drawing = false;
       $$('[data-mi]', main).forEach((row) => {
         const m = st.members[Number(row.dataset.mi)];
@@ -618,8 +681,9 @@
       $('#go', main).disabled = true; $('#nerr', main).textContent = '';
       try {
         const r = await api('c_create', { type: st.type, route: st.route, title: $('#nTitle', main).value, scenario: $('#nScen', main).value, l2: st.l2,
-          severity: $('#nSev', main).value, source: $('#nSrc', main).value, sopNode: $('#nSop', main).value, members: st.members, monTargets: st.monTargets, monExtras: st.monExtras, monDays: st.monDays, monOff: st.monOff, vals: collectVals($('#s1f', main)) });
-        toast(t('created', { id: r.id })); location.hash = '#/case/' + r.id;
+          severity: $('#nSev', main).value, source: $('#nSrc', main).value, sopNode: $('#nSop', main).value, members: st.members, monTargets: st.monTargets, monExtras: st.monExtras, monDays: st.monDays, monOff: st.monOff, vals: (keepMvals(), { case: collectVals($('#s1f', main)).case, m: st.mvals }) });
+        if ((r.ids || []).length > 1) { toast(t('createdN', { n: r.ids.length, ids: r.ids.join('、') })); location.hash = '#/cases'; }
+        else { toast(t('created', { id: r.id })); location.hash = '#/case/' + r.id; }
       } catch (e) { $('#nerr', main).textContent = e.message; $('#go', main).disabled = false; }
     };
   }
@@ -683,7 +747,7 @@
 
     main.innerHTML = `<div><a href="#/cases" class="small">${esc(t('back'))}</a>
         <div class="dhead2"><h1>${esc(c.id)} · ${esc(c.title)}</h1>${statusPill(s0)}</div>
-        <div class="meta">${esc(L(CF.conf.caseTypes[c.type] && CF.conf.caseTypes[c.type].name))}${c.source ? ` · ${esc(t('src_' + c.source))}` : ''} · ${esc(t('severity'))} ${esc(t('sev_' + c.severity))} · ${esc(t('opened', { d: fmtD(c.createdAt), who: uName(c.initiator) }))} · ${esc(t('routeLocked', { v: c.snap.version || 1 }))}${open && c.due ? ` · ${esc(t('colDue'))} <span class="${isOverdue(s0) ? 'late-text' : ''}">${fmtD(c.due)}</span>` : ''}</div></div>
+        <div class="meta">${esc(L(CF.conf.caseTypes[c.type] && CF.conf.caseTypes[c.type].name))}${c.source ? ` · ${esc(t('src_' + c.source))}` : ''} · ${esc(t('severity'))} ${esc(t('sev_' + c.severity))} · ${esc(t('opened', { d: fmtD(c.createdAt), who: uName(c.initiator) }))} · ${esc(t('routeLocked', { v: c.snap.version || 1 }))}${c.batch ? ` · ${esc(t('batchOf', { n: c.batchN }))}${COL()}${batchIds(c).map((x) => x === c.id ? `<b>${esc(x.slice(-3))}</b>` : `<a href="#/case/${esc(x)}">${esc(x.slice(-3))}</a>`).join(' ')}` : ''}${open && c.due ? ` · ${esc(t('colDue'))} <span class="${isOverdue(s0) ? 'late-text' : ''}">${fmtD(c.due)}</span>` : ''}</div></div>
       <section class="box stepbar-wrap">${stepBar(c, d.log, memberCount(), d.plan)}</section>
       <div class="cols">
         <div class="maincol">
@@ -1740,10 +1804,11 @@
         return ed ? `<tr data-tedit="${esc(k)}"><td>${k ? `<b class="mono">${esc(k)}</b>` : `<input class="in" data-tk="key" placeholder="PERF">`}</td>
           <td><input class="in" data-tk="zh" value="${esc(x.name.zh)}" placeholder="${esc(t('nameZh'))}"><input class="in" data-tk="en" value="${esc(x.name.en)}" placeholder="${esc(t('nameEn'))}"></td>
           <td><select class="in" data-tk="kind"><option value="error" ${x.kind !== 'perf' ? 'selected' : ''}>${esc(t('kind_error'))}</option><option value="perf" ${x.kind === 'perf' ? 'selected' : ''}>${esc(t('kind_perf'))}</option></select></td>
-          <td>${SHOWK.map((f) => `<label class="ck" style="display:inline-flex;margin-right:12px"><input type="checkbox" data-ts="${f}" ${sh[f] ? 'checked' : ''}> ${esc(t('sh_' + f))}</label>`).join('')}</td>
+          <td>${SHOWK.map((f) => `<label class="ck" style="display:inline-flex;margin-right:12px"><input type="checkbox" data-ts="${f}" ${sh[f] ? 'checked' : ''}> ${esc(t('sh_' + f))}</label>`).join('')}
+            <div><label class="ck" style="display:inline-flex;margin-top:6px"><input type="checkbox" data-tk="split" ${x.split ? 'checked' : ''}> ${esc(t('splitL'))}</label></div></td>
           <td><label class="ck"><input type="checkbox" data-tk="active" ${x.active !== false ? 'checked' : ''}> ${esc(t('enabled'))}</label></td>
           <td class="nowrap"><button class="btn sm" type="button" data-tcancel>${esc(t('cancel'))}</button> <button class="btn sm primary" type="button" data-tsave>${esc(t('save'))}</button></td></tr>`
-        : `<tr><td class="mono">${esc(k)}</td><td>${esc(L(x.name))}</td><td>${esc(t('kind_' + (x.kind || 'error')))}</td><td>${SHOWK.filter((f) => sh[f]).map((f) => esc(t('sh_' + f))).join('、') || '<span class="soft">—</span>'}</td>
+        : `<tr><td class="mono">${esc(k)}</td><td>${esc(L(x.name))}</td><td>${esc(t('kind_' + (x.kind || 'error')))}</td><td>${SHOWK.filter((f) => sh[f]).map((f) => esc(t('sh_' + f))).join('、') || '<span class="soft">—</span>'}${x.split ? `<div class="sub" style="margin:0">${esc(t('splitL'))}</div>` : ''}</td>
           <td>${x.active !== false ? `<span class="pill done">${esc(t('enabled'))}</span>` : `<span class="pill">${esc(t('disabled'))}</span>`}</td><td>${me.isAdmin && !editKey ? `<button class="btn sm ghost" type="button" data-tedit-btn="${esc(k)}">${esc(t('edit'))}</button>` : ''}</td></tr>`; }).join('')}
       </tbody></table></div><span id="terr2" class="small err-text"></span><p class="note2">${esc(t('typesNote'))}</p>`;
   }
@@ -1760,7 +1825,7 @@
       const key = tr.dataset.tedit || $('[data-tk=key]', tr).value;
       const show = {}; SHOWK.forEach((f) => { show[f] = $(`[data-ts=${f}]`, tr).checked; });
       try {
-        await api('cfg_type_save', { key, type: { name: { zh: $('[data-tk=zh]', tr).value, en: $('[data-tk=en]', tr).value }, kind: $('[data-tk=kind]', tr).value, show, active: $('[data-tk=active]', tr).checked } });
+        await api('cfg_type_save', { key, type: { name: { zh: $('[data-tk=zh]', tr).value, en: $('[data-tk=en]', tr).value }, kind: $('[data-tk=kind]', tr).value, show, active: $('[data-tk=active]', tr).checked, split: $('[data-tk=split]', tr).checked } });
         await reloadCfg(); toast(t('saved')); done();
       } catch (e) { $('#terr2', box).textContent = e.message; }
     };
