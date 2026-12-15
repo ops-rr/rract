@@ -102,7 +102,10 @@
       act_d_raise: '提出爭議', act_d_decide: '裁決爭議', act_d_arbitrate: '仲裁上訴', act_d_appeal: '提出上訴', act_d_correct: '確認成績已修正', act_d_remove: '移除 RID', act_d_member_out: '成員退出',
       ct_groups: 'SeaTalk 群組',
       appSub: 'RR 輔導追蹤平台', signIn: '請使用公司 Google 帳號登入', signInGoogle: '使用 Google 帳號登入', signOut: '登出', loading: '載入中…',
+      submitBox: '填好了就送出',
+      fillBelow: '請在下方成員區填寫：{g}，填完在最下面按「送出」。', goFill: '前往填寫', actNotePh: '送出時的備註（選填，會記在處理紀錄）', ppAsk: '需要延期？',
       batchOf: '同批 {n} 張', nCases: '{n} 張', batchGo: '批次處理', batchTitle: '批次處理', batchNone: '這一步已經沒有等你處理的單了', batchLeadReview: '勾選沒問題的單，一次通過；有問題的請點「單張處理」個別退回', batchLeadClose: '勾選已改善的單，一次結案；要延長觀察或轉處置的請點「單張處理」', batchNotAll: '還有項目沒達標，預設不勾', batchOne: '單張處理', batchDetail: '展開內容', batchHintReview: '通過後每張單照原本流程往下一步', batchHintClose: '結案結果都會記為「已改善」', batchApproveN: '通過選取的 {n} 張', batchCloseN: '選取的 {n} 張結案（已改善）', batchDone: '已處理 {n} 張', batchPart: '已處理 {a} / {b} 張，其餘請看錯誤訊息',
+      splitCol: '開單方式', splitNo: '一張單多位成員',
       splitL: '每位成員各開一張單', splitNote: '這個案件類型每位專員各開一張單：送出後會建立 {n} 張，標題和輔導原因共用，下面各自的資料分別帶入。', createdN: '已建立 {n} 張：{ids}',
       brNote: '結案時若未達標，可以轉處置（另外 {n} 步），轉處置後才會出現在案件上。',
       sbSkip: '未經過', sbLate: '逾期', sbBrL: '未達標轉處置時', sbCreateNow: '建立（你）', monDaysS: '觀察 {n} 天',
@@ -216,7 +219,10 @@
       act_d_raise: 'Dispute raised', act_d_decide: 'Dispute decided', act_d_arbitrate: 'Appeal decided', act_d_appeal: 'Appeal raised', act_d_correct: 'Score correction confirmed', act_d_remove: 'RID removed', act_d_member_out: 'Member left the case',
       ct_groups: 'SeaTalk groups',
       appSub: 'RR Coaching & Tracking', signIn: 'Sign in with your company Google account', signInGoogle: 'Sign in with Google', signOut: 'Sign out', loading: 'Loading…',
+      submitBox: 'Done? Submit',
+      fillBelow: 'Fill in {g} for each member below, then click Submit at the bottom.', goFill: 'Go to form', actNotePh: 'Note with this action (optional, saved in the log)', ppAsk: 'Need more time?',
       batchOf: 'Batch of {n}', nCases: '{n} cases', batchGo: 'Batch process', batchTitle: 'Batch processing', batchNone: 'No cases are waiting for you at this step', batchLeadReview: 'Tick the cases that are fine and approve them at once; open a case on its own to return it', batchLeadClose: 'Tick the improved cases and close them at once; open a case on its own to extend or dispose', batchNotAll: 'some items not met, unticked by default', batchOne: 'Open case', batchDetail: 'Details', batchHintReview: 'Each approved case moves to its next step', batchHintClose: 'All are closed as Improved', batchApproveN: 'Approve {n} selected', batchCloseN: 'Close {n} selected (Improved)', batchDone: '{n} cases done', batchPart: '{a} of {b} done; see errors for the rest',
+      splitCol: 'Cases per member', splitNo: 'One case, many members',
       splitL: 'One case per member', splitNote: 'This case type opens one case per agent: {n} cases will be created with the same title and reason, each with its own details below.', createdN: '{n} cases created: {ids}',
       brNote: 'If not met at close, the case can go to disposition ({n} more steps); they appear on the case only after that.',
       sbSkip: 'Skipped', sbLate: 'Overdue', sbBrL: 'If not met, disposition', sbCreateNow: 'Create (you)', monDaysS: 'monitor {n} days',
@@ -745,13 +751,15 @@
         ${shownGroups.map((g) => groupBlock(g, 'member', mv[g] || {}, ed && stepGroups.has(g), m.id)).join('')}</div>`;
     }).join('');
 
+    // 要填欄位的步驟（回覆，或有欄位的審核）：上面只放提示，填寫區在下方成員區，送出按鈕放在填完的位置（12/15）
+    const fillHere = myTurn && (step.action === 'reply' || (['review', 'check'].includes(step.action) && (step.groups || []).length > 0));
     main.innerHTML = `<div><a href="#/cases" class="small">${esc(t('back'))}</a>
         <div class="dhead2"><h1>${esc(c.id)} · ${esc(c.title)}</h1>${statusPill(s0)}</div>
         <div class="meta">${esc(L(CF.conf.caseTypes[c.type] && CF.conf.caseTypes[c.type].name))}${c.source ? ` · ${esc(t('src_' + c.source))}` : ''} · ${esc(t('severity'))} ${esc(t('sev_' + c.severity))} · ${esc(t('opened', { d: fmtD(c.createdAt), who: uName(c.initiator) }))} · ${esc(t('routeLocked', { v: c.snap.version || 1 }))}${c.batch ? ` · ${esc(t('batchOf', { n: c.batchN }))}${COL()}${batchIds(c).map((x) => x === c.id ? `<b>${esc(x.slice(-3))}</b>` : `<a href="#/case/${esc(x)}">${esc(x.slice(-3))}</a>`).join(' ')}` : ''}${open && c.due ? ` · ${esc(t('colDue'))} <span class="${isOverdue(s0) ? 'late-text' : ''}">${fmtD(c.due)}</span>` : ''}</div></div>
       <section class="box stepbar-wrap">${stepBar(c, d.log, memberCount(), d.plan)}</section>
       <div class="cols">
         <div class="maincol">
-          ${myTurn && !(step.action === 'monitor' && c.monitor) ? yourStep(c, step, lastReturn) : open && !myTurn ? `<div class="waitbox">${esc(t('waitFor', { who: (c.assignees || []).map((a) => uName(a.email)).join('、') }))}</div>` : ''}
+          ${fillHere ? guideBox(c, step, lastReturn) : myTurn && !(step.action === 'monitor' && c.monitor) ? yourStep(c, step, lastReturn) : open && !myTurn ? `<div class="waitbox">${esc(t('waitFor', { who: (c.assignees || []).map((a) => uName(a.email)).join('、') }))}</div>` : ''}
           ${disputeSection(c)}
           ${monSection(c, d, step, myTurn)}
           <section class="box"><h2>${esc(t('facts'))} <span class="h-sub">${esc(t('factsSub'))}</span></h2>${c.kind === 'perf' ? `<div class="sub" style="margin:0">${esc(t('scenPerf'))}</div>` : ''}
@@ -760,6 +768,7 @@
             ${c.sopNode ? `<div class="sub">${esc(t('sopNode'))}：${esc(c.sopNode)}</div>` : ''}
             ${caseBlock ? `<div class="case-fields">${caseBlock}</div>` : ''}</section>
           <section class="msec"><h2>${esc(t('members'))} <span class="h-sub">${esc(t('membersSub'))}</span></h2><form id="ff">${memberCards}</form></section>
+          ${fillHere ? yourStep(c, step, lastReturn, true) : ''}
         </div>
         <aside class="sidecol">
           ${open ? sideActions(c, step) : ''}
@@ -767,6 +776,7 @@
         </aside>
       </div>`;
     bindCaseActions(main, c, step);
+    if ($('#goFill', main)) $('#goFill', main).onclick = () => { const f = $('#ff', main); f.scrollIntoView({ behavior: 'smooth', block: 'start' }); const x = $('textarea, select, input', f); if (x) setTimeout(() => x.focus({ preventScroll: true }), 400); };
     bindMon(main, c, d);
     bindDisputes(main, c);
   }
@@ -1049,24 +1059,33 @@
     return `<div class="logl">${[...log].reverse().map((l) => `<div class="li"><div class="t2">${esc(fmtDT(l.at))} · ${esc(t('stepNo'))} ${l.step}</div>
       <div><b>${esc(t('act_' + l.act))}</b> · ${esc(uName(l.by))}${l.actingFor ? `（${esc(t('actingFor', { who: uName(l.actingFor) }))}）` : ''}${l.note ? `：${esc(l.note)}` : ''}</div></div>`).join('')}</div>`;
   }
+  /** 要填欄位的步驟：最上面只說要填什麼，點一下跳到填寫區 */
+  function guideBox(c, step, lastReturn) {
+    const gs = (step.groups || []).filter((g) => CF.fields[g]).map((g) => L(CF.fields[g].name));
+    const rn = ((c.retN || {})[c.step]) || 0;
+    return `<section class="box yourstep"><h2>${esc(t('yourTurn'))} <span class="h-sub">${c.step}. ${esc(L(step.name))}</span>${rn ? ` <span class="pill ${rn >= 2 ? 'late' : 'warn'}">${esc(t('retN', { n: rn }))}</span>` : ''}</h2>
+      ${lastReturn && (lastReturn.note || '').includes('→') ? `<div class="banner warn">${esc(t('returnedNote'))}${esc(lastReturn.note)}</div>` : ''}
+      <div class="row"><span>${esc(t('fillBelow', { g: gs.join('、') }))}</span><span class="spacer"></span><button class="btn primary" type="button" id="goFill">${esc(t('goFill'))}</button></div></section>`;
+  }
   /** 輪到我：放在左欄最上面，主要動作都在這裡 */
-  function yourStep(c, step, lastReturn) {
+  function yourStep(c, step, lastReturn, atBottom) {
     const retOpts = (step.returnTo || []).map((n) => { const s = c.snap.steps.find((x) => x.no === n); return `<option value="${n}">${n}. ${esc(L(s && s.name))}</option>`; }).join('');
     const parts = [];
     if (c.step === 1) parts.push(`<button class="btn primary" type="button" data-a="resubmit">${esc(t('resubmit'))}</button>`);
     const ppLeft = step.action === 'reply' ? (c.snap.postponeDays || 0) - (((c.postponed || {})[c.step]) || 0) : 0;
-    if (ppLeft > 0) parts.push(`<label class="tg">${esc(t('ppDays'))} <input class="in num" type="number" min="1" max="${ppLeft}" id="ppDays" value="1" style="width:64px"></label><select id="ppReason" title="${esc(t('ppReason'))}"><option value="leave">${esc(t('pp_leave'))}</option><option value="other">${esc(t('pp_other'))}</option></select><button class="btn" type="button" data-a="postpone" title="${esc(t('ppLeft', { n: ppLeft }))}">${esc(t('postponeBtn'))}</button><span class="spacer"></span>`);
+    // 延期收在「需要延期？」裡，平常不佔位置
+    if (ppLeft > 0) parts.push(`<details class="pp"><summary>${esc(t('ppAsk'))}</summary><div class="row"><span class="sub" style="margin:0">${esc(t('ppLeft', { n: ppLeft }))}</span><label class="tg">${esc(t('ppDays'))} <input class="in num" type="number" min="1" max="${ppLeft}" id="ppDays" value="1" style="width:64px"></label><select id="ppReason" title="${esc(t('ppReason'))}"><option value="leave">${esc(t('pp_leave'))}</option><option value="other">${esc(t('pp_other'))}</option></select><button class="btn" type="button" data-a="postpone">${esc(t('postponeBtn'))}</button></div></details><span class="spacer"></span>`);
     if (['reply', 'monitor'].includes(step.action)) parts.push(`<button class="btn" type="button" data-a="save">${esc(t('saveDraft'))}</button><button class="btn primary" type="button" data-a="submit">${esc(t('submit'))}</button>`);
     if (['review', 'check'].includes(step.action)) parts.push(`${(step.groups || []).length ? `<button class="btn" type="button" data-a="save">${esc(t('saveDraft'))}</button>` : ''}<button class="btn primary" type="button" data-a="approve">${esc(t('approve'))}</button>`);
     if (step.action === 'close' && !step.branch && c.monitor) parts.push(`<span class="spacer"></span>${c.monitor.items.some((it) => it.type === 'score') ? `<label class="tg">${esc(t('addTimes'))} <input class="in num" type="number" min="0" id="extAdd" value="0" style="width:70px"> ${esc(t('addTimesU'))}</label>` : ''}<input class="in" type="date" id="extDate" style="width:auto"><button class="btn" type="button" data-a="extend">${esc(t('extendBtn'))}</button>`);
     if (step.action === 'close' && step.branch) parts.unshift(`<button class="btn primary" type="button" data-a="close">${esc(t('closeDisp'))}</button>`);
     else if (step.action === 'close') parts.unshift(`${c.snap.steps.some((s) => s.branch) ? `<button class="btn danger" type="button" data-a="dispose">${esc(t('disposeBtn'))}</button>` : ''}<select id="res"><option value="improved">${esc(t('res_improved'))}</option><option value="not_improved">${esc(t('res_not_improved'))}</option></select><button class="btn primary" type="button" data-a="close">${esc(t('closeBtn'))}</button>`);
     const rn = ((c.retN || {})[c.step]) || 0;
-    return `<section class="box yourstep"><h2>${esc(t('yourTurn'))} <span class="h-sub">${c.step}. ${esc(L(step.name))}</span>${rn ? ` <span class="pill ${rn >= 2 ? 'late' : 'warn'}">${esc(t('retN', { n: rn }))}</span>` : ''}</h2>
+    return `<section class="box yourstep" id="actBox"><h2>${esc(t(atBottom ? 'submitBox' : 'yourTurn'))} <span class="h-sub">${c.step}. ${esc(L(step.name))}</span>${rn ? ` <span class="pill ${rn >= 2 ? 'late' : 'warn'}">${esc(t('retN', { n: rn }))}</span>` : ''}</h2>
       ${c.step === 1 && lastReturn ? `<div class="banner warn">${esc(t('returnedNote'))}${esc(lastReturn.note)}</div>` : ''}
       ${step.action === 'monitor' && !c.monitor ? `<div class="sub">${esc(t('monitorSoon'))}</div>` : ''}
       ${['reply', 'monitor'].includes(step.action) ? `<div class="sub">${esc(t('replyHint'))}</div>` : ''}
-      <textarea id="actNote" rows="2" placeholder="${esc(t('note'))}"></textarea>
+      <textarea id="actNote" rows="1" placeholder="${esc(t('actNotePh'))}"></textarea>
       <div class="row">${parts.join('')}${retOpts ? `<span class="spacer"></span><select id="retTo">${retOpts}</select><button class="btn" type="button" data-a="return">${esc(t('returnBtn'))}</button>` : ''}</div>
       <div id="aerr" class="small err-text"></div></section>`;
   }
@@ -1799,16 +1818,16 @@
     const cf = CF.conf;
     const rows = Object.entries(cf.caseTypes).concat(editKey === '+' ? [['', { name: { zh: '', en: '' }, active: true, kind: 'perf', show: DB().KIND_DEFAULT.perf }]] : []);
     return `<div class="row"><h2>${esc(t('typesTitle'))}</h2><span class="spacer"></span>${me.isAdmin && !editKey ? `<button class="btn sm" type="button" data-tadd>${esc(t('addType'))}</button>` : ''}</div>
-      <div class="tbox"><table class="t" style="min-width:0"><thead><tr><th style="width:14%">${esc(t('typeCode'))}</th><th style="width:26%">${esc(t('itemName'))}</th><th style="width:16%">${esc(t('kindL'))}</th><th>${esc(t('showL'))}</th><th style="width:10%">${esc(t('colStatus'))}</th><th style="width:10%"></th></tr></thead><tbody>
+      <div class="tbox"><table class="t" style="min-width:0"><thead><tr><th style="width:14%">${esc(t('typeCode'))}</th><th style="width:26%">${esc(t('itemName'))}</th><th style="width:13%">${esc(t('kindL'))}</th><th>${esc(t('showL'))}</th><th style="width:17%">${esc(t('splitCol'))}</th><th style="width:9%">${esc(t('colStatus'))}</th><th style="width:10%"></th></tr></thead><tbody>
       ${rows.map(([k, x]) => { const sh = DB().typeShow(x); const ed = editKey === (k || '+');
         return ed ? `<tr data-tedit="${esc(k)}"><td>${k ? `<b class="mono">${esc(k)}</b>` : `<input class="in" data-tk="key" placeholder="PERF">`}</td>
           <td><input class="in" data-tk="zh" value="${esc(x.name.zh)}" placeholder="${esc(t('nameZh'))}"><input class="in" data-tk="en" value="${esc(x.name.en)}" placeholder="${esc(t('nameEn'))}"></td>
           <td><select class="in" data-tk="kind"><option value="error" ${x.kind !== 'perf' ? 'selected' : ''}>${esc(t('kind_error'))}</option><option value="perf" ${x.kind === 'perf' ? 'selected' : ''}>${esc(t('kind_perf'))}</option></select></td>
-          <td>${SHOWK.map((f) => `<label class="ck" style="display:inline-flex;margin-right:12px"><input type="checkbox" data-ts="${f}" ${sh[f] ? 'checked' : ''}> ${esc(t('sh_' + f))}</label>`).join('')}
-            <div><label class="ck" style="display:inline-flex;margin-top:6px"><input type="checkbox" data-tk="split" ${x.split ? 'checked' : ''}> ${esc(t('splitL'))}</label></div></td>
+          <td>${SHOWK.map((f) => `<label class="ck" style="display:inline-flex;margin-right:12px"><input type="checkbox" data-ts="${f}" ${sh[f] ? 'checked' : ''}> ${esc(t('sh_' + f))}</label>`).join('')}</td>
+          <td><select class="in" data-tk="split"><option value="0" ${x.split ? '' : 'selected'}>${esc(t('splitNo'))}</option><option value="1" ${x.split ? 'selected' : ''}>${esc(t('splitL'))}</option></select></td>
           <td><label class="ck"><input type="checkbox" data-tk="active" ${x.active !== false ? 'checked' : ''}> ${esc(t('enabled'))}</label></td>
           <td class="nowrap"><button class="btn sm" type="button" data-tcancel>${esc(t('cancel'))}</button> <button class="btn sm primary" type="button" data-tsave>${esc(t('save'))}</button></td></tr>`
-        : `<tr><td class="mono">${esc(k)}</td><td>${esc(L(x.name))}</td><td>${esc(t('kind_' + (x.kind || 'error')))}</td><td>${SHOWK.filter((f) => sh[f]).map((f) => esc(t('sh_' + f))).join('、') || '<span class="soft">—</span>'}${x.split ? `<div class="sub" style="margin:0">${esc(t('splitL'))}</div>` : ''}</td>
+        : `<tr><td class="mono">${esc(k)}</td><td>${esc(L(x.name))}</td><td>${esc(t('kind_' + (x.kind || 'error')))}</td><td>${SHOWK.filter((f) => sh[f]).map((f) => esc(t('sh_' + f))).join('、') || '<span class="soft">—</span>'}</td><td>${x.split ? `<span class="pill mine">${esc(t('splitL'))}</span>` : `<span class="soft">${esc(t('splitNo'))}</span>`}</td>
           <td>${x.active !== false ? `<span class="pill done">${esc(t('enabled'))}</span>` : `<span class="pill">${esc(t('disabled'))}</span>`}</td><td>${me.isAdmin && !editKey ? `<button class="btn sm ghost" type="button" data-tedit-btn="${esc(k)}">${esc(t('edit'))}</button>` : ''}</td></tr>`; }).join('')}
       </tbody></table></div><span id="terr2" class="small err-text"></span><p class="note2">${esc(t('typesNote'))}</p>`;
   }
@@ -1825,7 +1844,7 @@
       const key = tr.dataset.tedit || $('[data-tk=key]', tr).value;
       const show = {}; SHOWK.forEach((f) => { show[f] = $(`[data-ts=${f}]`, tr).checked; });
       try {
-        await api('cfg_type_save', { key, type: { name: { zh: $('[data-tk=zh]', tr).value, en: $('[data-tk=en]', tr).value }, kind: $('[data-tk=kind]', tr).value, show, active: $('[data-tk=active]', tr).checked, split: $('[data-tk=split]', tr).checked } });
+        await api('cfg_type_save', { key, type: { name: { zh: $('[data-tk=zh]', tr).value, en: $('[data-tk=en]', tr).value }, kind: $('[data-tk=kind]', tr).value, show, active: $('[data-tk=active]', tr).checked, split: $('[data-tk=split]', tr).value === '1' } });
         await reloadCfg(); toast(t('saved')); done();
       } catch (e) { $('#terr2', box).textContent = e.message; }
     };

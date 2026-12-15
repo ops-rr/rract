@@ -322,3 +322,8 @@ tr.pending td { background: #FFFBEF; }
 .brow details { flex: 1 1 100%; }
 .brow .bm { margin: 8px 0 0 26px; font-size: 13px; }
 .brow .bm .pill { margin: 2px 4px 2px 0; }
+
+/* 填寫步驟：延期收合（12/15） */
+details.pp summary { cursor: pointer; font-size: 13px; color: var(--muted); }
+details.pp[open] { flex: 1 1 100%; }
+details.pp .row { margin-top: 8px; }
