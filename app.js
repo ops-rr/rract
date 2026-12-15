@@ -1075,9 +1075,9 @@
   function guideBox(c, step, lastReturn) {
     const gs = (step.groups || []).filter((g) => CF.fields[g]).map((g) => L(CF.fields[g].name));
     const rn = ((c.retN || {})[c.step]) || 0;
-    return `<section class="box yourstep"><h2>${esc(t('yourTurn'))} <span class="h-sub">${c.step}. ${esc(L(step.name))}</span>${rn ? ` <span class="pill ${rn >= 2 ? 'late' : 'warn'}">${esc(t('retN', { n: rn }))}</span>` : ''}</h2>
+    return `<section class="box yourstep"><h2>${c.step}. ${esc(L(step.name))}${rn ? ` <span class="pill ${rn >= 2 ? 'late' : 'warn'}">${esc(t('retN', { n: rn }))}</span>` : ''}</h2>
       ${lastReturn && (lastReturn.note || '').includes('→') ? `<div class="banner warn">${esc(t('returnedNote'))}${esc(lastReturn.note)}</div>` : ''}
-      <div class="row"><span>${esc(t('fillBelow', { g: gs.join('、') }))}</span><span class="spacer"></span><button class="btn primary" type="button" id="goFill">${esc(t('goFill'))}</button></div></section>`;
+      <div class="row"><span><b>Action${COL()}</b>${esc(t('fillBelow', { g: gs.join('、') }))}</span><span class="spacer"></span><button class="btn primary" type="button" id="goFill">${esc(t('goFill'))}</button></div></section>`;
   }
   /** 處理區（12/15 改）：左邊藍框往下一站（常用），右邊紅框退回或其他結果；各有自己的 Remark */
   function yourStep(c, step, lastReturn, atBottom) {
@@ -1103,7 +1103,7 @@
     if (step.action === 'close' && !step.branch && c.monitor) back.push(`<div class="oth"><b>${esc(t('fl_ext'))}</b><div class="row">${c.monitor.items.some((it) => it.type === 'score') ? `<label class="tg">${esc(t('addTimes'))} <input class="in num" type="number" min="0" id="extAdd" value="0" style="width:56px"> ${esc(t('addTimesU'))}</label>` : ''}<label class="tg">${esc(t('extUntil'))} <input class="in" type="date" id="extDate" style="width:auto"></label><span class="spacer"></span><button class="btn" type="button" data-a="extend">${esc(t('fl_ext'))}</button></div></div>`);
     if (step.action === 'close' && !step.branch && c.snap.steps.some((x) => x.branch)) back.push(`<div class="oth"><b>${esc(t('fl_dispGo'))}</b><div class="row"><span class="sub" style="margin:0">${esc(t('dispHint'))}</span><span class="spacer"></span><button class="btn danger" type="button" data-a="dispose">${esc(t('disposeBtn'))}</button></div></div>`);
     const rn = ((c.retN || {})[c.step]) || 0;
-    return `<section class="box yourstep" id="actBox"><h2>${esc(t(atBottom ? 'submitBox' : 'yourTurn'))} <span class="h-sub">${c.step}. ${esc(L(step.name))}</span>${rn ? ` <span class="pill ${rn >= 2 ? 'late' : 'warn'}">${esc(t('retN', { n: rn }))}</span>` : ''}</h2>
+    return `<section class="box yourstep" id="actBox"><h2>${atBottom ? 'Action' : `${c.step}. ${esc(L(step.name))}`}${rn ? ` <span class="pill ${rn >= 2 ? 'late' : 'warn'}">${esc(t('retN', { n: rn }))}</span>` : ''}</h2>
       ${c.step === 1 && lastReturn ? `<div class="banner warn">${esc(t('returnedNote'))}${esc(lastReturn.note)}</div>` : ''}
       ${step.action === 'monitor' && !c.monitor ? `<div class="sub">${esc(t('monitorSoon'))}</div>` : ''}
       <div class="apwrap ${back.length || backBox ? '' : 'one'}">
