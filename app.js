@@ -43,6 +43,7 @@
       postponeBtn: '申請延期', ppDays: '延幾天', ppReason: '原因', pp_leave: '專員休假', pp_other: '其他（寫在備註）', ppLeft: '這一步還可以延 {n} 天', act_postpone: '延期', retN: '已退回 {n} 次',
       fl_noDisp: '這條路徑不開放爭議。',
       filledShort: '已填滿', monSendRuleScore: '測驗成績要填滿才能送回 TW（沒達標也照實填，結案時判定）；觀察期滿還沒填滿會自動展延，每天要填分數或勾沒考試的原因。', chainDisp: '｜未達標轉處置：',
+      timesV: '測驗 {n} 次', tplAdd: '加入範本路徑', tplDone: '已加入範本路徑',
       fl_title: '流程圖', fl_hint: '點方塊可跳到下方該步驟', fl_main: '主線', fl_loop: '退回／延長觀察', fl_endL: '結案', fl_done: '完成', fl_ret: '退回', fl_ext: '延長觀察',
       fl_go_create: '送出', fl_go_reply: '送出', fl_go_review: '通過', fl_go_check: '通過', fl_go_monitor: '送回', fl_go_close: '結案', fl_items: '觀察 {n} 項', fl_noGroups: '不用填欄位', fl_empty: '還沒有步驟',
       fl_disp: '爭議不在主線上：任何步驟都可以對成員或 RID 提出，裁決和上訴的人見下方「爭議設定」。',
@@ -148,6 +149,7 @@
       postponeBtn: 'Postpone', ppDays: 'Days', ppReason: 'Reason', pp_leave: 'Agent on leave', pp_other: 'Other (explain in note)', ppLeft: 'Up to {n} more day(s) for this step', act_postpone: 'Postponed', retN: 'Returned {n} time(s)',
       fl_noDisp: 'Disputes are not open on this route.',
       filledShort: 'filled', monSendRuleScore: 'All score slots must be filled before sending to TW (enter every score as taken; TW judges at close). If the period ends first it extends automatically: each day needs a score or a reason for no test.', chainDisp: '| if not met, dispose: ',
+      timesV: '{n} tests', tplAdd: 'Add template route', tplDone: 'Template route added',
       fl_title: 'Flow', fl_hint: 'Click a box to jump to that step below', fl_main: 'Main path', fl_loop: 'Return / extend', fl_endL: 'Close', fl_done: 'Done', fl_ret: 'Return', fl_ext: 'Extend',
       fl_go_create: 'Submit', fl_go_reply: 'Submit', fl_go_review: 'Approve', fl_go_check: 'Approve', fl_go_monitor: 'Send back', fl_go_close: 'Close', fl_items: '{n} monitor item(s)', fl_noGroups: 'No fields', fl_empty: 'No steps yet',
       fl_disp: 'Disputes are not on the main path: they can be raised on a member or RID at any step. See Dispute settings below for who decides.',
@@ -1522,7 +1524,7 @@
     const mItems = r.monitorItems || [];
     const typeOpts = (sel) => Object.entries(MT()).map(([k, x]) => `<option value="${k}" ${sel === k ? 'selected' : ''}>${esc(L(x))}</option>`).join('');
     const rng = (a, b) => (a != null && b != null ? `（${t('adjShort')} ${a}–${b}）` : '');
-    const extra = (it) => (it.type === 'daily' ? t('minDaysV', { n: it.minDays || 1 }) + rng(it.extraMin, it.extraMax) : it.type === 'rate' ? t('minSampleV', { n: it.minSample || 0 }) + rng(it.extraMin, it.extraMax) : it.type === 'evidence' ? (it.evidenceReq !== false ? t('linkReq') : '') : '');
+    const extra = (it) => (it.type === 'daily' ? t('minDaysV', { n: it.minDays || 1 }) + rng(it.extraMin, it.extraMax) : it.type === 'rate' ? t('minSampleV', { n: it.minSample || 0 }) + rng(it.extraMin, it.extraMax) : it.type === 'evidence' ? (it.evidenceReq !== false ? t('linkReq') : '') : it.type === 'score' ? t('timesV', { n: it.times || 1 }) + rng(it.extraMin, it.extraMax) : '');
     const monStepR = (r.steps || []).find((s) => s.action === 'monitor');
     const periodRow = monStepR ? (editing
       ? `<div class="micard"><div class="mirow"><span class="lab">${esc(t('periodL'))}</span><span class="sent">${esc(t('p_def', { n: monStepR.due || 0 }))}</span></div>
@@ -1572,7 +1574,7 @@
       </tbody></table></div>${editing ? `<div class="row"><button class="btn sm" type="button" id="addItem">${esc(t('addItem'))}</button></div>
       <div class="explain"><div>${esc(t('typeGuide'))}</div><div><b>${esc(t('adjRange'))}</b>${COL()}${esc(t('adjExplain'))}</div><div><b>${esc(t('itemExtra'))}</b>${COL()}${esc(t('extraExplain'))}</div></div>` : ''}<p class="note2">${esc(t('monItemsNote'))}</p></section>`;
     const bar = me.isAdmin ? (editing ? `<div class="row"><button class="btn sm" type="button" id="addStep">${esc(t('addStep'))}</button><span class="spacer"></span><span id="rerr" class="small err-text"></span><button class="btn" type="button" id="rCancel">${esc(t('cancel'))}</button><button class="btn primary" type="button" id="rSave">${esc(t('saveRoute'))}</button></div>`
-      : `<div class="row"><span class="spacer"></span><button class="btn" type="button" id="rNew">${esc(t('newRoute'))}</button><button class="btn primary" type="button" id="rEdit">${esc(t('editRoute'))}</button></div>`) : '';
+      : `<div class="row"><span id="tplBox" class="row"></span><span class="spacer"></span><button class="btn" type="button" id="rNew">${esc(t('newRoute'))}</button><button class="btn primary" type="button" id="rEdit">${esc(t('editRoute'))}</button></div>`) : '';
     body.innerHTML = `${editing ? '' : `<section class="box" id="typesBox">${typesHtml(null)}</section>`}<div class="rpills"><span class="sub" style="margin:0">${esc(t('typeRoute'))}</span>${pills}${isNew ? `<span class="rpill on">${esc(t('newRoute'))}</span>` : ''}</div>
       ${meta}
       ${flowBox(r)}
@@ -1591,6 +1593,16 @@
     if (!editing) bindTypes($('#typesBox', body), () => cfgRoutes(body, false));
     if (!me.isAdmin) return;
     if (!editing) {
+      // 範本路徑（12/15）：正式設定還沒有的示範路徑，一鍵加入
+      api('cfg_templates').then((list) => {
+        if (!list.length || !$('#tplBox', body)) return;
+        $('#tplBox', body).innerHTML = `<select class="in" id="tplSel" style="width:auto">${list.map((x) => `<option value="${esc(x.key)}">${esc(L(x.typeName))} · ${esc(L(x.name))}</option>`).join('')}</select><button class="btn" type="button" id="tplAdd">${esc(t('tplAdd'))}</button>`;
+        $('#tplAdd', body).onclick = async () => {
+          $('#tplAdd', body).disabled = true;
+          try { const r2 = await api('cfg_seed_template', { key: $('#tplSel', body).value }); await reloadCfg(); cfgRoute = r2.key; toast(t('tplDone')); cfgRoutes(body, false); }
+          catch (e) { toast(e.message); $('#tplAdd', body).disabled = false; }
+        };
+      }).catch(() => {});
       $('#rEdit', body).onclick = () => cfgRoutes(body, true);
       $('#rNew', body).onclick = () => cfgRoutes(body, true, Object.assign(JSON.parse(JSON.stringify(cf.routes[cfgRoute])), { isNew: true, name: { zh: '', en: '' }, version: 1 }));
       return;

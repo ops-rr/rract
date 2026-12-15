@@ -109,7 +109,7 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-15c';
+const VERSION = 'RRACT-dev-2026-12-15d';
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
 // 2026-12-13q：案件類型分錯誤改善／績效輔導；觀察項目可取消、觀察期與額外條件可調；達標方向；爭議與上訴
 // 2026-12-13e：Monitor 觀察項目（6 種類型、多次儲存、TW 唯讀與留言、樣本不足、延長觀察）
@@ -1181,6 +1181,29 @@ const ACTIONS = {
     await S.batch([{ op: 'update', path: 'config/main', data: { ['routes.' + key]: route } }]);
     CONF = null;
     return { key, version };
+  },
+
+  /** 範本路徑（12/15）：示範資料裡有、正式設定還沒有的路徑，管理員可以一鍵加入（連同案件類型、用到的單位） */
+  cfg_templates: async () => {
+    const cf = await conf(), demo = demoConfig();
+    return Object.entries(demo.routes).filter(([k]) => !cf.routes[k]).map(([k, r]) => ({ key: k, name: r.name, type: r.type, typeName: (demo.caseTypes[r.type] || {}).name }));
+  },
+  cfg_seed_template: async (b) => {
+    const me = await whoAmI();
+    if (!me.isAdmin) fail('只有管理員可以修改設定 / Admins only');
+    const cf = await conf(), demo = demoConfig();
+    const key = String(b.key || '');
+    const r = demo.routes[key] || fail('找不到這個範本 / Template not found');
+    if (cf.routes[key]) fail('這條路徑已經存在 / Route already exists');
+    const data = { ['routes.' + key]: Object.assign({}, r, { version: 1 }) };
+    if (!cf.caseTypes[r.type]) data['caseTypes.' + r.type] = demo.caseTypes[r.type];
+    // 執行者用到的單位，正式設定沒有就一起加
+    r.steps.map((s) => s.assignee).concat([r.disputeDecider, r.appealArbiter, r.correctionOwner]).filter((x) => String(x || '').startsWith('unit:')).forEach((x) => {
+      const u = x.slice(5); if (!cf.units[u] && demo.units[u]) data['units.' + u] = demo.units[u];
+    });
+    await S.batch([{ op: 'update', path: 'config/main', data }]);
+    CONF = null;
+    return { key };
   },
 
   /** 案件類型：名稱、類別、建立頁顯示哪些欄位 */
