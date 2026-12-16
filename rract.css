@@ -368,3 +368,11 @@ details.pp .row { margin-top: 8px; }
 .rchip { font-size: 13px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); background: #fff; }
 .rchip.pass { border-color: var(--ok); color: var(--ok); }
 .rchip.fail { border-color: var(--late-ink); color: var(--late-ink); }
+/* 12/16：動作區外框和其他區塊一致；兩個或三個框並排 */
+#actBox.yourstep { border: 1px solid var(--line); }
+.apwrap.n1 { grid-template-columns: 1fr; }
+.apwrap.n2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.apwrap.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.apwrap { align-items: stretch; }
+@media (max-width: 900px) { .apwrap.n2, .apwrap.n3 { grid-template-columns: 1fr; } }
+.ap > .row:last-child { margin-top: auto; }

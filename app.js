@@ -1143,10 +1143,10 @@
     return `<section class="box yourstep" id="actBox"><h2>${atBottom ? 'Action' : `${c.step}. ${esc(L(step.name))}`}${rn ? ` <span class="pill ${rn >= 2 ? 'late' : 'warn'}">${esc(t('retN', { n: rn }))}</span>` : ''}</h2>
       ${c.step === 1 ? retBanner(c, lastReturn) : ''}
       ${step.action === 'monitor' && !c.monitor ? `<div class="sub">${esc(t('monitorSoon'))}</div>` : ''}
-      <div class="apwrap ${back.length || backBox ? '' : 'one'}">
+      <div class="apwrap n${1 + (backBox ? 1 : 0) + (back.length ? 1 : 0)}">
         <div class="ap fwd"><div class="ap-h">${esc(fwdT)}</div><textarea id="actNote" rows="2" placeholder="${esc(t('actNotePh'))}"></textarea>
           <div class="row">${pp}<span class="spacer"></span>${fwdB}</div></div>
-        ${backBox || back.length ? `<div class="apcol">${backBox}${back.length ? `<div class="ap other"><div class="ap-h">${esc(t('backTitleClose'))}</div><textarea id="othNote" rows="1" placeholder="${esc(t('actNotePh'))}"></textarea>${back.join('')}</div>` : ''}</div>` : ''}
+        ${backBox || back.length ? `${backBox}${back.length ? `<div class="ap other"><div class="ap-h">${esc(t('backTitleClose'))}</div><textarea id="othNote" rows="1" placeholder="${esc(t('actNotePh'))}"></textarea>${back.join('')}</div>` : ''}` : ''}
       </div>
       <div id="aerr" class="small err-text"></div></section>`;
   }
