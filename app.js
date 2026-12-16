@@ -37,7 +37,7 @@
       disputesNote: '啟案人、成員和成員的直屬主管一律不能擔任裁決者；最多上訴一次。爭議成立時，有設定成績修正的話，先由負責人在原系統修正成績並在這裡確認，該筆 RID 才移出案件。',
       monitorTitle: 'Monitor 觀察項目', monitorNext: '觀察項目（案件監控、成績、證據、定期報告、每日指標、比率）下一輪做，目前追蹤步驟先用文字回報。',
       addStep: '＋ 步驟', saveRoute: '儲存路徑', newRoute: '複製成新路徑', editRoute: '編輯這條路徑', savedV: '已儲存（v{v}）',
-      xScore: '測驗次數', r_times: '次，每次照實填分數', r_adjTimes: '次數', slotN: '第 {n} 次', slotPass: '達標', slotFail: '未達標', scoreFill: '已填 {a} / {b} · 達標 {p}', scorePh: '分數', scoreFix: '修改分數',
+      xScore: '測驗次數', r_times: '次，每次照實填分數', r_adjTimes: '次數', slotN: '第 {n} 次', slotPass: '達標', slotFail: '未達標', scoreFill: '已填 {a} / {b} · 達標 {p} / {n}', scorePh: '分數', scoreFix: '修改分數',
       waitTest: '等待測驗', extN: '已自動展延 {n} 天', skipH: '觀察期已過，測驗成績還沒填滿。每一天填上那天的分數，或勾選沒考試的原因，就會自動展延 1 天；有一天沒處理，隔天起算逾期。', skipNone: '有考試請填上面的分數', skip_leave: '休假', skip_off: '沒排班', todayL: '今天',
       scoreBlank: '測驗成績要填滿才能送出，還差：', addTimes: '追加測驗', addTimesU: '次',
       fl_dispGo: '未達標，轉處置', fl_dispTag: '處置', fl_dispL: '處置分支', fl_doneOk: '已改善', fl_doneDisp: '已處置', br_main: '主線', br_disp: '處置分支', disposeBtn: '未達標，轉處置', disposeAsk: '確定轉處置？案件會交給處置分支的第一步。', act_dispose: '轉處置', res_disposed: '已處置', closeDisp: '確認處置完成並結案',
@@ -156,7 +156,7 @@
       disputesNote: 'The initiator, members and their direct supervisors are always excluded as deciders. One appeal at most. If upheld and a score correction owner is set, they fix the score in the source system and confirm here before the RID leaves the case.',
       monitorTitle: 'Monitor items', monitorNext: 'Monitor items (case log, score, evidence, periodic report, daily metric, rate) come next round. For now the Monitor step uses a text report.',
       addStep: '+ Step', saveRoute: 'Save route', newRoute: 'Copy as new route', editRoute: 'Edit this route', savedV: 'Saved (v{v})',
-      xScore: 'Tests', r_times: ' tests, enter every score as taken', r_adjTimes: 'Tests', slotN: 'Test {n}', slotPass: 'Pass', slotFail: 'Below', scoreFill: '{a} / {b} entered · {p} passed', scorePh: 'Score', scoreFix: 'Correct score',
+      xScore: 'Tests', r_times: ' tests, enter every score as taken', r_adjTimes: 'Tests', slotN: 'Test {n}', slotPass: 'Pass', slotFail: 'Below', scoreFill: '{a} / {b} entered · {p} / {n} passed', scorePh: 'Score', scoreFix: 'Correct score',
       waitTest: 'Waiting for tests', extN: 'auto-extended {n} day(s)', skipH: 'The period has ended but score slots are not full. For each day, enter that day\'s score or choose why there was no test, and the deadline moves 1 day. A day left blank becomes overdue the next day.', skipNone: 'Took a test: enter the score above', skip_leave: 'On leave', skip_off: 'Not scheduled', todayL: 'today',
       scoreBlank: 'All score slots must be filled before sending. Still needed: ', addTimes: 'Add tests', addTimesU: '',
       fl_dispGo: 'Not met → dispose', fl_dispTag: 'Disp.', fl_dispL: 'Disposition', fl_doneOk: 'Improved', fl_doneDisp: 'Disposed', br_main: 'Main', br_disp: 'Disposition', disposeBtn: 'Not met, dispose', disposeAsk: 'Send this case to the disposition steps?', act_dispose: 'Sent to disposition', res_disposed: 'Disposed', closeDisp: 'Confirm and close',
@@ -434,11 +434,11 @@
       const detail = (d) => {
         const c = d.c, ms = c.members.filter((m) => m.status !== 'removed');
         if (isClose && c.monitor) return ms.map((m) => { const st = DB().monStatus(c.monitor, d.mon, m.id, Date.now());
-          return `<div class="bm"><b>${esc(uName(m.email))}</b> ${st.items.map((x) => `<span class="pill ${x.it.type === 'score' ? (x.st.pass >= (x.it.times || 1) ? 'done' : 'late') : x.st.met ? 'done' : 'late'}">${esc(L(x.it.name))}${COL()}${esc(x.it.type === 'score' ? t('scoreFill', { a: x.st.value || 0, b: x.it.times || 1, p: x.st.pass || 0 }) : x.it.type === 'evidence' ? (x.st.met ? t('done') : '—') : x.st.label || '—')}</span>`).join(' ')}</div>`; }).join('');
+          return `<div class="bm"><b>${esc(uName(m.email))}</b> ${st.items.map((x) => `<span class="pill ${x.it.type === 'score' ? (x.st.ok ? 'done' : 'late') : x.st.met ? 'done' : 'late'}">${esc(L(x.it.name))}${COL()}${esc(x.it.type === 'score' ? t('scoreFill', { a: x.st.value || 0, b: x.it.times || 1, p: x.st.pass || 0, n: x.st.need || x.it.times || 1 }) : x.it.type === 'evidence' ? (x.st.met ? t('done') : '—') : x.st.label || '—')}</span>`).join(' ')}</div>`; }).join('');
         const gs = uniqGroups(c.snap.steps.filter((x) => x.no < c.step));
         return ms.map((m) => `<div class="bm"><b>${esc(uName(m.email))}</b>${gs.map((g) => groupBlock(g, 'member', ((c.fields.m || {})[m.id] || {})[g] || {}, false, '', (c.fields.m || {})[m.id] || {})).join('')}</div>`).join('');
       };
-      const allPass = (d) => !isClose || !d.c.monitor || d.c.members.filter((m) => m.status !== 'removed').every((m) => DB().monStatus(d.c.monitor, d.mon, m.id, Date.now()).items.every((x) => (x.it.type === 'score' ? x.st.pass >= (x.it.times || 1) : x.st.met || x.it.required === false)));
+      const allPass = (d) => !isClose || !d.c.monitor || d.c.members.filter((m) => m.status !== 'removed').every((m) => DB().monStatus(d.c.monitor, d.mon, m.id, Date.now()).items.every((x) => (x.it.type === 'score' ? x.st.ok : x.st.met || x.it.required === false)));
       $('#bBox', main).innerHTML = `<section class="box">${ds.map((d) => `<div class="brow"><label class="ck"><input type="checkbox" data-bid="${esc(d.c.id)}" ${allPass(d) ? 'checked' : ''}> <b class="mono">${esc(d.c.id)}</b></label>
           <span class="sub" style="margin:0">${esc(d.c.title)} · ${esc(t('colDue'))} ${fmtDue(d.c.due, step.action)}${isClose && !allPass(d) ? ` · <span class="late-text">${esc(t('batchNotAll'))}</span>` : ''}</span><span class="spacer"></span><a href="#/case/${esc(d.c.id)}" class="small">${esc(t('batchOne'))}</a>
           <details ${ds.length <= 3 ? 'open' : ''}><summary class="small">${esc(t('batchDetail'))}</summary>${detail(d)}</details></div>`).join('')}
@@ -830,13 +830,13 @@
   function tile(it, st) {
     let v = st.label || '—', sub = '';
     if (it.type === 'caselog') sub = st.wj ? `<span class="late-text">${esc(t('wjN', { n: st.wj }))}</span>` : esc(t('wj0'));
-    else if (it.type === 'score') { v = t('scoreFill', { a: st.value || 0, b: it.times || 1, p: st.pass || 0 }); sub = esc(t('passAt', { op: '≥', n: it.target })); }
+    else if (it.type === 'score') { v = t('scoreFill', { a: st.value || 0, b: it.times || 1, p: st.pass || 0, n: st.need || it.times || 1 }); sub = esc(t('passAt', { op: '≥', n: it.target })); }
     else if (it.type === 'rate') sub = esc(t('passAt', { op: it.dir === 'le' ? '≤' : '≥', n: it.target })) + (it.type === 'rate' && it.minSample ? ` · n ≥ ${it.minSample}` : '');
     else if (it.type === 'evidence') { v = st.met ? t('done') : '—'; sub = st.link ? `<a href="${esc(st.link)}" target="_blank" rel="noopener">${esc(t('openLink'))}</a>` : ''; }
     else if (it.type === 'daily') sub = esc(t('dailyRule', { op: it.dir === 'le' ? '≤' : '≥', n: it.target, m: it.minDays || 1 })) + (st.missed && st.missed.length ? ` · <span class="late-text">${esc(t('missedN', { n: st.missed.length }))}</span>` : '');
     else if (it.type === 'report') sub = esc(t('timesTarget', { n: it.target }));
     const pct = it.type === 'caselog' || it.type === 'report' ? Math.min(100, Math.round((st.value || 0) / Math.max(1, it.target) * 100)) : null;
-    const green = it.type === 'score' ? st.met && st.pass >= (it.times || 1) : st.met;   // 測驗成績：填滿不等於達標，全部達標才標綠
+    const green = it.type === 'score' ? st.ok : st.met;   // 測驗成績：填滿不等於達標，達標次數夠才標綠
     return `<div class="tile ${green ? 'met' : ''}"><div class="k">${esc(L(it.name))}</div><div class="v">${esc(v)}</div>${pct != null ? `<div class="bar"><i style="width:${pct}%"></i></div>` : ''}<div class="s">${sub}</div></div>`;
   }
   /** 可以填的成員區塊（輪到我、Monitor 步驟） */
@@ -895,9 +895,19 @@
     return `<div class="tbox"><table class="t"><thead><tr><th>${esc(t('member'))}</th>${c.monitor.items.map((it) => `<th>${esc(L(it.name))}</th>`).join('')}<th>${esc(t('mLast'))}</th><th>${esc(t('targets'))}</th></tr></thead><tbody>
       ${ms.map((m) => { const st = monSt(c, d.mon, m.id); const lu = lastBy(m.id); const old = lu && (Date.now() - lu) / 86400e3 > stale;
         return `<tr><td><b>${esc(uName(m.email))}</b><div class="sub">${esc(t('sup'))} ${esc(uName((CF.users[m.email] || {}).sup))}</div></td>
-        ${st.items.map((x) => `<td>${x.it.type === 'evidence' ? (x.st.met ? esc(t('done')) : '—') : x.it.type === 'score' ? esc(t('scoreFill', { a: x.st.value || 0, b: x.it.times || 1, p: x.st.pass || 0 })) : esc(x.st.label || '—')}${x.it.type === 'caselog' && x.st.wj ? `<div class="late-text small">${esc(t('wjN', { n: x.st.wj }))}</div>` : ''}${x.st.met ? (x.it.type === 'score' ? ` <span class="pill ${x.st.pass >= (x.it.times || 1) ? 'done' : 'warn'}">${esc(t('filledShort'))}</span>` : ` <span class="pill done">${esc(t('metShort'))}</span>`) : ''}</td>`).join('')}
+        ${st.items.map((x) => `<td>${x.it.type === 'evidence' ? (x.st.met ? esc(t('done')) : '—') : x.it.type === 'score' ? esc(t('scoreFill', { a: x.st.value || 0, b: x.it.times || 1, p: x.st.pass || 0, n: x.st.need || x.it.times || 1 })) : esc(x.st.label || '—')}${x.it.type === 'caselog' && x.st.wj ? `<div class="late-text small">${esc(t('wjN', { n: x.st.wj }))}</div>` : ''}${x.st.met ? (x.it.type === 'score' ? ` <span class="pill ${x.st.ok ? 'done' : 'warn'}">${esc(t(x.st.ok ? 'metShort' : 'filledShort'))}</span>` : ` <span class="pill done">${esc(t('metShort'))}</span>`) : ''}</td>`).join('')}
         <td class="${old ? 'late-text' : ''}">${lu ? esc(fmtDT(lu)) : '—'}${old ? `<div class="small">${esc(t('staleN', { n: Math.floor((Date.now() - lu) / 86400e3) }))}</div>` : ''}</td><td>${esc(t('metOf', { a: st.metN, b: st.total }))}</td></tr>`; }).join('')}
       </tbody></table></div>`;
+  }
+  /** 測驗成績每一格（唯讀，12/16）：讓發起人、審核者也看得到分數，不只達標次數 */
+  function monScoresRO(c, d) {
+    const its = c.monitor.items.filter((it) => it.type === 'score');
+    if (!its.length) return '';
+    const ms = c.members.filter((m) => m.status !== 'removed');
+    return its.map((it) => `<div class="rosc"><div class="fl">${esc(L(it.name))} <span class="h-sub">${esc(t('passAt', { op: '≥', n: it.target }))}</span></div>
+      ${ms.map((m) => { const st = monSt(c, d.mon, m.id).items.find((x) => x.it.id === it.id).st;
+        return `<div class="rosc-row"><b>${esc(uName(m.email))}</b>${Array.from({ length: it.times || 1 }, (_, i) => { const e = st.slots[i]; const ok = e && Number(e.value) >= it.target;
+          return `<span class="rchip ${e ? (ok ? 'pass' : 'fail') : ''}">${esc(t('slotN', { n: i + 1 }))}${e ? ` · ${esc(e.date.slice(5).replace('-', '/'))} · ${esc(e.value)}%` : ' · —'}</span>`; }).join('')}</div>`; }).join('')}</div>`).join('');
   }
   function monSection(c, d, step, myTurn) {
     if (!c.monitor) return '';
@@ -917,7 +927,7 @@
           <div class="row"><span id="merr2" class="small err-text"></span><span class="spacer"></span><button class="btn" type="button" id="monSave">${esc(t('saveUpdate'))}</button><button class="btn primary" type="button" id="monSend" ${monCanSend(c, d) ? '' : 'disabled'}>${esc(t('sendTW'))}</button></div></div>`
         + box + hist;
     }
-    return `<section class="box"><h2>${esc(t('monTitle'))} ${atMon ? `<span class="h-sub">${esc(t('monRO'))}</span>` : ''}</h2>${atMon ? monPeriod(c, d).replace('class="box period"', 'class="period flat"') : ''}${c.monitor.small ? `<div class="banner warn">${esc(t('smallSampleNote'))}</div>` : ''}${monTable(c, d)}</section>` + (atMon ? box + hist : (updates.length ? hist : ''));
+    return `<section class="box"><h2>${esc(t('monTitle'))} ${atMon ? `<span class="h-sub">${esc(t('monRO'))}</span>` : ''}</h2>${atMon ? monPeriod(c, d).replace('class="box period"', 'class="period flat"') : ''}${c.monitor.small ? `<div class="banner warn">${esc(t('smallSampleNote'))}</div>` : ''}${monTable(c, d)}${monScoresRO(c, d)}</section>` + (atMon ? box + hist : (updates.length ? hist : ''));
   }
   const scoreBlanks = (c, d) => c.members.filter((m) => m.status !== 'removed').map((m) => ({ m, st: monSt(c, d.mon, m.id) })).filter((x) => x.st.items.some((y) => y.it.type === 'score' && !y.st.met));
   function monMissing(c, d) {

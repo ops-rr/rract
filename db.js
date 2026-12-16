@@ -109,7 +109,7 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-16j';
+const VERSION = 'RRACT-dev-2026-12-16k';
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
 // 2026-12-13q：案件類型分錯誤改善／績效輔導；觀察項目可取消、觀察期與額外條件可調；達標方向；爭議與上訴
 // 2026-12-13e：Monitor 觀察項目（6 種類型、多次儲存、TW 唯讀與留言、樣本不足、延長觀察）
@@ -253,8 +253,9 @@ function monItemStatus(it, entries, mon, t0) {
     // 12/15：X 格，每格一次測驗；同一格以最後一筆為準（舊資料沒有 slot 當第 1 格）。沒達標也照實填，填滿就能送出，結案時再判定
     const n = it.times || 1, slots = [];
     es.forEach((e) => { const k = Math.min(Math.max(Number(e.slot) || 1, 1), n); slots[k - 1] = e; });
-    const got = slots.filter(Boolean), pass = got.filter((e) => Number(e.value) >= it.target).length;
-    return { met: got.length >= n, value: got.length, pass, slots, label: n > 1 ? `${got.length} / ${n}` : got.length ? `${got[0].value}%` : '' };
+    // 12/16：達標次數夠（need，預設＝原本的格數；延長觀察追加的格子只是多給機會）就算達標，不用每格都過；達標次數夠了剩下的格子也不用再填
+    const got = slots.filter(Boolean), pass = got.filter((e) => Number(e.value) >= it.target).length, need = Math.min(it.need || n, n), ok = pass >= need;
+    return { met: got.length >= n || ok, ok, need, value: got.length, pass, slots, label: n > 1 ? `${got.length} / ${n}` : got.length ? `${got[0].value}%` : '' };
   }
   if (it.type === 'rate') {
     const ok = !!last && passes(Number(last.value), it) && Number(last.sample || 0) >= (it.minSample || 0);
@@ -1156,7 +1157,7 @@ const ACTIONS = {
       c.monitor.endAt = end + DAY - 1; c.monitor.small = false; c.monitor.ext = 0;
       // 測驗成績：延長觀察時追加幾格（12/15）
       const add = Math.max(0, Math.floor(Number(b.addTimes) || 0));
-      if (add) c.monitor.items.forEach((it) => { if (it.type === 'score') it.times = (it.times || 1) + add; });
+      if (add) c.monitor.items.forEach((it) => { if (it.type === 'score') { if (it.need == null) it.need = it.times || 1; it.times = (it.times || 1) + add; } });
       enterStep(c, ms.no, us);
       return commit(c, [log({ act: 'extend', note: `→ ${b.date}${add ? `（+${add}）` : ''}${note ? '：' + note : ''}` })], us).then(() => ({ ok: true }));
     }

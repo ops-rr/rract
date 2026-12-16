@@ -361,3 +361,10 @@ details.pp .row { margin-top: 8px; }
 .feopts .ck { white-space: nowrap; }
 .fecond { margin: 6px 0 2px; padding: 8px 12px; border-left: 3px solid var(--brand); background: #f5f6fb; border-radius: 0 6px 6px 0; }
 .fecond .row { margin: 4px 0; }
+/* 測驗成績唯讀格子（12/16） */
+.rosc { margin-top: 14px; }
+.rosc-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; padding: 6px 0; border-top: 1px solid var(--line); }
+.rosc-row > b { min-width: 110px; }
+.rchip { font-size: 13px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); background: #fff; }
+.rchip.pass { border-color: var(--ok); color: var(--ok); }
+.rchip.fail { border-color: var(--late-ink); color: var(--late-ink); }
