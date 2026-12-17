@@ -111,7 +111,7 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-17b';
+const VERSION = 'RRACT-dev-2026-12-17c';
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
 // 2026-12-13q：案件類型分錯誤改善／績效輔導；觀察項目可取消、觀察期與額外條件可調；達標方向；爭議與上訴
 // 2026-12-13e：Monitor 觀察項目（6 種類型、多次儲存、TW 唯讀與留言、樣本不足、延長觀察）
@@ -279,7 +279,9 @@ function monItemStatus(it, entries, mon, t0) {
 function monStatus(mon, entries, mid, t0) {
   const items = ((mon && mon.items) || []).map((it) => ({ it, st: monItemStatus(it, entries.filter((e) => e.mid === mid), mon, t0 || Date.now()) }));
   const req = items.filter((x) => x.it.required !== false);
-  return { items, metN: req.filter((x) => x.st.met).length, total: req.length, met: req.every((x) => x.st.met) };
+  // 12/17：metN／met＝填完了沒（能不能送出）；okN／ok＝真的達標了沒（測驗成績要看達標次數，其他項目填完就算）
+  const okOf = (x) => (x.it.type === 'score' ? !!x.st.ok : x.st.met);
+  return { items, metN: req.filter((x) => x.st.met).length, okN: req.filter(okOf).length, ok: req.every(okOf), total: req.length, met: req.every((x) => x.st.met) };
 }
 /**
  * 測驗成績格子沒填滿時的自動展延（12/15）
