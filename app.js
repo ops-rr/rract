@@ -114,6 +114,7 @@
       brNote: '結案時若未達標，可以轉處置（另外 {n} 步），轉處置後才會出現在案件上。',
       sbSkip: '未經過', sbLate: '逾期', sbBrL: '未達標轉處置時', sbCreateNow: '建立（你）', monDaysS: '觀察 {n} 天',
       cfgExport: '匯出設定', cfgExportHint: '下載目前的路徑、案件類型、單位、L1/L2，給預覽模式匯入測試', cfgExported: '已下載設定檔，到預覽模式的設定頁按「匯入正式設定」', cfgImport: '匯入正式設定', cfgImported: '已匯入 {n} 條路徑', cfgImpMissing: '；這些單位沒有示範使用者，相關步驟會找不到處理人：{u}（可以在「使用者與角色」新增）',
+      pv2Lead: '站別測試：請選你負責的那一站登入。每一站都已經放好等你處理的單，在「待辦」裡就看得到。', pv2Note: '測試資料只存在你自己的瀏覽器分頁，不會影響別人，也不會動到正式資料。想重來就關掉分頁重開這個連結。',
       previewPick: '預覽模式：選一位示範使用者登入', previewReset: '重設示範資料', previewTag: '預覽',
       navTodo: '我的待辦', navCases: '案件', navNew: '建立案件', navAnn: '公告', navDash: 'Dashboard', navConfig: '設定', soon: '下一輪',
       errTitle: '發生錯誤', reLogin: '登入已失效，請重新登入',
@@ -233,6 +234,7 @@
       brNote: 'If not met at close, the case can go to disposition ({n} more steps); they appear on the case only after that.',
       sbSkip: 'Skipped', sbLate: 'Overdue', sbBrL: 'If not met, disposition', sbCreateNow: 'Create (you)', monDaysS: 'monitor {n} days',
       cfgExport: 'Export settings', cfgExportHint: 'Download routes, case types, units and L1/L2 to import into preview mode', cfgExported: 'Settings file downloaded. In preview mode, open Settings and click Import live settings', cfgImport: 'Import live settings', cfgImported: '{n} route(s) imported', cfgImpMissing: '; no demo users in these units, so their steps have no assignee: {u} (add users under Users and roles)',
+      pv2Lead: 'Station test: sign in as the person for your station. Each station already has cases waiting for you under To do.', pv2Note: 'Test data stays in your own browser tab. It does not affect anyone else or the live data. To start over, close the tab and open this link again.',
       previewPick: 'Preview: pick a demo user', previewReset: 'Reset demo data', previewTag: 'Preview',
       navTodo: 'My tasks', navCases: 'Cases', navNew: 'New case', navAnn: 'Announcements', navDash: 'Dashboard', navConfig: 'Settings', soon: 'Next round',
       errTitle: 'Something went wrong', reLogin: 'Session expired, please sign in again',
@@ -321,6 +323,22 @@
   const tagName = (code) => { const x = CF.conf.tags[code]; return x ? `${code} ${L(x)}` : code; };
 
   // ───────── login ─────────
+  // 站別測試（preview=2，12/17）：依站別列出要登入的人，各站的人選自己那一站
+  function pv2Pick() {
+    const U = DB().demoUsers();
+    const ST = [
+      ['第 1 站・建立測驗改善單', 'Station 1 · Create the case', ['sop.ivy@shopee.com']],
+      ['第 2 站・BPO TL 回覆 RCA 與訪談複習紀錄', 'Station 2 · BPO TL replies with RCA and review record', ['rommel.tl@shopeemobile-external.com', 'jane.tl@shopeemobile-external.com']],
+      ['第 3 站・TW 管理單位審核', 'Station 3 · TW review', ['ben.qa@shopee.com', 'amy.qa@shopee.com']],
+      ['第 4 站・追蹤後續測驗成績', 'Station 4 · Track follow-up scores', ['bpo.mgr@shopeemobile-external.com']],
+      ['第 5 站・TW 管理單位結案', 'Station 5 · TW closes the case', ['sop.ivy@shopee.com']],
+      ['處置分支・第 6 站專員處置指示、第 7 站回填處置證據', 'Disposition · Station 6 instruction, Station 7 evidence', ['sop.ivy@shopee.com', 'jane.tl@shopeemobile-external.com']],
+      ['管理員（看設定）', 'Admin (settings)', ['rr.admin@shopee.com']],
+    ];
+    return `<div class="pv2"><div class="small">${esc(t('pv2Lead'))}</div>
+      ${ST.map(([zh, en, es]) => `<div class="pv2-st"><div class="pv2-h">${esc(lang === 'en' ? en : zh)}</div><div class="pv-users">${es.filter((e) => U[e]).map((e) => `<button class="btn sm" type="button" data-pv="${esc(e)}">${esc(U[e].name)}</button>`).join('')}</div></div>`).join('')}
+      <div class="small muted">${esc(t('pv2Note'))}</div></div>`;
+  }
   function renderLogin(msg) {
     const pv = DB() && DB().preview;
     app().innerHTML = `<div class="login"><div class="card">
@@ -328,7 +346,7 @@
         <h1>RRACT</h1>
         <div class="muted">${esc(t('appSub'))}</div>
         ${msg ? `<div class="banner warn" style="width:100%">${esc(msg)}</div>` : ''}
-        ${pv ? `<div class="small muted" style="margin-top:8px">${esc(t('previewPick'))}</div><div class="pv-users">${Object.entries(DB().demoUsers()).map(([e, u]) => `<button class="btn sm" type="button" data-pv="${esc(e)}">${esc(u.name)}</button>`).join('')}</div>`
+        ${pv && DB().pv2 ? pv2Pick() : pv ? `<div class="small muted" style="margin-top:8px">${esc(t('previewPick'))}</div><div class="pv-users">${Object.entries(DB().demoUsers()).map(([e, u]) => `<button class="btn sm" type="button" data-pv="${esc(e)}">${esc(u.name)}</button>`).join('')}</div>`
           : `<div class="small muted" style="margin-top:8px">${esc(t('signIn'))}</div><button class="btn brand" id="gbtn" type="button">${esc(t('signInGoogle'))}</button>`}
         <div id="loginErr" class="banner err" hidden></div>
         <div style="margin-top:8px">${langSeg()}</div>

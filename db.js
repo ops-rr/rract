@@ -13,7 +13,9 @@
  *   meta/counters        流水號
  */
 const CFG = window.RRACT_CONFIG || {};
-const PREVIEW = /[?&]preview=1/.test(location.search);
+const PREVIEW = /[?&]preview=[12](&|$)/.test(location.search);
+// preview=2（12/17）：站別測試——只開「測驗成績改善」，每一站都先放好等著處理的單，分享給各站的人自己測
+const PV2 = /[?&]preview=2(&|$)/.test(location.search);
 const SDK = 'https://www.gstatic.com/firebasejs/10.14.1/';
 
 // ───────── 儲存層：Firestore 或記憶體，介面相同（和 RRTP 一樣） ─────────
@@ -58,7 +60,7 @@ async function firestoreStore() {
 }
 
 function memoryStore() {
-  const KEY = 'rract:preview-db', UKEY = 'rract:preview-user';
+  const KEY = PV2 ? 'rract:preview2-db' : 'rract:preview-db', UKEY = PV2 ? 'rract:preview2-user' : 'rract:preview-user';
   let data = {};
   try { data = JSON.parse(sessionStorage.getItem(KEY) || '{}'); } catch (_) { /* */ }
   const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(data)); } catch (_) { /* */ } };
@@ -109,7 +111,7 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-16m';
+const VERSION = 'RRACT-dev-2026-12-17b';
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
 // 2026-12-13q：案件類型分錯誤改善／績效輔導；觀察項目可取消、觀察期與額外條件可調；達標方向；爭議與上訴
 // 2026-12-13e：Monitor 觀察項目（6 種類型、多次儲存、TW 唯讀與留言、樣本不足、延長觀察）
@@ -436,7 +438,7 @@ function demoConfig() {
 function demoUsers() {
   const u = (name, unit, role, sup, lang, extra) => Object.assign({ name, unit, role, sup: sup || '', lang, delegates: [], leave: null, active: true, src: /^BPO/.test(unit) ? 'BPO' : 'TW', ext: /^BPO/.test(unit) }, extra || {});
   return {
-    'chris.chouyh@shopee.com': u('Chris（系統管理員）', 'SOP', 'admin', '', 'zh'),
+    'rr.admin@shopee.com': u('系統管理員', 'SOP', 'admin', '', 'zh'),
     'amy.qa@shopee.com': u('Amy（TW QA）', 'TWQA', 'staff', 'qa.lead@shopee.com', 'zh', { delegates: ['ben.qa@shopee.com'] }),
     'ben.qa@shopee.com': u('Ben（TW QA）', 'TWQA', 'staff', 'qa.lead@shopee.com', 'zh'),
     'qa.lead@shopee.com': u('QA Lead', 'TWQA', 'staff', '', 'zh'),
@@ -453,9 +455,15 @@ async function seedPreview() {
   if (!PREVIEW || S.has('config/main')) return;
   const du = demoUsers();
   const demoHook = (k) => 'https://openapi.seatalk.io/webhook/group/DEMO-' + k;
-  await S.batch([{ op: 'set', path: 'config/main', data: demoConfig() }, { op: 'set', path: 'config/users', data: { items: du } }, { op: 'set', path: 'hooks/seatalk', data: { groups: Object.fromEntries(Object.keys(demoConfig().seatalkGroups).map((k) => [k, demoHook(k)])) } }]
+  const dc = demoConfig();
+  if (PV2) {   // 站別測試：只留測驗成績改善
+    Object.entries(dc.caseTypes).forEach(([k, x]) => { if (k !== 'QUIZ') x.active = false; });
+    Object.values(dc.routes).forEach((r) => { if (r.type !== 'QUIZ') r.active = false; });
+  }
+  await S.batch([{ op: 'set', path: 'config/main', data: dc }, { op: 'set', path: 'config/users', data: { items: du } }, { op: 'set', path: 'hooks/seatalk', data: { groups: Object.fromEntries(Object.keys(demoConfig().seatalkGroups).map((k) => [k, demoHook(k)])) } }]
     .concat(Object.entries(du).map(([e, u]) => ({ op: 'set', path: 'users/' + e, data: u }))));
   CONF = null; USERS = null;
+  if (PV2) { await seedStations(); currentEmail = null; ME = null; return; }
   // 幾張不同進度的示範案件
   const A = 'amy.qa@shopee.com';
   const mk = async (as, p) => { currentEmail = as; ME = null; return ACTIONS.c_create(p); };
@@ -483,6 +491,67 @@ async function seedPreview() {
     } } });
   await ACTIONS.a_publish({ id: an.id, groups: ['BPO_ALL'] });
   currentEmail = null; ME = null;
+}
+
+// 站別測試（preview=2）的示範案件：每一站都有等著處理的單，各站的人登入後待辦裡就有東西可以測
+async function seedStations() {
+  const IVY = 'sop.ivy@shopee.com', ROM = 'rommel.tl@shopeemobile-external.com', JANE = 'jane.tl@shopeemobile-external.com',
+    BEN = 'ben.qa@shopee.com', MARK = 'bpo.mgr@shopeemobile-external.com';
+  const AA = 'agent.a@shopeemobile-external.com', AB = 'agent.b@shopeemobile-external.com', AC = 'agent.c@shopeemobile-external.com';
+  const as = (e) => { currentEmail = e; ME = null; };
+  const today = dayKey(now());
+  // 依欄位定義填示範值；有 showIf 的欄位只在條件成立時才填
+  const fill = (g, over) => {
+    const o = Object.assign({}, over || {});
+    FIELDS[g].fields.forEach((f) => {
+      if (o[f.key] != null) return;
+      if (f.showIf && !f.showIf.g && !(f.showIf.in || []).includes(o[f.showIf.key])) return;
+      if (f.showIf && f.showIf.g) return;
+      o[f.key] = f.type === 'select' ? f.opts[0] : f.type === 'link' ? 'https://example.com/demo' : f.type === 'date' ? today : '（示範）' + f.name.zh;
+    });
+    return o;
+  };
+  const QI = (pct) => ({ QINFO: fill('QINFO', { trigger: `近兩週每日測驗正確率 ${pct}，低於 85%`, recent: pct, q1: pct, q2: '80%', std: '每日測驗 ≥ 85%，連續 3 次' }) });
+  const create = async (title, emails, pcts) => {
+    as(IVY);
+    const r = await ACTIONS.c_create({ type: 'QUIZ', route: 'QUIZ_STD', title, scenario: '每日測驗正確率連續兩週低於 85%，需要訪談、複習並追蹤後續成績。',
+      members: emails.map((email) => ({ email })), vals: { m: Object.fromEntries(emails.map((e, i) => [e, QI(pcts[i] || '70%')])) } });
+    return r.ids || [r.id];
+  };
+  const mid = async (id) => (await ACTIONS.c_get({ id })).c.members[0].id;
+  const reply = async (id, tl, cause) => {
+    as(tl); const m = await mid(id);
+    const rca = cause === 'rq_handout'
+      ? fill('QRCA', { cause, loc: '講義 p.12「協議成立的條件」', unclear: '講義只寫「雙方同意」，沒說明買家只回「好」算不算同意，專員因此判成協議成立。', suggest: '補一個買家只回「好」的例子', training: 'tr_yes', detail: '專員依講義字面判斷，講義沒有涵蓋這種情況。', basis: '專員訪談：以為買家回「好」就算同意。作答紀錄 12/10 Q2。' })
+      : fill('QRCA', { cause: 'rq_careless', detail: '專員作答時沒有看完聊聊紀錄就選答案。', basis: '專員訪談與作答紀錄 12/10、12/11。' });
+    await ACTIONS.c_save({ id, vals: { m: { [m]: { QRCA: rca, QPLAN: fill('QPLAN', { topic: 'Q2 協議判定：買家回覆是否構成同意', method: '重讀講義第 3 章、做 10 題案例練習', times: '2', pic: tl === ROM ? 'Rommel' : 'Jane' }) } } } });
+    await ACTIONS.c_act({ id, act: 'submit', note: '' });
+  };
+  const approve = async (id) => { as(BEN); await ACTIONS.c_act({ id, act: 'approve', note: '' }); };
+  const scores = async (id, vs) => {
+    as(MARK); const m = await mid(id);
+    await ACTIONS.c_mon_save({ id, entries: vs.map((v, i) => ({ mid: m, item: 'quiz', slot: i + 1, value: v })) });
+    await ACTIONS.c_act({ id, act: 'submit', note: '' });
+  };
+  // 第 2 站：BPO TL 回覆（Rommel 2 張同批、Jane 1 張）
+  await create('【第 2 站】請回覆 RCA 與訪談複習紀錄', [AA, AB], ['72%', '68%']);
+  await create('【第 2 站】請回覆 RCA 與訪談複習紀錄', [AC], ['65%']);
+  // 第 3 站：TW 審核（一張一般、一張講義問題要確認 Training 收到）
+  const [s3a] = await create('【第 3 站】請審核 BPO 回覆', [AA], ['70%']); await reply(s3a, ROM, 'rq_careless');
+  const [s3b] = await create('【第 3 站】請審核 BPO 回覆（講義問題）', [AB], ['66%']); await reply(s3b, ROM, 'rq_handout');
+  // 第 4 站：追蹤成績（還沒填）
+  const [s4] = await create('【第 4 站】請填追蹤期間的測驗成績', [AA], ['74%']); await reply(s4, ROM, 'rq_careless'); await approve(s4);
+  // 第 5 站：結案（一張全部達標、一張沒達標可延長觀察或轉處置）
+  const [s5a] = await create('【第 5 站】請結案（已達標）', [AB], ['69%']); await reply(s5a, ROM, 'rq_careless'); await approve(s5a); await scores(s5a, [90, 88, 92]);
+  const [s5b] = await create('【第 5 站】請結案（未達標）', [AC], ['63%']); await reply(s5b, JANE, 'rq_careless'); await approve(s5b); await scores(s5b, [60, 90, 70]);
+  // 處置分支：第 6 站交給 Ivy、第 7 站交給 Jane
+  const [s6] = await create('【第 6 站】請填專員處置', [AC], ['60%']); await reply(s6, JANE, 'rq_careless'); await approve(s6); await scores(s6, [62, 70, 75]);
+  as(IVY); await ACTIONS.c_act({ id: s6, act: 'dispose', note: '' });
+  const [s7] = await create('【第 7 站】請回填處置證據', [AC], ['58%']); await reply(s7, JANE, 'rq_careless'); await approve(s7); await scores(s7, [55, 68, 72]);
+  as(IVY); await ACTIONS.c_act({ id: s7, act: 'dispose', note: '' });
+  const m7 = await mid(s7);
+  await ACTIONS.c_save({ id: s7, vals: { m: { [m7]: { DISP: fill('DISP', { dtype: 'dp_retrain', ddue: dayKey(now() + 7 * 86400000), exit: '再訓後每日測驗連續 3 次 ≥ 85%' }) } } } });
+  await ACTIONS.c_act({ id: s7, act: 'submit', note: '' });
 }
 
 // ───────── 設定與使用者（登入時各讀一次）─────────
@@ -1708,6 +1777,7 @@ async function api(action, payload) {
   }
   window.RRACT_DB = {
     preview: PREVIEW,
+    pv2: PV2,
     api,
     FIELDS, OPT_NAME, MON_TYPES, monStatus, monWait, roleOf, unitExt, dayKey, typeShow, KIND_DEFAULT,
     signIn: async (email) => { try { await S.auth.signIn(email); } catch (e) { throw new Error(friendly(e)); } },

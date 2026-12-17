@@ -376,3 +376,8 @@ details.pp .row { margin-top: 8px; }
 .apwrap { align-items: stretch; }
 @media (max-width: 900px) { .apwrap.n2, .apwrap.n3 { grid-template-columns: 1fr; } }
 .ap > .row:last-child { margin-top: auto; }
+/* 站別測試登入（preview=2，12/17） */
+.pv2 { width: 100%; display: flex; flex-direction: column; gap: 10px; margin-top: 8px; text-align: left; }
+.pv2-st { border-top: 1px solid var(--line); padding-top: 8px; }
+.pv2-h { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+.pv2 .pv-users { justify-content: flex-start; }
