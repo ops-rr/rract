@@ -109,7 +109,7 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-16l';
+const VERSION = 'RRACT-dev-2026-12-16m';
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
 // 2026-12-13q：案件類型分錯誤改善／績效輔導；觀察項目可取消、觀察期與額外條件可調；達標方向；爭議與上訴
 // 2026-12-13e：Monitor 觀察項目（6 種類型、多次儲存、TW 唯讀與留言、樣本不足、延長觀察）
@@ -436,7 +436,7 @@ function demoConfig() {
 function demoUsers() {
   const u = (name, unit, role, sup, lang, extra) => Object.assign({ name, unit, role, sup: sup || '', lang, delegates: [], leave: null, active: true, src: /^BPO/.test(unit) ? 'BPO' : 'TW', ext: /^BPO/.test(unit) }, extra || {});
   return {
-    'chris.chouyh@shopee.com': u('Chris', 'SOP', 'admin', '', 'zh'),
+    'chris.chouyh@shopee.com': u('Chris（系統管理員）', 'SOP', 'admin', '', 'zh'),
     'amy.qa@shopee.com': u('Amy（TW QA）', 'TWQA', 'staff', 'qa.lead@shopee.com', 'zh', { delegates: ['ben.qa@shopee.com'] }),
     'ben.qa@shopee.com': u('Ben（TW QA）', 'TWQA', 'staff', 'qa.lead@shopee.com', 'zh'),
     'qa.lead@shopee.com': u('QA Lead', 'TWQA', 'staff', '', 'zh'),
