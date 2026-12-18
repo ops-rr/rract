@@ -37,7 +37,7 @@
       disputesNote: '啟案人、成員和成員的直屬主管一律不能擔任裁決者；最多上訴一次。爭議成立時，有設定成績修正的話，先由負責人在原系統修正成績並在這裡確認，該筆 RID 才移出案件。',
       monitorTitle: 'Monitor 觀察項目', monitorNext: '觀察項目（案件監控、成績、證據、定期報告、每日指標、比率）下一輪做，目前追蹤步驟先用文字回報。',
       addStep: '＋ 步驟', saveRoute: '儲存路徑', newRoute: '複製成新路徑', editRoute: '編輯這條路徑', savedV: '已儲存（v{v}）',
-      xScore: '測驗次數', r_times: '次，每次照實填分數', r_adjTimes: '次數', slotN: '第 {n} 次', slotPass: '達標', slotFail: '未達標', scoreFill: '已填 {a} / {b} · 達標 {p} / {n}', scorePh: '分數', scoreFix: '修改分數',
+      xScore: '測驗次數', r_times: '次，每次照實填分數', r_adjTimes: '次數', slotN: '第 {n} 次', slotPass: '達標', slotFail: '未達標', scoreFill: '已填 {a} / {b} · 達標 {p} / {n}', scoreAvg: '已填 {a} / {b} · 近 {n} 次平均 {avg}（{k} 次）', scorePh: '分數', scoreFix: '修改分數',
       waitTest: '等待測驗', extN: '已自動展延 {n} 天', skipH: '觀察期已過，測驗成績還沒填滿。每一天填上那天的分數，或勾選沒考試的原因，就會自動展延 1 天；有一天沒處理，隔天起算逾期。', skipNone: '有考試請填上面的分數', skip_leave: '休假', skip_off: '沒排班', todayL: '今天',
       scoreBlank: '測驗成績要填滿才能送出，還差：', addTimes: '追加測驗', addTimesU: '次',
       fl_dispGo: '未達標，轉處置', fl_dispTag: '處置', fl_dispL: '處置分支', fl_doneOk: '已改善', fl_doneDisp: '轉處置', br_main: '主線', br_disp: '處置分支', disposeBtn: '未達標，轉處置', disposeAsk: '確定轉處置？案件會交給處置分支的第一步。', act_dispose: '轉處置', res_disposed: '已處置', closeDisp: '確認處置完成並結案',
@@ -115,6 +115,8 @@
       sbSkip: '未經過', sbLate: '逾期', sbBrL: '未達標轉處置時', sbCreateNow: '建立（你）', monDaysS: '觀察 {n} 天',
       cfgExport: '匯出設定', cfgExportHint: '下載目前的路徑、案件類型、單位、L1/L2，給預覽模式匯入測試', cfgExported: '已下載設定檔，到預覽模式的設定頁按「匯入正式設定」', cfgImport: '匯入正式設定', cfgImported: '已匯入 {n} 條路徑', cfgImpMissing: '；這些單位沒有示範使用者，相關步驟會找不到處理人：{u}（可以在「使用者與角色」新增）',
       ct_labels: '顯示名稱', lbLead: '案件結果和清單上小標籤的文字。全系統共用；只改顯示的文字，什麼時候出現由系統判斷。', lbKind: '類別', lbWhen: '什麼時候出現', lbRes: '結果', lbTag: '標籤', lbw_res_improved: '主線結案（達標）', lbw_res_disposed: '處置分支走完結案', lbw_res_cancelled: '按「終止案件」', lbw_tag_returned: '這一步是被退回來的', lbw_tag_extended: '在追蹤步驟且延長觀察過', lbw_tag_disp: '已轉處置、還在處置分支', lbTermLead: '終止案件時要選的原因。用過的只能停用。', lbRestore: '還原預設', lbRestoreAsk: '確定把顯示名稱和終止原因還原成預設？',
+      feMin: '最小', feMax: '最大', feUnits: '從哪些單位選', feNotMember: '不能選成員本人', feDMin: '最早', feDMax: '最晚', feDSubmit: '送出當天之後', feDToday: '今天', feDMonEnd: '追蹤期結束日', fePlanDue: '這是計畫完成日', ft_int: '整數', ft_person: '選人', ct_calendar: '假日表', calLead: '時限設成「台灣工作天」的步驟會跳過週末和這裡的放假日；補班日照常算工作天。一行一個日期，後面寫「放假」或「補班」，整份貼上後儲存（會取代原本的）。', calYear: '{y} 年放假 {n} 天', calOn: '補班 {n} 天', calNone: '還沒有假日資料，現在只跳過週末', calSaved: '已儲存：放假 {a} 天、補班 {b} 天', planSt: '計畫', plan_done: '已完成', plan_early: '提前達標，免繼續執行', plan_miss: '未完成', plan_wip: '進行中',
+      judgeL: '判定方式', judge_count: '達標次數夠', judge_each: '每次都要達標', judge_avg: '近 N 次平均', judgeN: '看最近', judgeNU: '次', pMon: '追蹤站', autoCloseL: '達標就自動結案（已改善），不經過結案站', noFillLead: '「無法補齊成績」的原因選項', noFillT: '無法補齊成績', noFillHint: '例如專員離職；選原因、在上面 Remark 說明，送到下一站判斷', noFillBtn: '無法補齊，送出', coThr: '門檻：近 N 次平均 ≥', coThr2: '且比立案時高', coThr3: '分，立案時分數取自', coBasePick: '選欄位', act_nofill: '無法補齊成績',
       pickOutcome: '請先選結果', ppLeftN: '這一步還可以延期 {n} 次，每次 {d} 天', ppPick: '選延期原因', postponeBtnD: '延期 {d} 天', fwdOptL: '結果', closeNoImproved: '這條路徑的結案站沒有開放「已改善」，請用右邊的選項。', extDaysFixed: '從今天起延長 {n} 天',
       unitCal: '日曆天', unitWork: '台灣工作天', branchL: '主線或分支', pBasic: '基本', pFwd: '往下走', pFwdLead: '結果選項（純分類；不設就不用選）', pRet: '退回', pPp: '延期', ppOnL: '開放處理人自己延期', ppMax: '最多', ppMaxU: '次，每次', ppDaysU: '天', ppNoRet: '被退回重寫時不能延期', ppReasonsLead: '延期原因選項（選「其他」要寫 Remark）', pClose: '結案選項', pCloseLead: '四個動作固定；勾選要開放的，文字可以改', co_improved: '已改善', co_extend: '延長觀察', co_dispose: '轉處置', co_cancel: '終止', coMax: '延長最多', coMaxU: '次', coDays: '每次', coDaysPh: '自選', coDaysU: '天（從延長當天起算；空白＝處理人自己選結束日）', noLimit: '不限', coCancelNote: '開放「終止」時，這一站的處理人也能終止；其他可以終止的人在設定 → 顯示名稱。', delStep: '刪除這一站', ruleMoved: '延期和延長觀察次數改到每一站設定', 
       termWho: '可以終止的人', termWhoLead: '管理員一律可以終止。另外勾選的人在任何一步都能終止，終止時要選原因、寫 Remark。', termWhoInit: '啟案人',
@@ -163,7 +165,7 @@
       disputesNote: 'The initiator, members and their direct supervisors are always excluded as deciders. One appeal at most. If upheld and a score correction owner is set, they fix the score in the source system and confirm here before the RID leaves the case.',
       monitorTitle: 'Monitor items', monitorNext: 'Monitor items (case log, score, evidence, periodic report, daily metric, rate) come next round. For now the Monitor step uses a text report.',
       addStep: '+ Step', saveRoute: 'Save route', newRoute: 'Copy as new route', editRoute: 'Edit this route', savedV: 'Saved (v{v})',
-      xScore: 'Tests', r_times: ' tests, enter every score as taken', r_adjTimes: 'Tests', slotN: 'Test {n}', slotPass: 'Pass', slotFail: 'Below', scoreFill: '{a} / {b} entered · {p} / {n} passed', scorePh: 'Score', scoreFix: 'Correct score',
+      xScore: 'Tests', r_times: ' tests, enter every score as taken', r_adjTimes: 'Tests', slotN: 'Test {n}', slotPass: 'Pass', slotFail: 'Below', scoreFill: '{a} / {b} entered · {p} / {n} passed', scoreAvg: '{a} / {b} entered · last {n} avg {avg} ({k} taken)', scorePh: 'Score', scoreFix: 'Correct score',
       waitTest: 'Waiting for tests', extN: 'auto-extended {n} day(s)', skipH: 'The period has ended but score slots are not full. For each day, enter that day\'s score or choose why there was no test, and the deadline moves 1 day. A day left blank becomes overdue the next day.', skipNone: 'Took a test: enter the score above', skip_leave: 'On leave', skip_off: 'Not scheduled', todayL: 'today',
       scoreBlank: 'All score slots must be filled before sending. Still needed: ', addTimes: 'Add tests', addTimesU: '',
       fl_dispGo: 'Not met → dispose', fl_dispTag: 'Disp.', fl_dispL: 'Disposition', fl_doneOk: 'Improved', fl_doneDisp: 'Referred', br_main: 'Main', br_disp: 'Disposition', disposeBtn: 'Not met, dispose', disposeAsk: 'Send this case to the disposition steps?', act_dispose: 'Sent to disposition', res_disposed: 'Disposed', closeDisp: 'Confirm and close',
@@ -241,6 +243,8 @@
       sbSkip: 'Skipped', sbLate: 'Overdue', sbBrL: 'If not met, disposition', sbCreateNow: 'Create (you)', monDaysS: 'monitor {n} days',
       cfgExport: 'Export settings', cfgExportHint: 'Download routes, case types, units and L1/L2 to import into preview mode', cfgExported: 'Settings file downloaded. In preview mode, open Settings and click Import live settings', cfgImport: 'Import live settings', cfgImported: '{n} route(s) imported', cfgImpMissing: '; no demo users in these units, so their steps have no assignee: {u} (add users under Users and roles)',
       ct_labels: 'Display names', lbLead: 'Wording for case results and the small tags in the case list. Shared by the whole system; only the text changes, the system still decides when each one appears.', lbKind: 'Kind', lbWhen: 'When it appears', lbRes: 'Result', lbTag: 'Tag', lbw_res_improved: 'Closed on the main line (target met)', lbw_res_disposed: 'Closed after the disposition branch', lbw_res_cancelled: 'Terminate case', lbw_tag_returned: 'This step was returned', lbw_tag_extended: 'In the tracking step after an extension', lbw_tag_disp: 'Referred, still in the disposition branch', lbTermLead: 'Reasons to choose when terminating a case. Used ones can only be turned off.', lbRestore: 'Restore defaults', lbRestoreAsk: 'Restore the display names and termination reasons to the defaults?',
+      feMin: 'Min', feMax: 'Max', feUnits: 'Pick from units', feNotMember: 'Not the member', feDMin: 'Earliest', feDMax: 'Latest', feDSubmit: 'From the day sent', feDToday: 'Today', feDMonEnd: 'End of tracking', fePlanDue: 'This is the plan due date', ft_int: 'Whole number', ft_person: 'Person', ct_calendar: 'Holidays', calLead: 'Steps timed in TW working days skip weekends and the days off listed here; make-up workdays count as working days. One date per line followed by 放假 (off) or 補班 (workday). Pasting replaces the whole list.', calYear: '{y}: {n} days off', calOn: '{n} make-up workdays', calNone: 'No holidays yet; only weekends are skipped', calSaved: 'Saved: {a} days off, {b} make-up workdays', planSt: 'Plan', plan_done: 'Completed', plan_early: 'Not needed, target met early', plan_miss: 'Not completed', plan_wip: 'In progress',
+      judgeL: 'Judge by', judge_count: 'Enough passes', judge_each: 'Every test passes', judge_avg: 'Average of last N', judgeN: 'last', judgeNU: 'tests', pMon: 'Tracking', autoCloseL: 'Close automatically (improved) when on target, skipping the close step', noFillLead: 'Reasons for "cannot complete scores"', noFillT: 'Cannot complete scores', noFillHint: 'For example the agent left. Pick a reason, explain in the Remark above, and send it to the next step', noFillBtn: 'Send without full scores', coThr: 'Threshold: last-N average ≥', coThr2: 'and up by', coThr3: 'points from the baseline in', coBasePick: 'Field', act_nofill: 'Cannot complete scores',
       pickOutcome: 'Choose an outcome first', ppLeftN: '{n} postponement(s) left for this step, {d} day(s) each', ppPick: 'Reason', postponeBtnD: 'Postpone {d} day(s)', fwdOptL: 'Outcome', closeNoImproved: 'Improved is not enabled at this close step. Use the options on the right.', extDaysFixed: 'Extends {n} day(s) from today',
       unitCal: 'calendar days', unitWork: 'TW working days', branchL: 'Main or branch', pBasic: 'Basics', pFwd: 'Forward', pFwdLead: 'Outcome options (labels only; none = nothing to pick)', pRet: 'Return', pPp: 'Postpone', ppOnL: 'Handler can postpone', ppMax: 'Up to', ppMaxU: 'time(s), each', ppDaysU: 'day(s)', ppNoRet: 'Not while rewriting a returned step', ppReasonsLead: 'Postpone reasons (Other needs a Remark)', pClose: 'Close options', pCloseLead: 'Four fixed actions: tick the ones to offer; the text can change', co_improved: 'Improved', co_extend: 'Extend', co_dispose: 'Refer', co_cancel: 'Terminate', coMax: 'Extend up to', coMaxU: 'time(s)', coDays: 'each', coDaysPh: 'pick', coDaysU: 'day(s) from the day of extension (blank = handler picks the end date)', noLimit: 'no limit', coCancelNote: 'With Terminate on, this step\'s handler can also terminate. Others who can terminate are set in Settings, Display names.', delStep: 'Delete step', ruleMoved: 'Postponing and extension limits are now set per step', 
       termWho: 'Who can terminate', termWhoLead: 'Admins can always terminate. People ticked here can terminate at any step, with a reason and a Remark.', termWhoInit: 'Initiator',
@@ -320,6 +324,8 @@
   const isMine = (s) => s.status === 'open' && ((s.assignees || []).includes(me.email) || (s.dWho || []).includes(me.email));   // 輪到我處理，或有爭議等我裁決／修正
   // 結果與標籤的顯示名稱（12/18）：設定頁「顯示名稱」可改，沒改用程式預設
   const LB = (k) => L(DB().labelsOf(CF.conf)[k]) || k;
+  // 測驗成績的摘要文字（12/18）：平均模式顯示近 N 次平均
+  const scoreText = (it, st) => (it.judge === 'avg' ? t('scoreAvg', { a: st.value || 0, b: it.times || 1, avg: st.avg == null ? '—' : st.avg, k: st.avgN || 0, n: it.n || 3 }) : t('scoreFill', { a: st.value || 0, b: it.times || 1, p: st.pass || 0, n: st.need || it.times || 1 }));
   const resName = (s) => (s.status === 'cancelled' ? LB('res_cancelled') : s.result ? LB('res_' + s.result) : t('st_closed'));
   /** 狀態標籤（照原型）：逾期、輪到我、進行中、已改善、轉處置、終止 */
   function statusPill(s) {
@@ -475,7 +481,7 @@
       const detail = (d) => {
         const c = d.c, ms = c.members.filter((m) => m.status !== 'removed');
         if (isClose && c.monitor) return ms.map((m) => { const st = DB().monStatus(c.monitor, d.mon, m.id, Date.now());
-          return `<div class="bm"><b>${esc(uName(m.email))}</b> ${st.items.map((x) => `<span class="pill ${x.it.type === 'score' ? (x.st.ok ? 'done' : 'late') : x.st.met ? 'done' : 'late'}">${esc(L(x.it.name))}${COL()}${esc(x.it.type === 'score' ? t('scoreFill', { a: x.st.value || 0, b: x.it.times || 1, p: x.st.pass || 0, n: x.st.need || x.it.times || 1 }) : x.it.type === 'evidence' ? (x.st.met ? t('done') : '—') : x.st.label || '—')}</span>`).join(' ')}</div>`; }).join('');
+          return `<div class="bm"><b>${esc(uName(m.email))}</b> ${st.items.map((x) => `<span class="pill ${x.it.type === 'score' ? (x.st.ok ? 'done' : 'late') : x.st.met ? 'done' : 'late'}">${esc(L(x.it.name))}${COL()}${esc(x.it.type === 'score' ? scoreText(x.it, x.st) : x.it.type === 'evidence' ? (x.st.met ? t('done') : '—') : x.st.label || '—')}</span>`).join(' ')}</div>`; }).join('');
         const gs = uniqGroups(c.snap.steps.filter((x) => x.no < c.step));
         return ms.map((m) => `<div class="bm"><b>${esc(uName(m.email))}</b>${gs.map((g) => groupBlock(g, 'member', ((c.fields.m || {})[m.id] || {})[g] || {}, false, '', (c.fields.m || {})[m.id] || {})).join('')}</div>`).join('');
       };
@@ -753,12 +759,15 @@
     const val = v == null ? '' : v;
     if (f.type === 'text') return `<textarea name="${name}" rows="3">${esc(val)}</textarea>`;
     if (f.type === 'select') return `<select name="${name}"><option value=""></option>${f.opts.filter((o) => !(f.optOff || []).includes(o) || val === o).map((o) => `<option value="${o}" ${val === o ? 'selected' : ''}>${esc(L(CF.opts[o]) || o)}</option>`).join('')}</select>`;
-    if (f.type === 'date') return `<input type="date" name="${name}" value="${esc(val)}"${f.noFuture ? ` max="${DB().dayKey(Date.now())}"` : ''}>`;
+    if (f.type === 'date') return `<input type="date" name="${name}" value="${esc(val)}"${f.noFuture || f.dMax === 'today' ? ` max="${DB().dayKey(Date.now())}"` : ''}${f.dMin === 'submit' ? ` min="${DB().dayKey(Date.now())}"` : ''}>`;
+    if (f.type === 'int') return `<input type="number" step="1" name="${name}" value="${esc(val)}"${f.min != null ? ` min="${f.min}"` : ''}${f.max != null ? ` max="${f.max}"` : ''} style="max-width:140px">`;
+    if (f.type === 'person') return `<select name="${name}"><option value=""></option>${Object.entries(CF.users).filter(([e, u]) => (u.active !== false && (f.units || []).includes(u.unit)) || e === val).map(([e, u]) => `<option value="${esc(e)}" ${val === e ? 'selected' : ''}>${esc(u.name)}</option>`).join('')}</select>`;
     return `<input type="text" name="${name}" value="${esc(val)}" ${f.type === 'link' ? 'placeholder="https://"' : ''}>`;
   }
   function fieldShow(f, v) {
     if (v == null || String(v).trim() === '') return `<span class="soft">${esc(t('notFilled'))}</span>`;
     if (f.type === 'multi' || f.type === 'select') return asList(v).map((x) => esc(L(CF.opts[x]) || x)).join('、');
+    if (f.type === 'person') return esc(uName(v));
     if (f.type === 'link' && /^https?:\/\//.test(v)) return `<a href="${esc(v)}" target="_blank" rel="noopener">${esc(v)}</a>`;
     return esc(v).replace(/\n/g, '<br>');
   }
@@ -880,7 +889,7 @@
   function tile(it, st) {
     let v = st.label || '—', sub = '';
     if (it.type === 'caselog') sub = st.wj ? `<span class="late-text">${esc(t('wjN', { n: st.wj }))}</span>` : esc(t('wj0'));
-    else if (it.type === 'score') { v = t('scoreFill', { a: st.value || 0, b: it.times || 1, p: st.pass || 0, n: st.need || it.times || 1 }); sub = esc(t('passAt', { op: '≥', n: it.target })); }
+    else if (it.type === 'score') { v = scoreText(it, st); sub = esc(t('passAt', { op: '≥', n: it.target })); }
     else if (it.type === 'rate') sub = esc(t('passAt', { op: it.dir === 'le' ? '≤' : '≥', n: it.target })) + (it.type === 'rate' && it.minSample ? ` · n ≥ ${it.minSample}` : '');
     else if (it.type === 'evidence') { v = st.met ? t('done') : '—'; sub = st.link ? `<a href="${esc(st.link)}" target="_blank" rel="noopener">${esc(t('openLink'))}</a>` : ''; }
     else if (it.type === 'daily') sub = esc(t('dailyRule', { op: it.dir === 'le' ? '≤' : '≥', n: it.target, m: it.minDays || 1 })) + (st.missed && st.missed.length ? ` · <span class="late-text">${esc(t('missedN', { n: st.missed.length }))}</span>` : '');
@@ -942,10 +951,24 @@
     const ms = c.members.filter((m) => m.status !== 'removed');
     const lastBy = (mid) => { const e = d.mon.filter((x) => x.mid === mid).at(-1); return e ? e.at : 0; };
     const stale = (CF.conf.settings && CF.conf.settings.monitorStaleDays) || 3;
-    return `<div class="tbox"><table class="t"><thead><tr><th>${esc(t('member'))}</th>${c.monitor.items.map((it) => `<th>${esc(L(it.name))}</th>`).join('')}<th>${esc(t('mLast'))}</th><th>${esc(t('targets'))}</th></tr></thead><tbody>
+    // 計畫完成狀態（12/18）：追蹤站的欄位組（完成證據）填完＝已完成；達標結案但沒填完＝提前達標免執行；過了計畫完成日還沒填完＝未完成
+    const monStep = c.snap.steps.find((x) => x.action === 'monitor');
+    const evG = (monStep && monStep.groups) || [];
+    const dueF = c.snap.steps.flatMap((x) => (x.groups || []).flatMap((g) => ((CF.fields[g] || {}).fields || []).filter((f) => f.type === 'date' && f.planDue).map((f) => [g, f.key])))[0];
+    const planOf = (m) => {
+      const done = evG.length && !DB().missingOf(c, monStep, m.id).length;
+      if (done) return ['done', 'done'];
+      if (c.status === 'closed' && c.result === 'improved') return ['early', 'done'];
+      const due = dueF ? ((((c.fields.m || {})[m.id] || {})[dueF[0]] || {})[dueF[1]]) : '';
+      if (due && DB().dayKey(Date.now()) > due) return ['miss', 'late'];
+      return ['wip', ''];
+    };
+    const showPlan = evG.length || dueF;
+    return `<div class="tbox"><table class="t"><thead><tr><th>${esc(t('member'))}</th>${c.monitor.items.map((it) => `<th>${esc(L(it.name))}</th>`).join('')}${showPlan ? `<th>${esc(t('planSt'))}</th>` : ''}<th>${esc(t('mLast'))}</th><th>${esc(t('targets'))}</th></tr></thead><tbody>
       ${ms.map((m) => { const st = monSt(c, d.mon, m.id); const lu = lastBy(m.id); const old = lu && (Date.now() - lu) / 86400e3 > stale;
         return `<tr><td><b>${esc(uName(m.email))}</b><div class="sub">${esc(t('sup'))} ${esc(uName((CF.users[m.email] || {}).sup))}</div></td>
-        ${st.items.map((x) => `<td>${x.it.type === 'evidence' ? (x.st.met ? esc(t('done')) : '—') : x.it.type === 'score' ? esc(t('scoreFill', { a: x.st.value || 0, b: x.it.times || 1, p: x.st.pass || 0, n: x.st.need || x.it.times || 1 })) : esc(x.st.label || '—')}${x.it.type === 'caselog' && x.st.wj ? `<div class="late-text small">${esc(t('wjN', { n: x.st.wj }))}</div>` : ''}${x.st.met ? (x.it.type === 'score' ? ` <span class="pill ${x.st.ok ? 'done' : 'warn'}">${esc(t(x.st.ok ? 'metShort' : 'filledShort'))}</span>` : ` <span class="pill done">${esc(t('metShort'))}</span>`) : ''}</td>`).join('')}
+        ${st.items.map((x) => `<td>${x.it.type === 'evidence' ? (x.st.met ? esc(t('done')) : '—') : x.it.type === 'score' ? esc(scoreText(x.it, x.st)) : esc(x.st.label || '—')}${x.it.type === 'caselog' && x.st.wj ? `<div class="late-text small">${esc(t('wjN', { n: x.st.wj }))}</div>` : ''}${x.st.met ? (x.it.type === 'score' ? ` <span class="pill ${x.st.ok ? 'done' : 'warn'}">${esc(t(x.st.ok ? 'metShort' : 'filledShort'))}</span>` : ` <span class="pill done">${esc(t('metShort'))}</span>`) : ''}</td>`).join('')}
+        ${showPlan ? (() => { const [k, cls] = planOf(m); return `<td><span class="pill ${cls}">${esc(t('plan_' + k))}</span></td>`; })() : ''}
         <td class="${old ? 'late-text' : ''}">${lu ? esc(fmtDT(lu)) : '—'}${old ? `<div class="small">${esc(t('staleN', { n: Math.floor((Date.now() - lu) / 86400e3) }))}</div>` : ''}</td><td>${esc(t('metOf', { a: st.okN, b: st.total }))}</td></tr>`; }).join('')}
       </tbody></table></div>`;
   }
@@ -1209,6 +1232,10 @@
     const co2 = step.action === 'close' && !step.branch ? DB().closeOptsOf(c.snap, step) : null;
     if (co2 && co2.extend.on && c.monitor && co2.extend.days) back.push(`<div class="oth"><b>${esc(L(co2.extend))}</b><div class="row"><span class="sub" style="margin:0">${esc(t('extDaysFixed', { n: co2.extend.days }))}</span>${c.monitor.items.some((it) => it.type === 'score') ? `<label class="tg">${esc(t('addTimes'))} <input class="in num" type="number" min="0" id="extAdd" value="0" style="width:56px"> ${esc(t('addTimesU'))}</label>` : ''}<span class="spacer"></span><button class="btn" type="button" data-a="extend">${esc(L(co2.extend))}</button></div></div>`);
     else if (co2 && co2.extend.on && c.monitor) back.push(`<div class="oth"><b>${esc(L(co2.extend))}</b><div class="row">${c.monitor.items.some((it) => it.type === 'score') ? `<label class="tg">${esc(t('addTimes'))} <input class="in num" type="number" min="0" id="extAdd" value="0" style="width:56px"> ${esc(t('addTimesU'))}</label>` : ''}<label class="tg">${esc(t('extUntil'))} <input class="in" type="date" id="extDate" style="width:auto"></label><span class="spacer"></span><button class="btn" type="button" data-a="extend">${esc(t('fl_ext'))}</button></div></div>`);
+    if (step.action === 'monitor' && c.monitor && c.step !== 1) {
+      const nfo = ((step.noFill && step.noFill.length ? step.noFill : DB().NOFILL_DEFAULT)).filter((o) => !o.off);
+      back.push(`<div class="oth"><b>${esc(t('noFillT'))}</b><div class="sub" style="margin:0">${esc(t('noFillHint'))}</div><div class="row"><select id="nfReason" class="in" style="width:auto"><option value="">${esc(t('rrPick'))}</option>${nfo.map((o) => `<option value="${esc(o.k)}">${esc(L(o))}</option>`).join('')}</select><span class="spacer"></span><button class="btn danger" type="button" data-a="nofill">${esc(t('noFillBtn'))}</button></div></div>`);
+    }
     if (co2 && co2.dispose.on) back.push(`<div class="oth"><b>${esc(L(co2.dispose))}</b><div class="row"><span class="sub" style="margin:0">${esc(t('dispHint'))}</span><span class="spacer"></span><button class="btn danger" type="button" data-a="dispose">${esc(L(co2.dispose))}</button></div></div>`);
     if (co2 && co2.cancel.on) back.push(`<div class="oth"><b>${esc(L(co2.cancel))}</b><div class="row"><select id="termReason2" class="in" style="width:auto"><option value="">${esc(t('termReason'))}</option>${DB().termReasons(CF.conf).filter((o) => !o.off).map((o) => `<option value="${esc(o.k)}">${esc(L(o))}</option>`).join('')}</select><span class="spacer"></span><button class="btn danger" type="button" data-a="cancel">${esc(L(co2.cancel))}</button></div></div>`);
     const rn = ((c.retN || {})[c.step]) || 0;
@@ -1269,6 +1296,7 @@
         if (a === 'close' && $('#res', main)) p.result = $('#res', main).value;
         if (a === 'extend') { p.date = $('#extDate', main).value; if ($('#extAdd', main)) p.addTimes = Number($('#extAdd', main).value) || 0; }
         if (a === 'reassign') p.to = $('#rsTo', main).value;
+        if (a === 'nofill') p.reason = $('#nfReason', main).value;
         if (a === 'cancel') { const tr = b.closest('.ap.other') ? $('#termReason2', main) : $('#termReason', main); if (tr) p.reason = tr.value; }
         if (['approve', 'submit'].includes(a) && $('#fwdOpt', main)) p.outcome = $('#fwdOpt', main).value;
         if (a === 'postpone') { p.days = $('#ppDays', main) ? Number($('#ppDays', main).value) || 0 : 0; p.reason = $('#ppReason', main).value; }
@@ -1646,7 +1674,7 @@
     const main = shell('config', `<div class="pagehead"><div><h1>${esc(t('navConfig'))}</h1><p class="lead">${esc(me.isAdmin ? t('cfgLeadAdmin') : t('cfgLead'))}</p></div>
         <div class="row">${DB().preview ? `<label class="btn" style="display:inline-flex;align-items:center">${esc(t('cfgImport'))}<input type="file" id="cfgImp" accept=".json,application/json" hidden></label><button class="btn" id="reset" type="button">${esc(t('previewReset'))}</button>`
           : me.isAdmin ? `<button class="btn" id="cfgExp" type="button" title="${esc(t('cfgExportHint'))}">${esc(t('cfgExport'))}</button>` : ''}</div></div>
-      <div class="utabs" id="ctabs">${['routes', 'fields', 'tags', 'units', 'users', 'groups', 'labels'].map((k) => `<button type="button" data-ct="${k}" class="${cfgTab === k ? 'on' : ''}">${esc(t('ct_' + k))}</button>`).join('')}</div>
+      <div class="utabs" id="ctabs">${['routes', 'fields', 'tags', 'units', 'users', 'groups', 'labels', 'calendar'].map((k) => `<button type="button" data-ct="${k}" class="${cfgTab === k ? 'on' : ''}">${esc(t('ct_' + k))}</button>`).join('')}</div>
       <div id="cbody" class="cbody"></div>`);
     $$('[data-ct]', main).forEach((b) => b.addEventListener('click', () => { cfgTab = b.dataset.ct; viewConfig(); }));
     if ($('#reset', main)) $('#reset', main).onclick = async () => { await api('dev_reset'); CF = await api('cfg'); toast('OK'); viewConfig(); };
@@ -1673,9 +1701,25 @@
     else if (cfgTab === 'groups') cfgGroups(body).catch((e) => showError(e, body));
     else if (cfgTab === 'units') cfgUnits(body);
     else if (cfgTab === 'labels') cfgLabels(body);
+    else if (cfgTab === 'calendar') cfgCalendar(body);
     else cfgUsers(body);
   }
   async function reloadCfg() { CF = await api('cfg'); }
+  // ───────── 假日表（12/18）：台灣工作天用；一行一個日期＋放假／補班，整份貼上取代 ─────────
+  function cfgCalendar(body) {
+    const h = CF.conf.holidays || { off: [], on: [] };
+    const text = h.off.map((d) => `${d} 放假`).concat(h.on.map((d) => `${d} 補班`)).sort().join('\n');
+    const yrs = {}; h.off.forEach((d) => { yrs[d.slice(0, 4)] = (yrs[d.slice(0, 4)] || 0) + 1; });
+    body.innerHTML = `<p class="note2">${esc(t('calLead'))}</p>
+      <div class="sub" style="margin:0 0 8px">${Object.keys(yrs).length ? Object.entries(yrs).map(([y, n]) => esc(t('calYear', { y, n }))).join(' · ') + ` · ${esc(t('calOn', { n: h.on.length }))}` : esc(t('calNone'))}</div>
+      <textarea id="calText" class="in mono" rows="14" ${me.isAdmin ? '' : 'disabled'} placeholder="2027-01-01 放假&#10;2027-02-06 補班">${esc(text)}</textarea>
+      ${me.isAdmin ? `<div class="row" style="margin-top:8px"><span id="calErr" class="small err-text"></span><span class="spacer"></span><button class="btn primary" type="button" id="calSave">${esc(t('save'))}</button></div>` : ''}`;
+    if (!me.isAdmin) return;
+    $('#calSave', body).onclick = async () => {
+      try { const r = await api('cfg_holidays_save', { text: $('#calText', body).value }); await reloadCfg(); toast(t('calSaved', { a: r.off, b: r.on })); cfgCalendar(body); }
+      catch (e) { $('#calErr', body).textContent = e.message; }
+    };
+  }
   // ───────── 顯示名稱（12/18）：結果、標籤的中英文字，以及終止原因；全系統共用，只改文字 ─────────
   function cfgLabels(body, draftIn) {
     const LBS = DB().labelsOf(CF.conf);
@@ -1825,7 +1869,8 @@
     const r = draftIn || JSON.parse(JSON.stringify(cf.routes[cfgRoute] || { type: Object.keys(cf.caseTypes)[0], name: { zh: '', en: '' }, version: 1, active: true, steps: [] }));
     if (!draftIn) (r.steps || []).forEach((st) => {
       // 已儲存的選項只能停用，不能刪
-      [st.retReasons, st.fwdOpts, st.postpone && st.postpone.reasons].forEach((l) => (l || []).forEach((o) => { o.old = true; }));
+      [st.retReasons, st.fwdOpts, st.noFill, st.postpone && st.postpone.reasons].forEach((l) => (l || []).forEach((o) => { o.old = true; }));
+      if (st.action === 'monitor' && !(st.noFill || []).length) st.noFill = DB().NOFILL_DEFAULT.map((o) => Object.assign({}, o));
       // 舊路徑升級成每站設定（12/18）：延期原本是整條路徑的天數上限、延長次數也是路徑設定
       if (st.action === 'reply' && st.postpone === undefined) st.postpone = r.postponeDays ? { on: true, max: r.postponeDays, days: 1, noOnReturn: false, reasons: DB().PP_DEFAULT.map((o) => Object.assign({}, o)) } : null;
       if (st.action === 'close' && !st.branch && !st.closeOpts) st.closeOpts = JSON.parse(JSON.stringify(DB().closeOptsOf(r, st)));
@@ -1841,7 +1886,7 @@
           ${o.old ? `<label class="ck"><input type="checkbox" data-o="off" ${o.off ? 'checked' : ''}> ${esc(t('feOff'))}</label>` : `<button class="btn sm ghost danger" type="button" data-rodel="${j}">${esc(t('remove'))}</button>`}</div>`).join('')}
         <button class="btn sm" type="button" data-roadd="${i}">${esc(t('feAddOpt'))}</button></div></td></tr>` : '');
     // ───── 每站設定面板（12/18）：左邊站點清單，右邊這一站的設定 ─────
-    const PFX = { fwd: 'f_', ret: 'r_', pp: 'p_' };
+    const PFX = { fwd: 'f_', ret: 'r_', pp: 'p_', nf: 'n_' };
     const optEd = (key, list, lead) => `<div class="rr-box" data-ol="${key}"><div class="sub" style="margin:0 0 4px">${esc(lead)}</div>
         ${(list || []).map((o, j) => `<div class="rr-row" data-oi="${j}"><input class="in" data-o="zh" value="${esc(o.zh)}" placeholder="中文"><input class="in" data-o="en" value="${esc(o.en)}" placeholder="English"><input type="hidden" data-o="k" value="${esc(o.k)}"><input type="hidden" data-o="old" value="${o.old ? 1 : ''}">
           ${o.old ? `<label class="ck"><input type="checkbox" data-o="off" ${o.off ? 'checked' : ''}> ${esc(t('feOff'))}</label>` : `<button class="btn sm ghost danger" type="button" data-oldel="${key}|${j}">${esc(t('remove'))}</button>`}</div>`).join('')}
@@ -1868,14 +1913,19 @@
           ${ppo && ppo.on ? `<span class="fl" style="margin:0">${esc(t('ppMax'))}</span><input class="in num" type="number" min="1" data-p="ppMax" value="${ppo.max || 1}"><span>${esc(t('ppMaxU'))}</span><input class="in num" type="number" min="1" data-p="ppDays" value="${ppo.days || 1}"><span>${esc(t('ppDaysU'))}</span>
           <label class="ck"><input type="checkbox" data-p="ppNoRet" ${ppo.noOnReturn ? 'checked' : ''}> ${esc(t('ppNoRet'))}</label>` : ''}</div>
           ${ppo && ppo.on ? optEd('pp', ppo.reasons, t('ppReasonsLead')) : ''}`) : '';
+      const mon = s.action === 'monitor' ? blk(t('pMon'), `<label class="ck"><input type="checkbox" data-p="autoClose" ${s.autoClose ? 'checked' : ''}> ${esc(t('autoCloseL'))}</label>
+          ${optEd('nf', s.noFill, t('noFillLead'))}`) : '';
+      const baseOpts = Object.entries(CF.fields).flatMap(([g, d]) => d.fields.filter((f) => ['line', 'int'].includes(f.type)).map((f) => [`${g}|${f.key}`, `${L(d.name)} · ${L(f.name)}`]));
       const co = s.closeOpts;
       const coRow = (k) => `<div class="corow" data-co="${k}"><label class="ck"><input type="checkbox" data-c="on" ${co[k].on ? 'checked' : ''}> ${esc(t('co_' + k))}</label><input class="in" data-c="zh" value="${esc(co[k].zh)}"><input class="in" data-c="en" value="${esc(co[k].en)}"></div>`;
       const close = s.action === 'close' && !s.branch && co ? blk(t('pClose'), `<div class="sub" style="margin:0 0 6px">${esc(t('pCloseLead'))}</div>${coRow('improved')}${coRow('extend')}
           <div class="cothr"><span>${esc(t('coMax'))}</span><input class="in num" type="number" min="0" data-x="max" value="${co.extend.max ?? ''}" placeholder="${esc(t('noLimit'))}"><span>${esc(t('coMaxU'))}</span>
             <span>${esc(t('coDays'))}</span><input class="in num" type="number" min="1" data-x="days" value="${co.extend.days ?? ''}" placeholder="${esc(t('coDaysPh'))}"><span>${esc(t('coDaysU'))}</span></div>
+          <div class="cothr"><span>${esc(t('coThr'))}</span><input class="in num" type="number" data-x="avgMin" value="${co.extend.avgMin ?? ''}" placeholder="—"><span>${esc(t('coThr2'))}</span><input class="in num" type="number" data-x="gainMin" value="${co.extend.gainMin ?? ''}" placeholder="—"><span>${esc(t('coThr3'))}</span>
+            <select class="in" data-x="base" style="width:auto"><option value="">${esc(t('coBasePick'))}</option>${baseOpts.map(([v, n]) => `<option value="${esc(v)}" ${co.extend.base === v ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div>
           ${coRow('dispose')}${coRow('cancel')}<div class="sub">${esc(t('coCancelNote'))}</div>`) : '';
       const panel = `<div class="spanel"><div class="ph"><h3>${selI + 1}. ${esc(L(s.name) || '—')}</h3><span class="spacer"></span><button class="btn sm ghost" type="button" data-mv="-1" ${selI ? '' : 'disabled'}>${esc(t('moveUp'))}</button><button class="btn sm ghost" type="button" data-mv="1" ${selI < r.steps.length - 1 ? '' : 'disabled'}>${esc(t('moveDown'))}</button><button class="btn sm ghost danger" type="button" data-del>${esc(t('delStep'))}</button></div>
-        ${blk(t('pBasic'), basic)}${blk(t('groups'), groups)}${fwd}${ret}${pp}${close}</div>`;
+        ${blk(t('pBasic'), basic)}${blk(t('groups'), groups)}${fwd}${ret}${pp}${mon}${close}</div>`;
       return `<div class="slayout" id="stepTbl"><div class="slist">${list}</div>${panel}</div>`;
     };
     const rows = r.steps.map((s, i) => editing ? `<tr data-si="${i}">
@@ -1919,7 +1969,9 @@
     const ruleLine = (it) => {
       const u = L(MT()[it.type].unit);
       if (it.type === 'caselog') return `${esc(t('r_case1'))} ${nIn('target', it.target)} ${esc(u)}${esc(t('r_case2'))}`;
-      if (it.type === 'score') return `${esc(t('r_score'))} ≥ ${nIn('target', it.target)} %，${esc(t('xScore'))} ${nIn('extra', it.times || 1)} ${esc(t('r_times'))}`;
+      if (it.type === 'score') return `${esc(t('r_score'))} ≥ ${nIn('target', it.target)} %，${esc(t('xScore'))} ${nIn('extra', it.times || 1)} ${esc(t('r_times'))}
+        <span class="gap"></span>${esc(t('judgeL'))} <select class="in" data-k="judge" style="width:auto">${['count', 'each', 'avg'].map((j) => `<option value="${j}" ${(it.judge || 'count') === j ? 'selected' : ''}>${esc(t('judge_' + j))}</option>`).join('')}</select>
+        ${it.judge === 'avg' ? `${esc(t('judgeN'))} ${nIn('n', it.n || 3)} ${esc(t('judgeNU'))}` : ''}`;
       if (it.type === 'report') return `${esc(t('r_report'))} ${nIn('target', it.target)} ${esc(u)}`;
       if (it.type === 'evidence') return `${esc(t('r_evidence'))}<label class="ck" style="margin-left:12px"><input type="checkbox" data-k="evreq" ${it.evidenceReq !== false ? 'checked' : ''}> ${esc(t('r_evLink'))}</label>`;
       if (it.type === 'daily') return `${esc(t('r_daily1'))} ${dirSel(it)} ${nIn('target', it.target)}${esc(t('r_daily2'))} ${nIn('extra', it.minDays || 1)} ${esc(t('r_daily3'))}`;
@@ -2015,6 +2067,8 @@
         if ($('[data-ret]', pn)) st.returnTo = $$('[data-ret]', pn).filter((x) => x.checked).map((x) => Number(x.dataset.ret));
         const fw = readOl('fwd'); if (fw) st.fwdOpts = fw;
         const rr = readOl('ret'); if (rr) st.retReasons = rr;
+        const nf = readOl('nf'); if (nf) st.noFill = nf;
+        if (P('autoClose')) st.autoClose = P('autoClose').checked;
         if (P('ppOn')) {
           if (!P('ppOn').checked) st.postpone = Object.assign({}, st.postpone || {}, { on: false });
           else { const was = st.postpone && st.postpone.on;
@@ -2026,7 +2080,7 @@
         if ($('[data-co]', pn)) {
           $$('[data-co]', pn).forEach((x) => { const k = x.dataset.co; st.closeOpts[k] = Object.assign({}, st.closeOpts[k], { on: $('[data-c=on]', x).checked, zh: $('[data-c=zh]', x).value, en: $('[data-c=en]', x).value }); });
           const X = (k) => { const v = $(`[data-x=${k}]`, pn).value; return v === '' ? null : Number(v); };
-          st.closeOpts.extend.max = X('max'); st.closeOpts.extend.days = X('days');
+          st.closeOpts.extend.max = X('max'); st.closeOpts.extend.days = X('days'); st.closeOpts.extend.avgMin = X('avgMin'); st.closeOpts.extend.gainMin = X('gainMin'); st.closeOpts.extend.base = $('[data-x=base]', pn).value;
         }
         if (st.action === 'close' && !st.branch && !st.closeOpts) st.closeOpts = JSON.parse(JSON.stringify(DB().closeOptsOf(r, st)));
       }
@@ -2040,7 +2094,7 @@
         const x = { id: g('id').value.trim(), type, evidenceReq: g('evreq') ? g('evreq').checked : undefined, name: { zh: g('zh').value, en: g('en').value }, target: g('target') ? Number(g('target').value) || 0 : 1, dir: g('dir') ? g('dir').value : 'ge', min: !g('min') || g('min').value === '' ? null : Number(g('min').value), max: !g('max') || g('max').value === '' ? null : Number(g('max').value), required: g('req').checked };
         if (type === 'daily') x.minDays = g('extra') ? Number(g('extra').value) || 1 : 1;
         if (type === 'rate') x.minSample = g('extra') ? Number(g('extra').value) || 0 : 0;
-        if (type === 'score') x.times = g('extra') ? Number(g('extra').value) || 1 : 1;
+        if (type === 'score') { x.times = g('extra') ? Number(g('extra').value) || 1 : 1; x.judge = g('judge') ? g('judge').value : 'count'; if (g('n')) x.n = Number(g('n').value) || 3; else if (x.judge === 'avg') x.n = 3; }
         if (g('exMin')) { x.extraMin = g('exMin').value === '' ? null : Number(g('exMin').value); x.extraMax = g('exMax').value === '' ? null : Number(g('exMax').value); }
         return x;
       });
@@ -2054,9 +2108,9 @@
       $$('[data-ret]', pn).forEach((el) => el.addEventListener('change', () => { read(); redraw(); }));
       $$('[data-oladd]', pn).forEach((b) => { b.onclick = () => { read(); const st = r.steps[selI], key = b.dataset.oladd;
         const o = { k: PFX[key] + Date.now().toString(36).slice(-5) + Math.random().toString(36).slice(2, 4), zh: '', en: '', off: false };
-        if (key === 'fwd') st.fwdOpts = (st.fwdOpts || []).concat([o]); else if (key === 'ret') st.retReasons = (st.retReasons || []).concat([o]); else st.postpone.reasons = (st.postpone.reasons || []).concat([o]); redraw(); }; });
+        if (key === 'fwd') st.fwdOpts = (st.fwdOpts || []).concat([o]); else if (key === 'ret') st.retReasons = (st.retReasons || []).concat([o]); else if (key === 'nf') st.noFill = (st.noFill || []).concat([o]); else st.postpone.reasons = (st.postpone.reasons || []).concat([o]); redraw(); }; });
       $$('[data-oldel]', pn).forEach((b) => { b.onclick = () => { read(); const st = r.steps[selI]; const [key, j] = b.dataset.oldel.split('|');
-        const l = key === 'fwd' ? st.fwdOpts : key === 'ret' ? st.retReasons : st.postpone.reasons; l.splice(Number(j), 1); redraw(); }; });
+        const l = key === 'fwd' ? st.fwdOpts : key === 'ret' ? st.retReasons : key === 'nf' ? st.noFill : st.postpone.reasons; l.splice(Number(j), 1); redraw(); }; });
       $('[data-del]', pn).onclick = () => { read(); r.steps.splice(selI, 1); r._sel = Math.max(0, selI - 1); redraw(); };
       $$('[data-mv]', pn).forEach((b) => { b.onclick = () => { read(); const j = selI + Number(b.dataset.mv); if (j < 0 || j >= r.steps.length) return; [r.steps[selI], r.steps[j]] = [r.steps[j], r.steps[selI]]; r._sel = j; redraw(); }; });
     }
@@ -2064,7 +2118,7 @@
     const liveFlow = () => { read(); $('#flowBox', body).innerHTML = flowSvg(r); bindFlow(body); };
     ['input', 'change'].forEach((ev) => $('#stepTbl', body).addEventListener(ev, liveFlow));
     if (isNew && r.newKey) $('#rKey', body).value = r.newKey;
-    $$('[data-mi2] [data-k=type]', body).forEach((sel) => sel.addEventListener('change', () => { read(); redraw(); }));
+    $$('[data-mi2] [data-k=type], [data-mi2] [data-k=judge]', body).forEach((sel) => sel.addEventListener('change', () => { read(); redraw(); }));
     $$('[data-mi2]', body).forEach((tr) => { $('[data-mdel]', tr).onclick = () => { read(); r.monitorItems.splice(Number(tr.dataset.mi2), 1); redraw(); }; });
     if ($('#addItem', body)) $('#addItem', body).onclick = () => { read(); let n = r.monitorItems.length + 1; while (r.monitorItems.some((x) => x.id === 'item' + n)) n++; r.monitorItems.push({ id: 'item' + n, type: 'caselog', name: { zh: '', en: '' }, target: 10, min: null, max: null, required: true }); redraw(); };
     $('#addStep', body).onclick = () => { read(); const at = Math.max(r.steps.length - 1, 0); r.steps.splice(at, 0, { name: { zh: '', en: '' }, action: 'reply', assignee: 'member_tl', groups: [], due: 3, returnTo: [], postpone: null }); r._sel = at; redraw(); };
@@ -2182,7 +2236,7 @@
   }
 
   // ───────── 欄位組編輯器（12/16）：程式裡的是預設值，在這裡改過的以設定為準 ─────────
-  const FT = ['text', 'line', 'select', 'multi', 'date', 'link'];
+  const FT = ['text', 'line', 'int', 'select', 'multi', 'date', 'person', 'link'];
   const rid = (p) => p + Date.now().toString(36).slice(-5) + Math.random().toString(36).slice(2, 5);
   function cfgFields(body, editKey, draftIn) {
     const cf = CF.conf, base = new Set(CF.fieldsBase || []);
@@ -2214,6 +2268,7 @@
     const src = isNew ? { name: { zh: '', en: '' }, fields: [] } : CF.fields[editKey];
     const d = draftIn || { key: isNew ? '' : editKey, name: Object.assign({}, src.name), fields: src.fields.map((f) => ({
       key: f.key, name: Object.assign({}, f.name), type: f.type, lv: f.lv, req: !!f.req, old: true,
+      min: f.min, max: f.max, units: (f.units || []).slice(), notMember: !!f.notMember, dMin: f.dMin || '', dMax: f.dMax || (f.noFuture ? 'today' : ''), planDue: !!f.planDue,
       opts: (f.opts || []).map((k) => ({ k, zh: (CF.opts[k] || {}).zh || k, en: (CF.opts[k] || {}).en || k, off: (f.optOff || []).includes(k), old: true })),
       showIf: f.showIf ? { g: f.showIf.g || '', key: f.showIf.key, in: f.showIf.in.slice() } : null })) };
     // 條件可以選的下拉欄位：這一組的（草稿）＋其他組的
@@ -2229,6 +2284,11 @@
         <div class="row"><label class="tg">${esc(t('feType'))} <select class="in" data-k="type" style="width:auto">${FT.map((x) => `<option value="${x}" ${f.type === x ? 'selected' : ''}>${esc(t('ft_' + x))}</option>`).join('')}</select></label>
           <label class="tg">${esc(t('level'))} <select class="in" data-k="lv" style="width:auto"><option value="member" ${f.lv !== 'case' ? 'selected' : ''}>${esc(t('lvMember'))}</option><option value="case" ${f.lv === 'case' ? 'selected' : ''}>${esc(t('lvCase'))}</option></select></label>
           <label class="ck"><input type="checkbox" data-k="req" ${f.req ? 'checked' : ''}> ${esc(t('reqShort'))}</label></div>
+        ${f.type === 'int' ? `<div class="row"><span class="fl" style="margin:0">${esc(t('feMin'))}</span><input class="in num" type="number" data-k="min" value="${f.min ?? ''}" placeholder="—"><span class="fl" style="margin:0">${esc(t('feMax'))}</span><input class="in num" type="number" data-k="max" value="${f.max ?? ''}" placeholder="${esc(t('noLimit'))}"></div>` : ''}
+        ${f.type === 'person' ? `<div class="row" style="gap:4px 16px"><span class="fl" style="margin:0">${esc(t('feUnits'))}</span>${Object.entries(CF.conf.units).map(([k, u]) => `<label class="ck"><input type="checkbox" data-pu="${esc(k)}" ${(f.units || []).includes(k) ? 'checked' : ''}> ${esc(L(u))}</label>`).join('')}<label class="ck"><input type="checkbox" data-k="notMember" ${f.notMember ? 'checked' : ''}> ${esc(t('feNotMember'))}</label></div>` : ''}
+        ${f.type === 'date' ? `<div class="row"><span class="fl" style="margin:0">${esc(t('feDMin'))}</span><select class="in" data-k="dMin" style="width:auto"><option value="">${esc(t('noLimit'))}</option><option value="submit" ${f.dMin === 'submit' ? 'selected' : ''}>${esc(t('feDSubmit'))}</option></select>
+          <span class="fl" style="margin:0">${esc(t('feDMax'))}</span><select class="in" data-k="dMax" style="width:auto"><option value="">${esc(t('noLimit'))}</option><option value="today" ${f.dMax === 'today' ? 'selected' : ''}>${esc(t('feDToday'))}</option><option value="monEnd" ${f.dMax === 'monEnd' ? 'selected' : ''}>${esc(t('feDMonEnd'))}</option></select>
+          <label class="ck"><input type="checkbox" data-k="planDue" ${f.planDue ? 'checked' : ''}> ${esc(t('fePlanDue'))}</label></div>` : ''}
         ${['select', 'multi'].includes(f.type) ? `<div class="feopts"><div class="sub" style="margin:0">${esc(t('feOpts'))}</div>${f.opts.map((o, j) => `<div class="row" data-oi="${j}"><input class="in" data-o="zh" value="${esc(o.zh)}" placeholder="中文"><input class="in" data-o="en" value="${esc(o.en)}" placeholder="English">
             ${o.old ? `<label class="ck"><input type="checkbox" data-o="off" ${o.off ? 'checked' : ''}> ${esc(t('feOff'))}</label>` : `<button class="btn sm ghost danger" type="button" data-odel="${j}">${esc(t('remove'))}</button>`}</div>`).join('')}
             <button class="btn sm" type="button" data-oadd>${esc(t('feAddOpt'))}</button></div>` : ''}
@@ -2251,6 +2311,9 @@
       $$('[data-fi]', body).forEach((card) => {
         const f = d.fields[Number(card.dataset.fi)]; const g = (k) => $(`[data-k=${k}]`, card);
         f.name = { zh: g('zh').value, en: g('en').value }; f.type = g('type').value; f.lv = g('lv').value; f.req = g('req').checked;
+        if (g('min')) { f.min = g('min').value; f.max = g('max').value; }
+        if ($('[data-pu]', card)) { f.units = $$('[data-pu]', card).filter((x) => x.checked).map((x) => x.dataset.pu); f.notMember = g('notMember').checked; }
+        if (g('dMin')) { f.dMin = g('dMin').value; f.dMax = g('dMax').value; f.planDue = g('planDue').checked; }
         $$('[data-oi]', card).forEach((r) => { const o = f.opts[Number(r.dataset.oi)]; o.zh = $('[data-o=zh]', r).value; o.en = $('[data-o=en]', r).value; const off = $('[data-o=off]', r); if (off) o.off = off.checked; });
         const cm = g('cmode').value, cel = g('cond');
         const first = cs.find((x) => !(x.g === '' && x.key === f.key));

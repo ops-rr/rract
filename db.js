@@ -111,7 +111,7 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-18b';
+const VERSION = 'RRACT-dev-2026-12-18d';
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
 // 2026-12-13q：案件類型分錯誤改善／績效輔導；觀察項目可取消、觀察期與額外條件可調；達標方向；爭議與上訴
 // 2026-12-13e：Monitor 觀察項目（6 種類型、多次儲存、TW 唯讀與留言、樣本不足、延長觀察）
@@ -256,7 +256,15 @@ function monItemStatus(it, entries, mon, t0) {
     const n = it.times || 1, slots = [];
     es.forEach((e) => { const k = Math.min(Math.max(Number(e.slot) || 1, 1), n); slots[k - 1] = e; });
     // 12/16：達標次數夠（need，預設＝原本的格數；延長觀察追加的格子只是多給機會）就算達標，不用每格都過；達標次數夠了剩下的格子也不用再填
-    const got = slots.filter(Boolean), pass = got.filter((e) => Number(e.value) >= it.target).length, need = Math.min(it.need || n, n), ok = pass >= need;
+    const got = slots.filter(Boolean), pass = got.filter((e) => Number(e.value) >= it.target).length;
+    if (it.judge === 'avg') {
+      // 12/18：近 N 次平均（延長觀察後從延長那一格開始重新累計，it.from）
+      const nn = it.n || 3, from = Math.min(it.from || 0, n), cand = slots.slice(from).filter(Boolean), lastN = cand.slice(-nn);
+      const avg = lastN.length ? Math.round((lastN.reduce((a, e) => a + Number(e.value), 0) / lastN.length) * 10) / 10 : null;
+      const ok = lastN.length >= nn && avg >= it.target;
+      return { met: cand.length >= n - from || ok, ok, need: nn, avg, avgN: lastN.length, value: got.length, pass, slots, label: avg == null ? '' : `${avg}` };
+    }
+    const need = it.judge === 'each' ? n : Math.min(it.need || n, n), ok = pass >= need;
     return { met: got.length >= n || ok, ok, need, value: got.length, pass, slots, label: n > 1 ? `${got.length} / ${n}` : got.length ? `${got[0].value}%` : '' };
   }
   if (it.type === 'rate') {
@@ -388,7 +396,7 @@ function demoConfig() {
       QUIZ_STD: { type: 'QUIZ', name: { zh: '標準', en: 'Standard' }, version: 1, active: true,
         disputeDecider: '', appealArbiter: '', correctionOwner: '', monDaysMin: 5, monDaysMax: 14, noDispute: true, noCorrection: true, extendMax: 1, postponeDays: 0,
         monitorItems: [
-          { id: 'quiz', type: 'score', name: { zh: '後續每日測驗', en: 'Daily quiz' }, target: 85, min: 80, max: 95, times: 3, extraMin: 2, extraMax: 5, required: true },
+          { id: 'quiz', type: 'score', name: { zh: '後續每日測驗', en: 'Daily quiz' }, target: 75, min: 70, max: 100, times: 3, extraMin: 2, extraMax: 5, required: true, judge: 'avg', n: 3 },   // Kevin 定案版：近 3 次平均 ≥ 75
         ],
         steps: [
           st(1, '建立測驗改善單', 'Create', 'create', 'initiator', ['QINFO']),
@@ -401,7 +409,7 @@ function demoConfig() {
             fwdOpts: [{ k: 'f_ok', zh: '通過', en: 'Approved' }, { k: 'f_minor', zh: '通過（有小瑕疵，已在 Remark 提醒）', en: 'Approved with minor issues noted' }] }),
           st(4, '追蹤後續 X 次成績', 'Track next X scores', 'monitor', 'unit:BPO_MGMT', [], 7),
           Object.assign(st(5, 'TW 管理單位結案', 'TW Close', 'close', 'initiator', [], 1, [4]), { closeOpts: {
-            improved: { on: true, zh: '結案（已改善）', en: 'Close (improved)' }, extend: { on: true, zh: '有進步，延長觀察', en: 'Progress, extend tracking', max: 1, days: 7 },
+            improved: { on: true, zh: '結案（已改善）', en: 'Close (improved)' }, extend: { on: true, zh: '有進步，延長觀察', en: 'Progress, extend tracking', max: 1, days: 7, avgMin: 50, gainMin: 15, base: 'QINFO|recent' },
             dispose: { on: true, zh: '明顯未達標，轉處置', en: 'Not met, refer for action' }, cancel: { on: true, zh: '終止', en: 'Terminate' } } }),
           Object.assign(st(6, '專員處置指示', 'Disposition order', 'reply', 'initiator', ['DISP'], 2), { branch: 'disp' }),
           Object.assign(st(7, 'TL 回覆處置完成', 'TL confirms disposition', 'reply', 'member_tl', ['DISP_DONE'], 3), { branch: 'disp' }),
@@ -586,6 +594,9 @@ const PP_DEFAULT = [
   { k: 'p_leave', zh: '專員休假或請假', en: 'Agent on leave' }, { k: 'p_shift', zh: '排班異動', en: 'Schedule change' },
   { k: 'p_reach', zh: '暫時聯絡不到專員確認', en: 'Agent not reachable for confirmation' }, { k: 'p_sys', zh: '系統或工具問題', en: 'System or tool issue' },
   { k: 'p_other', zh: '其他', en: 'Other' },
+];
+const NOFILL_DEFAULT = [
+  { k: 'n_left', zh: '專員離職或異動', en: 'Agent resigned or transferred' }, { k: 'n_leave', zh: '長期請假或停職', en: 'Long leave or suspension' }, { k: 'n_other', zh: '其他', en: 'Other' },
 ];
 const isOtherOpt = (o) => !!o && (o.zh === '其他' || /^other$/i.test(String(o.en || '').trim()));
 /** 結案選項：路徑沒設定時用預設（四個動作固定：已改善、延長觀察、轉處置、終止） */
@@ -779,6 +790,35 @@ function cleanDraft(x) {
 
 // ───────── 欄位完成度 ─────────
 const filled = (v) => v != null && String(v).trim() !== '';
+/** 追蹤期預計結束日：已開始用 endAt；還沒開始就用「到追蹤站前各站期限＋觀察天數」估（12/18） */
+function estMonEnd(c) {
+  if (!c.monitor) return 0;
+  if (c.monitor.endAt) return c.monitor.endAt;
+  const ms = c.snap.steps.find((x) => x.action === 'monitor'); if (!ms) return 0;
+  const gap = c.snap.steps.filter((x) => x.no > c.step && x.no < ms.no && !x.branch).reduce((a, x) => a + (x.due || 0), 0);
+  return now() + (gap + (c.monitor.days || ms.due || 7)) * DAY;
+}
+/** 欄位的格式和範圍（12/18）：日期最早最晚、整數範圍、選人不能是成員本人 */
+function badOf(c, step, mids) {
+  const today = dayKey(now()), out = [], mEnd = estMonEnd(c);
+  (step.groups || []).forEach((g) => (FIELDS[g] ? FIELDS[g].fields : []).forEach((f) => {
+    const chk = (src, mid) => {
+      if (!fieldOn(c, mid, g, f)) return;
+      const v = ((src || {})[g] || {})[f.key];
+      if (!filled(v)) return;
+      const nm = f.name.zh;
+      if (f.type === 'date') {
+        const mx = f.dMax === 'today' || f.noFuture ? today : f.dMax === 'monEnd' && mEnd ? dayKey(mEnd) : '';
+        if (mx && String(v) > mx) out.push(`${nm}不能晚於 ${mx}`);
+        if (f.dMin === 'submit' && String(v) < today) out.push(`${nm}不能早於今天`);
+      }
+      if (f.type === 'int') { const n = Number(v); if (!Number.isInteger(n)) out.push(`${nm}要填整數`); else { if (f.min != null && n < f.min) out.push(`${nm}至少 ${f.min}`); if (f.max != null && n > f.max) out.push(`${nm}最多 ${f.max}`); } }
+      if (f.type === 'person' && f.notMember && mid !== 'case') { const m = activeMembers(c).find((x) => x.id === mid); if (m && m.email === v) out.push(`${nm}不能是成員本人`); }
+    };
+    if (f.lv === 'case') chk(c.fields.case, 'case'); else mids.forEach((mid) => chk((c.fields.m || {})[mid], mid));
+  }));
+  return uniq(out);
+}
 /** 這一步還缺什麼：[{ mid（case＝整張單）, group, key }] */
 /** 日期欄位設了 noFuture（例如完成日）不能填未來的日期（12/16） */
 function futureOf(c, step, mids) {
@@ -1086,8 +1126,18 @@ const ACTIONS = {
     await S.batch(ops);
     if (c.monitor.items.some((it) => it.type === 'score')) c.due = monCaseDue(c, await S.list(`cases/${c.id}/mon`), now());   // 勾了原因就往後延
     const acting = (myAssign(c)[0] || {}).actingFor || '';
-    await commit(c, [{ act: 'mon_update', step: c.step, actingFor: acting, note: (note ? note + ' ' : '') + `（${ops.length}）` }], us);
-    return { ok: true, n: ops.length };
+    const logs = [{ act: 'mon_update', step: c.step, actingFor: acting, note: (note ? note + ' ' : '') + `（${ops.length}）` }];
+    // 達標自動結案（12/18，追蹤站開關）：所有成員都達標就直接結案（已改善），不經過結案站
+    let auto = false;
+    if (step.autoClose) {
+      const ents = await S.list(`cases/${c.id}/mon`);
+      if (activeMembers(c).every((m) => monStatus(c.monitor, ents, m.id).ok)) {
+        c.status = 'closed'; c.result = 'improved'; c.closedAt = now(); c.assignees = []; c.due = 0; auto = true;
+        logs.push({ act: 'close', step: c.step, actingFor: '', note: 'improved：系統自動結案 / auto-closed', auto: true });
+      }
+    }
+    await commit(c, logs, us);
+    return { ok: true, n: ops.length, autoClosed: auto };
   },
 
   /** 批次處理（12/15）：同一步的多張單一次「通過」（審核、複核）或「結案（已改善）」；每張照一般流程檢查，個別失敗不影響其他張 */
@@ -1264,9 +1314,26 @@ const ACTIONS = {
       enterStep(c, c.step + 1, us);
       return commit(c, [log(Object.assign({ act: 'approve', step: from }, fo))], us).then(() => ({ ok: true }));
     }
+    if (b.act === 'nofill') {
+      // 無法補齊成績（12/18）：例如專員離職，選原因寫 Remark，交給下一站判斷
+      if (step.action !== 'monitor' || !c.monitor) fail('只有追蹤步驟可以用 / Only at the monitor step');
+      if (!canAct(c)) fail('現在不是你處理的步驟 / Not your step');
+      const rs = (step.noFill && step.noFill.length ? step.noFill : NOFILL_DEFAULT).filter((o) => !o.off);
+      const r = rs.find((o) => o.k === b.reason);
+      if (!r) fail('請選原因 / Choose a reason');
+      if (!note) fail('請在 Remark 說明 / Remark required');
+      c.monitor.small = true; c.monitor.noFill = { k: r.k, zh: r.zh, en: r.en };
+      const from = c.step;
+      enterStep(c, c.step + 1, us);
+      return commit(c, [log({ act: 'nofill', step: from, reason: r.k, reasonName: { zh: r.zh, en: r.en } })], us).then(() => ({ ok: true }));
+    }
     if (b.act === 'submit' && step.action === 'monitor' && c.monitor) {
       // 全部目標達成才能送出；期滿還沒達成也可以送，但標記「樣本不足」（Spec 4.6）
       const ents = await S.list(`cases/${c.id}/mon`);
+      const missG = missingOf(c, step);   // 追蹤站掛的欄位組（例如完成證據，12/18）
+      if (missG.length) fail(`還有 ${missG.length} 個必填欄位沒填 / ${missG.length} required field(s) missing`);
+      const badG = badOf(c, step, activeMembers(c).map((m) => m.id));
+      if (badG.length) fail(`${badG.join('；')} / Please check the field values`);
       // 測驗成績要填滿 X 格才能送出；期限到了還有空格就自動展延，不能用「樣本不足」送出（12/15）
       const blank = activeMembers(c).filter((m) => c.monitor.items.some((it) => it.type === 'score' && !monItemStatus(it, ents.filter((e) => e.mid === m.id && e.item === it.id), c.monitor, now()).met));
       if (blank.length) fail(`還有 ${blank.length} 位成員的測驗成績沒填滿，不能送出 / ${blank.length} member(s) still have empty score slots`);
@@ -1274,6 +1341,10 @@ const ACTIONS = {
       if (short.length && now() < c.monitor.endAt) fail(`還有 ${short.length} 位成員未達標，期滿（${dayKey(c.monitor.endAt)}）前不能送出 / ${short.length} member(s) not on target yet`);
       c.monitor.small = short.length > 0;
       const from = c.step;
+      if (step.autoClose && activeMembers(c).every((m) => monStatus(c.monitor, ents, m.id).ok)) {   // 達標自動結案
+        c.status = 'closed'; c.result = 'improved'; c.closedAt = now(); c.assignees = []; c.due = 0;
+        return commit(c, [log({ act: 'submit', step: from }), log({ act: 'close', note: 'improved：系統自動結案 / auto-closed', auto: true })], us).then(() => ({ ok: true, advanced: true }));
+      }
       enterStep(c, c.step + 1, us);
       return commit(c, [log(Object.assign({ act: 'submit', step: from, note: (c.monitor.small ? '[Sample too small] ' : '') + note }, fwdOpt()))], us).then(() => ({ ok: true, advanced: true }));
     }
@@ -1285,6 +1356,8 @@ const ACTIONS = {
       const mids = activeMembers(c).map((m) => m.id).filter((mid) => me.isAdmin || mine.includes('') || mine.includes(mid));
       const miss = mids.flatMap((mid) => missingOf(c, step, mid)).concat(hasCaseLevel(step) && (me.isAdmin || mine.includes('')) ? missingOf(c, step, 'case') : []);
       if (miss.length) fail(`還有 ${miss.length} 個必填欄位沒填 / ${miss.length} required field(s) missing`);
+      const bad = badOf(c, step, mids);
+      if (bad.length) fail(`${bad.join('；')} / Please check the field values`);
       const fut = futureOf(c, step, mids);
       if (fut.length) fail(`${fut.join('、')}不能是未來的日期：要做完再送出，專員不在請申請延期 / Dates cannot be in the future; postpone if the agent is away`);
       mids.forEach((mid) => { c.done[mid] = true; });
@@ -1348,13 +1421,35 @@ const ACTIONS = {
       const xmax = co.extend.max;
       if (xmax != null && (c.extN || 0) >= xmax) fail(`這條路徑最多延長觀察 ${xmax} 次，請結案或轉處置 / Extension limit reached`);
       c.extN = (c.extN || 0) + 1;
+      // 延長門檻（12/18）：近 N 次平均 ≥ avgMin，且比立案時分數高 gainMin
+      if (co.extend.avgMin != null || co.extend.gainMin != null) {
+        const sit = c.monitor.items.find((it) => it.type === 'score');
+        if (sit) {
+          const ents = await S.list(`cases/${c.id}/mon`);
+          const [bg, bk] = String(co.extend.base || '').split('|');
+          activeMembers(c).forEach((m) => {
+            const st = monItemStatus(Object.assign({}, sit, { judge: 'avg', n: sit.n || 3 }), ents.filter((e) => e.mid === m.id && e.item === sit.id), c.monitor, now());
+            const who = (us[m.email] || {}).name || m.email;
+            if (co.extend.avgMin != null && !(st.avg >= co.extend.avgMin)) fail(`${who}：近 ${sit.n || 3} 次平均 ${st.avg ?? '—'}，未達延長門檻 ${co.extend.avgMin}，請轉處置 / below the extension threshold`);
+            if (co.extend.gainMin != null && bg && bk) {
+              const base = Number(String((((c.fields.m || {})[m.id] || {})[bg] || {})[bk] ?? '').replace(/[^\d.\-]/g, ''));
+              if (!Number.isFinite(base)) fail(`${who}：立案時分數不是數字，無法判斷延長門檻 / baseline is not a number`);
+              if (!(st.avg - base >= co.extend.gainMin)) fail(`${who}：比立案時（${base}）只進步 ${st.avg == null ? '—' : Math.round((st.avg - base) * 10) / 10} 分，未達延長門檻 ${co.extend.gainMin} 分，請轉處置 / not enough progress`);
+            }
+          });
+        }
+      }
       if (co.extend.days) b.date = dayKey(now() + co.extend.days * DAY);   // 設定了延長天數：從今天起算，不用選日期
       const end = new Date(String(b.date || '') + 'T00:00:00').getTime();
       if (!Number.isFinite(end) || end <= now()) fail('請選擇今天之後的結束日 / Choose a future end date');
       c.monitor.endAt = end + DAY - 1; c.monitor.small = false; c.monitor.ext = 0;
       // 測驗成績：延長觀察時追加幾格（12/15）
       const add = Math.max(0, Math.floor(Number(b.addTimes) || 0));
-      if (add) c.monitor.items.forEach((it) => { if (it.type === 'score') { if (it.need == null) it.need = it.times || 1; it.times = (it.times || 1) + add; } });
+      c.monitor.items.forEach((it) => {
+        if (it.type !== 'score') return;
+        if (it.judge === 'avg') { it.from = it.times || 1; it.times = (it.times || 1) + Math.max(add, it.n || 3); return; }   // 平均：延長後重新累計近 N 次
+        if (add) { if (it.need == null) it.need = it.times || 1; it.times = (it.times || 1) + add; }
+      });
       enterStep(c, ms.no, us);
       return commit(c, [log({ act: 'extend', note: `→ ${b.date}${add ? `（+${add}）` : ''}${note ? '：' + note : ''}` })], us).then(() => ({ ok: true }));
     }
@@ -1453,6 +1548,8 @@ const ACTIONS = {
         reasons: optListOf(s.postpone.reasons, 'p_', `步驟 ${i + 1} 延期原因 / Step ${i + 1} postpone reason`),
       } : null,
       closeOpts: s.action === 'close' && s.branch !== 'disp' && s.closeOpts ? closeOptsSan(s.closeOpts, i) : null,
+      autoClose: s.action === 'monitor' && !!s.autoClose,
+      noFill: s.action === 'monitor' ? optListOf(s.noFill, 'n_', `步驟 ${i + 1} 無法補齊原因 / Step ${i + 1} cannot-complete reason`) : [],
     }));
     // 處置分支（12/15）：接在主線「結案」後面，只有結案時選「轉處置」才會進來；最後一步也要是「結案」
     const bk = steps.findIndex((s) => s.branch);
@@ -1499,7 +1596,7 @@ const ACTIONS = {
       if (['daily', 'rate'].includes(it.type)) x.dir = it.dir === 'le' ? 'le' : 'ge';
       if (it.type === 'daily') x.minDays = Math.max(1, Number(it.minDays) || 1);
       if (it.type === 'rate') x.minSample = Math.max(0, Number(it.minSample) || 0);
-      if (it.type === 'score') x.times = Math.max(1, Number(it.times) || 1);
+      if (it.type === 'score') { x.times = Math.max(1, Number(it.times) || 1); x.judge = ['each', 'count', 'avg'].includes(it.judge) ? it.judge : 'count'; if (x.judge === 'avg') { x.n = Math.max(1, Math.floor(Number(it.n) || 3)); if (x.n > x.times) fail(`觀察項目 ${id}：平均次數不能多於測驗格數 / N cannot exceed slots`); } }
       const k = extraKey(x);
       if (k) {
         x.extraMin = num(it.extraMin); x.extraMax = num(it.extraMax);
@@ -1536,6 +1633,23 @@ const ACTIONS = {
     CONF = null;
     return { ok: true };
   },
+  /** 台灣工作天的假日表（12/18）：一行一個日期，後面寫「放假」或「補班」；整份取代 */
+  cfg_holidays_save: async (b) => {
+    const me = await whoAmI();
+    if (!me.isAdmin) fail('只有管理員可以修改設定 / Admins only');
+    await conf();
+    const off = [], on = [], bad = [];
+    String(b.text || '').split(/\r?\n/).map((x) => x.trim()).filter(Boolean).forEach((line, i) => {
+      const m = line.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})\s*[,，\t ]?\s*(.*)$/);
+      if (!m) { bad.push(i + 1); return; }
+      const k = `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+      (/補班|上班|work/i.test(m[4]) ? on : off).push(k);
+    });
+    if (bad.length) fail(`第 ${bad.slice(0, 5).join('、')} 行看不懂，日期請寫成 2027-01-01 / Bad date on line ${bad.slice(0, 5).join(', ')}`);
+    await S.batch([{ op: 'update', path: 'config/main', data: { holidays: { off: uniq(off).sort(), on: uniq(on).sort() } } }]);
+    CONF = null;
+    return { off: uniq(off).length, on: uniq(on).length };
+  },
   /** 顯示名稱與終止原因（12/18）：只改文字；reset＝還原預設 */
   cfg_labels_save: async (b) => {
     const me = await whoAmI();
@@ -1571,7 +1685,7 @@ const ACTIONS = {
     if (!b.isNew && !FIELDS[key]) fail('找不到這個欄位組 / Group not found');
     const x = b.group || {};
     if (!filled((x.name || {}).zh) || !filled((x.name || {}).en)) fail('請填欄位組名稱（中英） / Group name (zh/en) required');
-    const TYPES = ['text', 'line', 'select', 'multi', 'date', 'link'];
+    const TYPES = ['text', 'line', 'select', 'multi', 'date', 'link', 'int', 'person'];
     const old = FIELDS[key] || { fields: [] };
     const optNames = {};
     const keys = new Set();
@@ -1584,6 +1698,12 @@ const ACTIONS = {
       const prev = old.fields.find((y) => y.key === f.key) || {};
       const out = Object.assign({}, prev, { key: f.key, lv: f.lv === 'case' ? 'case' : 'member', type: f.type, req: !!f.req, name: { zh: f.name.zh.trim(), en: f.name.en.trim() } });
       delete out.opts; delete out.optOff; delete out.showIf;
+      ['min', 'max', 'units', 'notMember', 'dMin', 'dMax', 'planDue', 'noFuture'].forEach((k) => { delete out[k]; });
+      // 類型的設定（12/18）：整數的範圍、選人的單位、日期的最早最晚
+      const num = (v) => (v === '' || v == null || !Number.isFinite(Number(v)) ? null : Math.floor(Number(v)));
+      if (f.type === 'int') { out.min = num(f.min); out.max = num(f.max); if (out.min != null && out.max != null && out.min > out.max) fail(`${nm}：最小不能大於最大 / min > max`); }
+      if (f.type === 'person') { out.units = (f.units || []).filter((u) => cf.units[u]); if (!out.units.length) fail(`${nm}：選人要指定從哪些單位選 / Choose at least one unit`); out.notMember = !!f.notMember; }
+      if (f.type === 'date') { out.dMin = f.dMin === 'submit' ? 'submit' : ''; out.dMax = ['today', 'monEnd'].includes(f.dMax) ? f.dMax : ''; out.planDue = !!f.planDue; }
       if (['select', 'multi'].includes(f.type)) {
         const os = (f.opts || []).filter((o) => filled(o.zh) || filled(o.en));
         if (!os.some((o) => !o.off)) fail(`${nm}：下拉選單至少要有一個啟用的選項 / Add at least one option`);
@@ -1983,7 +2103,7 @@ async function api(action, payload) {
     preview: PREVIEW,
     pv2: PV2,
     api,
-    FIELDS, OPT_NAME, MON_TYPES, monStatus, monWait, labelsOf, termReasons, termWhoOf, closeOptsOf, PP_DEFAULT, roleOf, unitExt, dayKey, typeShow, KIND_DEFAULT,
+    FIELDS, OPT_NAME, MON_TYPES, monStatus, monWait, labelsOf, termReasons, termWhoOf, closeOptsOf, PP_DEFAULT, NOFILL_DEFAULT, addDue, missingOf, badOf, roleOf, unitExt, dayKey, typeShow, KIND_DEFAULT,
     signIn: async (email) => { try { await S.auth.signIn(email); } catch (e) { throw new Error(friendly(e)); } },
     signOut: () => { ME = null; currentEmail = null; return S.auth.signOut(); },
     onAuth: (cb) => S.auth.onAuth((u) => { ME = null; currentEmail = u ? u.email : null; cb(u); }),
