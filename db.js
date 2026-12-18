@@ -111,7 +111,7 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-18a';
+const VERSION = 'RRACT-dev-2026-12-18b';
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
 // 2026-12-13q：案件類型分錯誤改善／績效輔導；觀察項目可取消、觀察期與額外條件可調；達標方向；爭議與上訴
 // 2026-12-13e：Monitor 觀察項目（6 種類型、多次儲存、TW 唯讀與留言、樣本不足、延長觀察）
@@ -386,19 +386,23 @@ function demoConfig() {
         ] },
       // 12/15 草案：測驗成績改善追蹤（BPO、無 RID）；審核單位待確認，天數照 PDF 黃框的初期設定
       QUIZ_STD: { type: 'QUIZ', name: { zh: '標準', en: 'Standard' }, version: 1, active: true,
-        disputeDecider: '', appealArbiter: '', correctionOwner: '', monDaysMin: 5, monDaysMax: 14, noDispute: true, noCorrection: true, extendMax: 1, postponeDays: 3,
+        disputeDecider: '', appealArbiter: '', correctionOwner: '', monDaysMin: 5, monDaysMax: 14, noDispute: true, noCorrection: true, extendMax: 1, postponeDays: 0,
         monitorItems: [
           { id: 'quiz', type: 'score', name: { zh: '後續每日測驗', en: 'Daily quiz' }, target: 85, min: 80, max: 95, times: 3, extraMin: 2, extraMax: 5, required: true },
         ],
         steps: [
           st(1, '建立測驗改善單', 'Create', 'create', 'initiator', ['QINFO']),
-          st(2, 'BPO TL 回覆 RCA 與複習計畫', 'BPO TL RCA & Plan', 'reply', 'member_tl', ['QRCA', 'QPLAN'], 1, [1]),   // 開錯單可退回啟案人
+          Object.assign(st(2, 'BPO TL 回覆 RCA 與複習計畫', 'BPO TL RCA & Plan', 'reply', 'member_tl', ['QRCA', 'QPLAN'], 1, [1]), {   // 開錯單可退回啟案人
+            postpone: { on: true, max: 2, days: 1, noOnReturn: true, reasons: PP_DEFAULT.map((o) => Object.assign({}, o)) } }),   // Kevin 定案版：最多 2 次、每次 1 天，退回重寫不能延期
           Object.assign(st(3, 'TW 管理單位審核', 'TW Review', 'review', 'unit:TWQA', ['QREV'], 1, [2]), { retReasons: [   // Kevin 12/17 定案版的 6 種退回原因
             ['r_rcamatch', 'RCA 與錯題對不上', 'RCA does not match the wrong answers'], ['r_vague', '專員本人說法不具體', "Agent's own explanation is not specific"],
             ['r_plancause', '計畫方式無法解決原因', 'Plan does not address the cause'], ['r_planinc', '計畫欄位不完整或不合理', 'Plan details incomplete or unreasonable'],
-            ['r_material', '教材問題未處理', 'Material issue not addressed'], ['r_other', '其他', 'Other']].map(([k, zh, en]) => ({ k, zh, en })) }),
+            ['r_material', '教材問題未處理', 'Material issue not addressed'], ['r_other', '其他', 'Other']].map(([k, zh, en]) => ({ k, zh, en })),
+            fwdOpts: [{ k: 'f_ok', zh: '通過', en: 'Approved' }, { k: 'f_minor', zh: '通過（有小瑕疵，已在 Remark 提醒）', en: 'Approved with minor issues noted' }] }),
           st(4, '追蹤後續 X 次成績', 'Track next X scores', 'monitor', 'unit:BPO_MGMT', [], 7),
-          st(5, 'TW 管理單位結案', 'TW Close', 'close', 'initiator', [], 1, [4]),
+          Object.assign(st(5, 'TW 管理單位結案', 'TW Close', 'close', 'initiator', [], 1, [4]), { closeOpts: {
+            improved: { on: true, zh: '結案（已改善）', en: 'Close (improved)' }, extend: { on: true, zh: '有進步，延長觀察', en: 'Progress, extend tracking', max: 1, days: 7 },
+            dispose: { on: true, zh: '明顯未達標，轉處置', en: 'Not met, refer for action' }, cancel: { on: true, zh: '終止', en: 'Terminate' } } }),
           Object.assign(st(6, '專員處置指示', 'Disposition order', 'reply', 'initiator', ['DISP'], 2), { branch: 'disp' }),
           Object.assign(st(7, 'TL 回覆處置完成', 'TL confirms disposition', 'reply', 'member_tl', ['DISP_DONE'], 3), { branch: 'disp' }),
           Object.assign(st(8, '確認處置並結案', 'Confirm and close', 'close', 'initiator', [], 1, [7]), { branch: 'disp' }),
@@ -532,7 +536,7 @@ async function seedStations() {
     await ACTIONS.c_save({ id, vals: { m: { [m]: { QRCA: rca, QPLAN: fill('QPLAN', { topic: 'Q2 協議判定：買家回覆是否構成同意', method: '重讀講義第 3 章、做 10 題案例練習', times: '2', pic: tl === ROM ? 'Rommel' : 'Jane' }) } } } });
     await ACTIONS.c_act({ id, act: 'submit', note: '' });
   };
-  const approve = async (id) => { as(BEN); await ACTIONS.c_act({ id, act: 'approve', note: '' }); };
+  const approve = async (id) => { as(BEN); await ACTIONS.c_act({ id, act: 'approve', note: '', outcome: 'f_ok' }); };
   const scores = async (id, vs) => {
     as(MARK); const m = await mid(id);
     await ACTIONS.c_mon_save({ id, entries: vs.map((v, i) => ({ mid: m, item: 'quiz', slot: i + 1, value: v })) });
@@ -575,6 +579,29 @@ const LABEL_DEFAULT = {
   tag_disp: { zh: '處置分支', en: 'Disposition' },
 };
 const termReasons = (cf) => ((cf && cf.termReasons) || TERM_DEFAULT);
+// 可以終止案件的人（12/18）：管理員一律可以；啟案人（預設可以）；勾選的單位
+const termWhoOf = (cf) => Object.assign({ initiator: true, units: [] }, (cf && cf.termWho) || {});
+// 每站設定（12/18）：延期原因預設（Kevin 定案版）、結案選項預設
+const PP_DEFAULT = [
+  { k: 'p_leave', zh: '專員休假或請假', en: 'Agent on leave' }, { k: 'p_shift', zh: '排班異動', en: 'Schedule change' },
+  { k: 'p_reach', zh: '暫時聯絡不到專員確認', en: 'Agent not reachable for confirmation' }, { k: 'p_sys', zh: '系統或工具問題', en: 'System or tool issue' },
+  { k: 'p_other', zh: '其他', en: 'Other' },
+];
+const isOtherOpt = (o) => !!o && (o.zh === '其他' || /^other$/i.test(String(o.en || '').trim()));
+/** 結案選項：路徑沒設定時用預設（四個動作固定：已改善、延長觀察、轉處置、終止） */
+function closeOptsOf(snap, step) {
+  const hasBr = (snap.steps || []).some((x) => x.branch);
+  const d = {
+    improved: { on: true, zh: '已改善', en: 'Improved' },
+    extend: { on: true, zh: '延長觀察', en: 'Extend tracking', max: snap.extendMax != null ? snap.extendMax : null, days: null },
+    dispose: { on: hasBr, zh: '未達標，轉處置', en: 'Not met, refer for action' },
+    cancel: { on: false, zh: '終止', en: 'Terminate' },
+  };
+  const o = (step && step.closeOpts) || {};
+  Object.keys(d).forEach((k) => { d[k] = Object.assign(d[k], o[k] || {}); });
+  if (!hasBr) d.dispose.on = false;
+  return d;
+}
 const labelsOf = (cf) => Object.fromEntries(Object.entries(LABEL_DEFAULT).map(([k, v]) => [k, Object.assign({}, v, ((cf && cf.labels) || {})[k] || {})]));
 
 // ───────── 設定與使用者（登入時各讀一次）─────────
@@ -817,13 +844,21 @@ async function commit(c, logs, us) {
   return c;
 }
 /** 進到某一步：解析執行者、重算期限、清掉這一步的完成標記 */
+/** 期限往後加幾天：步驟設成台灣工作天時跳過假日（假日表在第 3 段做；沒有假日表就只跳過週末） */
+function addDue(from, days, step) {
+  if (!(step && step.dueUnit === 'work')) return from + days * DAY;
+  const hol = new Set((((CONF || {}).holidays) || {}).off || []), work = new Set((((CONF || {}).holidays) || {}).on || []);
+  let t = from, n = 0;
+  while (n < days) { t += DAY; const d = new Date(t), k = dayKey(t), wd = d.getDay(); const isOff = work.has(k) ? false : hol.has(k) || wd === 0 || wd === 6; if (!isOff) n++; }
+  return t;
+}
 function enterStep(c, no, us) {
   delete c.retFlag;   // 往下走或重新送出，就不再是「退回重寫」
   const step = stepOf(c, no);
   if (!step) { c.status = 'closed'; c.assignees = []; c.due = 0; return; }
   c.step = no; c.stepAt = now(); c.done = {};
   c.assignees = resolveStep(step, c, us, now());
-  c.due = step.due ? now() + step.due * DAY : 0;
+  c.due = step.due ? addDue(now(), step.due, step) : 0;
   if (step.action === 'monitor' && c.monitor) {
     // 觀察期從進到這一步開始；延長觀察時由 extend 設定新的結束日
     if (!c.monitor.startAt) c.monitor.startAt = new Date(new Date().setHours(0, 0, 0, 0)).getTime();
@@ -834,6 +869,17 @@ function enterStep(c, no, us) {
   }
 }
 function myAssign(c) { return (c.assignees || []).filter((a) => a.email === ME.email); }
+/** 誰能終止：管理員；啟案人（設定可關）；勾選的單位；結案步驟有開「終止」選項時，這一步的處理人（12/18） */
+function canTerminate(c, me, cf) {
+  if (c.status !== 'open') return false;
+  if (me.isAdmin) return true;
+  const w = termWhoOf(cf);
+  if (w.initiator && c.initiator === me.email) return true;
+  if ((w.units || []).includes(me.unit)) return true;
+  const step = stepOf(c, c.step);
+  if (step && step.action === 'close' && !step.branch && closeOptsOf(c.snap, step).cancel.on && myAssign(c).length) return true;
+  return false;
+}
 function canAct(c) { return c.status === 'open' && (myAssign(c).length > 0 || ME.isAdmin); }
 async function loadCase(id) {
   const c = await S.get('cases/' + id);
@@ -1050,7 +1096,7 @@ const ACTIONS = {
     if (!['approve', 'close'].includes(b.act)) fail('批次只能通過或結案 / Batch supports approve or close only');
     const ok = [], bad = [];
     for (const id of (b.ids || []).slice(0, 50)) {
-      try { await ACTIONS.c_act({ id, act: b.act, note: b.note || '', result: b.act === 'close' ? 'improved' : undefined }); ok.push(id); }
+      try { await ACTIONS.c_act({ id, act: b.act, note: b.note || '', result: b.act === 'close' ? 'improved' : undefined, outcome: b.outcome || '' }); ok.push(id); }
       catch (e) { bad.push({ id, msg: e.message }); }
     }
     return { ok, bad };
@@ -1147,8 +1193,9 @@ const ACTIONS = {
     const log = (o) => Object.assign({ step: c.step, actingFor: acting, note }, o);
 
     if (b.act === 'cancel') {   // 終止（12/18：原「撤銷」，要選原因）
-      if (c.initiator !== me.email && !me.isAdmin) fail('只有啟案人或管理員可以終止 / Only the initiator or an admin can terminate');
-      const trs = termReasons(await conf()).filter((o) => !o.off);
+      const cfx = await conf();
+      if (!canTerminate(c, me, cfx)) fail('你不能終止這張單 / You cannot terminate this case');
+      const trs = termReasons(cfx).filter((o) => !o.off);
       const tr = trs.find((o) => o.k === b.reason);
       if (trs.length && !tr) fail('請選終止原因 / Choose a reason');
       if (!note) fail('請在 Remark 說明 / Remark required');
@@ -1206,13 +1253,16 @@ const ACTIONS = {
       c.retFlag = to;   // 清單上顯示「退回重寫」（12/18）
       return commit(c, [log(Object.assign({ act: 'return', step: from, note: `→ ${to}：${note}`, n: c.retN[to] }, rr ? { reason: rr.k, reasonName: { zh: rr.zh, en: rr.en } } : {}))], us).then(() => ({ ok: true }));
     }
+    // 往下走的結果選項（12/18）：純分類，有設選項就要選一個，記在處理紀錄
+    const fwdOpt = () => { const os = (step.fwdOpts || []).filter((o) => !o.off); if (!os.length) return {}; const o = os.find((x) => x.k === b.outcome); if (!o) fail('請選結果 / Choose an outcome'); return { reason: o.k, reasonName: { zh: o.zh, en: o.en } }; };
     if (b.act === 'approve') {
       if (!['review', 'check'].includes(step.action)) fail('這一步不是審核或複核 / Not a review step');
       const miss = missingOf(c, step);
       if (miss.length) fail(`還有 ${miss.length} 個必填欄位沒填 / ${miss.length} required field(s) missing`);
+      const fo = fwdOpt();
       const from = c.step;
       enterStep(c, c.step + 1, us);
-      return commit(c, [log({ act: 'approve', step: from })], us).then(() => ({ ok: true }));
+      return commit(c, [log(Object.assign({ act: 'approve', step: from }, fo))], us).then(() => ({ ok: true }));
     }
     if (b.act === 'submit' && step.action === 'monitor' && c.monitor) {
       // 全部目標達成才能送出；期滿還沒達成也可以送，但標記「樣本不足」（Spec 4.6）
@@ -1225,10 +1275,11 @@ const ACTIONS = {
       c.monitor.small = short.length > 0;
       const from = c.step;
       enterStep(c, c.step + 1, us);
-      return commit(c, [log({ act: 'submit', step: from, note: (c.monitor.small ? '[Sample too small] ' : '') + note })], us).then(() => ({ ok: true, advanced: true }));
+      return commit(c, [log(Object.assign({ act: 'submit', step: from, note: (c.monitor.small ? '[Sample too small] ' : '') + note }, fwdOpt()))], us).then(() => ({ ok: true, advanced: true }));
     }
     if (b.act === 'submit') {
       if (!['reply', 'monitor'].includes(step.action)) fail('這一步不是回覆 / Not a reply step');
+      const fo = fwdOpt();
       // 送出自己負責的成員；所有成員都送出後才往下一步（Spec 4.3 推進規則）
       const mine = myAssign(c).map((a) => a.mid);
       const mids = activeMembers(c).map((m) => m.id).filter((mid) => me.isAdmin || mine.includes('') || mine.includes(mid));
@@ -1242,7 +1293,23 @@ const ACTIONS = {
       const from = c.step;
       if (allDone) enterStep(c, c.step + 1, us);
       else c.assignees = c.assignees.filter((x) => !x.mid || !c.done[x.mid]);   // 負責特定成員的人送出後就從待辦拿掉
-      return commit(c, [log({ act: 'submit', step: from, note: allDone ? note : note + (note ? ' ' : '') + `（${mids.length} / ${activeMembers(c).length}）` })], us).then(() => ({ ok: true, advanced: allDone }));
+      return commit(c, [log(Object.assign({ act: 'submit', step: from, note: allDone ? note : note + (note ? ' ' : '') + `（${mids.length} / ${activeMembers(c).length}）` }, fo))], us).then(() => ({ ok: true, advanced: allDone }));
+    }
+    if (b.act === 'postpone' && step.postpone) {
+      // 每站延期設定（12/18）：最多幾次、每次幾天、原因選項；被退回重寫時可以設定不能延期
+      if (!canAct(c)) fail('現在不是你處理的步驟 / Not your step');
+      const pp = step.postpone;
+      if (pp.noOnReturn && c.retFlag === c.step) fail('被退回重寫時不能延期 / No postponing while rewriting a returned step');
+      const used = ((c.ppN || {})[c.step]) || 0;
+      if (used >= pp.max) fail(`這一步最多延期 ${pp.max} 次，已用完 / Up to ${pp.max} postponement(s) per step`);
+      const rs = (pp.reasons && pp.reasons.length ? pp.reasons : PP_DEFAULT).filter((o) => !o.off);
+      const r = rs.find((o) => o.k === b.reason);
+      if (!r) fail('請選延期原因 / Choose a reason');
+      if (isOtherOpt(r) && !note) fail('原因選「其他」要寫說明 / Explain the reason');
+      c.ppN = Object.assign({}, c.ppN, { [c.step]: used + 1 });
+      c.postponed = Object.assign({}, c.postponed, { [c.step]: (((c.postponed || {})[c.step]) || 0) + pp.days });
+      c.due = addDue(c.due || now(), pp.days, step);
+      return commit(c, [log({ act: 'postpone', note: `+${pp.days}${note ? '：' + note : ''}`, reason: r.k, reasonName: { zh: r.zh, en: r.en }, n: used + 1 })], us).then(() => ({ ok: true }));
     }
     if (b.act === 'postpone') {
       // 申請延期（12/15，做法 A）：回覆步驟的處理人自己延，選原因、留紀錄；每一步累計不能超過路徑設定的天數
@@ -1263,6 +1330,7 @@ const ACTIONS = {
     if (b.act === 'dispose') {
       // 主線結案：未達標，轉處置（12/15）
       if (step.action !== 'close' || step.branch) fail('只有主線的結案步驟可以轉處置 / Only at the main close step');
+      if (!closeOptsOf(c.snap, step).dispose.on) fail('這條路徑沒有開放轉處置 / Referral is not enabled');
       const first = c.snap.steps.find((s) => s.branch);
       if (!first) fail('這條路徑沒有處置分支 / This route has no disposition steps');
       if ((c.disputes || []).some((d) => D_OPEN.includes(d.status))) fail('還有爭議沒處理完，不能轉處置 / Open disputes');
@@ -1275,8 +1343,12 @@ const ACTIONS = {
       if (step.action !== 'close' || step.branch) fail('只有主線的結案步驟可以延長觀察 / Only at the main close step');
       const ms = c.snap.steps.find((s) => s.action === 'monitor');
       if (!ms || !c.monitor) fail('這條路徑沒有 Monitor 步驟 / No monitor step');
-      if (c.snap.extendMax != null && (c.extN || 0) >= c.snap.extendMax) fail(`這條路徑最多延長觀察 ${c.snap.extendMax} 次，請結案或轉處置 / Extension limit reached`);
+      const co = closeOptsOf(c.snap, step);
+      if (!co.extend.on) fail('這條路徑沒有開放延長觀察 / Extension is not enabled');
+      const xmax = co.extend.max;
+      if (xmax != null && (c.extN || 0) >= xmax) fail(`這條路徑最多延長觀察 ${xmax} 次，請結案或轉處置 / Extension limit reached`);
       c.extN = (c.extN || 0) + 1;
+      if (co.extend.days) b.date = dayKey(now() + co.extend.days * DAY);   // 設定了延長天數：從今天起算，不用選日期
       const end = new Date(String(b.date || '') + 'T00:00:00').getTime();
       if (!Number.isFinite(end) || end <= now()) fail('請選擇今天之後的結束日 / Choose a future end date');
       c.monitor.endAt = end + DAY - 1; c.monitor.small = false; c.monitor.ext = 0;
@@ -1292,6 +1364,7 @@ const ACTIONS = {
       if (step.branch) b.result = 'disposed';   // 處置分支結案：結果固定是「轉處置」
       else if (b.result === 'disposed') fail('要先轉處置 / Use Dispose first');
       // 有處置分支的路徑（12/18，Kevin 定案版）：主線結案只能是「已改善」，而且觀察項目要達標；沒達標請延長觀察或轉處置
+      if (!step.branch && step.closeOpts && b.result === 'improved' && !closeOptsOf(c.snap, step).improved.on) fail('這條路徑沒有開放「已改善」結案 / Not enabled');
       if (!step.branch && c.snap.steps.some((x) => x.branch)) {
         if (b.result !== 'improved') fail('沒達標請延長觀察或轉處置 / Not met: extend tracking or refer for action');
         if (c.monitor) {
@@ -1326,6 +1399,28 @@ const ACTIONS = {
   // ───────── 設定（12/13 改：路徑、L1/L2 在系統裡直接改，不用 Config Sheet）─────────
   /** 儲存一條路徑：檢查步驟、執行者、職責分離；步驟有變就升版（已開的單用快照，不受影響） */
   cfg_route_save: async (b) => {
+    // 每站的選項清單（往下走、延期原因）：代碼建立後不改，用過的只停用
+    const optListOf = (list, prefix, label) => {
+      const seen = new Set();
+      return (list || []).filter((o) => filled(o.zh) || filled(o.en)).map((o, j) => {
+        if (!filled(o.zh) || !filled(o.en)) fail(`${label} ${j + 1}：請填中英名稱 / name (zh/en) required`);
+        const k = String(o.k || '');
+        if (!new RegExp(`^${prefix}[a-z0-9]{2,20}$`).test(k) || seen.has(k)) fail(`${label} ${j + 1}：代碼不正確 / bad code`); seen.add(k);
+        return Object.assign({ k, zh: String(o.zh).trim(), en: String(o.en).trim() }, o.off ? { off: true } : {});
+      });
+    };
+    const closeOptsSan = (o, i) => {
+      const out = {};
+      ['improved', 'extend', 'dispose', 'cancel'].forEach((k) => {
+        const x = o[k] || {};
+        if (x.on && (!filled(x.zh) || !filled(x.en))) fail(`步驟 ${i + 1} 結案選項：請填中英文字 / Step ${i + 1} close option name required`);
+        out[k] = { on: !!x.on, zh: String(x.zh || '').trim(), en: String(x.en || '').trim() };
+      });
+      const e = o.extend || {}, num = (v) => (v === '' || v == null || !Number.isFinite(Number(v)) ? null : Number(v));
+      Object.assign(out.extend, { max: num(e.max), days: num(e.days), avgMin: num(e.avgMin), gainMin: num(e.gainMin), base: String(e.base || '') });
+      if (!out.improved.on && !out.extend.on && !out.dispose.on && !out.cancel.on) fail(`步驟 ${i + 1}：結案選項至少開一個 / Step ${i + 1}: enable at least one close option`);
+      return out;
+    };
     // 退回原因選項（12/18）：有可退回步驟才留；代碼建立後不改，用過的只停用
     const retReasonsOf = (st, i) => {
       if (!(st.returnTo || []).filter((n) => Number(n) >= 1 && Number(n) <= i).length) return [];
@@ -1351,6 +1446,13 @@ const ACTIONS = {
       groups: (s.groups || []).filter((g) => FIELDS[g]), due: Math.max(0, Number(s.due) || 0), returnTo: (s.returnTo || []).map(Number).filter((n) => n >= 1 && n <= i),
       branch: s.branch === 'disp' ? 'disp' : '',
       retReasons: retReasonsOf(s, i),
+      dueUnit: s.dueUnit === 'work' ? 'work' : '',
+      fwdOpts: ['reply', 'review', 'check', 'monitor'].includes(s.action) ? optListOf(s.fwdOpts, 'f_', `步驟 ${i + 1} 往下走選項 / Step ${i + 1} outcome`) : [],
+      postpone: s.action === 'reply' && s.postpone && s.postpone.on ? {
+        on: true, max: Math.max(1, Math.floor(Number(s.postpone.max) || 1)), days: Math.max(1, Math.floor(Number(s.postpone.days) || 1)), noOnReturn: !!s.postpone.noOnReturn,
+        reasons: optListOf(s.postpone.reasons, 'p_', `步驟 ${i + 1} 延期原因 / Step ${i + 1} postpone reason`),
+      } : null,
+      closeOpts: s.action === 'close' && s.branch !== 'disp' && s.closeOpts ? closeOptsSan(s.closeOpts, i) : null,
     }));
     // 處置分支（12/15）：接在主線「結案」後面，只有結案時選「轉處置」才會進來；最後一步也要是「結案」
     const bk = steps.findIndex((s) => s.branch);
@@ -1439,7 +1541,7 @@ const ACTIONS = {
     const me = await whoAmI();
     if (!me.isAdmin) fail('只有管理員可以修改設定 / Admins only');
     await conf();
-    if (b.reset) { await S.batch([{ op: 'update', path: 'config/main', data: { labels: S.deleteField(), termReasons: S.deleteField() } }]); CONF = null; return { ok: true }; }
+    if (b.reset) { await S.batch([{ op: 'update', path: 'config/main', data: { labels: S.deleteField(), termReasons: S.deleteField(), termWho: S.deleteField() } }]); CONF = null; return { ok: true }; }
     const labels = {};
     Object.keys(LABEL_DEFAULT).forEach((k) => { const v = (b.labels || {})[k]; if (!v) return;
       if (!filled(v.zh) || !filled(v.en)) fail('顯示名稱中英都要填 / Both names are required');
@@ -1452,7 +1554,9 @@ const ACTIONS = {
       return Object.assign({ k, zh: String(o.zh).trim(), en: String(o.en).trim() }, o.off ? { off: true } : {});
     });
     if (!termReasons.some((o) => !o.off)) fail('至少要有一個啟用的終止原因 / Keep at least one reason');
-    await S.batch([{ op: 'update', path: 'config/main', data: { labels, termReasons } }]);
+    const cf0 = await conf();
+    const termWho = { initiator: !!(b.termWho || {}).initiator, units: ((b.termWho || {}).units || []).filter((u) => cf0.units[u]) };
+    await S.batch([{ op: 'update', path: 'config/main', data: { labels, termReasons, termWho } }]);
     CONF = null;
     return { ok: true };
   },
@@ -1879,7 +1983,7 @@ async function api(action, payload) {
     preview: PREVIEW,
     pv2: PV2,
     api,
-    FIELDS, OPT_NAME, MON_TYPES, monStatus, monWait, labelsOf, termReasons, roleOf, unitExt, dayKey, typeShow, KIND_DEFAULT,
+    FIELDS, OPT_NAME, MON_TYPES, monStatus, monWait, labelsOf, termReasons, termWhoOf, closeOptsOf, PP_DEFAULT, roleOf, unitExt, dayKey, typeShow, KIND_DEFAULT,
     signIn: async (email) => { try { await S.auth.signIn(email); } catch (e) { throw new Error(friendly(e)); } },
     signOut: () => { ME = null; currentEmail = null; return S.auth.signOut(); },
     onAuth: (cb) => S.auth.onAuth((u) => { ME = null; currentEmail = u ? u.email : null; cb(u); }),

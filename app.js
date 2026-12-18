@@ -115,6 +115,9 @@
       sbSkip: '未經過', sbLate: '逾期', sbBrL: '未達標轉處置時', sbCreateNow: '建立（你）', monDaysS: '觀察 {n} 天',
       cfgExport: '匯出設定', cfgExportHint: '下載目前的路徑、案件類型、單位、L1/L2，給預覽模式匯入測試', cfgExported: '已下載設定檔，到預覽模式的設定頁按「匯入正式設定」', cfgImport: '匯入正式設定', cfgImported: '已匯入 {n} 條路徑', cfgImpMissing: '；這些單位沒有示範使用者，相關步驟會找不到處理人：{u}（可以在「使用者與角色」新增）',
       ct_labels: '顯示名稱', lbLead: '案件結果和清單上小標籤的文字。全系統共用；只改顯示的文字，什麼時候出現由系統判斷。', lbKind: '類別', lbWhen: '什麼時候出現', lbRes: '結果', lbTag: '標籤', lbw_res_improved: '主線結案（達標）', lbw_res_disposed: '處置分支走完結案', lbw_res_cancelled: '按「終止案件」', lbw_tag_returned: '這一步是被退回來的', lbw_tag_extended: '在追蹤步驟且延長觀察過', lbw_tag_disp: '已轉處置、還在處置分支', lbTermLead: '終止案件時要選的原因。用過的只能停用。', lbRestore: '還原預設', lbRestoreAsk: '確定把顯示名稱和終止原因還原成預設？',
+      pickOutcome: '請先選結果', ppLeftN: '這一步還可以延期 {n} 次，每次 {d} 天', ppPick: '選延期原因', postponeBtnD: '延期 {d} 天', fwdOptL: '結果', closeNoImproved: '這條路徑的結案站沒有開放「已改善」，請用右邊的選項。', extDaysFixed: '從今天起延長 {n} 天',
+      unitCal: '日曆天', unitWork: '台灣工作天', branchL: '主線或分支', pBasic: '基本', pFwd: '往下走', pFwdLead: '結果選項（純分類；不設就不用選）', pRet: '退回', pPp: '延期', ppOnL: '開放處理人自己延期', ppMax: '最多', ppMaxU: '次，每次', ppDaysU: '天', ppNoRet: '被退回重寫時不能延期', ppReasonsLead: '延期原因選項（選「其他」要寫 Remark）', pClose: '結案選項', pCloseLead: '四個動作固定；勾選要開放的，文字可以改', co_improved: '已改善', co_extend: '延長觀察', co_dispose: '轉處置', co_cancel: '終止', coMax: '延長最多', coMaxU: '次', coDays: '每次', coDaysPh: '自選', coDaysU: '天（從延長當天起算；空白＝處理人自己選結束日）', noLimit: '不限', coCancelNote: '開放「終止」時，這一站的處理人也能終止；其他可以終止的人在設定 → 顯示名稱。', delStep: '刪除這一站', ruleMoved: '延期和延長觀察次數改到每一站設定', 
+      termWho: '可以終止的人', termWhoLead: '管理員一律可以終止。另外勾選的人在任何一步都能終止，終止時要選原因、寫 Remark。', termWhoInit: '啟案人',
       termReason: '終止原因', nthTime: '第 {n} 次', closeNeedOk: '還有成員沒達標：請延長觀察或轉處置。',
       rrLead: '退回原因選項（退回時必選；不設選項就只寫 Remark）', rrCount: '退回原因 {n} 種', rrLabel: '退回原因', rrPick: '請選擇', rrNotePh: 'Remark：寫明缺什麼（必填）', retNth: '第 {n} 次退回',
       pv2Lead: '站別測試：請選你負責的那一站登入。每一站都已經放好等你處理的單，在「待辦」裡就看得到。', pv2Note: '測試資料只存在你自己的瀏覽器分頁，不會影響別人，也不會動到正式資料。想重來就關掉分頁重開這個連結。',
@@ -238,6 +241,9 @@
       sbSkip: 'Skipped', sbLate: 'Overdue', sbBrL: 'If not met, disposition', sbCreateNow: 'Create (you)', monDaysS: 'monitor {n} days',
       cfgExport: 'Export settings', cfgExportHint: 'Download routes, case types, units and L1/L2 to import into preview mode', cfgExported: 'Settings file downloaded. In preview mode, open Settings and click Import live settings', cfgImport: 'Import live settings', cfgImported: '{n} route(s) imported', cfgImpMissing: '; no demo users in these units, so their steps have no assignee: {u} (add users under Users and roles)',
       ct_labels: 'Display names', lbLead: 'Wording for case results and the small tags in the case list. Shared by the whole system; only the text changes, the system still decides when each one appears.', lbKind: 'Kind', lbWhen: 'When it appears', lbRes: 'Result', lbTag: 'Tag', lbw_res_improved: 'Closed on the main line (target met)', lbw_res_disposed: 'Closed after the disposition branch', lbw_res_cancelled: 'Terminate case', lbw_tag_returned: 'This step was returned', lbw_tag_extended: 'In the tracking step after an extension', lbw_tag_disp: 'Referred, still in the disposition branch', lbTermLead: 'Reasons to choose when terminating a case. Used ones can only be turned off.', lbRestore: 'Restore defaults', lbRestoreAsk: 'Restore the display names and termination reasons to the defaults?',
+      pickOutcome: 'Choose an outcome first', ppLeftN: '{n} postponement(s) left for this step, {d} day(s) each', ppPick: 'Reason', postponeBtnD: 'Postpone {d} day(s)', fwdOptL: 'Outcome', closeNoImproved: 'Improved is not enabled at this close step. Use the options on the right.', extDaysFixed: 'Extends {n} day(s) from today',
+      unitCal: 'calendar days', unitWork: 'TW working days', branchL: 'Main or branch', pBasic: 'Basics', pFwd: 'Forward', pFwdLead: 'Outcome options (labels only; none = nothing to pick)', pRet: 'Return', pPp: 'Postpone', ppOnL: 'Handler can postpone', ppMax: 'Up to', ppMaxU: 'time(s), each', ppDaysU: 'day(s)', ppNoRet: 'Not while rewriting a returned step', ppReasonsLead: 'Postpone reasons (Other needs a Remark)', pClose: 'Close options', pCloseLead: 'Four fixed actions: tick the ones to offer; the text can change', co_improved: 'Improved', co_extend: 'Extend', co_dispose: 'Refer', co_cancel: 'Terminate', coMax: 'Extend up to', coMaxU: 'time(s)', coDays: 'each', coDaysPh: 'pick', coDaysU: 'day(s) from the day of extension (blank = handler picks the end date)', noLimit: 'no limit', coCancelNote: 'With Terminate on, this step\'s handler can also terminate. Others who can terminate are set in Settings, Display names.', delStep: 'Delete step', ruleMoved: 'Postponing and extension limits are now set per step', 
+      termWho: 'Who can terminate', termWhoLead: 'Admins can always terminate. People ticked here can terminate at any step, with a reason and a Remark.', termWhoInit: 'Initiator',
       termReason: 'Reason', nthTime: '#{n}', closeNeedOk: 'Some members are not on target: extend tracking or refer for action.',
       rrLead: 'Return reasons (must pick one when returning; with none set, only the Remark is needed)', rrCount: '{n} return reasons', rrLabel: 'Return reason', rrPick: 'Choose', rrNotePh: 'Remark: say what is missing (required)', retNth: 'return #{n}',
       pv2Lead: 'Station test: sign in as the person for your station. Each station already has cases waiting for you under To do.', pv2Note: 'Test data stays in your own browser tab. It does not affect anyone else or the live data. To start over, close the tab and open this link again.',
@@ -477,6 +483,7 @@
       $('#bBox', main).innerHTML = `<section class="box">${ds.map((d) => `<div class="brow"><label class="ck"><input type="checkbox" data-bid="${esc(d.c.id)}" ${allPass(d) ? 'checked' : ''}> <b class="mono">${esc(d.c.id)}</b></label>
           <span class="sub" style="margin:0">${esc(d.c.title)} · ${esc(t('colDue'))} ${fmtDue(d.c.due, step.action)}${isClose && !allPass(d) ? ` · <span class="late-text">${esc(t('batchNotAll'))}</span>` : ''}</span><span class="spacer"></span><a href="#/case/${esc(d.c.id)}" class="small">${esc(t('batchOne'))}</a>
           <details ${ds.length <= 3 ? 'open' : ''}><summary class="small">${esc(t('batchDetail'))}</summary>${detail(d)}</details></div>`).join('')}
+        ${!isClose && (step.fwdOpts || []).filter((o) => !o.off).length ? `<label class="fl2"><span>${esc(t('fwdOptL'))} <b class="req">*</b></span><select id="bOut" class="in"><option value="">${esc(t('rrPick'))}</option>${step.fwdOpts.filter((o) => !o.off).map((o) => `<option value="${esc(o.k)}">${esc(L(o))}</option>`).join('')}</select></label>` : ''}
         <textarea id="bNote" rows="2" placeholder="${esc(t('note'))}"></textarea>
         <div class="row"><span class="sub" style="margin:0">${esc(t(isClose ? 'batchHintClose' : 'batchHintReview'))}</span><span class="spacer"></span><span id="bErr" class="small err-text"></span><button class="btn primary" type="button" id="bGo"></button></div></section>`;
       const sel = () => $$('[data-bid]', main).filter((x) => x.checked).map((x) => x.dataset.bid);
@@ -485,7 +492,8 @@
       $('#bGo', main).onclick = async () => {
         const ids = sel(); if (!ids.length) return;
         $('#bGo', main).disabled = true;
-        const r = await api('c_batch', { ids, act: isClose ? 'close' : 'approve', note: $('#bNote', main).value });
+        if ($('#bOut', main) && !$('#bOut', main).value) { $('#bErr', main).textContent = t('pickOutcome'); $('#bGo', main).disabled = false; return; }
+        const r = await api('c_batch', { ids, act: isClose ? 'close' : 'approve', note: $('#bNote', main).value, outcome: $('#bOut', main) ? $('#bOut', main).value : '' });
         if (r.bad.length) { $('#bErr', main).innerHTML = r.bad.map((x) => `${esc(x.id)}${COL()}${esc(x.msg)}`).join('<br>'); toast(t('batchPart', { a: r.ok.length, b: ids.length })); setTimeout(() => viewBatch(key), 2500); }
         else { toast(t('batchDone', { n: r.ok.length })); location.hash = '#/todo'; }
       };
@@ -1163,18 +1171,31 @@
   function yourStep(c, step, lastReturn, atBottom) {
     const nm = (n) => { const x = c.snap.steps.find((y) => y.no === n); return x ? `${n}. ${L(x.name)}` : ''; };
     const next = c.snap.steps.find((x) => x.no === c.step + 1 && !!x.branch === !!step.branch);
-    const ppLeft = step.action === 'reply' ? (c.snap.postponeDays || 0) - (((c.postponed || {})[c.step]) || 0) : 0;
+    const ppLeft = step.action === 'reply' && !step.postpone ? (c.snap.postponeDays || 0) - (((c.postponed || {})[c.step]) || 0) : 0;
+    // 每站延期設定（12/18）：剩幾次、每次幾天、原因選項
+    const ppc = step.action === 'reply' && step.postpone && step.postpone.on ? step.postpone : null;
+    const ppLeftN = ppc ? ppc.max - (((c.ppN || {})[c.step]) || 0) : 0;
+    const ppBlocked = ppc && ppc.noOnReturn && c.retFlag === c.step;
+    const ppOpts = ppc ? ((ppc.reasons && ppc.reasons.length ? ppc.reasons : DB().PP_DEFAULT).filter((o) => !o.off)) : [];
+    const pp2 = ppc && ppLeftN > 0 && !ppBlocked ? `<details class="pp"><summary>${esc(t('ppAsk'))}</summary><div class="row"><span class="sub" style="margin:0">${esc(t('ppLeftN', { n: ppLeftN, d: ppc.days }))}</span><select id="ppReason" class="in" style="width:auto"><option value="">${esc(t('ppPick'))}</option>${ppOpts.map((o) => `<option value="${esc(o.k)}">${esc(L(o))}</option>`).join('')}</select><button class="btn" type="button" data-a="postpone">${esc(t('postponeBtnD', { d: ppc.days }))}</button></div></details>` : '';
     // 延期收在「需要延期？」裡，平常不佔位置
     const pp = ppLeft > 0 ? `<details class="pp"><summary>${esc(t('ppAsk'))}</summary><div class="row"><span class="sub" style="margin:0">${esc(t('ppLeft', { n: ppLeft }))}</span><label class="tg">${esc(t('ppDays'))} <input class="in num" type="number" min="1" max="${ppLeft}" id="ppDays" value="1" style="width:64px"></label><select id="ppReason" title="${esc(t('ppReason'))}"><option value="leave">${esc(t('pp_leave'))}</option><option value="other">${esc(t('pp_other'))}</option></select><button class="btn" type="button" data-a="postpone">${esc(t('postponeBtn'))}</button></div></details>` : '';
     const save = `<button class="btn" type="button" data-a="save">${esc(t('saveDraft'))}</button>`;
+    // 往下走的結果選項（12/18）：純分類，有設才出現
+    const fos = ['reply', 'review', 'check', 'monitor'].includes(step.action) && c.step !== 1 ? (step.fwdOpts || []).filter((o) => !o.off) : [];
+    const fwdSel = fos.length ? `<label class="fl2"><span>${esc(t('fwdOptL'))} <b class="req">*</b></span><select id="fwdOpt" class="in"><option value="">${esc(t('rrPick'))}</option>${fos.map((o) => `<option value="${esc(o.k)}">${esc(L(o))}</option>`).join('')}</select></label>` : '';
     let fwdT = '', fwdB = '';
     if (c.step === 1) { fwdT = t('fwdTo', { to: nm(c.returnedFrom || 2) }); fwdB = `<button class="btn primary" type="button" data-a="resubmit">${esc(t('resubmit'))}</button>`; }
     else if (['reply', 'monitor'].includes(step.action)) { fwdT = next ? t('fwdTo', { to: nm(next.no) }) : t('submit'); fwdB = save + `<button class="btn primary" type="button" data-a="submit">${esc(t('submit'))}</button>`; }
     else if (['review', 'check'].includes(step.action)) { fwdT = next ? t('fwdApprove', { to: nm(next.no) }) : t('approve'); fwdB = ((step.groups || []).length ? save : '') + `<button class="btn primary" type="button" data-a="approve">${esc(t('approve'))}</button>`; }
     else if (step.action === 'close' && step.branch) { fwdT = t('closeDisp'); fwdB = `<button class="btn primary" type="button" data-a="close">${esc(t('closeDisp'))}</button>`; }
-    else if (step.action === 'close' && c.snap.steps.some((x) => x.branch)) {   // 有處置分支（12/18）：主線結案只有「已改善」，達標才能按
-      fwdT = `${t('fwdClose')}${COL()}${LB('res_improved')}`;
-      fwdB = `${c._monOk === false ? `<div class="sub" style="margin:0">${esc(t('closeNeedOk'))}</div>` : ''}<input type="hidden" id="res" value="improved"><button class="btn primary" type="button" data-a="close" ${c._monOk === false ? 'disabled' : ''}>${esc(t('closeBtn'))}（${esc(LB('res_improved'))}）</button>`; }
+    else if (step.action === 'close' && (c.snap.steps.some((x) => x.branch) || step.closeOpts)) {   // 有處置分支或結案選項（12/18）：主線結案只有「已改善」，達標才能按
+      const co = DB().closeOptsOf(c.snap, step);
+      if (co.improved.on) {
+        fwdT = `${t('fwdClose')}${COL()}${LB('res_improved')}`;
+        fwdB = `${c._monOk === false ? `<div class="sub" style="margin:0">${esc(t('closeNeedOk'))}</div>` : ''}<input type="hidden" id="res" value="improved"><button class="btn primary" type="button" data-a="close" ${c._monOk === false ? 'disabled' : ''}>${esc(L(co.improved))}</button>`;
+      } else { fwdT = t('fwdClose'); fwdB = `<span class="sub" style="margin:0">${esc(t('closeNoImproved'))}</span>`; }
+    }
     else if (step.action === 'close') { fwdT = t('fwdClose'); fwdB = `<select id="res"><option value="improved">${esc(LB('res_improved'))}</option><option value="not_improved">${esc(LB('res_not_improved'))}</option></select><button class="btn primary" type="button" data-a="close">${esc(t('closeBtn'))}</button>`; }
     // 右邊：退回，以及結案步驟的延長觀察、轉處置
     const rets = step.returnTo || [];
@@ -1185,15 +1206,18 @@
       ${rrOpts.length ? `<label class="fl2"><span>${esc(t('rrLabel'))} <b class="req">*</b></span><select id="retReason" class="in"><option value="">${esc(t('rrPick'))}</option>${rrOpts.map((o) => `<option value="${esc(o.k)}">${esc(L(o))}</option>`).join('')}</select></label>` : ''}
       <textarea id="retNote" rows="2" placeholder="${esc(t(rrOpts.length ? 'rrNotePh' : 'retNotePh'))}"></textarea><div class="row"><span class="spacer"></span><button class="btn back-btn" type="button" data-a="return">${esc(t('returnBtn'))}</button></div></div>` : '';
     const back = [];
-    if (step.action === 'close' && !step.branch && c.monitor) back.push(`<div class="oth"><b>${esc(t('fl_ext'))}</b><div class="row">${c.monitor.items.some((it) => it.type === 'score') ? `<label class="tg">${esc(t('addTimes'))} <input class="in num" type="number" min="0" id="extAdd" value="0" style="width:56px"> ${esc(t('addTimesU'))}</label>` : ''}<label class="tg">${esc(t('extUntil'))} <input class="in" type="date" id="extDate" style="width:auto"></label><span class="spacer"></span><button class="btn" type="button" data-a="extend">${esc(t('fl_ext'))}</button></div></div>`);
-    if (step.action === 'close' && !step.branch && c.snap.steps.some((x) => x.branch)) back.push(`<div class="oth"><b>${esc(t('fl_dispGo'))}</b><div class="row"><span class="sub" style="margin:0">${esc(t('dispHint'))}</span><span class="spacer"></span><button class="btn danger" type="button" data-a="dispose">${esc(t('disposeBtn'))}</button></div></div>`);
+    const co2 = step.action === 'close' && !step.branch ? DB().closeOptsOf(c.snap, step) : null;
+    if (co2 && co2.extend.on && c.monitor && co2.extend.days) back.push(`<div class="oth"><b>${esc(L(co2.extend))}</b><div class="row"><span class="sub" style="margin:0">${esc(t('extDaysFixed', { n: co2.extend.days }))}</span>${c.monitor.items.some((it) => it.type === 'score') ? `<label class="tg">${esc(t('addTimes'))} <input class="in num" type="number" min="0" id="extAdd" value="0" style="width:56px"> ${esc(t('addTimesU'))}</label>` : ''}<span class="spacer"></span><button class="btn" type="button" data-a="extend">${esc(L(co2.extend))}</button></div></div>`);
+    else if (co2 && co2.extend.on && c.monitor) back.push(`<div class="oth"><b>${esc(L(co2.extend))}</b><div class="row">${c.monitor.items.some((it) => it.type === 'score') ? `<label class="tg">${esc(t('addTimes'))} <input class="in num" type="number" min="0" id="extAdd" value="0" style="width:56px"> ${esc(t('addTimesU'))}</label>` : ''}<label class="tg">${esc(t('extUntil'))} <input class="in" type="date" id="extDate" style="width:auto"></label><span class="spacer"></span><button class="btn" type="button" data-a="extend">${esc(t('fl_ext'))}</button></div></div>`);
+    if (co2 && co2.dispose.on) back.push(`<div class="oth"><b>${esc(L(co2.dispose))}</b><div class="row"><span class="sub" style="margin:0">${esc(t('dispHint'))}</span><span class="spacer"></span><button class="btn danger" type="button" data-a="dispose">${esc(L(co2.dispose))}</button></div></div>`);
+    if (co2 && co2.cancel.on) back.push(`<div class="oth"><b>${esc(L(co2.cancel))}</b><div class="row"><select id="termReason2" class="in" style="width:auto"><option value="">${esc(t('termReason'))}</option>${DB().termReasons(CF.conf).filter((o) => !o.off).map((o) => `<option value="${esc(o.k)}">${esc(L(o))}</option>`).join('')}</select><span class="spacer"></span><button class="btn danger" type="button" data-a="cancel">${esc(L(co2.cancel))}</button></div></div>`);
     const rn = ((c.retN || {})[c.step]) || 0;
     return `<section class="box yourstep" id="actBox"><h2>${atBottom ? 'Action' : `${c.step}. ${esc(L(step.name))}`}${rn ? ` <span class="pill ${rn >= 2 ? 'late' : 'warn'}">${esc(t('retN', { n: rn }))}</span>` : ''}</h2>
       ${c.step === 1 ? retBanner(c, lastReturn) : ''}
       ${step.action === 'monitor' && !c.monitor ? `<div class="sub">${esc(t('monitorSoon'))}</div>` : ''}
       <div class="apwrap n${1 + (backBox ? 1 : 0) + (back.length ? 1 : 0)}">
-        <div class="ap fwd"><div class="ap-h">${esc(fwdT)}</div><textarea id="actNote" rows="2" placeholder="${esc(t('actNotePh'))}"></textarea>
-          <div class="row">${pp}<span class="spacer"></span>${fwdB}</div></div>
+        <div class="ap fwd"><div class="ap-h">${esc(fwdT)}</div>${fwdSel}<textarea id="actNote" rows="2" placeholder="${esc(t('actNotePh'))}"></textarea>
+          <div class="row">${pp}${pp2}<span class="spacer"></span>${fwdB}</div></div>
         ${backBox || back.length ? `${backBox}${back.length ? `<div class="ap other"><div class="ap-h">${esc(t('backTitleClose'))}</div><textarea id="othNote" rows="1" placeholder="${esc(t('actNotePh'))}"></textarea>${back.join('')}</div>` : ''}` : ''}
       </div>
       <div id="aerr" class="small err-text"></div></section>`;
@@ -1204,7 +1228,8 @@
     const acts = [];
     if (c.step !== 1 && !c.snap.noCorrection && (myAssigned(c) || me.isAdmin)) acts.push(['correction', t('correction'), t('correctionHint'), '']);
     if (me.isAdmin) acts.push(['reassign', t('reassign'), t('reassignHint'), '']);
-    if (c.initiator === me.email || me.isAdmin) acts.push(['cancel', t('cancelCase'), t('cancelHint'), 'danger']);
+    const tw = DB().termWhoOf(CF.conf);
+    if (c.status === 'open' && (me.isAdmin || (tw.initiator && c.initiator === me.email) || (tw.units || []).includes(me.unit))) acts.push(['cancel', t('cancelCase'), t('cancelHint'), 'danger']);
     if (!acts.length) return '';
     const people = Object.entries(CF.users).filter(([, u]) => u.active).map(([e, u]) => `<option value="${esc(e)}">${esc(u.name)}</option>`).join('');
     return `<section class="box"><h2>${esc(t('actions'))}</h2><div class="acts">${acts.map(([k, n, h, cls]) => `<button class="act ${cls}" type="button" data-side="${k}">${esc(n)}<div>${esc(h)}</div></button>`).join('')}</div>
@@ -1244,8 +1269,9 @@
         if (a === 'close' && $('#res', main)) p.result = $('#res', main).value;
         if (a === 'extend') { p.date = $('#extDate', main).value; if ($('#extAdd', main)) p.addTimes = Number($('#extAdd', main).value) || 0; }
         if (a === 'reassign') p.to = $('#rsTo', main).value;
-        if (a === 'cancel' && $('#termReason', main)) p.reason = $('#termReason', main).value;
-        if (a === 'postpone') { p.days = Number($('#ppDays', main).value) || 0; p.reason = $('#ppReason', main).value; }
+        if (a === 'cancel') { const tr = b.closest('.ap.other') ? $('#termReason2', main) : $('#termReason', main); if (tr) p.reason = tr.value; }
+        if (['approve', 'submit'].includes(a) && $('#fwdOpt', main)) p.outcome = $('#fwdOpt', main).value;
+        if (a === 'postpone') { p.days = $('#ppDays', main) ? Number($('#ppDays', main).value) || 0 : 0; p.reason = $('#ppReason', main).value; }
         const r = await api('c_act', p);
         if (a === 'submit') toast(r.advanced ? t('advanced') : t('submittedPart'));
         viewCase(c.id);
@@ -1654,7 +1680,7 @@
   function cfgLabels(body, draftIn) {
     const LBS = DB().labelsOf(CF.conf);
     const keys = ['res_improved', 'res_disposed', 'res_cancelled', 'tag_returned', 'tag_extended', 'tag_disp'];
-    const d = draftIn || { labels: JSON.parse(JSON.stringify(LBS)), term: DB().termReasons(CF.conf).map((o) => Object.assign({ old: true }, o)) };
+    const d = draftIn || { labels: JSON.parse(JSON.stringify(LBS)), term: DB().termReasons(CF.conf).map((o) => Object.assign({ old: true }, o)), who: JSON.parse(JSON.stringify(DB().termWhoOf(CF.conf))) };
     const ed = me.isAdmin;
     const inp = (v, attrs) => (ed ? `<input class="in" ${attrs} value="${esc(v)}">` : esc(v));
     body.innerHTML = `<p class="note2">${esc(t('lbLead'))}</p>
@@ -1665,10 +1691,14 @@
       <div class="rr-box">${d.term.map((o, j) => `<div class="rr-row" data-tr="${j}">${inp(o.zh, 'data-o="zh" placeholder="中文"')}${inp(o.en, 'data-o="en" placeholder="English"')}<input type="hidden" data-o="k" value="${esc(o.k)}">
         ${ed ? (o.old ? `<label class="ck"><input type="checkbox" data-o="off" ${o.off ? 'checked' : ''}> ${esc(t('feOff'))}</label>` : `<button class="btn sm ghost danger" type="button" data-trdel="${j}">${esc(t('remove'))}</button>`) : (o.off ? `<span class="pill">${esc(t('feOff'))}</span>` : '')}</div>`).join('')}
         ${ed ? `<button class="btn sm" type="button" id="trAdd">${esc(t('feAddOpt'))}</button>` : ''}</div>
+      <h3 style="margin:18px 0 4px">${esc(t('termWho'))}</h3><p class="note2">${esc(t('termWhoLead'))}</p>
+      <div class="row" style="gap:6px 18px"><label class="ck"><input type="checkbox" id="twInit" ${d.who.initiator ? 'checked' : ''} ${ed ? '' : 'disabled'}> ${esc(t('termWhoInit'))}</label>
+        ${Object.entries(CF.conf.units).map(([k, u]) => `<label class="ck"><input type="checkbox" data-twu="${esc(k)}" ${(d.who.units || []).includes(k) ? 'checked' : ''} ${ed ? '' : 'disabled'}> ${esc(L(u))}</label>`).join('')}</div>
       ${ed ? `<div class="row" style="margin-top:12px"><span id="lbErr" class="small err-text"></span><span class="spacer"></span><button class="btn" type="button" id="lbReset">${esc(t('lbRestore'))}</button><button class="btn primary" type="button" id="lbSave">${esc(t('save'))}</button></div>` : ''}`;
     if (!ed) return;
     const read = () => {
       keys.forEach((k) => { const tr = $(`[data-lb="${k}"]`, body); d.labels[k] = { zh: $('[data-l=zh]', tr).value, en: $('[data-l=en]', tr).value }; });
+      d.who = { initiator: $('#twInit', body).checked, units: $$('[data-twu]', body).filter((x) => x.checked).map((x) => x.dataset.twu) };
       d.term = $$('[data-tr]', body).map((x) => { const o = d.term[Number(x.dataset.tr)]; const off = $('[data-o=off]', x); return { k: $('[data-o=k]', x).value, zh: $('[data-o=zh]', x).value, en: $('[data-o=en]', x).value, off: off ? off.checked : false, old: o.old }; });
       return d;
     };
@@ -1680,7 +1710,7 @@
     };
     $('#lbSave', body).onclick = async () => {
       read();
-      try { await api('cfg_labels_save', { labels: d.labels, termReasons: d.term }); await reloadCfg(); toast(t('saved')); cfgLabels(body); } catch (e) { $('#lbErr', body).textContent = e.message; }
+      try { await api('cfg_labels_save', { labels: d.labels, termReasons: d.term, termWho: d.who }); await reloadCfg(); toast(t('saved')); cfgLabels(body); } catch (e) { $('#lbErr', body).textContent = e.message; }
     };
   }
 
@@ -1793,7 +1823,13 @@
     if (!cfgRoute || !cf.routes[cfgRoute]) cfgRoute = keys[0] || '';
     const isNew = draftIn && draftIn.isNew;
     const r = draftIn || JSON.parse(JSON.stringify(cf.routes[cfgRoute] || { type: Object.keys(cf.caseTypes)[0], name: { zh: '', en: '' }, version: 1, active: true, steps: [] }));
-    if (!draftIn) (r.steps || []).forEach((st) => (st.retReasons || []).forEach((o) => { o.old = true; }));   // 已儲存的退回原因只能停用，不能刪
+    if (!draftIn) (r.steps || []).forEach((st) => {
+      // 已儲存的選項只能停用，不能刪
+      [st.retReasons, st.fwdOpts, st.postpone && st.postpone.reasons].forEach((l) => (l || []).forEach((o) => { o.old = true; }));
+      // 舊路徑升級成每站設定（12/18）：延期原本是整條路徑的天數上限、延長次數也是路徑設定
+      if (st.action === 'reply' && st.postpone === undefined) st.postpone = r.postponeDays ? { on: true, max: r.postponeDays, days: 1, noOnReturn: false, reasons: DB().PP_DEFAULT.map((o) => Object.assign({}, o)) } : null;
+      if (st.action === 'close' && !st.branch && !st.closeOpts) st.closeOpts = JSON.parse(JSON.stringify(DB().closeOptsOf(r, st)));
+    });
     const typeName = (x) => L(cf.caseTypes[x.type] && cf.caseTypes[x.type].name);
     const pills = keys.map((k) => { const x = cf.routes[k]; return `<button type="button" class="rpill ${k === cfgRoute && !isNew ? 'on' : ''}" data-rk="${esc(k)}">${esc(typeName(x))} · ${esc(L(x.name))} · v${x.version}${x.active ? '' : ` · ${esc(t('inactive'))}`}</button>`; }).join('');
     const actName = (a) => t('a_' + a);
@@ -1804,6 +1840,44 @@
         ${(s.retReasons || []).map((o, j) => `<div class="rr-row" data-ro="${j}"><input class="in" data-o="zh" value="${esc(o.zh)}" placeholder="中文"><input class="in" data-o="en" value="${esc(o.en)}" placeholder="English"><input type="hidden" data-o="k" value="${esc(o.k)}">
           ${o.old ? `<label class="ck"><input type="checkbox" data-o="off" ${o.off ? 'checked' : ''}> ${esc(t('feOff'))}</label>` : `<button class="btn sm ghost danger" type="button" data-rodel="${j}">${esc(t('remove'))}</button>`}</div>`).join('')}
         <button class="btn sm" type="button" data-roadd="${i}">${esc(t('feAddOpt'))}</button></div></td></tr>` : '');
+    // ───── 每站設定面板（12/18）：左邊站點清單，右邊這一站的設定 ─────
+    const PFX = { fwd: 'f_', ret: 'r_', pp: 'p_' };
+    const optEd = (key, list, lead) => `<div class="rr-box" data-ol="${key}"><div class="sub" style="margin:0 0 4px">${esc(lead)}</div>
+        ${(list || []).map((o, j) => `<div class="rr-row" data-oi="${j}"><input class="in" data-o="zh" value="${esc(o.zh)}" placeholder="中文"><input class="in" data-o="en" value="${esc(o.en)}" placeholder="English"><input type="hidden" data-o="k" value="${esc(o.k)}"><input type="hidden" data-o="old" value="${o.old ? 1 : ''}">
+          ${o.old ? `<label class="ck"><input type="checkbox" data-o="off" ${o.off ? 'checked' : ''}> ${esc(t('feOff'))}</label>` : `<button class="btn sm ghost danger" type="button" data-oldel="${key}|${j}">${esc(t('remove'))}</button>`}</div>`).join('')}
+        <button class="btn sm" type="button" data-oladd="${key}">${esc(t('feAddOpt'))}</button></div>`;
+    const selI = Math.max(0, Math.min(r._sel || 0, r.steps.length - 1));
+    const stepEditor = () => {
+      const s = r.steps[selI] || { name: { zh: '', en: '' } };
+      const unitTxt = (x) => t(x.dueUnit === 'work' ? 'unitWork' : 'unitCal');
+      const list = r.steps.map((x, i) => `<button type="button" class="sitem ${i === selI ? 'on' : ''} ${x.branch ? 'br' : ''}" data-sel="${i}"><b>${i + 1}. ${esc(L(x.name) || '—')}</b><span class="sub">${esc(actName(x.action))} · ${esc(rulePlain(x.assignee))} · ${x.due || 0} ${esc(unitTxt(x))}</span></button>`).join('');
+      const blk = (title, inner, isNew) => `<div class="pblk"><h4>${esc(title)}${isNew ? '' : ''}</h4>${inner}</div>`;
+      const basic = `<div class="pgrid">
+          <label>${esc(t('nameZh'))}<input class="in" data-p="zh" value="${esc(s.name.zh)}"></label><label>${esc(t('nameEn'))}<input class="in" data-p="en" value="${esc(s.name.en)}"></label>
+          <label>${esc(t('action'))}<select class="in" data-p="action">${['create', 'review', 'reply', 'check', 'monitor', 'close'].map((a) => `<option value="${a}" ${s.action === a ? 'selected' : ''}>${esc(actName(a))}</option>`).join('')}</select></label>
+          <label>${esc(t('assignee'))}<select class="in" data-p="assignee">${ruleOptions(s.assignee)}</select></label>
+          <label>${esc(t('branchL'))}<select class="in" data-p="branch"><option value="">${esc(t('br_main'))}</option><option value="disp" ${s.branch ? 'selected' : ''}>${esc(t('br_disp'))}</option></select></label>
+          <label>${esc(t('dueDays'))}<span class="row" style="flex-wrap:nowrap"><input class="in num" type="number" min="0" data-p="due" value="${s.due || 0}"><select class="in" data-p="dueUnit" style="width:auto"><option value="">${esc(t('unitCal'))}</option><option value="work" ${s.dueUnit === 'work' ? 'selected' : ''}>${esc(t('unitWork'))}</option></select></span></label></div>`;
+      const groups = `<div class="row" style="gap:4px 16px">${Object.entries(CF.fields).map(([g, d]) => `<label class="ck"><input type="checkbox" data-g="${g}" ${(s.groups || []).includes(g) ? 'checked' : ''}> ${esc(L(d.name))}</label>`).join('')}</div>${s.action === 'monitor' ? `<div class="sub">${esc(t('monInCell', { n: (r.monitorItems || []).length }))}</div>` : ''}`;
+      const fwd = ['reply', 'review', 'check', 'monitor'].includes(s.action) ? blk(t('pFwd'), optEd('fwd', s.fwdOpts, t('pFwdLead'))) : '';
+      const prev = r.steps.slice(0, selI).map((x, i) => ({ n: i + 1, x }));
+      const ret = selI > 0 && s.action !== 'create' ? blk(t('pRet'), `<div class="row" style="gap:4px 16px"><span class="fl" style="margin:0">${esc(t('retTo'))}</span>${prev.map(({ n, x }) => `<label class="ck"><input type="checkbox" data-ret="${n}" ${(s.returnTo || []).map(Number).includes(n) ? 'checked' : ''}> ${n}. ${esc(L(x.name) || '—')}</label>`).join('')}</div>
+          ${(s.returnTo || []).length ? optEd('ret', s.retReasons, t('rrLead')) : ''}`) : '';
+      const ppo = s.postpone || null;
+      const pp = s.action === 'reply' ? blk(t('pPp'), `<div class="row"><label class="ck"><input type="checkbox" data-p="ppOn" ${ppo && ppo.on ? 'checked' : ''}> ${esc(t('ppOnL'))}</label>
+          ${ppo && ppo.on ? `<span class="fl" style="margin:0">${esc(t('ppMax'))}</span><input class="in num" type="number" min="1" data-p="ppMax" value="${ppo.max || 1}"><span>${esc(t('ppMaxU'))}</span><input class="in num" type="number" min="1" data-p="ppDays" value="${ppo.days || 1}"><span>${esc(t('ppDaysU'))}</span>
+          <label class="ck"><input type="checkbox" data-p="ppNoRet" ${ppo.noOnReturn ? 'checked' : ''}> ${esc(t('ppNoRet'))}</label>` : ''}</div>
+          ${ppo && ppo.on ? optEd('pp', ppo.reasons, t('ppReasonsLead')) : ''}`) : '';
+      const co = s.closeOpts;
+      const coRow = (k) => `<div class="corow" data-co="${k}"><label class="ck"><input type="checkbox" data-c="on" ${co[k].on ? 'checked' : ''}> ${esc(t('co_' + k))}</label><input class="in" data-c="zh" value="${esc(co[k].zh)}"><input class="in" data-c="en" value="${esc(co[k].en)}"></div>`;
+      const close = s.action === 'close' && !s.branch && co ? blk(t('pClose'), `<div class="sub" style="margin:0 0 6px">${esc(t('pCloseLead'))}</div>${coRow('improved')}${coRow('extend')}
+          <div class="cothr"><span>${esc(t('coMax'))}</span><input class="in num" type="number" min="0" data-x="max" value="${co.extend.max ?? ''}" placeholder="${esc(t('noLimit'))}"><span>${esc(t('coMaxU'))}</span>
+            <span>${esc(t('coDays'))}</span><input class="in num" type="number" min="1" data-x="days" value="${co.extend.days ?? ''}" placeholder="${esc(t('coDaysPh'))}"><span>${esc(t('coDaysU'))}</span></div>
+          ${coRow('dispose')}${coRow('cancel')}<div class="sub">${esc(t('coCancelNote'))}</div>`) : '';
+      const panel = `<div class="spanel"><div class="ph"><h3>${selI + 1}. ${esc(L(s.name) || '—')}</h3><span class="spacer"></span><button class="btn sm ghost" type="button" data-mv="-1" ${selI ? '' : 'disabled'}>${esc(t('moveUp'))}</button><button class="btn sm ghost" type="button" data-mv="1" ${selI < r.steps.length - 1 ? '' : 'disabled'}>${esc(t('moveDown'))}</button><button class="btn sm ghost danger" type="button" data-del>${esc(t('delStep'))}</button></div>
+        ${blk(t('pBasic'), basic)}${blk(t('groups'), groups)}${fwd}${ret}${pp}${close}</div>`;
+      return `<div class="slayout" id="stepTbl"><div class="slist">${list}</div>${panel}</div>`;
+    };
     const rows = r.steps.map((s, i) => editing ? `<tr data-si="${i}">
         <td>${i + 1}</td>
         <td><input class="in" data-f="zh" value="${esc(s.name.zh)}" placeholder="中文"><input class="in" data-f="en" value="${esc(s.name.en)}" placeholder="English">
@@ -1893,10 +1967,9 @@
       ${editing ? `<section class="box"><h2>${esc(t('ruleTitle'))}</h2><div class="row" style="gap:24px">
           <label class="ck"><input type="checkbox" id="rNoD" ${r.noDispute ? 'checked' : ''}> ${esc(t('noDispute'))}</label>
           <label class="ck"><input type="checkbox" id="rNoC" ${r.noCorrection ? 'checked' : ''}> ${esc(t('noCorrection'))}</label>
-          <label class="tg">${esc(t('extendMax'))} <input class="in num" type="number" min="0" id="rExtMax" value="${r.extendMax ?? ''}"> ${esc(t('extendMaxU'))}</label>
-          <label class="tg">${esc(t('postponeDays'))} <input class="in num" type="number" min="0" id="rPp" value="${r.postponeDays || 0}"> ${esc(t('postponeDaysU'))}</label></div></section>`
+          <span class="sub" style="margin:0">${esc(t('ruleMoved'))}</span></div></section>`
         : `<div class="sub" style="margin:0">${esc(t('ruleTitle'))}${COL()}${esc(r.noDispute ? t('disputeOff') + '・' : '')}${esc(r.noCorrection ? t('correctionOff') + '・' : '')}${esc(r.extendMax != null ? t('extendLim', { n: r.extendMax }) : t('extendNoLim'))}・${esc(r.postponeDays ? t('postponeOn', { n: r.postponeDays }) : t('postponeOff'))}</div>`}
-      <div class="tbox" id="stepTbl"><table class="t"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>
+      ${editing ? stepEditor() : `<div class="tbox" id="stepTbl"><table class="t"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`}
       ${bar}
       ${editing ? `<p class="note2">${esc(t('routeEditNote'))}</p>` : ''}
       ${monIdxR < 0 ? (editing ? `<section class="box"><h2>${esc(t('monitorTitle'))}</h2><div class="sub" style="margin:0">${esc(t('monNoStep'))}</div></section>` : '') : monitor}${disputes}
@@ -1929,17 +2002,37 @@
     const read = () => {
       r.type = $('#rType', body).value; r.name = { zh: $('#rZh', body).value, en: $('#rEn', body).value }; r.active = $('#rAct', body).checked;
       r.disputeDecider = $('#dDec', body).value; r.appealArbiter = $('#dArb', body).value; r.correctionOwner = $('#dCor', body).value;
-      r.noDispute = $('#rNoD', body).checked; r.noCorrection = $('#rNoC', body).checked; r.extendMax = $('#rExtMax', body).value === '' ? null : Number($('#rExtMax', body).value); r.postponeDays = Number($('#rPp', body).value) || 0;
-      r.steps = $$('[data-si]', body).map((tr) => ({
-        name: { zh: $('[data-f=zh]', tr).value, en: $('[data-f=en]', tr).value }, action: $('[data-f=action]', tr).value, assignee: $('[data-f=assignee]', tr).value,
-        groups: $$('[data-g]', tr).filter((x) => x.checked).map((x) => x.dataset.g), due: Number($('[data-f=due]', tr).value) || 0,
-        returnTo: $('[data-f=ret]', tr).value.split(/[\s,，、]+/).filter(Boolean).map(Number),
-        branch: $('[data-f=branch]', tr).value,
-        retReasons: (() => { const rr = $(`[data-rr="${tr.dataset.si}"]`, body); const prev = r.steps[Number(tr.dataset.si)] || {};
-          if (!rr) return prev.retReasons || [];
-          return $$('[data-ro]', rr).map((x) => { const old = ((prev.retReasons || [])[Number(x.dataset.ro)] || {}).old; const off = $('[data-o=off]', x);
-            return { k: $('[data-o=k]', x).value, zh: $('[data-o=zh]', x).value, en: $('[data-o=en]', x).value, off: off ? off.checked : false, old: !!old }; }); })(),
-      }));
+      r.noDispute = $('#rNoD', body).checked; r.noCorrection = $('#rNoC', body).checked;
+      // 這一站的面板 → draft（其他站沒打開，維持 draft 原樣）
+      const st = r.steps[selI], pn = $('.spanel', body);
+      if (st && pn) {
+        const P = (k) => $(`[data-p=${k}]`, pn);
+        const readOl = (key) => { const box = $(`[data-ol=${key}]`, pn); if (!box) return null;
+          return $$('[data-oi]', box).map((x) => { const off = $('[data-o=off]', x); return { k: $('[data-o=k]', x).value, zh: $('[data-o=zh]', x).value, en: $('[data-o=en]', x).value, off: off ? off.checked : false, old: !!$('[data-o=old]', x).value }; }); };
+        st.name = { zh: P('zh').value, en: P('en').value }; st.action = P('action').value; st.assignee = P('assignee').value; st.branch = P('branch').value;
+        st.due = Number(P('due').value) || 0; st.dueUnit = P('dueUnit').value;
+        st.groups = $$('[data-g]', pn).filter((x) => x.checked).map((x) => x.dataset.g);
+        if ($('[data-ret]', pn)) st.returnTo = $$('[data-ret]', pn).filter((x) => x.checked).map((x) => Number(x.dataset.ret));
+        const fw = readOl('fwd'); if (fw) st.fwdOpts = fw;
+        const rr = readOl('ret'); if (rr) st.retReasons = rr;
+        if (P('ppOn')) {
+          if (!P('ppOn').checked) st.postpone = Object.assign({}, st.postpone || {}, { on: false });
+          else { const was = st.postpone && st.postpone.on;
+            st.postpone = Object.assign({ reasons: DB().PP_DEFAULT.map((o) => Object.assign({}, o)) }, st.postpone || {}, { on: true });
+            if (was && P('ppMax')) { st.postpone.max = Number(P('ppMax').value) || 1; st.postpone.days = Number(P('ppDays').value) || 1; st.postpone.noOnReturn = P('ppNoRet').checked; }
+            else { st.postpone.max = st.postpone.max || 2; st.postpone.days = st.postpone.days || 1; }
+            const pr = readOl('pp'); if (pr) st.postpone.reasons = pr; }
+        }
+        if ($('[data-co]', pn)) {
+          $$('[data-co]', pn).forEach((x) => { const k = x.dataset.co; st.closeOpts[k] = Object.assign({}, st.closeOpts[k], { on: $('[data-c=on]', x).checked, zh: $('[data-c=zh]', x).value, en: $('[data-c=en]', x).value }); });
+          const X = (k) => { const v = $(`[data-x=${k}]`, pn).value; return v === '' ? null : Number(v); };
+          st.closeOpts.extend.max = X('max'); st.closeOpts.extend.days = X('days');
+        }
+        if (st.action === 'close' && !st.branch && !st.closeOpts) st.closeOpts = JSON.parse(JSON.stringify(DB().closeOptsOf(r, st)));
+      }
+      // 延長次數、延期改成每站設定：路徑層級的舊設定清掉，避免兩邊打架
+      const mc = r.steps.find((x) => x.action === 'close' && !x.branch && x.closeOpts);
+      r.extendMax = mc ? mc.closeOpts.extend.max : r.extendMax; r.postponeDays = 0;
       if (isNew) r.newKey = $('#rKey', body).value;
       if ($('#pdMin', body)) { r.monDaysMin = $('#pdMin', body).value; r.monDaysMax = $('#pdMax', body).value; }
       if ($('#addItem', body)) r.monitorItems = $$('[data-mi2]', body).map((tr) => {
@@ -1954,23 +2047,27 @@
       return r;
     };
     const redraw = () => cfgRoutes(body, true, Object.assign(r, { isNew, }));
-    $$('[data-si] [data-f=action]', body).forEach((sel) => sel.addEventListener('change', () => { read(); redraw(); }));
-    $$('[data-si] [data-f=ret]', body).forEach((el) => el.addEventListener('change', () => { read(); redraw(); }));   // 有可退回步驟才出現退回原因選項
-    $$('[data-roadd]', body).forEach((b) => { b.onclick = () => { read(); const st = r.steps[Number(b.dataset.roadd)]; st.retReasons = (st.retReasons || []).concat([{ k: 'r_' + Date.now().toString(36).slice(-5) + Math.random().toString(36).slice(2, 4), zh: '', en: '', off: false }]); redraw(); }; });
-    $$('[data-rodel]', body).forEach((b) => { b.onclick = () => { read(); const st = r.steps[Number(b.closest('[data-rr]').dataset.rr)]; st.retReasons.splice(Number(b.dataset.rodel), 1); redraw(); }; });   // 改成「追蹤」才出現觀察項目
-    // 編輯時流程圖即時更新：只重畫圖，不重畫表格（避免游標跑掉）
+    const pn = $('.spanel', body);
+    $$('[data-sel]', body).forEach((b) => { b.onclick = () => { read(); r._sel = Number(b.dataset.sel); redraw(); }; });
+    if (pn) {
+      ['action', 'branch', 'ppOn'].forEach((k) => { const el = $(`[data-p=${k}]`, pn); if (el) el.addEventListener('change', () => { read(); redraw(); }); });
+      $$('[data-ret]', pn).forEach((el) => el.addEventListener('change', () => { read(); redraw(); }));
+      $$('[data-oladd]', pn).forEach((b) => { b.onclick = () => { read(); const st = r.steps[selI], key = b.dataset.oladd;
+        const o = { k: PFX[key] + Date.now().toString(36).slice(-5) + Math.random().toString(36).slice(2, 4), zh: '', en: '', off: false };
+        if (key === 'fwd') st.fwdOpts = (st.fwdOpts || []).concat([o]); else if (key === 'ret') st.retReasons = (st.retReasons || []).concat([o]); else st.postpone.reasons = (st.postpone.reasons || []).concat([o]); redraw(); }; });
+      $$('[data-oldel]', pn).forEach((b) => { b.onclick = () => { read(); const st = r.steps[selI]; const [key, j] = b.dataset.oldel.split('|');
+        const l = key === 'fwd' ? st.fwdOpts : key === 'ret' ? st.retReasons : st.postpone.reasons; l.splice(Number(j), 1); redraw(); }; });
+      $('[data-del]', pn).onclick = () => { read(); r.steps.splice(selI, 1); r._sel = Math.max(0, selI - 1); redraw(); };
+      $$('[data-mv]', pn).forEach((b) => { b.onclick = () => { read(); const j = selI + Number(b.dataset.mv); if (j < 0 || j >= r.steps.length) return; [r.steps[selI], r.steps[j]] = [r.steps[j], r.steps[selI]]; r._sel = j; redraw(); }; });
+    }
+    // 編輯時流程圖即時更新：只重畫圖，不重畫面板（避免游標跑掉）
     const liveFlow = () => { read(); $('#flowBox', body).innerHTML = flowSvg(r); bindFlow(body); };
     ['input', 'change'].forEach((ev) => $('#stepTbl', body).addEventListener(ev, liveFlow));
-    $$('[data-si]', body).forEach((tr) => {
-      const i = Number(tr.dataset.si);
-      $('[data-del]', tr).onclick = () => { read(); r.steps.splice(i, 1); redraw(); };
-      $$('[data-mv]', tr).forEach((b) => { b.onclick = () => { read(); const j = i + Number(b.dataset.mv); if (j < 0 || j >= r.steps.length) return; [r.steps[i], r.steps[j]] = [r.steps[j], r.steps[i]]; redraw(); }; });
-    });
     if (isNew && r.newKey) $('#rKey', body).value = r.newKey;
     $$('[data-mi2] [data-k=type]', body).forEach((sel) => sel.addEventListener('change', () => { read(); redraw(); }));
     $$('[data-mi2]', body).forEach((tr) => { $('[data-mdel]', tr).onclick = () => { read(); r.monitorItems.splice(Number(tr.dataset.mi2), 1); redraw(); }; });
     if ($('#addItem', body)) $('#addItem', body).onclick = () => { read(); let n = r.monitorItems.length + 1; while (r.monitorItems.some((x) => x.id === 'item' + n)) n++; r.monitorItems.push({ id: 'item' + n, type: 'caselog', name: { zh: '', en: '' }, target: 10, min: null, max: null, required: true }); redraw(); };
-    $('#addStep', body).onclick = () => { read(); r.steps.splice(Math.max(r.steps.length - 1, 0), 0, { name: { zh: '', en: '' }, action: 'reply', assignee: 'member_tl', groups: [], due: 3, returnTo: [] }); redraw(); };
+    $('#addStep', body).onclick = () => { read(); const at = Math.max(r.steps.length - 1, 0); r.steps.splice(at, 0, { name: { zh: '', en: '' }, action: 'reply', assignee: 'member_tl', groups: [], due: 3, returnTo: [], postpone: null }); r._sel = at; redraw(); };
     $('#rCancel', body).onclick = () => cfgRoutes(body, false);
     $('#rSave', body).onclick = async () => {
       read(); $('#rSave', body).disabled = true; $('#rerr', body).textContent = '';
