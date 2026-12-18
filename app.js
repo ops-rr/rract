@@ -419,6 +419,7 @@
     const [page, arg] = h.split('/');
     if (page === 'case' && arg) return viewCase(decodeURIComponent(arg));
     if (page === 'new' && me.internal) return viewNew();
+    if (page === 'intake' && arg && me.internal) return viewIntake(decodeURIComponent(arg));
     if (page === 'ann' && arg) return viewAnn(decodeURIComponent(arg));
     if (page === 'ann') return viewAnnList();
     if (page === 'ann-edit' && arg && me.internal) return viewAnnEdit(decodeURIComponent(arg));
@@ -555,6 +556,46 @@
     return Object.keys(byL1).sort().map((l1) => `<div class="l2grp"><div class="small soft">${esc(l1)} ${esc(L(CF.conf.l1[l1]))}</div>
       ${byL1[l1].map(([code, x]) => `<label class="ck"><input type="checkbox" name="l2" value="${esc(code)}" ${sel.includes(code) ? 'checked' : ''}> ${esc(code)} ${esc(L(x))}</label>`).join('')}</div>`).join('');
   }
+  // ───────── RRTP 立案申請確認（12/18）─────────
+  // RRTP 長期追蹤按「確認立案」後開到這裡；資料全部由 RRTP 帶入、不能改，案件類型和路線自動選，按「建立」才開單
+  async function viewIntake(id) {
+    const main = shell('cases', spinBox());
+    let d;
+    try { d = await api('in_get', { id }); } catch (e) { showError(e, main); return; }
+    const x = d.x, q = d.qinfo;
+    const row = (k, v) => `<div class="in-row"><div class="in-k">${esc(k)}</div><div class="in-v">${v}</div></div>`;
+    const links = (x.scores || []).map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(DB().mdOf(s.at))} ${esc(s.v)}</a>`).join('　');
+    let state = '';
+    if (x.status === 'created') state = `<div class="waitbox">${esc(U('這筆申請已經建立：', 'Already created: '))}<a href="#/case/${esc(x.caseId)}">${esc(x.caseId)}</a></div>`;
+    else if (x.status !== 'pending') state = `<div class="waitbox err-text">${esc(U('這筆申請已失效（RRTP 選了不立案），不能建立。', 'This intake was withdrawn in RRTP.'))}</div>`;
+    else if (d.open) state = `<div class="waitbox err-text">${esc(U(`${(d.member || {}).name || x.email} 已有進行中的單：`, 'Already has an open case: '))}<a href="#/case/${esc(d.open)}">${esc(d.open)}</a>${esc(U('，不能建立。', '.'))}</div>`;
+    else if (!d.member) state = `<div class="waitbox err-text">${esc(U(`${x.email} 不在 RRACT 使用者名單，請先到設定加入。`, 'Not on the RRACT user list.'))}</div>`;
+    else if (!d.route) state = `<div class="waitbox err-text">${esc(U('沒有啟用中的測驗成績改善路線。', 'No active quiz route.'))}</div>`;
+    const canGo = !state;
+    main.innerHTML = `<div><a href="#/cases" class="small">${esc(t('back'))}</a><h1 style="margin-top:8px">${esc(U('確認立案申請', 'Confirm intake'))}</h1>
+        <div class="sub">${esc(U(`來自 RRTP · ${uName(x.by)} ${fmtDT(x.at)} 送出`, `From RRTP · sent by ${uName(x.by)} ${fmtDT(x.at)}`))}</div></div>
+      ${state}
+      <section class="box"><h2>${esc(U('案件內容', 'Case'))}</h2>
+        <div class="sub" style="margin:0 0 10px">${esc(U('案件類型：測驗成績改善 · 路線：', 'Type: Quiz improvement · Route: '))}${esc(L(d.routeName) || '—')}${esc(U('（建立時鎖定）', ' (locked at creation)'))}</div>
+        ${row(U('標題', 'Title'), esc(d.title))}
+        ${row(U('成員', 'Member'), esc(d.member ? d.member.name : x.email) + (d.member && d.member.sup ? `<span class="soft">${esc(U(`（直屬主管 ${d.member.sup}）`, ` (TL ${d.member.sup})`))}</span>` : ''))}
+        ${row(U('輔導原因與期望', 'Reason and goal'), esc(d.scenario))}
+        ${row(U('近期平均', 'Recent average'), esc(q.recent))}
+        ${q.q1 || q.q2 ? row(U('Q1／Q2 正確率', 'Q1 / Q2 accuracy'), esc([q.q1 ? 'Q1 ' + q.q1 : '', q.q2 ? 'Q2 ' + q.q2 : ''].filter(Boolean).join(' · '))) : ''}
+        ${row(U('達標標準', 'Pass standard'), esc(q.std))}
+        ${row(U('作答明細（RRTP）', 'Answer details (RRTP)'), links || '—')}
+        ${d.step2 ? `<div class="sub" style="margin:12px 0 0">${esc(U('建立後送到 → ', 'Next → '))}2. ${esc(L(d.step2))}${d.next.length ? `（${esc(d.next.join('、'))}）` : ''}</div>` : ''}
+        <div class="sub" style="margin:6px 0 0">${esc(U('這些資料由 RRTP 帶入，不能修改；有問題請回 RRTP 用「排除某次考試並重算」或「不立案」。', 'Data comes from RRTP and cannot be edited here; use Exclude or Do not open in RRTP.'))}</div>
+        <div class="row" style="margin-top:14px"><span class="spacer"></span><span class="err-text small" id="inErr"></span><button class="btn primary" id="inGo" ${canGo ? '' : 'disabled'}>${esc(U('建立', 'Create'))}</button></div>
+      </section>`;
+    if (!canGo) return;
+    $('#inGo', main).onclick = async (e) => {
+      e.target.disabled = true; $('#inErr', main).textContent = '';
+      try { const r = await api('in_create', { id }); toast(t('created', { id: r.id })); location.hash = '#/case/' + r.id; }
+      catch (er) { $('#inErr', main).textContent = er.message; e.target.disabled = false; }
+    };
+  }
+
   async function viewNew() {
     const cf = CF.conf;
     const types = Object.entries(cf.caseTypes).filter(([, x]) => x.active);
@@ -845,6 +886,7 @@
               <div class="pills">${tagPills}</div>
               ${c.sopNode ? `<div class="sub">${esc(t('sopNode'))}：${esc(c.sopNode)}</div>` : ''}
               ${caseBlock ? `<div class="case-fields">${caseBlock}</div>` : ''}</div>
+            ${c.src && c.src.from === 'rrtp' ? `<div class="cb-part"><div class="cb-h">${esc(U('來自 RRTP 長期追蹤', 'From RRTP long-term tracking'))}</div><div class="sub" style="margin:0">${esc(U('作答明細：', 'Answer details: '))}${(c.src.links || []).map((l) => /^https?:\/\//.test(l.url) ? `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>` : esc(l.label)).join('　') || '—'}</div></div>` : ''}
             <div class="cb-part"><div class="cb-h">${esc(t(c.kind === 'perf' ? 'membersOnly' : 'members'))}</div><form id="ff" class="msec">${memberCards}</form></div></section>
           ${fillHere ? yourStep(c, step, lastReturn, true) : ''}
         </div>

@@ -1,0 +1,105 @@
+rules_version = '2';
+// RRACT Firestore 權限規則（12/18：加 intakes 立案申請；2026-12-14：webhook 改存 hooks/，SeaTalk 由瀏覽器直接送；12/15：內外部改看 users/{email}.ext）
+// 身分：每人一份 users/{email}（unit、role、active），由名單同步程式寫入；改了立即生效
+// 看得到哪些案件：內部（TW 各單位）全部；BPO 只看 viewers 有自己的單
+// 注意：流程步驟（誰能送出、退回）目前由前端程式檢查；規則先把關「誰能讀寫哪張單」，紀錄只能新增不能改
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null && request.auth.token.email_verified == true; }
+    function myEmail() { return request.auth.token.email.lower(); }
+    function isOwner() { return signedIn() && myEmail() == 'chris.chouyh@shopee.com'; }
+    function userPath() { return /databases/$(database)/documents/users/$(myEmail()); }
+    function me() { return get(userPath()).data; }
+    function active() { return isOwner() || (signedIn() && exists(userPath()) && me().active == true); }
+    function isAdmin() { return isOwner() || (active() && me().role == 'admin'); }
+    // 內部＝TW 各單位。12/15 起單位可以在設定頁新增，內外部看 users/{email}.ext（管理員存檔時依單位設定寫入）；
+    // 舊資料沒有 ext 時，照舊把 BPO、BPO_MGMT 當外部
+    function internal() { return isOwner() || (active() && (('ext' in me()) ? me().ext == false : !(me().unit in ['BPO', 'BPO_MGMT']))); }
+    function isViewer(d) { return myEmail() in d.viewers; }
+
+    // 設定和名單：在名單上的人都能讀，只有管理員能改（名單同步程式用 Admin SDK，不受規則限制）
+    match /config/{doc} {
+      allow read: if active();
+      allow write: if isAdmin();
+    }
+    match /users/{email} {
+      allow read: if signedIn() && (email == myEmail() || internal());
+      allow write: if isAdmin();
+    }
+    match /meta/counters {
+      allow read, write: if internal();
+    }
+
+    match /caseSummaries/{id} {
+      allow read: if internal() || (active() && isViewer(resource.data));
+      allow create: if internal();
+      allow update: if active() && (internal() || isViewer(resource.data));
+      allow delete: if false;
+    }
+
+    // 公告：TW 可以編輯；專員只讀發給自己的公告（targets）
+    match /anns/{id} {
+      allow read: if internal() || (active() && myEmail() in resource.data.targets);
+      allow write: if internal();
+      match /ver/{v} {
+        allow read: if internal() || (active() && myEmail() in get(/databases/$(database)/documents/anns/$(id)).data.targets);
+        allow write: if internal();
+      }
+      // 每位專員自己的開啟、作答紀錄：只能寫自己的
+      match /reads/{email} {
+        allow read: if internal() || (signedIn() && email == myEmail());
+        allow write: if active() && email == myEmail();
+      }
+    }
+    match /annMe/{email} {
+      allow read: if internal() || (signedIn() && email == myEmail());
+      allow write: if active() && email == myEmail();
+    }
+    // SeaTalk webhook：只有 TW 讀得到（發公告時瀏覽器要用），BPO 讀不到；只有管理員能改
+    match /hooks/{doc} {
+      allow read: if internal();
+      allow write: if isAdmin();
+    }
+    // SeaTalk 發送紀錄：只新增，不能改或刪
+    match /notifyLog/{id} {
+      allow read: if internal();
+      allow create: if internal() && request.resource.data.by == myEmail();
+      allow update, delete: if false;
+    }
+
+    // RRTP 立案申請（12/18）：RRTP 長期追蹤按「確認立案」時寫入（同一個公司帳號登入 RRACT）；
+    // TW 讀得到、在 RRACT 確認畫面按「建立」時改成 created；RRTP 選「不立案」時改成 void；不能刪
+    match /intakes/{id} {
+      allow read: if internal();
+      allow create: if internal() && request.resource.data.by == myEmail() && request.resource.data.status == 'pending';
+      allow update: if internal() && request.resource.data.email == resource.data.email && resource.data.status == 'pending'
+                    && request.resource.data.status in ['created', 'void'];
+      allow delete: if false;
+    }
+
+    match /cases/{id} {
+      allow read: if internal() || (active() && isViewer(resource.data));
+      allow create: if internal() && request.resource.data.initiator == myEmail();
+      // 不能改啟案人、單號
+      allow update: if active() && (internal() || isViewer(resource.data))
+                    && request.resource.data.initiator == resource.data.initiator
+                    && request.resource.data.id == resource.data.id;
+      allow delete: if false;
+
+      // Monitor 填寫紀錄：只新增不修改（畫面取最新一筆）
+      match /mon/{entryId} {
+        allow read: if internal() || (active() && isViewer(get(/databases/$(database)/documents/cases/$(id)).data));
+        allow create: if active() && request.resource.data.by == myEmail()
+                      && (internal() || isViewer(get(/databases/$(database)/documents/cases/$(id)).data));
+        allow update, delete: if false;
+      }
+
+      match /log/{logId} {
+        allow read: if internal() || (active() && isViewer(get(/databases/$(database)/documents/cases/$(id)).data));
+        allow create: if active() && request.resource.data.by == myEmail();
+        allow update, delete: if false;
+      }
+    }
+  }
+}

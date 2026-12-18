@@ -423,3 +423,8 @@ details.pp .row { margin-top: 8px; }
 .casebox .cb-h { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
 .casebox .scen { margin: 0 0 6px; }
 .casebox .mcard { border-color: var(--line); background: #FAFBFC; }
+/* 12/18 RRTP 立案申請確認 */
+.in-row { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.in-row:first-of-type { border-top: 0; }
+.in-k { color: var(--muted); }
+.in-v a { white-space: nowrap; }

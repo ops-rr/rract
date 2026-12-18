@@ -111,7 +111,7 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-18e';
+const VERSION = 'RRACT-dev-2026-12-18f';
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
 // 2026-12-13q：案件類型分錯誤改善／績效輔導；觀察項目可取消、觀察期與額外條件可調；達標方向；爭議與上訴
 // 2026-12-13e：Monitor 觀察項目（6 種類型、多次儲存、TW 唯讀與留言、樣本不足、延長觀察）
@@ -870,6 +870,27 @@ function summaryOf(c, us) {
     retN: c.status === 'open' && c.retFlag === c.step ? ((c.retN || {})[c.step] || 1) : 0, extN: c.extN || 0, inBr: !!step.branch, termReason: c.termReason || null,
   };
 }
+// RRTP 立案申請（12/18）：路線＝第一條啟用中的測驗成績改善路線；欄位內容由申請算出（RRTP 已算好的近 N 次平均、各題正確率）
+const mdOf = (ms) => { const d = new Date(ms); return `${d.getMonth() + 1}/${d.getDate()}`; };
+function intakeRoute(cf) {
+  return Object.keys(cf.routes || {}).find((k) => cf.routes[k].type === 'QUIZ' && cf.routes[k].active) || '';
+}
+function intakeQinfo(x) {
+  const sc = (x.scores || []).map((s) => `${mdOf(s.at)} ${s.v}`).join('、');
+  const q = x.qavg || [];
+  const o = { trigger: `近 ${x.n} 次${x.catName || '晨練'}有效平均 ${x.avg}（${sc}），低於 ${x.target}`, recent: String(x.avg), std: `立案後新考的近 ${x.n} 次平均 ≥ ${x.target}` };
+  if (q[0] != null) o.q1 = q[0] + '%';
+  if (q[1] != null) o.q2 = q[1] + '%';
+  return o;
+}
+const intakeTitle = (x, u) => `測驗成績改善 · ${(u && u.name) || String(x.email).replace(/@.*/, '')} · ${dayKey(x.at || now())}`;
+const intakeScenario = (x) => `${intakeQinfo(x).trigger}。期望立案後新考的近 ${x.n} 次平均 ≥ ${x.target}。（由 RRTP 長期追蹤建議立案）`;
+/** 這位專員進行中的測驗改善單（含處置分支）；沒有回傳空字串 */
+async function openQuizCase(email) {
+  const rows = await S.list('caseSummaries');
+  const o = rows.find((r) => r.type === 'QUIZ' && r.status === 'open' && (r.members || []).includes(email));
+  return o ? o.id : '';
+}
 function viewersOf(c, us) {
   const ms = activeMembers(c).map((m) => m.email);
   return uniq([c.initiator].concat(ms, ms.map((e) => (us[e] || {}).sup), (c.assignees || []).map((a) => a.email), (c.disputes || []).flatMap((d) => (d.who || []).concat([d.by])), c.viewers || []));
@@ -1028,6 +1049,7 @@ const ACTIONS = {
       members: gms.map((m, i) => ({ id: 'm' + (i + 1), email: m.email, tlAtCreate: (us[m.email] || {}).sup || '', status: 'active', rids: (m.rids || []).map((x) => String(x).trim()).filter(Boolean).map((rid) => ({ rid, dispute: '' })) })),
       fields: { case: {}, m: {} }, done: {}, viewers: [], monitor: monSnapshot(r, b.monTargets, b.monExtras, b.monDays, b.monOff),
     };
+    if (b.src) c.src = b.src;   // 12/18：由 RRTP 立案申請建立（in_create 帶入；來源、申請編號、作答明細連結）
     // 第 1 步的欄位組建立時就要填（12/15）：整張單層級從 vals.case，成員層級從 vals.m[email]（例如每位專員各自的測驗未達標資料）
     (s1.groups || []).forEach((g) => { if (!FIELDS[g]) return;
       const pick = (kv, lv) => { const keep = {}; FIELDS[g].fields.filter((f) => f.lv === lv).forEach((f) => { if (filled((kv || {})[f.key])) keep[f.key] = String(kv[f.key]).trim(); }); return keep; };
@@ -1056,6 +1078,46 @@ const ACTIONS = {
       ids.push(id);
     }
     return { id: ids[0], ids };
+  },
+
+  // ───────── RRTP 立案申請（12/18）─────────
+  // RRTP「長期追蹤」按「確認立案」時寫一筆 intakes/{id}（status pending）；這裡顯示確認畫面、按「建立」才開單
+  // 資料全部由申請帶入、不能改；開單前再檢查一次這位專員有沒有進行中的測驗改善單
+  in_get: async (b) => {
+    const me = await whoAmI();
+    if (!me.internal) fail('只有 TW 可以建立案件 / Only TW can create cases');
+    const [cf, us, x] = await Promise.all([conf(), users(), S.get('intakes/' + String(b.id || ''))]);
+    if (!x) fail('找不到這筆立案申請 / Intake not found');
+    const rk = intakeRoute(cf);
+    const r = rk ? cf.routes[rk] : null;
+    const u = us[x.email] || null;
+    const open = x.status === 'pending' ? await openQuizCase(x.email) : '';
+    let next = [];
+    if (r && u) {
+      const c = { initiator: ME.email, members: [{ id: 'm1', email: x.email }], snap: r };
+      const st2 = r.steps[1];
+      try { next = st2 ? resolveStep(st2, c, us, now()).map((a) => (us[a.email] || {}).name || a.email) : []; } catch (e) { next = ['（' + e.message + '）']; }
+    }
+    return { x, route: rk, routeName: r ? r.name : null, step2: r && r.steps[1] ? r.steps[1].name : null, next, member: u ? { name: u.name, sup: (us[u.sup] || {}).name || u.sup || '' } : null,
+      open, qinfo: intakeQinfo(x), title: intakeTitle(x, u), scenario: intakeScenario(x) };
+  },
+  in_create: async (b) => {
+    const me = await whoAmI();
+    if (!me.internal) fail('只有 TW 可以建立案件 / Only TW can create cases');
+    const id = String(b.id || '');
+    const [cf, us, x] = await Promise.all([conf(), users(), S.get('intakes/' + id)]);
+    if (!x) fail('找不到這筆立案申請 / Intake not found');
+    if (x.status === 'created') fail(`這筆申請已經建立過了：${x.caseId} / Already created`);
+    if (x.status !== 'pending') fail('這筆申請已失效（RRTP 選了不立案） / This intake was withdrawn in RRTP');
+    if (!us[x.email]) fail(`${x.email} 不在 RRACT 使用者名單，請先加入 / Not on the RRACT user list`);
+    const open = await openQuizCase(x.email);
+    if (open) fail(`${(us[x.email] || {}).name || x.email} 已有進行中的單：${open} / Already has an open case`);
+    const rk = intakeRoute(cf) || fail('沒有啟用中的測驗成績改善路線 / No active quiz route');
+    const r = await ACTIONS.c_create({ type: 'QUIZ', route: rk, title: intakeTitle(x, us[x.email]), scenario: intakeScenario(x),
+      members: [{ email: x.email }], vals: { m: { [x.email]: { QINFO: intakeQinfo(x) } } },
+      src: { from: 'rrtp', intake: id, by: x.by || '', links: (x.scores || []).map((s) => ({ label: `${mdOf(s.at)} ${s.v}`, url: String(s.url || '') })) } });
+    await S.batch([{ op: 'update', path: 'intakes/' + id, data: { status: 'created', caseId: r.id, createdBy: ME.email, createdAt: now() } }]);
+    return r;
   },
 
   c_get: async (b) => {
@@ -2103,11 +2165,12 @@ async function api(action, payload) {
     preview: PREVIEW,
     pv2: PV2,
     api,
-    FIELDS, OPT_NAME, MON_TYPES, monStatus, monWait, labelsOf, termReasons, termWhoOf, closeOptsOf, PP_DEFAULT, NOFILL_DEFAULT, addDue, missingOf, badOf, roleOf, unitExt, dayKey, typeShow, KIND_DEFAULT,
+    FIELDS, OPT_NAME, MON_TYPES, monStatus, monWait, mdOf, labelsOf, termReasons, termWhoOf, closeOptsOf, PP_DEFAULT, NOFILL_DEFAULT, addDue, missingOf, badOf, roleOf, unitExt, dayKey, typeShow, KIND_DEFAULT,
     signIn: async (email) => { try { await S.auth.signIn(email); } catch (e) { throw new Error(friendly(e)); } },
     signOut: () => { ME = null; currentEmail = null; return S.auth.signOut(); },
     onAuth: (cb) => S.auth.onAuth((u) => { ME = null; currentEmail = u ? u.email : null; cb(u); }),
     demoUsers: PREVIEW ? demoUsers : null,
+    devPut: PREVIEW ? (path, d) => S.batch([{ op: 'set', path, data: d }]) : undefined,   // 只在預覽：測試放資料（例如 RRTP 立案申請）
   };
   window.dispatchEvent(new Event('rract-db-ready'));
 })();
