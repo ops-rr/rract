@@ -418,3 +418,8 @@ details.pp .row { margin-top: 8px; }
 .cothr { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 8px 118px; font-size: 13px; color: var(--muted); }
 @media (max-width: 900px) { .slayout, .pgrid { grid-template-columns: 1fr; } .cothr { margin-left: 0; } }
 .micard .row > input.in.num { flex: none; width: 90px; }
+/* 案件內容（12/18）：輔導原因與期望、成員放在同一區，用小標分層 */
+.casebox .cb-part + .cb-part { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.casebox .cb-h { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+.casebox .scen { margin: 0 0 6px; }
+.casebox .mcard { border-color: var(--line); background: #FAFBFC; }

@@ -26,7 +26,7 @@
       stMine: '等我處理', stMineSub: '其中 {n} 張逾期', stLate: '逾期', stLateSub: '超過步驟期限', stOpen: '進行中', stOpenSub: '共 {n} 位成員', stClosed: '本月結案', stClosedSub: '{n} 張已改善',
       role_admin: '管理員', role_staff: '非專員', role_lead: '非專員', role_tl: '非專員', role_mgmt: '非專員', role_agent: '專員',
       replyDone: '已完成回覆', yourReply: '待你回覆', waiting: '等待回覆', opened: '{d} 由 {who} 建立', routeLocked: '路徑 v{v} 已鎖定',
-      factsSub: '整張單共用', membersSub: '每位成員分開填寫', sbLater: '之後', sbDone: '完成', sbNow: '目前', sbNext: '下一步', dueOn: '期限 {d}', mDone: '{a} / {b} 位成員完成',
+      factsSub: '整張單共用', membersSub: '每位成員分開填寫', membersOnly: '成員', sbLater: '之後', sbDone: '完成', sbNow: '目前', sbNext: '下一步', dueOn: '期限 {d}', mDone: '{a} / {b} 位成員完成',
       rule_initiator: '啟案人', rule_initiator_sup: '啟案人的主管', rule_member: '成員本人', rule_member_tl: '成員的 TL',
       saveDraft: '儲存草稿', replyHint: '可以先儲存草稿，之後再回來填；按送出後才算完成。', actions: '其他動作', cancelHint: '專員離職、異動或立案誤判時，整張單不再處理；要選原因',
       cfgLead: '路徑、L1/L2 由管理員維護；使用者基本資料來自 TW、BPO 名單同步。', cfgLeadAdmin: '路徑、L1/L2 可以直接修改，改了只影響新開的單；使用者基本資料來自 TW、BPO 名單同步，RRACT 角色、代理人、休假在這裡設定。',
@@ -154,7 +154,7 @@
       stMine: 'WAITING ON ME', stMineSub: '{n} overdue', stLate: 'OVERDUE', stLateSub: 'Past the step due date', stOpen: 'OPEN', stOpenSub: '{n} members in total', stClosed: 'CLOSED THIS MONTH', stClosedSub: '{n} improved',
       role_admin: 'Admin', role_staff: 'Non-agent', role_lead: 'Non-agent', role_tl: 'Non-agent', role_mgmt: 'Non-agent', role_agent: 'Agent',
       replyDone: 'Reply complete', yourReply: 'Your reply', waiting: 'Waiting', opened: 'Opened {d} by {who}', routeLocked: 'Route v{v} locked',
-      factsSub: 'filled once for the whole case', membersSub: 'each member is filled separately', sbLater: 'LATER', sbDone: 'DONE', sbNow: 'NOW', sbNext: 'NEXT', dueOn: 'due {d}', mDone: '{a} of {b} members done',
+      factsSub: 'filled once for the whole case', membersSub: 'each member is filled separately', membersOnly: 'Members', sbLater: 'LATER', sbDone: 'DONE', sbNow: 'NOW', sbNext: 'NEXT', dueOn: 'due {d}', mDone: '{a} of {b} members done',
       rule_initiator: 'Initiator', rule_initiator_sup: "Initiator's supervisor", rule_member: 'Member', rule_member_tl: "Member's TL",
       saveDraft: 'Save draft', replyHint: 'You can save a draft and come back later. It only counts once you submit.', actions: 'Actions', cancelHint: 'Stop the case when the agent left, moved or it was filed in error. Pick a reason',
       cfgLead: 'Routes and L1/L2 are maintained by admins; user basics are synced from the TW and BPO rosters.', cfgLeadAdmin: 'Edit routes and L1/L2 here; changes apply to new cases only. User basics are synced from the TW and BPO rosters; set RRACT roles, delegates and leave here.',
@@ -839,12 +839,13 @@
           ${fillHere ? guideBox(c, step, lastReturn) : myTurn && !(step.action === 'monitor' && c.monitor) ? yourStep(c, step, lastReturn) : open && !myTurn ? `<div class="waitbox">${esc(t('waitFor', { who: (c.assignees || []).map((a) => uName(a.email)).join('、') }))}</div>` : ''}
           ${disputeSection(c)}
           ${monSection(c, d, step, myTurn)}
-          <section class="box"><h2>${esc(t('facts'))} <span class="h-sub">${esc(t('factsSub'))}</span></h2>${c.kind === 'perf' ? `<div class="sub" style="margin:0">${esc(t('scenPerf'))}</div>` : ''}
-            <p class="scen">${esc(c.scenario).replace(/\n/g, '<br>')}</p>
-            <div class="pills">${tagPills}</div>
-            ${c.sopNode ? `<div class="sub">${esc(t('sopNode'))}：${esc(c.sopNode)}</div>` : ''}
-            ${caseBlock ? `<div class="case-fields">${caseBlock}</div>` : ''}</section>
-          <section class="msec"><h2>${esc(t('members'))} <span class="h-sub">${esc(t('membersSub'))}</span></h2><form id="ff">${memberCards}</form></section>
+          <section class="box casebox"><h2>${esc(t('facts'))}</h2>
+            <div class="cb-part"><div class="cb-h">${esc(t(c.kind === 'perf' ? 'scenPerf' : 'scenario'))}</div>
+              <p class="scen">${esc(c.scenario).replace(/\n/g, '<br>')}</p>
+              <div class="pills">${tagPills}</div>
+              ${c.sopNode ? `<div class="sub">${esc(t('sopNode'))}：${esc(c.sopNode)}</div>` : ''}
+              ${caseBlock ? `<div class="case-fields">${caseBlock}</div>` : ''}</div>
+            <div class="cb-part"><div class="cb-h">${esc(t(c.kind === 'perf' ? 'membersOnly' : 'members'))}</div><form id="ff" class="msec">${memberCards}</form></div></section>
           ${fillHere ? yourStep(c, step, lastReturn, true) : ''}
         </div>
         <aside class="sidecol">
