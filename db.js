@@ -111,7 +111,7 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-17c';
+const VERSION = 'RRACT-dev-2026-12-18a';
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
 // 2026-12-13q：案件類型分錯誤改善／績效輔導；觀察項目可取消、觀察期與額外條件可調；達標方向；爭議與上訴
 // 2026-12-13e：Monitor 觀察項目（6 種類型、多次儲存、TW 唯讀與留言、樣本不足、延長觀察）
@@ -393,7 +393,10 @@ function demoConfig() {
         steps: [
           st(1, '建立測驗改善單', 'Create', 'create', 'initiator', ['QINFO']),
           st(2, 'BPO TL 回覆 RCA 與複習計畫', 'BPO TL RCA & Plan', 'reply', 'member_tl', ['QRCA', 'QPLAN'], 1, [1]),   // 開錯單可退回啟案人
-          st(3, 'TW 管理單位審核', 'TW Review', 'review', 'unit:TWQA', ['QREV'], 1, [2]),
+          Object.assign(st(3, 'TW 管理單位審核', 'TW Review', 'review', 'unit:TWQA', ['QREV'], 1, [2]), { retReasons: [   // Kevin 12/17 定案版的 6 種退回原因
+            ['r_rcamatch', 'RCA 與錯題對不上', 'RCA does not match the wrong answers'], ['r_vague', '專員本人說法不具體', "Agent's own explanation is not specific"],
+            ['r_plancause', '計畫方式無法解決原因', 'Plan does not address the cause'], ['r_planinc', '計畫欄位不完整或不合理', 'Plan details incomplete or unreasonable'],
+            ['r_material', '教材問題未處理', 'Material issue not addressed'], ['r_other', '其他', 'Other']].map(([k, zh, en]) => ({ k, zh, en })) }),
           st(4, '追蹤後續 X 次成績', 'Track next X scores', 'monitor', 'unit:BPO_MGMT', [], 7),
           st(5, 'TW 管理單位結案', 'TW Close', 'close', 'initiator', [], 1, [4]),
           Object.assign(st(6, '專員處置指示', 'Disposition order', 'reply', 'initiator', ['DISP'], 2), { branch: 'disp' }),
@@ -509,7 +512,7 @@ async function seedStations() {
       if (o[f.key] != null) return;
       if (f.showIf && !f.showIf.g && !(f.showIf.in || []).includes(o[f.showIf.key])) return;
       if (f.showIf && f.showIf.g) return;
-      o[f.key] = f.type === 'select' ? f.opts[0] : f.type === 'link' ? 'https://example.com/demo' : f.type === 'date' ? today : '（示範）' + f.name.zh;
+      o[f.key] = f.type === 'multi' ? [f.opts[0]] : f.type === 'select' ? f.opts[0] : f.type === 'link' ? 'https://example.com/demo' : f.type === 'date' ? today : '（示範）' + f.name.zh;
     });
     return o;
   };
@@ -555,6 +558,24 @@ async function seedStations() {
   await ACTIONS.c_save({ id: s7, vals: { m: { [m7]: { DISP: fill('DISP', { dtype: 'dp_retrain', ddue: dayKey(now() + 7 * 86400000), exit: '再訓後每日測驗連續 3 次 ≥ 85%' }) } } } });
   await ACTIONS.c_act({ id: s7, act: 'submit', note: '' });
 }
+
+// 終止原因與結果、標籤的顯示名稱（12/18）：程式裡是預設值，設定頁改過的存在 config/main.termReasons、labels
+const TERM_DEFAULT = [
+  { k: 't_leave', zh: '專員離職或異動', en: 'Agent resigned or transferred' },
+  { k: 't_error', zh: '立案誤判', en: 'Filed in error' },
+  { k: 't_other', zh: '其他', en: 'Other' },
+];
+const LABEL_DEFAULT = {
+  res_improved: { zh: '已改善', en: 'Improved' },
+  res_disposed: { zh: '轉處置', en: 'Referred for action' },
+  res_cancelled: { zh: '終止', en: 'Terminated' },
+  res_not_improved: { zh: '未改善', en: 'Not improved' },
+  tag_returned: { zh: '退回重寫', en: 'Returned for rewrite' },
+  tag_extended: { zh: '延長觀察中', en: 'In extended tracking' },
+  tag_disp: { zh: '處置分支', en: 'Disposition' },
+};
+const termReasons = (cf) => ((cf && cf.termReasons) || TERM_DEFAULT);
+const labelsOf = (cf) => Object.fromEntries(Object.entries(LABEL_DEFAULT).map(([k, v]) => [k, Object.assign({}, v, ((cf && cf.labels) || {})[k] || {})]));
 
 // ───────── 設定與使用者（登入時各讀一次）─────────
 // ───────── 欄位組：程式裡的是預設值，設定頁改過的存在 config/main.fields、optNames，以設定為準（12/16）─────────
@@ -629,7 +650,28 @@ function resolveStep(step, c, us, t) {
     if (avoid.includes(d.email)) return;          // 單位規則：衝突的人跳過，剩下的人接手
     out.push(Object.assign({ mid: r.mid || '' }, d));
   });
-  if (!out.length) fail(`步驟「${step.name.zh}」找不到可以處理的人（可能都是成員或成員的直屬主管）/ No eligible assignee for step "${step.name.en}"`);
+  if (!out.length) {
+    // 12/18：直接寫出找不到人的實際原因
+    const nm = (e) => ((us[e] || {}).name) || e;
+    const why = [], whyEn = [];
+    if (rule === 'initiator_sup') {
+      const sup = (us[c.initiator] || {}).sup;
+      if (!sup) { why.push(`啟案人 ${nm(c.initiator)} 沒有設定直屬主管`); whyEn.push(`initiator ${nm(c.initiator)} has no supervisor`); }
+    } else if (rule === 'member' || rule === 'member_tl') {
+      if (!activeMembers(c).length) { why.push('還沒有加入成員'); whyEn.push('no members yet'); }
+      if (rule === 'member_tl') activeMembers(c).forEach((m) => {
+        const sup = (us[m.email] || {}).sup;
+        if (!sup) { why.push(`${nm(m.email)} 沒有設定直屬主管`); whyEn.push(`${nm(m.email)} has no supervisor`); }
+        else if (!us[sup] || us[sup].active === false) { why.push(`${nm(m.email)} 的直屬主管 ${sup} 不在名單或已停用`); whyEn.push(`supervisor ${sup} of ${nm(m.email)} is not in the list or inactive`); }
+      });
+    } else if (rule.startsWith('unit:')) {
+      const code = rule.slice(5), un = ((CONF && CONF.units) || {})[code] || {};
+      if (!raw.length) { why.push(`執行人是「${un.zh || code}」單位，但這個單位目前沒有在職的人`); whyEn.push(`unit "${un.en || code}" has no active people`); }
+    }
+    if (!why.length && raw.length) { why.push('可以處理的人都是成員或成員的直屬主管（職責分離）'); whyEn.push('everyone eligible is a member or a member\'s supervisor (separation of duties)'); }
+    if (!why.length) { why.push('執行人沒有設定'); whyEn.push('no assignee rule'); }
+    fail(`第 ${step.no} 站「${step.name.zh}」找不到處理的人：${why.join('；')} / Step ${step.no} "${step.name.en}": ${whyEn.join('; ')}`);
+  }
   return out;
 }
 const activeMembers = (c) => (c.members || []).filter((m) => m.status !== 'removed');
@@ -723,7 +765,8 @@ function futureOf(c, step, mids) {
 function fieldOn(c, mid, g, f) {
   if (!f.showIf) return true;
   const src = mid === 'case' ? (c.fields.case || {}) : ((c.fields.m || {})[mid] || {});
-  return f.showIf.in.includes(((src[f.showIf.g || g]) || {})[f.showIf.key]);
+  const v = ((src[f.showIf.g || g]) || {})[f.showIf.key];
+  return (Array.isArray(v) ? v : [v]).some((x) => f.showIf.in.includes(x));   // 下拉複選：勾到任一項就成立（12/18）
 }
 function missingOf(c, step, mid) {
   const out = [];
@@ -756,6 +799,8 @@ function summaryOf(c, us) {
     initiator: c.initiator, initiatorName: (us[c.initiator] || {}).name || c.initiator,
     viewers: c.viewers, createdAt: c.createdAt, updatedAt: c.updatedAt, closedAt: c.closedAt || 0, result: c.result || '',
     batch: c.batch || '', batchN: c.batchN || 0,
+    // 狀態呈現（12/18）：退回重寫第幾次、延長觀察次數、是否在處置分支、終止原因
+    retN: c.status === 'open' && c.retFlag === c.step ? ((c.retN || {})[c.step] || 1) : 0, extN: c.extN || 0, inBr: !!step.branch, termReason: c.termReason || null,
   };
 }
 function viewersOf(c, us) {
@@ -773,6 +818,7 @@ async function commit(c, logs, us) {
 }
 /** 進到某一步：解析執行者、重算期限、清掉這一步的完成標記 */
 function enterStep(c, no, us) {
+  delete c.retFlag;   // 往下走或重新送出，就不再是「退回重寫」
   const step = stepOf(c, no);
   if (!step) { c.status = 'closed'; c.assignees = []; c.due = 0; return; }
   c.step = no; c.stepAt = now(); c.done = {};
@@ -1100,11 +1146,15 @@ const ACTIONS = {
     const note = String(b.note || '').trim();
     const log = (o) => Object.assign({ step: c.step, actingFor: acting, note }, o);
 
-    if (b.act === 'cancel') {
-      if (c.initiator !== me.email && !me.isAdmin) fail('只有啟案人或管理員可以撤銷 / Only the initiator or an admin can cancel');
-      if (!note) fail('請填撤銷原因 / Reason required');
+    if (b.act === 'cancel') {   // 終止（12/18：原「撤銷」，要選原因）
+      if (c.initiator !== me.email && !me.isAdmin) fail('只有啟案人或管理員可以終止 / Only the initiator or an admin can terminate');
+      const trs = termReasons(await conf()).filter((o) => !o.off);
+      const tr = trs.find((o) => o.k === b.reason);
+      if (trs.length && !tr) fail('請選終止原因 / Choose a reason');
+      if (!note) fail('請在 Remark 說明 / Remark required');
       c.status = 'cancelled'; c.closedAt = now(); c.assignees = []; c.due = 0;
-      return commit(c, [log({ act: 'cancel' })], us).then(() => ({ ok: true }));
+      if (tr) c.termReason = { k: tr.k, zh: tr.zh, en: tr.en };
+      return commit(c, [log(Object.assign({ act: 'cancel' }, tr ? { reason: tr.k, reasonName: { zh: tr.zh, en: tr.en } } : {}))], us).then(() => ({ ok: true }));
     }
     if (b.act === 'reassign') {
       if (!me.isAdmin) fail('只有管理員可以改派 / Admins only');
@@ -1145,12 +1195,16 @@ const ACTIONS = {
     if (b.act === 'return') {
       const to = Number(b.to);
       if (!(step.returnTo || []).includes(to)) fail('這一步不能退回到那裡 / Cannot return to that step');
-      if (!note) fail('請填退回原因 / Reason required');
+      const rrs = (step.retReasons || []).filter((o) => !o.off);
+      const rr = rrs.find((o) => o.k === b.reason);
+      if (rrs.length && !rr) fail('請選退回原因 / Choose a return reason');
+      if (!note) fail(rrs.length ? '請在 Remark 寫明缺什麼 / Remark required' : '請填退回原因 / Reason required');
       const from = c.step;
       c.retN = Object.assign({}, c.retN, { [to]: (((c.retN || {})[to]) || 0) + 1 });   // 退回次數（第 2 次以上要升級檢討，12/15）
       if (to === 1) { c.step = 1; c.stepAt = now(); c.done = {}; c.due = 0; c.returnedFrom = from; c.assignees = [{ email: c.initiator, actingFor: '', mid: '' }]; }
       else enterStep(c, to, us);
-      return commit(c, [log({ act: 'return', step: from, note: `→ ${to}：${note}` })], us).then(() => ({ ok: true }));
+      c.retFlag = to;   // 清單上顯示「退回重寫」（12/18）
+      return commit(c, [log(Object.assign({ act: 'return', step: from, note: `→ ${to}：${note}`, n: c.retN[to] }, rr ? { reason: rr.k, reasonName: { zh: rr.zh, en: rr.en } } : {}))], us).then(() => ({ ok: true }));
     }
     if (b.act === 'approve') {
       if (!['review', 'check'].includes(step.action)) fail('這一步不是審核或複核 / Not a review step');
@@ -1235,8 +1289,17 @@ const ACTIONS = {
     if (b.act === 'close') {
       if (step.action !== 'close') fail('這一步不是結案 / Not the close step');
       if ((c.disputes || []).some((d) => D_OPEN.includes(d.status))) fail('還有爭議沒處理完（含待修正成績），不能結案 / Open disputes or pending score corrections');
-      if (step.branch) b.result = 'disposed';   // 處置分支結案：結果固定是「已處置」
+      if (step.branch) b.result = 'disposed';   // 處置分支結案：結果固定是「轉處置」
       else if (b.result === 'disposed') fail('要先轉處置 / Use Dispose first');
+      // 有處置分支的路徑（12/18，Kevin 定案版）：主線結案只能是「已改善」，而且觀察項目要達標；沒達標請延長觀察或轉處置
+      if (!step.branch && c.snap.steps.some((x) => x.branch)) {
+        if (b.result !== 'improved') fail('沒達標請延長觀察或轉處置 / Not met: extend tracking or refer for action');
+        if (c.monitor) {
+          const ents = await S.list(`cases/${c.id}/mon`);
+          const short = activeMembers(c).filter((m) => !monStatus(c.monitor, ents, m.id).ok);
+          if (short.length) fail(`還有 ${short.length} 位成員沒達標，請延長觀察或轉處置 / ${short.length} member(s) not on target: extend or refer for action`);
+        }
+      }
       if (!['improved', 'not_improved', 'disposed'].includes(b.result)) fail('請選擇結案結果 / Choose a result');
       c.status = 'closed'; c.result = b.result; c.closedAt = now(); c.assignees = []; c.due = 0;
       return commit(c, [log({ act: 'close', note: `${b.result}${note ? '：' + note : ''}` })], us).then(() => ({ ok: true }));
@@ -1263,6 +1326,18 @@ const ACTIONS = {
   // ───────── 設定（12/13 改：路徑、L1/L2 在系統裡直接改，不用 Config Sheet）─────────
   /** 儲存一條路徑：檢查步驟、執行者、職責分離；步驟有變就升版（已開的單用快照，不受影響） */
   cfg_route_save: async (b) => {
+    // 退回原因選項（12/18）：有可退回步驟才留；代碼建立後不改，用過的只停用
+    const retReasonsOf = (st, i) => {
+      if (!(st.returnTo || []).filter((n) => Number(n) >= 1 && Number(n) <= i).length) return [];
+      const seen = new Set();
+      return (st.retReasons || []).filter((o) => filled(o.zh) || filled(o.en)).map((o, j) => {
+        const nm = `步驟 ${i + 1} 退回原因 ${j + 1} / Step ${i + 1} return reason ${j + 1}`;
+        if (!filled(o.zh) || !filled(o.en)) fail(`${nm}：請填中英名稱 / name (zh/en) required`);
+        const k = String(o.k || '');
+        if (!/^r_[a-z0-9]{2,20}$/.test(k) || seen.has(k)) fail(`${nm}：代碼不正確 / bad code`); seen.add(k);
+        return Object.assign({ k, zh: String(o.zh).trim(), en: String(o.en).trim() }, o.off ? { off: true } : {});
+      });
+    };
     const me = await whoAmI();
     if (!me.isAdmin) fail('只有管理員可以修改設定 / Admins only');
     const cf = JSON.parse(JSON.stringify(await conf()));
@@ -1275,6 +1350,7 @@ const ACTIONS = {
       no: i + 1, name: { zh: String(s.name.zh || '').trim(), en: String(s.name.en || '').trim() }, action: s.action, assignee: s.assignee,
       groups: (s.groups || []).filter((g) => FIELDS[g]), due: Math.max(0, Number(s.due) || 0), returnTo: (s.returnTo || []).map(Number).filter((n) => n >= 1 && n <= i),
       branch: s.branch === 'disp' ? 'disp' : '',
+      retReasons: retReasonsOf(s, i),
     }));
     // 處置分支（12/15）：接在主線「結案」後面，只有結案時選「轉處置」才會進來；最後一步也要是「結案」
     const bk = steps.findIndex((s) => s.branch);
@@ -1358,6 +1434,28 @@ const ACTIONS = {
     CONF = null;
     return { ok: true };
   },
+  /** 顯示名稱與終止原因（12/18）：只改文字；reset＝還原預設 */
+  cfg_labels_save: async (b) => {
+    const me = await whoAmI();
+    if (!me.isAdmin) fail('只有管理員可以修改設定 / Admins only');
+    await conf();
+    if (b.reset) { await S.batch([{ op: 'update', path: 'config/main', data: { labels: S.deleteField(), termReasons: S.deleteField() } }]); CONF = null; return { ok: true }; }
+    const labels = {};
+    Object.keys(LABEL_DEFAULT).forEach((k) => { const v = (b.labels || {})[k]; if (!v) return;
+      if (!filled(v.zh) || !filled(v.en)) fail('顯示名稱中英都要填 / Both names are required');
+      labels[k] = { zh: String(v.zh).trim(), en: String(v.en).trim() }; });
+    const seen = new Set();
+    const termReasons = (b.termReasons || []).filter((o) => filled(o.zh) || filled(o.en)).map((o, j) => {
+      if (!filled(o.zh) || !filled(o.en)) fail(`終止原因 ${j + 1}：請填中英名稱 / name (zh/en) required`);
+      const k = String(o.k || '');
+      if (!/^t_[a-z0-9]{2,20}$/.test(k) || seen.has(k)) fail(`終止原因 ${j + 1}：代碼不正確 / bad code`); seen.add(k);
+      return Object.assign({ k, zh: String(o.zh).trim(), en: String(o.en).trim() }, o.off ? { off: true } : {});
+    });
+    if (!termReasons.some((o) => !o.off)) fail('至少要有一個啟用的終止原因 / Keep at least one reason');
+    await S.batch([{ op: 'update', path: 'config/main', data: { labels, termReasons } }]);
+    CONF = null;
+    return { ok: true };
+  },
   /** 欄位組（12/16）：新增或修改。欄位和選項的代碼建立後不改（案件資料靠它對應），選項不刪只停用 */
   cfg_fields_save: async (b) => {
     const me = await whoAmI();
@@ -1369,7 +1467,7 @@ const ACTIONS = {
     if (!b.isNew && !FIELDS[key]) fail('找不到這個欄位組 / Group not found');
     const x = b.group || {};
     if (!filled((x.name || {}).zh) || !filled((x.name || {}).en)) fail('請填欄位組名稱（中英） / Group name (zh/en) required');
-    const TYPES = ['text', 'line', 'select', 'date', 'link'];
+    const TYPES = ['text', 'line', 'select', 'multi', 'date', 'link'];
     const old = FIELDS[key] || { fields: [] };
     const optNames = {};
     const keys = new Set();
@@ -1382,7 +1480,7 @@ const ACTIONS = {
       const prev = old.fields.find((y) => y.key === f.key) || {};
       const out = Object.assign({}, prev, { key: f.key, lv: f.lv === 'case' ? 'case' : 'member', type: f.type, req: !!f.req, name: { zh: f.name.zh.trim(), en: f.name.en.trim() } });
       delete out.opts; delete out.optOff; delete out.showIf;
-      if (f.type === 'select') {
+      if (['select', 'multi'].includes(f.type)) {
         const os = (f.opts || []).filter((o) => filled(o.zh) || filled(o.en));
         if (!os.some((o) => !o.off)) fail(`${nm}：下拉選單至少要有一個啟用的選項 / Add at least one option`);
         os.forEach((o, j) => {
@@ -1402,7 +1500,7 @@ const ACTIONS = {
     // 條件要指向存在的下拉欄位
     fields.forEach((f, i) => { if (!f.showIf) return;
       const src = f.showIf.g ? (FIELDS[f.showIf.g] || { fields: [] }).fields : fields;
-      const t = src.find((y) => y.key === f.showIf.key && y.type === 'select');
+      const t = src.find((y) => y.key === f.showIf.key && ['select', 'multi'].includes(y.type));
       if (!t || t.key === f.key) fail(`欄位 ${i + 1}：條件要選一個下拉選單欄位 / Condition must point to a select field`); });
     const data = { ['fields.' + key]: { name: { zh: x.name.zh.trim(), en: x.name.en.trim() }, fields } };
     Object.entries(optNames).forEach(([k, v]) => { data['optNames.' + k] = v; });
@@ -1781,7 +1879,7 @@ async function api(action, payload) {
     preview: PREVIEW,
     pv2: PV2,
     api,
-    FIELDS, OPT_NAME, MON_TYPES, monStatus, monWait, roleOf, unitExt, dayKey, typeShow, KIND_DEFAULT,
+    FIELDS, OPT_NAME, MON_TYPES, monStatus, monWait, labelsOf, termReasons, roleOf, unitExt, dayKey, typeShow, KIND_DEFAULT,
     signIn: async (email) => { try { await S.auth.signIn(email); } catch (e) { throw new Error(friendly(e)); } },
     signOut: () => { ME = null; currentEmail = null; return S.auth.signOut(); },
     onAuth: (cb) => S.auth.onAuth((u) => { ME = null; currentEmail = u ? u.email : null; cb(u); }),

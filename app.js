@@ -28,7 +28,7 @@
       replyDone: '已完成回覆', yourReply: '待你回覆', waiting: '等待回覆', opened: '{d} 由 {who} 建立', routeLocked: '路徑 v{v} 已鎖定',
       factsSub: '整張單共用', membersSub: '每位成員分開填寫', sbLater: '之後', sbDone: '完成', sbNow: '目前', sbNext: '下一步', dueOn: '期限 {d}', mDone: '{a} / {b} 位成員完成',
       rule_initiator: '啟案人', rule_initiator_sup: '啟案人的主管', rule_member: '成員本人', rule_member_tl: '成員的 TL',
-      saveDraft: '儲存草稿', replyHint: '可以先儲存草稿，之後再回來填；按送出後才算完成。', actions: '其他動作', cancelHint: '整張單不再處理，需填原因',
+      saveDraft: '儲存草稿', replyHint: '可以先儲存草稿，之後再回來填；按送出後才算完成。', actions: '其他動作', cancelHint: '專員離職、異動或立案誤判時，整張單不再處理；要選原因',
       cfgLead: '路徑、L1/L2 由管理員維護；使用者基本資料來自 TW、BPO 名單同步。', cfgLeadAdmin: '路徑、L1/L2 可以直接修改，改了只影響新開的單；使用者基本資料來自 TW、BPO 名單同步，RRACT 角色、代理人、休假在這裡設定。',
       ct_routes: '路徑', ct_fields: '欄位組', ct_tags: 'L1 / L2', ct_users: '使用者與角色', ct_units: '單位', typeRoute: '案件類型與路徑', inactive: '停用', none: '無',
       a_create: '建立', a_review: '審核', a_reply: '回覆', a_check: '複核', a_monitor: '追蹤', a_close: '結案', lvCase: '整張單', lvMember: '每位成員', lvBoth: '整張單＋成員',
@@ -40,7 +40,7 @@
       xScore: '測驗次數', r_times: '次，每次照實填分數', r_adjTimes: '次數', slotN: '第 {n} 次', slotPass: '達標', slotFail: '未達標', scoreFill: '已填 {a} / {b} · 達標 {p} / {n}', scorePh: '分數', scoreFix: '修改分數',
       waitTest: '等待測驗', extN: '已自動展延 {n} 天', skipH: '觀察期已過，測驗成績還沒填滿。每一天填上那天的分數，或勾選沒考試的原因，就會自動展延 1 天；有一天沒處理，隔天起算逾期。', skipNone: '有考試請填上面的分數', skip_leave: '休假', skip_off: '沒排班', todayL: '今天',
       scoreBlank: '測驗成績要填滿才能送出，還差：', addTimes: '追加測驗', addTimesU: '次',
-      fl_dispGo: '未達標，轉處置', fl_dispTag: '處置', fl_dispL: '處置分支', fl_doneOk: '已改善', fl_doneDisp: '已處置', br_main: '主線', br_disp: '處置分支', disposeBtn: '未達標，轉處置', disposeAsk: '確定轉處置？案件會交給處置分支的第一步。', act_dispose: '轉處置', res_disposed: '已處置', closeDisp: '確認處置完成並結案',
+      fl_dispGo: '未達標，轉處置', fl_dispTag: '處置', fl_dispL: '處置分支', fl_doneOk: '已改善', fl_doneDisp: '轉處置', br_main: '主線', br_disp: '處置分支', disposeBtn: '未達標，轉處置', disposeAsk: '確定轉處置？案件會交給處置分支的第一步。', act_dispose: '轉處置', res_disposed: '已處置', closeDisp: '確認處置完成並結案',
       ruleTitle: '路徑規則', noDispute: '不開放爭議（例如測驗類，分數客觀）', extendMax: '延長觀察最多', extendMaxU: '次（空白＝不限）', postponeDays: '回覆步驟可自行延期，每步最多', postponeDaysU: '天（0＝不開放）', disputeOff: '不開放爭議', extendLim: '延長觀察 {n} 次為限', extendNoLim: '延長觀察不限次數', postponeOn: '回覆可自行延期 {n} 天', postponeOff: '回覆不能自行延期',
       postponeBtn: '申請延期', ppDays: '延幾天', ppReason: '原因', pp_leave: '專員休假', pp_other: '其他（寫在備註）', ppLeft: '這一步還可以延 {n} 天', act_postpone: '延期', retN: '已退回 {n} 次',
       fl_noDisp: '這條路徑不開放爭議。', fl_corr: '要求更正不在流程線上：第 2 步以後的處理人發現單子本身寫錯（開錯人、資料填錯），都可以退回啟案人修正，修好後回到原本那一步。', fl_noCorr: '這條路徑不開放要求更正。', noCorrection: '不開放要求更正（單子寫錯只能由啟案人撤銷重開）', correctionOff: '不開放要求更正',
@@ -54,7 +54,7 @@
       fl_disp: '爭議不在主線上：任何步驟都可以對成員或 RID 提出，裁決和上訴的人見下方「爭議設定」。',
       routeEditNote: '第 1 步固定是「建立」、最後一步固定是「結案」；處置分支的步驟放在最後，接在主線結案後面，最後一步也要是「結案」；複核和結案不能交給成員或成員的 TL。步驟有改動會升一版，進行中的單照舊版本走完。',
       actionsFixed: '動作固定在程式裡：建立、審核、回覆、複核、追蹤、結案；路徑只負責排列。', fieldName: '欄位', fieldType: '類型', required: '必填', yes: '是',
-      ft_text: '多行文字', ft_line: '單行文字', ft_select: '選項', ft_date: '日期', ft_link: '連結', fieldsNote: '欄位組寫在程式裡，路徑只能選要填哪些欄位組；要新增欄位請跟開發者說。',
+      ft_text: '多行文字', ft_line: '單行文字', ft_select: '下拉選單', ft_multi: '下拉複選', ft_date: '日期', ft_link: '連結', fieldsNote: '欄位組寫在程式裡，路徑只能選要填哪些欄位組；要新增欄位請跟開發者說。',
       tagsNote: '代碼不能刪除，只能停用，避免舊案件的統計對不上；停用的 L2 建立案件時選不到。', editTags: '編輯 L1 / L2', addL1: '＋ L1', addL2: '＋ L2', enabled: '啟用', disabled: '停用',
       usersNote: '姓名、單位、直屬主管、在職狀態來自 TW、BPO 名單，每天同步；RRACT 角色、代理人、休假在這裡設定。名單同步上線前，可以先手動新增。',
       searchUser: '搜尋姓名或 email', addUser: '新增使用者', delegates: '代理人', leave: '休假', src_TW: 'TW 名單', src_BPO: 'BPO 名單', src_manual: '手動',
@@ -114,6 +114,9 @@
       brNote: '結案時若未達標，可以轉處置（另外 {n} 步），轉處置後才會出現在案件上。',
       sbSkip: '未經過', sbLate: '逾期', sbBrL: '未達標轉處置時', sbCreateNow: '建立（你）', monDaysS: '觀察 {n} 天',
       cfgExport: '匯出設定', cfgExportHint: '下載目前的路徑、案件類型、單位、L1/L2，給預覽模式匯入測試', cfgExported: '已下載設定檔，到預覽模式的設定頁按「匯入正式設定」', cfgImport: '匯入正式設定', cfgImported: '已匯入 {n} 條路徑', cfgImpMissing: '；這些單位沒有示範使用者，相關步驟會找不到處理人：{u}（可以在「使用者與角色」新增）',
+      ct_labels: '顯示名稱', lbLead: '案件結果和清單上小標籤的文字。全系統共用；只改顯示的文字，什麼時候出現由系統判斷。', lbKind: '類別', lbWhen: '什麼時候出現', lbRes: '結果', lbTag: '標籤', lbw_res_improved: '主線結案（達標）', lbw_res_disposed: '處置分支走完結案', lbw_res_cancelled: '按「終止案件」', lbw_tag_returned: '這一步是被退回來的', lbw_tag_extended: '在追蹤步驟且延長觀察過', lbw_tag_disp: '已轉處置、還在處置分支', lbTermLead: '終止案件時要選的原因。用過的只能停用。', lbRestore: '還原預設', lbRestoreAsk: '確定把顯示名稱和終止原因還原成預設？',
+      termReason: '終止原因', nthTime: '第 {n} 次', closeNeedOk: '還有成員沒達標：請延長觀察或轉處置。',
+      rrLead: '退回原因選項（退回時必選；不設選項就只寫 Remark）', rrCount: '退回原因 {n} 種', rrLabel: '退回原因', rrPick: '請選擇', rrNotePh: 'Remark：寫明缺什麼（必填）', retNth: '第 {n} 次退回',
       pv2Lead: '站別測試：請選你負責的那一站登入。每一站都已經放好等你處理的單，在「待辦」裡就看得到。', pv2Note: '測試資料只存在你自己的瀏覽器分頁，不會影響別人，也不會動到正式資料。想重來就關掉分頁重開這個連結。',
       previewPick: '預覽模式：選一位示範使用者登入', previewReset: '重設示範資料', previewTag: '預覽',
       navTodo: '我的待辦', navCases: '案件', navNew: '建立案件', navAnn: '公告', navDash: 'Dashboard', navConfig: '設定', soon: '下一輪',
@@ -121,7 +124,7 @@
       todoEmpty: '目前沒有輪到你處理的案件', cases: '案件', tabOpen: '進行中', tabClosed: '已結束', tabAll: '全部', search: '搜尋單號、標題、成員、RID',
       colCase: '案件', colStep: '目前步驟', colWho: '處理人', colDue: '期限', colMembers: '成員', colStatus: '狀態', empty: '沒有案件',
       overdue: '逾期',
-      st_open: '進行中', st_closed: '已結案', st_cancelled: '已撤銷', res_improved: '已改善', res_not_improved: '未改善',
+      st_open: '進行中', st_closed: '已結案', st_cancelled: '終止', res_improved: '已改善', res_not_improved: '未改善',
       sev_high: '高', sev_medium: '中', sev_low: '低', src_online: '線上', src_offline: '線下',
       // 建立
       newCase: '建立案件', type: '案件類型', route: '路徑', title: '標題', scenario: '錯誤情境與正確做法', l2: 'L2 錯誤分類', severity: '嚴重度', source: '來源', sopNode: 'SOP 節點',
@@ -130,10 +133,10 @@
       // 詳情
       back: '返回案件', facts: '案件內容', initiator: '啟案人', createdAt: '建立時間', steps: '流程', log: '處理紀錄', yourTurn: '輪到你處理',
       waitFor: '等待 {who} 處理', fieldsFor: '{name} 的回覆', caseLevel: '整張單', notFilled: '未填', saved: '已儲存', save: '儲存', submit: '送出',
-      approve: '通過', returnTo: '退回到', returnBtn: '退回', note: 'Remark', reasonReq: '原因（必填）', correction: '要求更正', correctionHint: '判斷沒問題、但單子內容錯了（算錯人、RID 貼錯、情境寫錯），退回啟案人修正',
-      resubmit: '修正後重新送出', closeAs: '結案結果', closeBtn: '結案', cancelCase: '撤銷案件', reassign: '改派', reassignTo: '改派給',
-      cancelAsk: '確定撤銷 {id}？', submittedPart: '已送出，等其他成員完成後才會進到下一步', advanced: '已送出，進到下一步',
-      act_create: '建立', act_approve: '通過', act_return: '退回', act_submit: '送出', act_close: '結案', act_cancel: '撤銷', act_correction: '要求更正', act_resubmit: '修正後重送', act_reassign: '改派',
+      approve: '通過', returnTo: '退回到', returnBtn: '退回', note: 'Remark', reasonReq: 'Remark（必填）', correction: '要求更正', correctionHint: '判斷沒問題、但單子內容錯了（算錯人、RID 貼錯、情境寫錯），退回啟案人修正',
+      resubmit: '修正後重新送出', closeAs: '結案結果', closeBtn: '結案', cancelCase: '終止案件', reassign: '改派', reassignTo: '改派給',
+      cancelAsk: '確定終止 {id}？', submittedPart: '已送出，等其他成員完成後才會進到下一步', advanced: '已送出，進到下一步',
+      act_create: '建立', act_approve: '通過', act_return: '退回', act_submit: '送出', act_close: '結案', act_cancel: '終止', act_correction: '要求更正', act_resubmit: '修正後重送', act_reassign: '改派',
       actingFor: '代理 {who}', returnedNote: '退回原因：', missingN: '還有 {n} 個必填欄位', doneTag: '已送出', sod: '職責分離',
       monitorSoon: 'Monitor 的觀察項目（案件監控、成績、每日指標等）下一輪做，現在先用文字回報追蹤結果。',
       // 設定
@@ -148,7 +151,7 @@
       replyDone: 'Reply complete', yourReply: 'Your reply', waiting: 'Waiting', opened: 'Opened {d} by {who}', routeLocked: 'Route v{v} locked',
       factsSub: 'filled once for the whole case', membersSub: 'each member is filled separately', sbLater: 'LATER', sbDone: 'DONE', sbNow: 'NOW', sbNext: 'NEXT', dueOn: 'due {d}', mDone: '{a} of {b} members done',
       rule_initiator: 'Initiator', rule_initiator_sup: "Initiator's supervisor", rule_member: 'Member', rule_member_tl: "Member's TL",
-      saveDraft: 'Save draft', replyHint: 'You can save a draft and come back later. It only counts once you submit.', actions: 'Actions', cancelHint: 'Stop handling this case. A reason is required',
+      saveDraft: 'Save draft', replyHint: 'You can save a draft and come back later. It only counts once you submit.', actions: 'Actions', cancelHint: 'Stop the case when the agent left, moved or it was filed in error. Pick a reason',
       cfgLead: 'Routes and L1/L2 are maintained by admins; user basics are synced from the TW and BPO rosters.', cfgLeadAdmin: 'Edit routes and L1/L2 here; changes apply to new cases only. User basics are synced from the TW and BPO rosters; set RRACT roles, delegates and leave here.',
       ct_routes: 'Routes', ct_fields: 'Field groups', ct_tags: 'Tags (L1 / L2)', ct_users: 'Users and roles', ct_units: 'Units', typeRoute: 'Case type and route', inactive: 'inactive', none: 'None',
       a_create: 'Create', a_review: 'Review', a_reply: 'Reply', a_check: 'Check', a_monitor: 'Monitor', a_close: 'Close', lvCase: 'Case', lvMember: 'Member', lvBoth: 'Case + member',
@@ -160,7 +163,7 @@
       xScore: 'Tests', r_times: ' tests, enter every score as taken', r_adjTimes: 'Tests', slotN: 'Test {n}', slotPass: 'Pass', slotFail: 'Below', scoreFill: '{a} / {b} entered · {p} / {n} passed', scorePh: 'Score', scoreFix: 'Correct score',
       waitTest: 'Waiting for tests', extN: 'auto-extended {n} day(s)', skipH: 'The period has ended but score slots are not full. For each day, enter that day\'s score or choose why there was no test, and the deadline moves 1 day. A day left blank becomes overdue the next day.', skipNone: 'Took a test: enter the score above', skip_leave: 'On leave', skip_off: 'Not scheduled', todayL: 'today',
       scoreBlank: 'All score slots must be filled before sending. Still needed: ', addTimes: 'Add tests', addTimesU: '',
-      fl_dispGo: 'Not met → dispose', fl_dispTag: 'Disp.', fl_dispL: 'Disposition', fl_doneOk: 'Improved', fl_doneDisp: 'Disposed', br_main: 'Main', br_disp: 'Disposition', disposeBtn: 'Not met, dispose', disposeAsk: 'Send this case to the disposition steps?', act_dispose: 'Sent to disposition', res_disposed: 'Disposed', closeDisp: 'Confirm and close',
+      fl_dispGo: 'Not met → dispose', fl_dispTag: 'Disp.', fl_dispL: 'Disposition', fl_doneOk: 'Improved', fl_doneDisp: 'Referred', br_main: 'Main', br_disp: 'Disposition', disposeBtn: 'Not met, dispose', disposeAsk: 'Send this case to the disposition steps?', act_dispose: 'Sent to disposition', res_disposed: 'Disposed', closeDisp: 'Confirm and close',
       ruleTitle: 'Route rules', noDispute: 'No disputes (e.g. quizzes with objective scores)', extendMax: 'Extend monitoring at most', extendMaxU: 'times (empty = no limit)', postponeDays: 'Reply steps can be postponed by up to', postponeDaysU: 'days per step (0 = off)', disputeOff: 'No disputes', extendLim: 'Extend up to {n} time(s)', extendNoLim: 'No extension limit', postponeOn: 'Replies can be postponed up to {n} days', postponeOff: 'No postponing',
       postponeBtn: 'Postpone', ppDays: 'Days', ppReason: 'Reason', pp_leave: 'Agent on leave', pp_other: 'Other (explain in note)', ppLeft: 'Up to {n} more day(s) for this step', act_postpone: 'Postponed', retN: 'Returned {n} time(s)',
       fl_noDisp: 'Disputes are not open on this route.', fl_corr: 'Correction requests are not on the flow lines: from step 2 on, whoever handles a step can send the case back to the initiator if the case itself is wrong (wrong agent, wrong details); it then returns to that step.', fl_noCorr: 'Correction requests are off on this route.', noCorrection: 'No correction requests (a wrong case can only be cancelled and reopened by the initiator)', correctionOff: 'No correction requests',
@@ -174,7 +177,7 @@
       fl_disp: 'Disputes are not on the main path: they can be raised on a member or RID at any step. See Dispute settings below for who decides.',
       routeEditNote: 'Step 1 is always Create and the last step is always Close. Disposition steps go at the end, after the main Close, and also end with Close. Check and Close cannot go to the member or their TL. Changing steps creates a new version; open cases finish on their version.',
       actionsFixed: 'Actions are fixed in code: Create, Review, Reply, Check, Monitor, Close. Routes only arrange them.', fieldName: 'Field', fieldType: 'Type', required: 'Required', yes: 'Yes',
-      ft_text: 'Long text', ft_line: 'Short text', ft_select: 'Options', ft_date: 'Date', ft_link: 'Link', fieldsNote: 'Field groups are defined in code; routes only choose which groups to fill. Ask the developer for new fields.',
+      ft_text: 'Long text', ft_line: 'Short text', ft_select: 'Dropdown', ft_multi: 'Multi-select', ft_date: 'Date', ft_link: 'Link', fieldsNote: 'Field groups are defined in code; routes only choose which groups to fill. Ask the developer for new fields.',
       tagsNote: 'Codes cannot be deleted, only deactivated, so old case statistics stay consistent. Inactive L2 tags cannot be picked for new cases.', editTags: 'Edit L1 / L2', addL1: '+ L1', addL2: '+ L2', enabled: 'Active', disabled: 'Inactive',
       usersNote: 'Name, unit, supervisor and status come from the TW and BPO rosters, synced daily. Set RRACT roles, delegates and leave here. Until roster sync is live, users can be added manually.',
       searchUser: 'Search name or email', addUser: 'Add user', delegates: 'Delegates', leave: 'Leave', src_TW: 'TW roster', src_BPO: 'BPO roster', src_manual: 'Manual',
@@ -234,6 +237,9 @@
       brNote: 'If not met at close, the case can go to disposition ({n} more steps); they appear on the case only after that.',
       sbSkip: 'Skipped', sbLate: 'Overdue', sbBrL: 'If not met, disposition', sbCreateNow: 'Create (you)', monDaysS: 'monitor {n} days',
       cfgExport: 'Export settings', cfgExportHint: 'Download routes, case types, units and L1/L2 to import into preview mode', cfgExported: 'Settings file downloaded. In preview mode, open Settings and click Import live settings', cfgImport: 'Import live settings', cfgImported: '{n} route(s) imported', cfgImpMissing: '; no demo users in these units, so their steps have no assignee: {u} (add users under Users and roles)',
+      ct_labels: 'Display names', lbLead: 'Wording for case results and the small tags in the case list. Shared by the whole system; only the text changes, the system still decides when each one appears.', lbKind: 'Kind', lbWhen: 'When it appears', lbRes: 'Result', lbTag: 'Tag', lbw_res_improved: 'Closed on the main line (target met)', lbw_res_disposed: 'Closed after the disposition branch', lbw_res_cancelled: 'Terminate case', lbw_tag_returned: 'This step was returned', lbw_tag_extended: 'In the tracking step after an extension', lbw_tag_disp: 'Referred, still in the disposition branch', lbTermLead: 'Reasons to choose when terminating a case. Used ones can only be turned off.', lbRestore: 'Restore defaults', lbRestoreAsk: 'Restore the display names and termination reasons to the defaults?',
+      termReason: 'Reason', nthTime: '#{n}', closeNeedOk: 'Some members are not on target: extend tracking or refer for action.',
+      rrLead: 'Return reasons (must pick one when returning; with none set, only the Remark is needed)', rrCount: '{n} return reasons', rrLabel: 'Return reason', rrPick: 'Choose', rrNotePh: 'Remark: say what is missing (required)', retNth: 'return #{n}',
       pv2Lead: 'Station test: sign in as the person for your station. Each station already has cases waiting for you under To do.', pv2Note: 'Test data stays in your own browser tab. It does not affect anyone else or the live data. To start over, close the tab and open this link again.',
       previewPick: 'Preview: pick a demo user', previewReset: 'Reset demo data', previewTag: 'Preview',
       navTodo: 'My tasks', navCases: 'Cases', navNew: 'New case', navAnn: 'Announcements', navDash: 'Dashboard', navConfig: 'Settings', soon: 'Next round',
@@ -241,17 +247,17 @@
       todoEmpty: 'Nothing is waiting for you', cases: 'Cases', tabOpen: 'Open', tabClosed: 'Finished', tabAll: 'All', search: 'Search ID, title, member, RID',
       colCase: 'Case', colStep: 'Current step', colWho: 'With', colDue: 'Due', colMembers: 'Members', colStatus: 'Status', empty: 'No cases',
       overdue: 'Overdue',
-      st_open: 'Open', st_closed: 'Closed', st_cancelled: 'Cancelled', res_improved: 'Improved', res_not_improved: 'Not improved',
+      st_open: 'Open', st_closed: 'Closed', st_cancelled: 'Terminated', res_improved: 'Improved', res_not_improved: 'Not improved',
       sev_high: 'High', sev_medium: 'Medium', sev_low: 'Low', src_online: 'Online', src_offline: 'Offline',
       newCase: 'New case', type: 'Case type', route: 'Route', title: 'Title', scenario: 'Scenario and correct handling', l2: 'L2 error tags', severity: 'Severity', source: 'Source', sopNode: 'SOP node',
       members: 'Members and RIDs', addMember: '+ Member', member: 'Member', rids: 'RIDs (one per line or comma separated)', pickAgent: 'Choose agent', remove: 'Remove',
       routePreview: 'Route and assignees', previewHint: 'Pick a route and members to see who handles each step', create: 'Create', cancel: 'Cancel', created: '{id} created',
       back: 'Back to cases', facts: 'Case details', initiator: 'Initiator', createdAt: 'Created', steps: 'Workflow', log: 'Activity', yourTurn: 'Your turn',
       waitFor: 'Waiting for {who}', fieldsFor: 'Reply for {name}', caseLevel: 'Whole case', notFilled: 'Not filled', saved: 'Saved', save: 'Save', submit: 'Submit',
-      approve: 'Approve', returnTo: 'Return to', returnBtn: 'Return', note: 'Remark', reasonReq: 'Reason (required)', correction: 'Request correction', correctionHint: 'The judgement stands but the case details are wrong (wrong agent, RID or scenario): send back to the initiator',
-      resubmit: 'Resubmit', closeAs: 'Result', closeBtn: 'Close case', cancelCase: 'Cancel case', reassign: 'Reassign', reassignTo: 'Reassign to',
-      cancelAsk: 'Cancel {id}?', submittedPart: 'Submitted. The case moves on when all members are done', advanced: 'Submitted, moved to the next step',
-      act_create: 'Created', act_approve: 'Approved', act_return: 'Returned', act_submit: 'Submitted', act_close: 'Closed', act_cancel: 'Cancelled', act_correction: 'Correction requested', act_resubmit: 'Resubmitted', act_reassign: 'Reassigned',
+      approve: 'Approve', returnTo: 'Return to', returnBtn: 'Return', note: 'Remark', reasonReq: 'Remark (required)', correction: 'Request correction', correctionHint: 'The judgement stands but the case details are wrong (wrong agent, RID or scenario): send back to the initiator',
+      resubmit: 'Resubmit', closeAs: 'Result', closeBtn: 'Close case', cancelCase: 'Terminate case', reassign: 'Reassign', reassignTo: 'Reassign to',
+      cancelAsk: 'Terminate {id}?', submittedPart: 'Submitted. The case moves on when all members are done', advanced: 'Submitted, moved to the next step',
+      act_create: 'Created', act_approve: 'Approved', act_return: 'Returned', act_submit: 'Submitted', act_close: 'Closed', act_cancel: 'Terminated', act_correction: 'Correction requested', act_resubmit: 'Resubmitted', act_reassign: 'Reassigned',
       actingFor: 'on behalf of {who}', returnedNote: 'Reason for return: ', missingN: '{n} required field(s) left', doneTag: 'Submitted', sod: 'Separation of duties',
       monitorSoon: 'Monitor items (case log, scores, daily metrics, etc.) come next round. For now, report the result as text.',
       users: 'Users', unit: 'Unit', role: 'Role', sup: 'Supervisor',
@@ -306,15 +312,18 @@
   const spinBox = () => `<div class="empty-state"><span class="spin"></span> ${esc(t('loading'))}</div>`;
   const isOverdue = (s) => s.status === 'open' && s.due && s.due < Date.now();
   const isMine = (s) => s.status === 'open' && ((s.assignees || []).includes(me.email) || (s.dWho || []).includes(me.email));   // 輪到我處理，或有爭議等我裁決／修正
-  /** 狀態標籤（照原型）：逾期、輪到我、進行中、已改善、未改善、已撤銷 */
+  // 結果與標籤的顯示名稱（12/18）：設定頁「顯示名稱」可改，沒改用程式預設
+  const LB = (k) => L(DB().labelsOf(CF.conf)[k]) || k;
+  const resName = (s) => (s.status === 'cancelled' ? LB('res_cancelled') : s.result ? LB('res_' + s.result) : t('st_closed'));
+  /** 狀態標籤（照原型）：逾期、輪到我、進行中、已改善、轉處置、終止 */
   function statusPill(s) {
     if (s.status === 'open') {
       if (isOverdue(s)) return `<span class="pill late">${esc(t('overdue'))}</span>`;
       if (isMine(s)) return `<span class="pill mine">${esc(t('myTurn'))}</span>`;
       return `<span class="pill">${esc(t('st_open'))}</span>`;
     }
-    if (s.status === 'closed') return `<span class="pill ${s.result === 'not_improved' ? 'late' : 'done'}">${esc(s.result ? t('res_' + s.result) : t('st_closed'))}</span>`;
-    return `<span class="pill">${esc(t('st_' + s.status))}</span>`;
+    if (s.status === 'closed') return `<span class="pill ${s.result === 'improved' ? 'done' : 'late'}">${esc(resName(s))}</span>`;
+    return `<span class="pill">${esc(resName(s))}</span>${s.termReason ? `<div class="sub">${esc(L(s.termReason))}</div>` : ''}`;
   }
   function dueText(s) {
     if (s.status !== 'open' || !s.due) return '<span class="soft">—</span>';
@@ -419,9 +428,17 @@
         <td><div class="ttl">${esc(s.title)}</div><div class="sub">${(s.l2 || []).map((x) => esc(tagName(x))).join('、') || '—'}</div></td>
         <td>${esc(L(CF.conf.caseTypes[s.type] && CF.conf.caseTypes[s.type].name))}<div class="sub">${s.source ? esc(t('src_' + s.source)) + '・' : ''}${esc(t('sev_' + s.severity))}</div></td>
         <td>${esc(t('nMembers', { a: s.members.length, r: (s.rids || []).length }))}<div class="sub">${s.memberNames.map(esc).join('、')}</div></td>
-        <td>${s.status === 'open' ? `${esc(t('stepOf', { n: s.step, m: total }))} · ${esc(L(s.stepName))}` : '<span class="soft">—</span>'}</td>
+        <td>${s.status === 'open' ? `${esc(t('stepOf', { n: s.step, m: total }))} · ${esc(L(s.stepName))}${stepTags(s)}` : '<span class="soft">—</span>'}</td>
         <td>${who}</td><td>${dueText(s)}</td><td>${statusPill(s)}</td></tr>`;
       }).join('')}</tbody></table>`;
+  }
+  /** 目前步驟旁的小標籤（12/18）：退回重寫、延長觀察中、處置分支 */
+  function stepTags(s) {
+    const out = [];
+    if (s.retN) out.push(`<span class="pill red">${esc(LB('tag_returned'))} · ${esc(t('nthTime', { n: s.retN }))}</span>`);
+    if (s.extN && s.action === 'monitor') out.push(`<span class="pill late">${esc(LB('tag_extended'))}</span>`);
+    if (s.inBr) out.push(`<span class="pill mine">${esc(LB('tag_disp'))}</span>`);
+    return out.length ? `<div class="tags">${out.join('')}</div>` : '';
   }
   function bindRows(box) { $$('[data-case]', box).forEach((tr) => tr.addEventListener('click', (e) => { if (e.target.closest('a')) return; location.hash = '#/case/' + tr.dataset.case; })); }
 
@@ -719,7 +736,12 @@
   }
 
   // ───────── 案件詳情 ─────────
+  // 下拉複選（12/18）：值存成陣列；舊的單選值當成勾一項
+  const asList = (v) => (Array.isArray(v) ? v : v == null || v === '' ? [] : [v]);
+  const hitIn = (f, v) => asList(v).some((x) => f.showIf.in.includes(x));
   function fieldInput(f, v, name) {
+    if (f.type === 'multi') { const vs = asList(v);
+      return `<div class="msel">${f.opts.filter((o) => !(f.optOff || []).includes(o) || vs.includes(o)).map((o) => `<label class="ck"><input type="checkbox" name="${name}" value="${o}" ${vs.includes(o) ? 'checked' : ''}> ${esc(L(CF.opts[o]) || o)}</label>`).join('')}</div>`; }
     const val = v == null ? '' : v;
     if (f.type === 'text') return `<textarea name="${name}" rows="3">${esc(val)}</textarea>`;
     if (f.type === 'select') return `<select name="${name}"><option value=""></option>${f.opts.filter((o) => !(f.optOff || []).includes(o) || val === o).map((o) => `<option value="${o}" ${val === o ? 'selected' : ''}>${esc(L(CF.opts[o]) || o)}</option>`).join('')}</select>`;
@@ -728,7 +750,7 @@
   }
   function fieldShow(f, v) {
     if (v == null || String(v).trim() === '') return `<span class="soft">${esc(t('notFilled'))}</span>`;
-    if (f.type === 'select') return esc(L(CF.opts[v]));
+    if (f.type === 'multi' || f.type === 'select') return asList(v).map((x) => esc(L(CF.opts[x]) || x)).join('、');
     if (f.type === 'link' && /^https?:\/\//.test(v)) return `<a href="${esc(v)}" target="_blank" rel="noopener">${esc(v)}</a>`;
     return esc(v).replace(/\n/g, '<br>');
   }
@@ -736,7 +758,7 @@
   /** 欄位組。all＝這位成員（或整張單）所有欄位組的值，用來判斷 showIf（依另一個欄位的值才出現，12/16） */
   function groupBlock(g, lv, vals, editable, prefix, all) {
     const def = CF.fields[g]; all = all || { [g]: vals };
-    const on = (f) => !f.showIf || f.showIf.in.includes(((f.showIf.g && f.showIf.g !== g ? all[f.showIf.g] : vals) || {})[f.showIf.key]);
+    const on = (f) => !f.showIf || hitIn(f, ((f.showIf.g && f.showIf.g !== g ? all[f.showIf.g] : vals) || {})[f.showIf.key]);
     // 同一組的條件欄位，編輯時跟著主欄位即時出現或隱藏；其他組的條件，不成立就不畫
     const fs = def.fields.filter((f) => f.lv === lv && (on(f) || (editable && f.showIf && (!f.showIf.g || f.showIf.g === g))));
     if (!fs.length) return '';
@@ -747,7 +769,8 @@
   // 條件欄位：主欄位改了，跟著出現或隱藏
   document.addEventListener('change', (e) => {
     const n = e.target && e.target.name; if (!n) return;
-    document.querySelectorAll(`[data-sif="${CSS.escape(n)}"]`).forEach((r) => { r.hidden = !r.dataset.sin.split(',').includes(e.target.value); });
+    const cur = e.target.type === 'checkbox' ? [...document.querySelectorAll(`input[type=checkbox][name="${CSS.escape(n)}"]`)].filter((x) => x.checked).map((x) => x.value) : [e.target.value];
+    document.querySelectorAll(`[data-sif="${CSS.escape(n)}"]`).forEach((r) => { const sin = r.dataset.sin.split(','); r.hidden = !cur.some((x) => sin.includes(x)); });
   });
 
   async function viewCase(id) {
@@ -755,6 +778,7 @@
     let d;
     try { d = await api('c_get', { id }); } catch (e) { showError(e, main); return; }
     const c = d.c, step = c.snap.steps.find((s) => s.no === c.step) || {};
+    if (c.monitor) c._monOk = c.members.filter((m) => m.status !== 'removed').every((m) => DB().monStatus(c.monitor, d.mon || [], m.id, Date.now()).ok);
     const open = c.status === 'open';
     const myTurn = open && d.canAct;
     const mineAll = d.mine.includes('') || d.mine.includes('*') || me.isAdmin;
@@ -1111,7 +1135,7 @@
   function logList(log) {
     if (!log.length) return '<div class="soft small">—</div>';
     return `<div class="logl">${[...log].reverse().map((l) => `<div class="li"><div class="t2">${esc(fmtDT(l.at))} · ${esc(t('stepNo'))} ${l.step}</div>
-      <div><b>${esc(t('act_' + l.act))}</b> · ${esc(uName(l.by))}${l.actingFor ? `（${esc(t('actingFor', { who: uName(l.actingFor) }))}）` : ''}${l.note ? `：${esc(l.note)}` : ''}</div></div>`).join('')}</div>`;
+      <div><b>${esc(t('act_' + l.act))}</b> · ${esc(uName(l.by))}${l.actingFor ? `（${esc(t('actingFor', { who: uName(l.actingFor) }))}）` : ''}${l.reasonName ? `：［${esc(L(l.reasonName))}］` : ''}${l.note ? `${l.reasonName ? '' : '：'}${esc(l.note)}` : ''}</div></div>`).join('')}</div>`;
   }
   /** 退回原因（12/16）：只在這一步是被退回來的時候顯示；紀錄裡的「→ 2：」是給處理紀錄看的，這裡拿掉 */
   function retBanner(c, lr) {
@@ -1119,12 +1143,13 @@
     const m = String(lr.note || '').match(/^→\s*(\d+)[:：]\s*([\s\S]*)$/);
     const to = lr.act === 'correction' ? 1 : m ? Number(m[1]) : 0;
     if (to !== c.step || (c.stepAt && lr.at < c.stepAt - 5000)) return '';
-    return `<div class="banner warn"><b>${esc(t('returnedNote'))}</b>${esc(m ? m[2] : lr.note || '')}<span class="sub" style="margin:0"> · ${esc(uName(lr.by))}</span></div>`;
+    const why = lr.reasonName ? `${L(lr.reasonName)} · Remark${COL()}` : '';
+    return `<div class="banner warn"><b>${esc(t('returnedNote'))}</b>${esc(why)}${esc(m ? m[2] : lr.note || '')}<span class="sub" style="margin:0"> · ${esc(uName(lr.by))}${lr.n ? ' · ' + esc(t('retNth', { n: lr.n })) : ''}</span></div>`;
   }
   /** 這一步實際要填的欄位組：條件欄位（showIf）對所有成員都不成立的組不算（12/16） */
   function liveGroups(c, step) {
     const ms = c.members.filter((m) => m.status !== 'removed');
-    return (step.groups || []).filter((g) => CF.fields[g] && CF.fields[g].fields.some((f) => !f.showIf || (f.showIf.g && f.showIf.g !== g ? ms.some((m) => f.showIf.in.includes((((c.fields.m || {})[m.id] || {})[f.showIf.g] || {})[f.showIf.key])) : true)));
+    return (step.groups || []).filter((g) => CF.fields[g] && CF.fields[g].fields.some((f) => !f.showIf || (f.showIf.g && f.showIf.g !== g ? ms.some((m) => hitIn(f, (((c.fields.m || {})[m.id] || {})[f.showIf.g] || {})[f.showIf.key])) : true)));
   }
   /** 要填欄位的步驟：最上面只說要填什麼，點一下跳到填寫區 */
   function guideBox(c, step, lastReturn) {
@@ -1147,13 +1172,18 @@
     else if (['reply', 'monitor'].includes(step.action)) { fwdT = next ? t('fwdTo', { to: nm(next.no) }) : t('submit'); fwdB = save + `<button class="btn primary" type="button" data-a="submit">${esc(t('submit'))}</button>`; }
     else if (['review', 'check'].includes(step.action)) { fwdT = next ? t('fwdApprove', { to: nm(next.no) }) : t('approve'); fwdB = ((step.groups || []).length ? save : '') + `<button class="btn primary" type="button" data-a="approve">${esc(t('approve'))}</button>`; }
     else if (step.action === 'close' && step.branch) { fwdT = t('closeDisp'); fwdB = `<button class="btn primary" type="button" data-a="close">${esc(t('closeDisp'))}</button>`; }
-    else if (step.action === 'close') { fwdT = t('fwdClose'); fwdB = `<select id="res"><option value="improved">${esc(t('res_improved'))}</option><option value="not_improved">${esc(t('res_not_improved'))}</option></select><button class="btn primary" type="button" data-a="close">${esc(t('closeBtn'))}</button>`; }
+    else if (step.action === 'close' && c.snap.steps.some((x) => x.branch)) {   // 有處置分支（12/18）：主線結案只有「已改善」，達標才能按
+      fwdT = `${t('fwdClose')}${COL()}${LB('res_improved')}`;
+      fwdB = `${c._monOk === false ? `<div class="sub" style="margin:0">${esc(t('closeNeedOk'))}</div>` : ''}<input type="hidden" id="res" value="improved"><button class="btn primary" type="button" data-a="close" ${c._monOk === false ? 'disabled' : ''}>${esc(t('closeBtn'))}（${esc(LB('res_improved'))}）</button>`; }
+    else if (step.action === 'close') { fwdT = t('fwdClose'); fwdB = `<select id="res"><option value="improved">${esc(LB('res_improved'))}</option><option value="not_improved">${esc(LB('res_not_improved'))}</option></select><button class="btn primary" type="button" data-a="close">${esc(t('closeBtn'))}</button>`; }
     // 右邊：退回，以及結案步驟的延長觀察、轉處置
     const rets = step.returnTo || [];
+    const rrOpts = (step.retReasons || []).filter((o) => !o.off);
     // 紅框（退回）：標題就是退回到哪一步，下面說明原因、按退回；可退回的步驟不只一個時，標題旁邊選
     const backBox = rets.length ? `<div class="ap back"><div class="ap-h">${rets.length === 1 ? `${esc(t('backTo', { to: nm(rets[0]) }))}<input type="hidden" id="retTo" value="${rets[0]}">`
         : `${esc(t('returnBtn'))} → <select id="retTo" class="in" style="width:auto">${rets.map((n) => `<option value="${n}">${esc(nm(n))}</option>`).join('')}</select>`}</div>
-      <textarea id="retNote" rows="2" placeholder="${esc(t('retNotePh'))}"></textarea><div class="row"><span class="spacer"></span><button class="btn back-btn" type="button" data-a="return">${esc(t('returnBtn'))}</button></div></div>` : '';
+      ${rrOpts.length ? `<label class="fl2"><span>${esc(t('rrLabel'))} <b class="req">*</b></span><select id="retReason" class="in"><option value="">${esc(t('rrPick'))}</option>${rrOpts.map((o) => `<option value="${esc(o.k)}">${esc(L(o))}</option>`).join('')}</select></label>` : ''}
+      <textarea id="retNote" rows="2" placeholder="${esc(t(rrOpts.length ? 'rrNotePh' : 'retNotePh'))}"></textarea><div class="row"><span class="spacer"></span><button class="btn back-btn" type="button" data-a="return">${esc(t('returnBtn'))}</button></div></div>` : '';
     const back = [];
     if (step.action === 'close' && !step.branch && c.monitor) back.push(`<div class="oth"><b>${esc(t('fl_ext'))}</b><div class="row">${c.monitor.items.some((it) => it.type === 'score') ? `<label class="tg">${esc(t('addTimes'))} <input class="in num" type="number" min="0" id="extAdd" value="0" style="width:56px"> ${esc(t('addTimesU'))}</label>` : ''}<label class="tg">${esc(t('extUntil'))} <input class="in" type="date" id="extDate" style="width:auto"></label><span class="spacer"></span><button class="btn" type="button" data-a="extend">${esc(t('fl_ext'))}</button></div></div>`);
     if (step.action === 'close' && !step.branch && c.snap.steps.some((x) => x.branch)) back.push(`<div class="oth"><b>${esc(t('fl_dispGo'))}</b><div class="row"><span class="sub" style="margin:0">${esc(t('dispHint'))}</span><span class="spacer"></span><button class="btn danger" type="button" data-a="dispose">${esc(t('disposeBtn'))}</button></div></div>`);
@@ -1180,6 +1210,7 @@
     return `<section class="box"><h2>${esc(t('actions'))}</h2><div class="acts">${acts.map(([k, n, h, cls]) => `<button class="act ${cls}" type="button" data-side="${k}">${esc(n)}<div>${esc(h)}</div></button>`).join('')}</div>
       <div id="sideForm" class="sideform" hidden>
         <div class="row" data-sfor="reassign" hidden><label class="tg">${esc(t('reassignTo'))} <select id="rsTo">${people}</select></label></div>
+        <div class="row" data-sfor="cancel" hidden><label class="fl2"><span>${esc(t('termReason'))} <b class="req">*</b></span><select id="termReason" class="in"><option value="">${esc(t('rrPick'))}</option>${DB().termReasons(CF.conf).filter((o) => !o.off).map((o) => `<option value="${esc(o.k)}">${esc(L(o))}</option>`).join('')}</select></label></div>
         <textarea id="sideNote" rows="2" placeholder="${esc(t('reasonReq'))}"></textarea>
         <div class="row"><button class="btn sm" type="button" id="sideCancel">${esc(t('cancel'))}</button><span class="spacer"></span>
           ${acts.map(([k, n, , cls]) => `<button class="btn sm ${cls === 'danger' ? 'danger' : 'primary'}" type="button" data-a="${k}" data-sfor="${k}" hidden>${esc(t('confirmX', { x: n }))}</button>`).join('')}</div>
@@ -1191,6 +1222,7 @@
     $$('[name*="|"]', main).forEach((el) => {
       const [mid, g, k] = el.name.split('|');
       const box = mid === 'case' ? vals.case : (vals.m[mid] = vals.m[mid] || {});
+      if (el.type === 'checkbox') { const o = (box[g] = box[g] || {}); if (!Array.isArray(o[k])) o[k] = []; if (el.checked) o[k].push(el.value); return; }   // 下拉複選
       (box[g] = box[g] || {})[k] = el.value;
     });
     return vals;
@@ -1208,10 +1240,11 @@
         if (hasFields && ['save', 'submit', 'approve', 'resubmit', 'postpone', 'return', 'correction'].includes(a)) await api('c_save', { id: c.id, vals: collectVals(main) });
         if (a === 'save') { toast(t('saved')); viewCase(c.id); return; }
         const p = { id: c.id, act: a, note };
-        if (a === 'return') p.to = $('#retTo', main).value;
+        if (a === 'return') { p.to = $('#retTo', main).value; if ($('#retReason', main)) p.reason = $('#retReason', main).value; }
         if (a === 'close' && $('#res', main)) p.result = $('#res', main).value;
         if (a === 'extend') { p.date = $('#extDate', main).value; if ($('#extAdd', main)) p.addTimes = Number($('#extAdd', main).value) || 0; }
         if (a === 'reassign') p.to = $('#rsTo', main).value;
+        if (a === 'cancel' && $('#termReason', main)) p.reason = $('#termReason', main).value;
         if (a === 'postpone') { p.days = Number($('#ppDays', main).value) || 0; p.reason = $('#ppReason', main).value; }
         const r = await api('c_act', p);
         if (a === 'submit') toast(r.advanced ? t('advanced') : t('submittedPart'));
@@ -1587,7 +1620,7 @@
     const main = shell('config', `<div class="pagehead"><div><h1>${esc(t('navConfig'))}</h1><p class="lead">${esc(me.isAdmin ? t('cfgLeadAdmin') : t('cfgLead'))}</p></div>
         <div class="row">${DB().preview ? `<label class="btn" style="display:inline-flex;align-items:center">${esc(t('cfgImport'))}<input type="file" id="cfgImp" accept=".json,application/json" hidden></label><button class="btn" id="reset" type="button">${esc(t('previewReset'))}</button>`
           : me.isAdmin ? `<button class="btn" id="cfgExp" type="button" title="${esc(t('cfgExportHint'))}">${esc(t('cfgExport'))}</button>` : ''}</div></div>
-      <div class="utabs" id="ctabs">${['routes', 'fields', 'tags', 'units', 'users', 'groups'].map((k) => `<button type="button" data-ct="${k}" class="${cfgTab === k ? 'on' : ''}">${esc(t('ct_' + k))}</button>`).join('')}</div>
+      <div class="utabs" id="ctabs">${['routes', 'fields', 'tags', 'units', 'users', 'groups', 'labels'].map((k) => `<button type="button" data-ct="${k}" class="${cfgTab === k ? 'on' : ''}">${esc(t('ct_' + k))}</button>`).join('')}</div>
       <div id="cbody" class="cbody"></div>`);
     $$('[data-ct]', main).forEach((b) => b.addEventListener('click', () => { cfgTab = b.dataset.ct; viewConfig(); }));
     if ($('#reset', main)) $('#reset', main).onclick = async () => { await api('dev_reset'); CF = await api('cfg'); toast('OK'); viewConfig(); };
@@ -1613,9 +1646,43 @@
     else if (cfgTab === 'tags') cfgTags(body, false);
     else if (cfgTab === 'groups') cfgGroups(body).catch((e) => showError(e, body));
     else if (cfgTab === 'units') cfgUnits(body);
+    else if (cfgTab === 'labels') cfgLabels(body);
     else cfgUsers(body);
   }
   async function reloadCfg() { CF = await api('cfg'); }
+  // ───────── 顯示名稱（12/18）：結果、標籤的中英文字，以及終止原因；全系統共用，只改文字 ─────────
+  function cfgLabels(body, draftIn) {
+    const LBS = DB().labelsOf(CF.conf);
+    const keys = ['res_improved', 'res_disposed', 'res_cancelled', 'tag_returned', 'tag_extended', 'tag_disp'];
+    const d = draftIn || { labels: JSON.parse(JSON.stringify(LBS)), term: DB().termReasons(CF.conf).map((o) => Object.assign({ old: true }, o)) };
+    const ed = me.isAdmin;
+    const inp = (v, attrs) => (ed ? `<input class="in" ${attrs} value="${esc(v)}">` : esc(v));
+    body.innerHTML = `<p class="note2">${esc(t('lbLead'))}</p>
+      <div class="tbox"><table class="t" style="min-width:0"><thead><tr><th style="width:10%">${esc(t('lbKind'))}</th><th style="width:30%">${esc(t('lbWhen'))}</th><th>中文</th><th>English</th></tr></thead><tbody>
+      ${keys.map((k) => `<tr data-lb="${k}"><td>${esc(t(k.startsWith('res_') ? 'lbRes' : 'lbTag'))}</td><td class="small">${esc(t('lbw_' + k))}</td><td>${inp(d.labels[k].zh, 'data-l="zh"')}</td><td>${inp(d.labels[k].en, 'data-l="en"')}</td></tr>`).join('')}
+      </tbody></table></div>
+      <h3 style="margin:18px 0 4px">${esc(t('termReason'))}</h3><p class="note2">${esc(t('lbTermLead'))}</p>
+      <div class="rr-box">${d.term.map((o, j) => `<div class="rr-row" data-tr="${j}">${inp(o.zh, 'data-o="zh" placeholder="中文"')}${inp(o.en, 'data-o="en" placeholder="English"')}<input type="hidden" data-o="k" value="${esc(o.k)}">
+        ${ed ? (o.old ? `<label class="ck"><input type="checkbox" data-o="off" ${o.off ? 'checked' : ''}> ${esc(t('feOff'))}</label>` : `<button class="btn sm ghost danger" type="button" data-trdel="${j}">${esc(t('remove'))}</button>`) : (o.off ? `<span class="pill">${esc(t('feOff'))}</span>` : '')}</div>`).join('')}
+        ${ed ? `<button class="btn sm" type="button" id="trAdd">${esc(t('feAddOpt'))}</button>` : ''}</div>
+      ${ed ? `<div class="row" style="margin-top:12px"><span id="lbErr" class="small err-text"></span><span class="spacer"></span><button class="btn" type="button" id="lbReset">${esc(t('lbRestore'))}</button><button class="btn primary" type="button" id="lbSave">${esc(t('save'))}</button></div>` : ''}`;
+    if (!ed) return;
+    const read = () => {
+      keys.forEach((k) => { const tr = $(`[data-lb="${k}"]`, body); d.labels[k] = { zh: $('[data-l=zh]', tr).value, en: $('[data-l=en]', tr).value }; });
+      d.term = $$('[data-tr]', body).map((x) => { const o = d.term[Number(x.dataset.tr)]; const off = $('[data-o=off]', x); return { k: $('[data-o=k]', x).value, zh: $('[data-o=zh]', x).value, en: $('[data-o=en]', x).value, off: off ? off.checked : false, old: o.old }; });
+      return d;
+    };
+    $('#trAdd', body).onclick = () => { read(); d.term.push({ k: 't_' + Date.now().toString(36).slice(-5), zh: '', en: '', off: false }); cfgLabels(body, d); };
+    $$('[data-trdel]', body).forEach((b) => { b.onclick = () => { read(); d.term.splice(Number(b.dataset.trdel), 1); cfgLabels(body, d); }; });
+    $('#lbReset', body).onclick = async () => {
+      if (!confirm(t('lbRestoreAsk'))) return;
+      try { await api('cfg_labels_save', { reset: true }); await reloadCfg(); toast(t('saved')); cfgLabels(body); } catch (e) { $('#lbErr', body).textContent = e.message; }
+    };
+    $('#lbSave', body).onclick = async () => {
+      read();
+      try { await api('cfg_labels_save', { labels: d.labels, termReasons: d.term }); await reloadCfg(); toast(t('saved')); cfgLabels(body); } catch (e) { $('#lbErr', body).textContent = e.message; }
+    };
+  }
 
   // ───────── 路徑流程圖（12/15）：照路徑設定自動畫，不寫死步驟 ─────────
   // 主線＝步驟順序；虛線＝「可退回到」和結案的「延長觀察」，依跨度分層排開避免疊在一起
@@ -1726,11 +1793,17 @@
     if (!cfgRoute || !cf.routes[cfgRoute]) cfgRoute = keys[0] || '';
     const isNew = draftIn && draftIn.isNew;
     const r = draftIn || JSON.parse(JSON.stringify(cf.routes[cfgRoute] || { type: Object.keys(cf.caseTypes)[0], name: { zh: '', en: '' }, version: 1, active: true, steps: [] }));
+    if (!draftIn) (r.steps || []).forEach((st) => (st.retReasons || []).forEach((o) => { o.old = true; }));   // 已儲存的退回原因只能停用，不能刪
     const typeName = (x) => L(cf.caseTypes[x.type] && cf.caseTypes[x.type].name);
     const pills = keys.map((k) => { const x = cf.routes[k]; return `<button type="button" class="rpill ${k === cfgRoute && !isNew ? 'on' : ''}" data-rk="${esc(k)}">${esc(typeName(x))} · ${esc(L(x.name))} · v${x.version}${x.active ? '' : ` · ${esc(t('inactive'))}`}</button>`; }).join('');
     const actName = (a) => t('a_' + a);
     const grpNames = (gs) => (gs || []).map((g) => L(CF.fields[g].name)).join('、') || '—';
     const lvOf = (gs) => { const lv = new Set(); (gs || []).forEach((g) => CF.fields[g].fields.forEach((f) => lv.add(f.lv))); return lv.size === 2 ? t('lvBoth') : lv.has('case') ? t('lvCase') : lv.has('member') ? t('lvMember') : '—'; };
+    // 退回原因選項（12/18）：有設定「可退回到」的步驟才出現；不設選項就只寫 Remark
+    const retReasonRow = (s, i) => ((s.returnTo || []).length ? `<tr data-rr="${i}"><td></td><td colspan="7"><div class="rr-box"><div class="sub" style="margin:0 0 4px">${esc(t('rrLead'))}</div>
+        ${(s.retReasons || []).map((o, j) => `<div class="rr-row" data-ro="${j}"><input class="in" data-o="zh" value="${esc(o.zh)}" placeholder="中文"><input class="in" data-o="en" value="${esc(o.en)}" placeholder="English"><input type="hidden" data-o="k" value="${esc(o.k)}">
+          ${o.old ? `<label class="ck"><input type="checkbox" data-o="off" ${o.off ? 'checked' : ''}> ${esc(t('feOff'))}</label>` : `<button class="btn sm ghost danger" type="button" data-rodel="${j}">${esc(t('remove'))}</button>`}</div>`).join('')}
+        <button class="btn sm" type="button" data-roadd="${i}">${esc(t('feAddOpt'))}</button></div></td></tr>` : '');
     const rows = r.steps.map((s, i) => editing ? `<tr data-si="${i}">
         <td>${i + 1}</td>
         <td><input class="in" data-f="zh" value="${esc(s.name.zh)}" placeholder="中文"><input class="in" data-f="en" value="${esc(s.name.en)}" placeholder="English">
@@ -1741,8 +1814,8 @@
           : Object.entries(CF.fields).filter(([g]) => g !== 'MONITOR' || (s.groups || []).includes(g)).map(([g, d]) => `<label class="ck"><input type="checkbox" data-g="${g}" ${(s.groups || []).includes(g) ? 'checked' : ''}> ${esc(L(d.name))}</label>`).join('')}</td>
         <td><input class="in num" type="number" min="0" data-f="due" value="${s.due || 0}"></td>
         <td><input class="in" data-f="ret" value="${esc((s.returnTo || []).join(', '))}" placeholder="1, 3"></td>
-        <td class="nowrap"><button class="btn sm ghost" type="button" data-mv="-1">↑</button><button class="btn sm ghost" type="button" data-mv="1">↓</button><button class="btn sm ghost danger" type="button" data-del>${esc(t('remove'))}</button></td></tr>`
-      : `<tr data-row="${i}"><td>${s.no}</td><td>${esc(L(s.name))}${s.branch ? ` <span class="pill late">${esc(t('br_disp'))}</span>` : ''}</td><td>${esc(actName(s.action))}${['check', 'close'].includes(s.action) ? ` <span class="pill">${esc(t('sod'))}</span>` : ''}</td><td>${esc(rulePlain(s.assignee))}</td><td>${s.action === 'monitor' ? esc(t('monInCellV', { n: (r.monitorItems || []).length })) : esc(grpNames(s.groups))}</td><td>${s.action === 'monitor' ? esc(t('lvMember')) : esc(lvOf(s.groups))}</td><td>${s.due || '—'}</td><td>${(s.returnTo || []).length ? esc(t('stepN', { n: s.returnTo.join(t('or')) })) : '—'}</td></tr>`).join('');
+        <td class="nowrap"><button class="btn sm ghost" type="button" data-mv="-1">↑</button><button class="btn sm ghost" type="button" data-mv="1">↓</button><button class="btn sm ghost danger" type="button" data-del>${esc(t('remove'))}</button></td></tr>${retReasonRow(s, i)}`
+      : `<tr data-row="${i}"><td>${s.no}</td><td>${esc(L(s.name))}${s.branch ? ` <span class="pill late">${esc(t('br_disp'))}</span>` : ''}</td><td>${esc(actName(s.action))}${['check', 'close'].includes(s.action) ? ` <span class="pill">${esc(t('sod'))}</span>` : ''}</td><td>${esc(rulePlain(s.assignee))}</td><td>${s.action === 'monitor' ? esc(t('monInCellV', { n: (r.monitorItems || []).length })) : esc(grpNames(s.groups))}</td><td>${s.action === 'monitor' ? esc(t('lvMember')) : esc(lvOf(s.groups))}</td><td>${s.due || '—'}</td><td>${(s.returnTo || []).length ? esc(t('stepN', { n: s.returnTo.join(t('or')) })) + ((s.retReasons || []).filter((o) => !o.off).length ? `<div class="sub" style="margin:0">${esc(t('rrCount', { n: s.retReasons.filter((o) => !o.off).length }))}</div>` : '') : '—'}</td></tr>`).join('');
     const head = editing ? `<th style="width:4%">#</th><th style="width:18%">${esc(t('stepName'))}</th><th style="width:11%">${esc(t('action'))}</th><th style="width:17%">${esc(t('assignee'))}</th><th style="width:20%">${esc(t('groups'))}</th><th style="width:7%">${esc(t('dueDays'))}</th><th style="width:9%">${esc(t('retTo'))}</th><th></th>`
       : `<th style="width:6%">${esc(t('stepNo'))}</th><th style="width:16%">${esc(t('stepName'))}</th><th style="width:11%">${esc(t('action'))}</th><th style="width:20%">${esc(t('assignee'))}</th><th style="width:20%">${esc(t('groups'))}</th><th style="width:9%">${esc(t('level'))}</th><th style="width:8%">${esc(t('dueDays'))}</th><th style="width:10%">${esc(t('retTo'))}</th>`;
     const meta = editing ? `<section class="box"><div class="fgrid">
@@ -1862,6 +1935,10 @@
         groups: $$('[data-g]', tr).filter((x) => x.checked).map((x) => x.dataset.g), due: Number($('[data-f=due]', tr).value) || 0,
         returnTo: $('[data-f=ret]', tr).value.split(/[\s,，、]+/).filter(Boolean).map(Number),
         branch: $('[data-f=branch]', tr).value,
+        retReasons: (() => { const rr = $(`[data-rr="${tr.dataset.si}"]`, body); const prev = r.steps[Number(tr.dataset.si)] || {};
+          if (!rr) return prev.retReasons || [];
+          return $$('[data-ro]', rr).map((x) => { const old = ((prev.retReasons || [])[Number(x.dataset.ro)] || {}).old; const off = $('[data-o=off]', x);
+            return { k: $('[data-o=k]', x).value, zh: $('[data-o=zh]', x).value, en: $('[data-o=en]', x).value, off: off ? off.checked : false, old: !!old }; }); })(),
       }));
       if (isNew) r.newKey = $('#rKey', body).value;
       if ($('#pdMin', body)) { r.monDaysMin = $('#pdMin', body).value; r.monDaysMax = $('#pdMax', body).value; }
@@ -1877,7 +1954,10 @@
       return r;
     };
     const redraw = () => cfgRoutes(body, true, Object.assign(r, { isNew, }));
-    $$('[data-si] [data-f=action]', body).forEach((sel) => sel.addEventListener('change', () => { read(); redraw(); }));   // 改成「追蹤」才出現觀察項目
+    $$('[data-si] [data-f=action]', body).forEach((sel) => sel.addEventListener('change', () => { read(); redraw(); }));
+    $$('[data-si] [data-f=ret]', body).forEach((el) => el.addEventListener('change', () => { read(); redraw(); }));   // 有可退回步驟才出現退回原因選項
+    $$('[data-roadd]', body).forEach((b) => { b.onclick = () => { read(); const st = r.steps[Number(b.dataset.roadd)]; st.retReasons = (st.retReasons || []).concat([{ k: 'r_' + Date.now().toString(36).slice(-5) + Math.random().toString(36).slice(2, 4), zh: '', en: '', off: false }]); redraw(); }; });
+    $$('[data-rodel]', body).forEach((b) => { b.onclick = () => { read(); const st = r.steps[Number(b.closest('[data-rr]').dataset.rr)]; st.retReasons.splice(Number(b.dataset.rodel), 1); redraw(); }; });   // 改成「追蹤」才出現觀察項目
     // 編輯時流程圖即時更新：只重畫圖，不重畫表格（避免游標跑掉）
     const liveFlow = () => { read(); $('#flowBox', body).innerHTML = flowSvg(r); bindFlow(body); };
     ['input', 'change'].forEach((ev) => $('#stepTbl', body).addEventListener(ev, liveFlow));
@@ -2005,7 +2085,7 @@
   }
 
   // ───────── 欄位組編輯器（12/16）：程式裡的是預設值，在這裡改過的以設定為準 ─────────
-  const FT = ['text', 'line', 'select', 'date', 'link'];
+  const FT = ['text', 'line', 'select', 'multi', 'date', 'link'];
   const rid = (p) => p + Date.now().toString(36).slice(-5) + Math.random().toString(36).slice(2, 5);
   function cfgFields(body, editKey, draftIn) {
     const cf = CF.conf, base = new Set(CF.fieldsBase || []);
@@ -2040,8 +2120,8 @@
       opts: (f.opts || []).map((k) => ({ k, zh: (CF.opts[k] || {}).zh || k, en: (CF.opts[k] || {}).en || k, off: (f.optOff || []).includes(k), old: true })),
       showIf: f.showIf ? { g: f.showIf.g || '', key: f.showIf.key, in: f.showIf.in.slice() } : null })) };
     // 條件可以選的下拉欄位：這一組的（草稿）＋其他組的
-    const condSrc = () => d.fields.filter((f) => f.type === 'select').map((f) => ({ id: `|${f.key}`, glabel: t('feThisGroup'), label: f.name.zh || f.key, g: '', key: f.key, opts: f.opts.map((o) => ({ k: o.k, label: o.zh || o.k })) }))
-      .concat(Object.entries(CF.fields).filter(([g]) => g !== editKey).flatMap(([g, gd]) => gd.fields.filter((f) => f.type === 'select').map((f) => ({ id: `${g}|${f.key}`, glabel: L(gd.name), label: L(f.name), g, key: f.key, opts: f.opts.map((k) => ({ k, label: optLabel(k) })) }))));
+    const condSrc = () => d.fields.filter((f) => ['select', 'multi'].includes(f.type)).map((f) => ({ id: `|${f.key}`, glabel: t('feThisGroup'), label: f.name.zh || f.key, g: '', key: f.key, opts: f.opts.map((o) => ({ k: o.k, label: o.zh || o.k })) }))
+      .concat(Object.entries(CF.fields).filter(([g]) => g !== editKey).flatMap(([g, gd]) => gd.fields.filter((f) => ['select', 'multi'].includes(f.type)).map((f) => ({ id: `${g}|${f.key}`, glabel: L(gd.name), label: L(f.name), g, key: f.key, opts: f.opts.map((k) => ({ k, label: optLabel(k) })) }))));
     const cs = condSrc();
     const fieldCard = (f, i) => {
       const ci = f.showIf ? `${f.showIf.g || ''}|${f.showIf.key}` : '';
@@ -2052,7 +2132,7 @@
         <div class="row"><label class="tg">${esc(t('feType'))} <select class="in" data-k="type" style="width:auto">${FT.map((x) => `<option value="${x}" ${f.type === x ? 'selected' : ''}>${esc(t('ft_' + x))}</option>`).join('')}</select></label>
           <label class="tg">${esc(t('level'))} <select class="in" data-k="lv" style="width:auto"><option value="member" ${f.lv !== 'case' ? 'selected' : ''}>${esc(t('lvMember'))}</option><option value="case" ${f.lv === 'case' ? 'selected' : ''}>${esc(t('lvCase'))}</option></select></label>
           <label class="ck"><input type="checkbox" data-k="req" ${f.req ? 'checked' : ''}> ${esc(t('reqShort'))}</label></div>
-        ${f.type === 'select' ? `<div class="feopts"><div class="sub" style="margin:0">${esc(t('feOpts'))}</div>${f.opts.map((o, j) => `<div class="row" data-oi="${j}"><input class="in" data-o="zh" value="${esc(o.zh)}" placeholder="中文"><input class="in" data-o="en" value="${esc(o.en)}" placeholder="English">
+        ${['select', 'multi'].includes(f.type) ? `<div class="feopts"><div class="sub" style="margin:0">${esc(t('feOpts'))}</div>${f.opts.map((o, j) => `<div class="row" data-oi="${j}"><input class="in" data-o="zh" value="${esc(o.zh)}" placeholder="中文"><input class="in" data-o="en" value="${esc(o.en)}" placeholder="English">
             ${o.old ? `<label class="ck"><input type="checkbox" data-o="off" ${o.off ? 'checked' : ''}> ${esc(t('feOff'))}</label>` : `<button class="btn sm ghost danger" type="button" data-odel="${j}">${esc(t('remove'))}</button>`}</div>`).join('')}
             <button class="btn sm" type="button" data-oadd>${esc(t('feAddOpt'))}</button></div>` : ''}
         <div class="row"><label class="tg">${esc(t('feCond'))} <select class="in" data-k="cmode" style="width:auto"><option value="">${esc(t('feAlways'))}</option><option value="on" ${f.showIf ? 'selected' : ''}>${esc(t('feCondOn'))}</option></select></label></div>
