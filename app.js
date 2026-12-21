@@ -37,8 +37,9 @@
       disputesNote: '啟案人、成員和成員的直屬主管一律不能擔任裁決者；最多上訴一次。爭議成立時，有設定成績修正的話，先由負責人在原系統修正成績並在這裡確認，該筆 RID 才移出案件。',
       monitorTitle: 'Monitor 觀察項目', monitorNext: '觀察項目（案件監控、成績、證據、定期報告、每日指標、比率）下一輪做，目前追蹤步驟先用文字回報。',
       addStep: '＋ 步驟', saveRoute: '儲存路徑', newRoute: '複製成新路徑', editRoute: '編輯這條路徑', savedV: '已儲存（v{v}）',
-      xScore: '測驗次數', r_times: '次，每次照實填分數', r_adjTimes: '次數', slotN: '第 {n} 次', slotPass: '達標', slotFail: '未達標', scoreFill: '已填 {a} / {b} · 達標 {p} / {n}', scoreAvg: '已填 {a} / {b} · 近 {n} 次平均 {avg}（{k} 次）', scorePh: '分數', scoreFix: '修改分數',
+      xScore: '測驗次數', r_times: '次，每次照實填分數', r_adjTimes: '次數', slotN: '第 {n} 次', slotPass: '達標', slotFail: '未達標', slotAbs: '缺考', scoreFill: '已填 {a} / {b} · 達標 {p} / {n}', scoreAvg: '已填 {a} / {b} · 近 {n} 次平均 {avg}（{k} 次）', scorePh: '分數', scoreFix: '修改分數',
       waitTest: '等待測驗', extN: '已自動展延 {n} 天', skipH: '觀察期已過，測驗成績還沒填滿。每一天填上那天的分數，或勾選沒考試的原因，就會自動展延 1 天；有一天沒處理，隔天起算逾期。', skipNone: '有考試請填上面的分數', skip_leave: '休假', skip_off: '沒排班', todayL: '今天',
+      autoNote: '分數和缺考由系統每小時從 RRTP 帶入，這裡不用填。', autoWait: '觀察期已過，還在等 RRTP 帶入這幾天的成績：{d}。講師還沒標缺考原因的那天會停在這裡。', autoL: '分數由系統從 RRTP 帶入（人不能填）', noFillBanner: '追蹤沒有考完就送出：{r}',
       scoreBlank: '測驗成績要填滿才能送出，還差：', addTimes: '追加測驗', addTimesU: '次',
       fl_dispGo: '未達標，轉處置', fl_dispTag: '處置', fl_dispL: '處置分支', fl_doneOk: '已改善', fl_doneDisp: '轉處置', br_main: '主線', br_disp: '處置分支', disposeBtn: '未達標，轉處置', disposeAsk: '確定轉處置？案件會交給處置分支的第一步。', act_dispose: '轉處置', res_disposed: '已處置', closeDisp: '確認處置完成並結案',
       ruleTitle: '路徑規則', noDispute: '不開放爭議（例如測驗類，分數客觀）', extendMax: '延長觀察最多', extendMaxU: '次（空白＝不限）', postponeDays: '回覆步驟可自行延期，每步最多', postponeDaysU: '天（0＝不開放）', disputeOff: '不開放爭議', extendLim: '延長觀察 {n} 次為限', extendNoLim: '延長觀察不限次數', postponeOn: '回覆可自行延期 {n} 天', postponeOff: '回覆不能自行延期',
@@ -165,8 +166,9 @@
       disputesNote: 'The initiator, members and their direct supervisors are always excluded as deciders. One appeal at most. If upheld and a score correction owner is set, they fix the score in the source system and confirm here before the RID leaves the case.',
       monitorTitle: 'Monitor items', monitorNext: 'Monitor items (case log, score, evidence, periodic report, daily metric, rate) come next round. For now the Monitor step uses a text report.',
       addStep: '+ Step', saveRoute: 'Save route', newRoute: 'Copy as new route', editRoute: 'Edit this route', savedV: 'Saved (v{v})',
-      xScore: 'Tests', r_times: ' tests, enter every score as taken', r_adjTimes: 'Tests', slotN: 'Test {n}', slotPass: 'Pass', slotFail: 'Below', scoreFill: '{a} / {b} entered · {p} / {n} passed', scoreAvg: '{a} / {b} entered · last {n} avg {avg} ({k} taken)', scorePh: 'Score', scoreFix: 'Correct score',
+      xScore: 'Tests', r_times: ' tests, enter every score as taken', r_adjTimes: 'Tests', slotN: 'Test {n}', slotPass: 'Pass', slotFail: 'Below', slotAbs: 'Absent', scoreFill: '{a} / {b} entered · {p} / {n} passed', scoreAvg: '{a} / {b} entered · last {n} avg {avg} ({k} taken)', scorePh: 'Score', scoreFix: 'Correct score',
       waitTest: 'Waiting for tests', extN: 'auto-extended {n} day(s)', skipH: 'The period has ended but score slots are not full. For each day, enter that day\'s score or choose why there was no test, and the deadline moves 1 day. A day left blank becomes overdue the next day.', skipNone: 'Took a test: enter the score above', skip_leave: 'On leave', skip_off: 'Not scheduled', todayL: 'today',
+      autoNote: 'Scores and absences come from RRTP every hour. Nothing to enter here.', autoWait: 'The period has ended. Still waiting for RRTP scores for: {d}. A day stays here until the trainer marks the absence reason.', autoL: 'Scores come from RRTP (no manual entry)', noFillBanner: 'Sent before all tests were taken: {r}',
       scoreBlank: 'All score slots must be filled before sending. Still needed: ', addTimes: 'Add tests', addTimesU: '',
       fl_dispGo: 'Not met → dispose', fl_dispTag: 'Disp.', fl_dispL: 'Disposition', fl_doneOk: 'Improved', fl_doneDisp: 'Referred', br_main: 'Main', br_disp: 'Disposition', disposeBtn: 'Not met, dispose', disposeAsk: 'Send this case to the disposition steps?', act_dispose: 'Sent to disposition', res_disposed: 'Disposed', closeDisp: 'Confirm and close',
       ruleTitle: 'Route rules', noDispute: 'No disputes (e.g. quizzes with objective scores)', extendMax: 'Extend monitoring at most', extendMaxU: 'times (empty = no limit)', postponeDays: 'Reply steps can be postponed by up to', postponeDaysU: 'days per step (0 = off)', disputeOff: 'No disputes', extendLim: 'Extend up to {n} time(s)', extendNoLim: 'No extension limit', postponeOn: 'Replies can be postponed up to {n} days', postponeOff: 'No postponing',
@@ -961,11 +963,12 @@
       if (it.type === 'score') {
         // 12/15：X 格，每格一次測驗；已填的格子顯示分數，輸入新分數就是修改
         const s2 = st.items.find((x) => x.it.id === it.id).st;
+        const ro = it.auto && !DB().preview;   // 12/21：系統從 RRTP 帶入，不給輸入框（預覽可以填，模擬排程）
         return `<div class="mblk"><div class="fl">${esc(L(it.name))} <span class="h-sub">${esc(t('passAt', { op: '≥', n: it.target }))}</span></div>
           <div class="slots">${Array.from({ length: it.times || 1 }, (_, i) => { const e = s2.slots[i]; const ok = e && Number(e.value) >= it.target;
             return `<div class="slot ${e ? (ok ? 'pass' : 'fail') : ''}"><span class="sn">${esc(t('slotN', { n: i + 1 }))}</span>
-              ${e ? `<span class="sv">${esc(e.date.slice(5).replace('-', '/'))} · ${esc(e.value)}%</span><span class="pill ${ok ? 'done' : 'late'}">${esc(t(ok ? 'slotPass' : 'slotFail'))}</span>` : ''}
-              <input class="in" type="date" data-mv="${k}|${i + 1}" data-f="date" value="${e ? e.date : today}" style="max-width:170px"><input class="in num" type="number" min="0" max="100" data-mv="${k}|${i + 1}" data-f="value" placeholder="${esc(e ? t('scoreFix') : t('scorePh'))}" style="width:110px"></div>`; }).join('')}</div></div>`;
+              ${e ? `<span class="sv">${esc(e.date.slice(5).replace('-', '/'))} · ${e.absent ? esc(t('slotAbs')) : `${esc(e.value)}%`}</span><span class="pill ${ok ? 'done' : 'late'}">${esc(t(ok ? 'slotPass' : e.absent ? 'slotAbs' : 'slotFail'))}</span>` : ''}
+              ${ro ? '' : `<input class="in" type="date" data-mv="${k}|${i + 1}" data-f="date" value="${e ? e.date : today}" style="max-width:170px"><input class="in num" type="number" min="0" max="100" data-mv="${k}|${i + 1}" data-f="value" placeholder="${esc(e ? t('scoreFix') : t('scorePh'))}" style="width:110px">`}</div>`; }).join('')}</div>${ro ? `<div class="sub">${esc(t('autoNote'))}</div>` : ''}</div>`;
       }
       if (it.type === 'rate') return `<div class="mblk"><div class="fl">${esc(L(it.name))} <span class="h-sub">${esc(t('passAt', { op: it.dir === 'le' ? '≤' : '≥', n: it.target }))}${it.minSample ? ` · n ≥ ${it.minSample}` : ''}</span></div><div class="row"><input class="in" type="number" data-mv="${k}" data-f="value" style="max-width:140px" placeholder="%"><input class="in" type="number" data-mv="${k}" data-f="sample" style="max-width:140px" placeholder="${esc(t('sampleN'))}"></div></div>`;
       if (it.type === 'evidence') return `<div class="mblk"><div class="fl">${esc(L(it.name))}${st.items.find((x) => x.it.id === it.id).st.met ? ` <span class="pill done">${esc(t('done'))}</span>` : ''}</div><div class="row"><input class="in" data-mv="${k}" data-f="link" placeholder="https://" style="flex:1 1 300px"><input class="in" data-mv="${k}" data-f="note" placeholder="${esc(t('note'))}" style="flex:1 1 200px"></div></div>`;
@@ -985,6 +988,7 @@
     const w = monW(c, d, m.id);
     if (!w.wait) return '';
     const today = DB().dayKey(Date.now());
+    if (DB().monAuto(c.monitor) && !DB().preview) return `<div class="mblk skipbox"><div class="sub" style="margin:0">${esc(t('autoWait', { d: w.todo.map((x) => x.slice(5).replace('-', '/')).join('、') || '—' }))}${w.ext ? ' ' + esc(t('extN', { n: w.ext })) : ''}</div></div>`;   // 12/21
     return `<div class="mblk skipbox"><div class="sub" style="margin:0 0 8px">${esc(t('skipH'))}${w.ext ? ' ' + esc(t('extN', { n: w.ext })) : ''}</div>
       ${w.todo.map((x) => `<label class="tg">${esc(x.slice(5).replace('-', '/'))}${x === today ? `（${esc(t('todayL'))}）` : ''}
         <select class="in" data-mv="${m.id}|_skip|${x}" data-f="skip" style="width:auto"><option value="">${esc(t('skipNone'))}</option><option value="leave">${esc(t('skip_leave'))}</option><option value="off">${esc(t('skip_off'))}</option></select></label>`).join('')}</div>`;
@@ -1023,7 +1027,7 @@
     return its.map((it) => `<div class="rosc"><div class="fl">${esc(L(it.name))} <span class="h-sub">${esc(t('passAt', { op: '≥', n: it.target }))}</span></div>
       ${ms.map((m) => { const st = monSt(c, d.mon, m.id).items.find((x) => x.it.id === it.id).st;
         return `<div class="rosc-row"><b>${esc(uName(m.email))}</b>${Array.from({ length: it.times || 1 }, (_, i) => { const e = st.slots[i]; const ok = e && Number(e.value) >= it.target;
-          return `<span class="rchip ${e ? (ok ? 'pass' : 'fail') : ''}">${esc(t('slotN', { n: i + 1 }))}${e ? ` · ${esc(e.date.slice(5).replace('-', '/'))} · ${esc(e.value)}%` : ' · —'}</span>`; }).join('')}</div>`; }).join('')}</div>`).join('');
+          return `<span class="rchip ${e ? (ok ? 'pass' : 'fail') : ''}">${esc(t('slotN', { n: i + 1 }))}${e ? ` · ${esc(e.date.slice(5).replace('-', '/'))} · ${e.absent ? esc(t('slotAbs')) : `${esc(e.value)}%`}` : ' · —'}</span>`; }).join('')}</div>`; }).join('')}</div>`).join('');
   }
   function monSection(c, d, step, myTurn) {
     if (!c.monitor) return '';
@@ -1043,7 +1047,7 @@
           <div class="row"><span id="merr2" class="small err-text"></span><span class="spacer"></span><button class="btn" type="button" id="monSave">${esc(t('saveUpdate'))}</button><button class="btn primary" type="button" id="monSend" ${monCanSend(c, d) ? '' : 'disabled'}>${esc(t('sendTW'))}</button></div></div>`
         + box + hist;
     }
-    return `<section class="box"><h2>${esc(t('monTitle'))} ${atMon ? `<span class="h-sub">${esc(t('monRO'))}</span>` : ''}</h2>${atMon ? monPeriod(c, d).replace('class="box period"', 'class="period flat"') : ''}${c.monitor.small ? `<div class="banner warn">${esc(t('smallSampleNote'))}</div>` : ''}${monTable(c, d)}${monScoresRO(c, d)}</section>` + (atMon ? box + hist : (updates.length ? hist : ''));
+    return `<section class="box"><h2>${esc(t('monTitle'))} ${atMon ? `<span class="h-sub">${esc(t('monRO'))}</span>` : ''}</h2>${atMon ? monPeriod(c, d).replace('class="box period"', 'class="period flat"') : ''}${c.monitor.small ? `<div class="banner warn">${esc(t('smallSampleNote'))}</div>` : ''}${c.monitor.noFill ? `<div class="banner warn">${esc(t('noFillBanner', { r: L(c.monitor.noFill) }))}</div>` : ''}${monTable(c, d)}${monScoresRO(c, d)}</section>` + (atMon ? box + hist : (updates.length ? hist : ''));
   }
   const scoreBlanks = (c, d) => c.members.filter((m) => m.status !== 'removed').map((m) => ({ m, st: monSt(c, d.mon, m.id) })).filter((x) => x.st.items.some((y) => y.it.type === 'score' && !y.st.met));
   function monMissing(c, d) {
@@ -1275,7 +1279,7 @@
     const co2 = step.action === 'close' && !step.branch ? DB().closeOptsOf(c.snap, step) : null;
     if (co2 && co2.extend.on && c.monitor && co2.extend.days) back.push(`<div class="oth"><b>${esc(L(co2.extend))}</b><div class="row"><span class="sub" style="margin:0">${esc(t('extDaysFixed', { n: co2.extend.days }))}</span>${c.monitor.items.some((it) => it.type === 'score') ? `<label class="tg">${esc(t('addTimes'))} <input class="in num" type="number" min="0" id="extAdd" value="0" style="width:56px"> ${esc(t('addTimesU'))}</label>` : ''}<span class="spacer"></span><button class="btn" type="button" data-a="extend">${esc(L(co2.extend))}</button></div></div>`);
     else if (co2 && co2.extend.on && c.monitor) back.push(`<div class="oth"><b>${esc(L(co2.extend))}</b><div class="row">${c.monitor.items.some((it) => it.type === 'score') ? `<label class="tg">${esc(t('addTimes'))} <input class="in num" type="number" min="0" id="extAdd" value="0" style="width:56px"> ${esc(t('addTimesU'))}</label>` : ''}<label class="tg">${esc(t('extUntil'))} <input class="in" type="date" id="extDate" style="width:auto"></label><span class="spacer"></span><button class="btn" type="button" data-a="extend">${esc(t('fl_ext'))}</button></div></div>`);
-    if (step.action === 'monitor' && c.monitor && c.step !== 1) {
+    if (step.action === 'monitor' && c.monitor && c.step !== 1 && !(DB().monAuto(c.monitor) && !DB().preview)) {   // 12/21：系統帶入的路線改由 RRTP 離職標記自動送出
       const nfo = ((step.noFill && step.noFill.length ? step.noFill : DB().NOFILL_DEFAULT)).filter((o) => !o.off);
       back.push(`<div class="oth"><b>${esc(t('noFillT'))}</b><div class="sub" style="margin:0">${esc(t('noFillHint'))}</div><div class="row"><select id="nfReason" class="in" style="width:auto"><option value="">${esc(t('rrPick'))}</option>${nfo.map((o) => `<option value="${esc(o.k)}">${esc(L(o))}</option>`).join('')}</select><span class="spacer"></span><button class="btn danger" type="button" data-a="nofill">${esc(t('noFillBtn'))}</button></div></div>`);
     }
@@ -2014,7 +2018,8 @@
       if (it.type === 'caselog') return `${esc(t('r_case1'))} ${nIn('target', it.target)} ${esc(u)}${esc(t('r_case2'))}`;
       if (it.type === 'score') return `${esc(t('r_score'))} ≥ ${nIn('target', it.target)} %，${esc(t('xScore'))} ${nIn('extra', it.times || 1)} ${esc(t('r_times'))}
         <span class="gap"></span>${esc(t('judgeL'))} <select class="in" data-k="judge" style="width:auto">${['count', 'each', 'avg'].map((j) => `<option value="${j}" ${(it.judge || 'count') === j ? 'selected' : ''}>${esc(t('judge_' + j))}</option>`).join('')}</select>
-        ${it.judge === 'avg' ? `${esc(t('judgeN'))} ${nIn('n', it.n || 3)} ${esc(t('judgeNU'))}` : ''}`;
+        ${it.judge === 'avg' ? `${esc(t('judgeN'))} ${nIn('n', it.n || 3)} ${esc(t('judgeNU'))}` : ''}
+        <label class="ck" style="margin-left:12px"><input type="checkbox" data-k="auto" ${it.auto ? 'checked' : ''}> ${esc(t('autoL'))}</label>`;
       if (it.type === 'report') return `${esc(t('r_report'))} ${nIn('target', it.target)} ${esc(u)}`;
       if (it.type === 'evidence') return `${esc(t('r_evidence'))}<label class="ck" style="margin-left:12px"><input type="checkbox" data-k="evreq" ${it.evidenceReq !== false ? 'checked' : ''}> ${esc(t('r_evLink'))}</label>`;
       if (it.type === 'daily') return `${esc(t('r_daily1'))} ${dirSel(it)} ${nIn('target', it.target)}${esc(t('r_daily2'))} ${nIn('extra', it.minDays || 1)} ${esc(t('r_daily3'))}`;
@@ -2137,7 +2142,7 @@
         const x = { id: g('id').value.trim(), type, evidenceReq: g('evreq') ? g('evreq').checked : undefined, name: { zh: g('zh').value, en: g('en').value }, target: g('target') ? Number(g('target').value) || 0 : 1, dir: g('dir') ? g('dir').value : 'ge', min: !g('min') || g('min').value === '' ? null : Number(g('min').value), max: !g('max') || g('max').value === '' ? null : Number(g('max').value), required: g('req').checked };
         if (type === 'daily') x.minDays = g('extra') ? Number(g('extra').value) || 1 : 1;
         if (type === 'rate') x.minSample = g('extra') ? Number(g('extra').value) || 0 : 0;
-        if (type === 'score') { x.times = g('extra') ? Number(g('extra').value) || 1 : 1; x.judge = g('judge') ? g('judge').value : 'count'; if (g('n')) x.n = Number(g('n').value) || 3; else if (x.judge === 'avg') x.n = 3; }
+        if (type === 'score') { x.times = g('extra') ? Number(g('extra').value) || 1 : 1; x.judge = g('judge') ? g('judge').value : 'count'; if (g('n')) x.n = Number(g('n').value) || 3; else if (x.judge === 'avg') x.n = 3; x.auto = !!(g('auto') && g('auto').checked); }
         if (g('exMin')) { x.extraMin = g('exMin').value === '' ? null : Number(g('exMin').value); x.extraMax = g('exMax').value === '' ? null : Number(g('exMax').value); }
         return x;
       });

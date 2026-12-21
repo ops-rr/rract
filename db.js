@@ -111,7 +111,7 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-18f';
+const VERSION = 'RRACT-dev-2026-12-21a';
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
 // 2026-12-13q：案件類型分錯誤改善／績效輔導；觀察項目可取消、觀察期與額外條件可調；達標方向；爭議與上訴
 // 2026-12-13e：Monitor 觀察項目（6 種類型、多次儲存、TW 唯讀與留言、樣本不足、延長觀察）
@@ -264,8 +264,14 @@ function monItemStatus(it, entries, mon, t0) {
       const ok = lastN.length >= nn && avg >= it.target;
       return { met: cand.length >= n - from || ok, ok, need: nn, avg, avgN: lastN.length, value: got.length, pass, slots, label: avg == null ? '' : `${avg}` };
     }
-    const need = it.judge === 'each' ? n : Math.min(it.need || n, n), ok = pass >= need;
-    return { met: got.length >= n || ok, ok, need, value: got.length, pass, slots, label: n > 1 ? `${got.length} / ${n}` : got.length ? `${got[0].value}%` : '' };
+    const label = n > 1 ? `${got.length} / ${n}` : got.length ? `${got[0].value}%` : '';
+    if (it.judge === 'each') {
+      // 12/21：每次都要達標，有一格沒過也照樣考完 X 次（met＝填滿）；延長觀察後從延長那一格開始重新看（it.from），前一輪沒過的格子不算進新的一輪
+      const from = Math.min(it.from || 0, n), passE = slots.slice(from).filter((e) => e && Number(e.value) >= it.target).length, ok = n > from && passE >= n - from;
+      return { met: got.length >= n || ok, ok, need: n - from, value: got.length, pass: passE, slots, label };
+    }
+    const need = Math.min(it.need || n, n), ok = pass >= need;
+    return { met: got.length >= n || ok, ok, need, value: got.length, pass, slots, label };
   }
   if (it.type === 'rate') {
     const ok = !!last && passes(Number(last.value), it) && Number(last.sample || 0) >= (it.minSample || 0);
@@ -311,6 +317,8 @@ function monWait(mon, entries, mid, t0) {
   for (let x = d; x <= today; x += DAY) if (!ok.has(dayKey(x))) res.todo.push(dayKey(x));
   return Object.assign(res, { wait: true, ext: Math.round((d - first) / DAY), due: d + DAY - 1 });
 }
+/** 測驗成績全部由系統從 RRTP 帶入（12/21，觀察項目勾「系統帶入」）：人不能填分數、不用勾休假、沒有「無法補齊」按鈕 */
+const monAuto = (mon) => { const sc = ((mon && mon.items) || []).filter((it) => it.type === 'score'); return sc.length > 0 && sc.every((it) => it.auto); };
 /** 整張單的期限：等待測驗的成員裡最早的那一天 */
 function monCaseDue(c, entries, t0) {
   const ws = activeMembers(c).map((m) => monWait(c.monitor, entries, m.id, t0)).filter((w) => w.wait);
@@ -336,7 +344,8 @@ function monSnapshot(route, targets, extras, days, off) {
     return x;
   });
   if (!items.length && (route.monitorItems || []).length) fail('至少要觀察一個項目 / Keep at least one monitor item');
-  return items.length ? { items, days: period, startAt: 0, endAt: 0, small: false } : null;
+  // autoItems（12/21）：系統帶入的項目代碼，Firestore 規則用它擋人手動寫分數
+  return items.length ? { items, days: period, startAt: 0, endAt: 0, small: false, autoItems: items.filter((it) => it.type === 'score' && it.auto).map((it) => it.id) } : null;
 }
 
 // ───────── 預覽用的示範資料（路徑、L1/L2 都是草案；正式版放 config/main，由 Config Sheet 同步）─────────
@@ -396,7 +405,7 @@ function demoConfig() {
       QUIZ_STD: { type: 'QUIZ', name: { zh: '標準', en: 'Standard' }, version: 1, active: true,
         disputeDecider: '', appealArbiter: '', correctionOwner: '', monDaysMin: 5, monDaysMax: 14, noDispute: true, noCorrection: true, extendMax: 1, postponeDays: 0,
         monitorItems: [
-          { id: 'quiz', type: 'score', name: { zh: '後續每日測驗', en: 'Daily quiz' }, target: 75, min: 70, max: 100, times: 3, extraMin: 2, extraMax: 5, required: true, judge: 'avg', n: 3 },   // Kevin 定案版：近 3 次平均 ≥ 75
+          { id: 'quiz', type: 'score', name: { zh: '後續每日測驗', en: 'Daily quiz' }, target: 75, min: 70, max: 100, times: 3, extraMin: 2, extraMax: 5, required: true, judge: 'each', auto: true },   // 12/20 Chris：每次都要達標（Kevin 定案版是近 3 次平均 ≥ 75，待對齊）；分數由 RRTP 帶入
         ],
         steps: [
           st(1, '建立測驗改善單', 'Create', 'create', 'initiator', ['QINFO']),
@@ -875,16 +884,22 @@ const mdOf = (ms) => { const d = new Date(ms); return `${d.getMonth() + 1}/${d.g
 function intakeRoute(cf) {
   return Object.keys(cf.routes || {}).find((k) => cf.routes[k].type === 'QUIZ' && cf.routes[k].active) || '';
 }
-function intakeQinfo(x) {
+/** 達標標準的文字（12/21）：跟著路線的判定方式；平均以外都是每次都要達標 */
+function intakeStd(x, r) {
+  const it = ((r && r.monitorItems) || []).find((m) => m.type === 'score');
+  if (it && it.judge !== 'avg') return `立案後新考的 ${it.times || x.n} 次每次都 ≥ ${it.target}`;
+  return `立案後新考的近 ${x.n} 次平均 ≥ ${x.target}`;
+}
+function intakeQinfo(x, r) {
   const sc = (x.scores || []).map((s) => `${mdOf(s.at)} ${s.v}`).join('、');
   const q = x.qavg || [];
-  const o = { trigger: `近 ${x.n} 次${x.catName || '晨練'}有效平均 ${x.avg}（${sc}），低於 ${x.target}`, recent: String(x.avg), std: `立案後新考的近 ${x.n} 次平均 ≥ ${x.target}` };
+  const o = { trigger: `近 ${x.n} 次${x.catName || '晨練'}有效平均 ${x.avg}（${sc}），低於 ${x.target}`, recent: String(x.avg), std: intakeStd(x, r) };
   if (q[0] != null) o.q1 = q[0] + '%';
   if (q[1] != null) o.q2 = q[1] + '%';
   return o;
 }
 const intakeTitle = (x, u) => `測驗成績改善 · ${(u && u.name) || String(x.email).replace(/@.*/, '')} · ${dayKey(x.at || now())}`;
-const intakeScenario = (x) => `${intakeQinfo(x).trigger}。期望立案後新考的近 ${x.n} 次平均 ≥ ${x.target}。（由 RRTP 長期追蹤建議立案）`;
+const intakeScenario = (x, r) => `${intakeQinfo(x, r).trigger}。期望${intakeStd(x, r)}。（由 RRTP 長期追蹤建議立案）`;
 /** 這位專員進行中的測驗改善單（含處置分支）；沒有回傳空字串 */
 async function openQuizCase(email) {
   const rows = await S.list('caseSummaries');
@@ -1099,7 +1114,7 @@ const ACTIONS = {
       try { next = st2 ? resolveStep(st2, c, us, now()).map((a) => (us[a.email] || {}).name || a.email) : []; } catch (e) { next = ['（' + e.message + '）']; }
     }
     return { x, route: rk, routeName: r ? r.name : null, step2: r && r.steps[1] ? r.steps[1].name : null, next, member: u ? { name: u.name, sup: (us[u.sup] || {}).name || u.sup || '' } : null,
-      open, qinfo: intakeQinfo(x), title: intakeTitle(x, u), scenario: intakeScenario(x) };
+      open, qinfo: intakeQinfo(x, r), title: intakeTitle(x, u), scenario: intakeScenario(x, r) };
   },
   in_create: async (b) => {
     const me = await whoAmI();
@@ -1113,8 +1128,9 @@ const ACTIONS = {
     const open = await openQuizCase(x.email);
     if (open) fail(`${(us[x.email] || {}).name || x.email} 已有進行中的單：${open} / Already has an open case`);
     const rk = intakeRoute(cf) || fail('沒有啟用中的測驗成績改善路線 / No active quiz route');
-    const r = await ACTIONS.c_create({ type: 'QUIZ', route: rk, title: intakeTitle(x, us[x.email]), scenario: intakeScenario(x),
-      members: [{ email: x.email }], vals: { m: { [x.email]: { QINFO: intakeQinfo(x) } } },
+    const rt = cf.routes[rk];
+    const r = await ACTIONS.c_create({ type: 'QUIZ', route: rk, title: intakeTitle(x, us[x.email]), scenario: intakeScenario(x, rt),
+      members: [{ email: x.email }], vals: { m: { [x.email]: { QINFO: intakeQinfo(x, rt) } } },
       src: { from: 'rrtp', intake: id, by: x.by || '', links: (x.scores || []).map((s) => ({ label: `${mdOf(s.at)} ${s.v}`, url: String(s.url || '') })) } });
     await S.batch([{ op: 'update', path: 'intakes/' + id, data: { status: 'created', caseId: r.id, createdBy: ME.email, createdAt: now() } }]);
     return r;
@@ -1173,6 +1189,7 @@ const ACTIONS = {
       }
       const it = items[e.item];
       if (!it || !mids.has(e.mid) || !okMid(e.mid)) return;
+      if (it.auto && !PREVIEW) fail(`${it.name.zh}：分數由系統從 RRTP 帶入，不能手動填 / Scores come from RRTP automatically`);   // 12/21（預覽可以填，模擬排程帶入）
       const x = { mid: e.mid, item: e.item, date: String(e.date || dayKey(now())).slice(0, 10), by: me.email, at: now() };
       if (it.type === 'caselog') { if (!filled(e.rid)) fail('案件監控要填 RID / RID required'); Object.assign(x, { rid: String(e.rid).trim(), result: e.result === 'wj' ? 'wj' : 'ok', note: String(e.note || '').trim() }); }
       else if (it.type === 'score' || it.type === 'daily') { const v = Number(e.value); if (!Number.isFinite(v)) fail(`${it.name.zh}：請填數字 / number required`); x.value = v; }
@@ -1380,6 +1397,7 @@ const ACTIONS = {
       // 無法補齊成績（12/18）：例如專員離職，選原因寫 Remark，交給下一站判斷
       if (step.action !== 'monitor' || !c.monitor) fail('只有追蹤步驟可以用 / Only at the monitor step');
       if (!canAct(c)) fail('現在不是你處理的步驟 / Not your step');
+      if (monAuto(c.monitor) && !PREVIEW) fail('這條路線的成績由 RRTP 帶入，專員離職由 RRTP 標記後系統自動送出 / Handled automatically from RRTP');   // 12/21
       const rs = (step.noFill && step.noFill.length ? step.noFill : NOFILL_DEFAULT).filter((o) => !o.off);
       const r = rs.find((o) => o.k === b.reason);
       if (!r) fail('請選原因 / Choose a reason');
@@ -1510,6 +1528,7 @@ const ACTIONS = {
       c.monitor.items.forEach((it) => {
         if (it.type !== 'score') return;
         if (it.judge === 'avg') { it.from = it.times || 1; it.times = (it.times || 1) + Math.max(add, it.n || 3); return; }   // 平均：延長後重新累計近 N 次
+        if (it.judge === 'each') { const round = (it.times || 1) - (it.from || 0); it.from = it.times || 1; it.times = (it.times || 1) + Math.max(add, round); return; }   // 12/21 每次都要達標：延長後新的一輪重新看，沒填追加次數就照上一輪的次數
         if (add) { if (it.need == null) it.need = it.times || 1; it.times = (it.times || 1) + add; }
       });
       enterStep(c, ms.no, us);
@@ -1658,7 +1677,7 @@ const ACTIONS = {
       if (['daily', 'rate'].includes(it.type)) x.dir = it.dir === 'le' ? 'le' : 'ge';
       if (it.type === 'daily') x.minDays = Math.max(1, Number(it.minDays) || 1);
       if (it.type === 'rate') x.minSample = Math.max(0, Number(it.minSample) || 0);
-      if (it.type === 'score') { x.times = Math.max(1, Number(it.times) || 1); x.judge = ['each', 'count', 'avg'].includes(it.judge) ? it.judge : 'count'; if (x.judge === 'avg') { x.n = Math.max(1, Math.floor(Number(it.n) || 3)); if (x.n > x.times) fail(`觀察項目 ${id}：平均次數不能多於測驗格數 / N cannot exceed slots`); } }
+      if (it.type === 'score') { x.times = Math.max(1, Number(it.times) || 1); x.judge = ['each', 'count', 'avg'].includes(it.judge) ? it.judge : 'count'; if (x.judge === 'avg') { x.n = Math.max(1, Math.floor(Number(it.n) || 3)); if (x.n > x.times) fail(`觀察項目 ${id}：平均次數不能多於測驗格數 / N cannot exceed slots`); } if (it.auto) x.auto = true; }
       const k = extraKey(x);
       if (k) {
         x.extraMin = num(it.extraMin); x.extraMax = num(it.extraMax);
@@ -2165,7 +2184,7 @@ async function api(action, payload) {
     preview: PREVIEW,
     pv2: PV2,
     api,
-    FIELDS, OPT_NAME, MON_TYPES, monStatus, monWait, mdOf, labelsOf, termReasons, termWhoOf, closeOptsOf, PP_DEFAULT, NOFILL_DEFAULT, addDue, missingOf, badOf, roleOf, unitExt, dayKey, typeShow, KIND_DEFAULT,
+    FIELDS, OPT_NAME, MON_TYPES, monStatus, monWait, monAuto, mdOf, labelsOf, termReasons, termWhoOf, closeOptsOf, PP_DEFAULT, NOFILL_DEFAULT, addDue, missingOf, badOf, roleOf, unitExt, dayKey, typeShow, KIND_DEFAULT,
     signIn: async (email) => { try { await S.auth.signIn(email); } catch (e) { throw new Error(friendly(e)); } },
     signOut: () => { ME = null; currentEmail = null; return S.auth.signOut(); },
     onAuth: (cb) => S.auth.onAuth((u) => { ME = null; currentEmail = u ? u.email : null; cb(u); }),
