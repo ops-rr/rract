@@ -111,7 +111,8 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-21a';
+const VERSION = 'RRACT-dev-2026-12-21b';
+// 2026-12-21b：RRTP 按「確認立案」直接開單（RRTP db.js 照搬 c_create／in_create，這裡改要一起改）；QUIZ_STD 範本第 5、6、8 站改 TW BPO 管理
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
 // 2026-12-13q：案件類型分錯誤改善／績效輔導；觀察項目可取消、觀察期與額外條件可調；達標方向；爭議與上訴
 // 2026-12-13e：Monitor 觀察項目（6 種類型、多次儲存、TW 唯讀與留言、樣本不足、延長觀察）
@@ -417,12 +418,12 @@ function demoConfig() {
             ['r_material', '教材問題未處理', 'Material issue not addressed'], ['r_other', '其他', 'Other']].map(([k, zh, en]) => ({ k, zh, en })),
             fwdOpts: [{ k: 'f_ok', zh: '通過', en: 'Approved' }, { k: 'f_minor', zh: '通過（有小瑕疵，已在 Remark 提醒）', en: 'Approved with minor issues noted' }] }),
           st(4, '追蹤後續 X 次成績', 'Track next X scores', 'monitor', 'unit:BPO_MGMT', [], 7),
-          Object.assign(st(5, 'TW 管理單位結案', 'TW Close', 'close', 'initiator', [], 1, [4]), { closeOpts: {
+          Object.assign(st(5, 'TW 管理單位結案', 'TW Close', 'close', 'unit:TWBPO', [], 1, [4]), { closeOpts: {   // 12/21 Chris：第 5、6、8 站由 TW BPO 管理處理（啟案人是 RRTP 講師）
             improved: { on: true, zh: '結案（已改善）', en: 'Close (improved)' }, extend: { on: true, zh: '有進步，延長觀察', en: 'Progress, extend tracking', max: 1, days: 7, avgMin: 50, gainMin: 15, base: 'QINFO|recent' },
             dispose: { on: true, zh: '明顯未達標，轉處置', en: 'Not met, refer for action' }, cancel: { on: true, zh: '終止', en: 'Terminate' } } }),
-          Object.assign(st(6, '專員處置指示', 'Disposition order', 'reply', 'initiator', ['DISP'], 2), { branch: 'disp' }),
+          Object.assign(st(6, '專員處置指示', 'Disposition order', 'reply', 'unit:TWBPO', ['DISP'], 2), { branch: 'disp' }),
           Object.assign(st(7, 'TL 回覆處置完成', 'TL confirms disposition', 'reply', 'member_tl', ['DISP_DONE'], 3), { branch: 'disp' }),
-          Object.assign(st(8, '確認處置並結案', 'Confirm and close', 'close', 'initiator', [], 1, [7]), { branch: 'disp' }),
+          Object.assign(st(8, '確認處置並結案', 'Confirm and close', 'close', 'unit:TWBPO', [], 1, [7]), { branch: 'disp' }),
         ] },
     },
     l1: {
@@ -450,6 +451,7 @@ function demoConfig() {
     units: {
       TWQA: { zh: 'TW QA', en: 'TW QA', ext: false }, TWOPS: { zh: 'TW OPS', en: 'TW OPS', ext: false }, SOP: { zh: 'SOP', en: 'SOP', ext: false }, TRAINING: { zh: 'Training', en: 'Training', ext: false },
       BPO: { zh: 'BPO', en: 'BPO', ext: true }, BPO_MGMT: { zh: 'BPO 管理層', en: 'BPO Management', ext: true },
+      TWBPO: { zh: 'TW BPO 管理', en: 'TW BPO Manager', ext: false },   // 12/21：示範用代碼，正式站的單位代碼以設定頁為準
     },
     settings: { remindHour: 10, monitorStaleDays: 3 },
     // SeaTalk 群組：這裡只存名稱和代碼；webhook 另存 hooks/seatalk（只有 TW 讀得到）
@@ -469,6 +471,7 @@ function demoUsers() {
     'ben.qa@shopee.com': u('Ben（TW QA）', 'TWQA', 'staff', 'qa.lead@shopee.com', 'zh'),
     'qa.lead@shopee.com': u('QA Lead', 'TWQA', 'staff', '', 'zh'),
     'sop.ivy@shopee.com': u('Ivy（SOP）', 'SOP', 'staff', '', 'zh'),
+    'tw.bpo@shopee.com': u('Tina（TW BPO 管理）', 'TWBPO', 'staff', '', 'zh'),
     'rommel.tl@shopeemobile-external.com': u('Rommel（BPO TL）', 'BPO', 'staff', 'bpo.mgr@shopeemobile-external.com', 'en'),
     'jane.tl@shopeemobile-external.com': u('Jane（BPO TL）', 'BPO', 'staff', 'bpo.mgr@shopeemobile-external.com', 'en'),
     'bpo.mgr@shopeemobile-external.com': u('Mark（BPO Mgmt）', 'BPO_MGMT', 'staff', '', 'en'),
@@ -522,7 +525,7 @@ async function seedPreview() {
 // 站別測試（preview=2）的示範案件：每一站都有等著處理的單，各站的人登入後待辦裡就有東西可以測
 async function seedStations() {
   const IVY = 'sop.ivy@shopee.com', ROM = 'rommel.tl@shopeemobile-external.com', JANE = 'jane.tl@shopeemobile-external.com',
-    BEN = 'ben.qa@shopee.com', MARK = 'bpo.mgr@shopeemobile-external.com';
+    BEN = 'ben.qa@shopee.com', MARK = 'bpo.mgr@shopeemobile-external.com', TWB = 'tw.bpo@shopee.com';
   const AA = 'agent.a@shopeemobile-external.com', AB = 'agent.b@shopeemobile-external.com', AC = 'agent.c@shopeemobile-external.com';
   const as = (e) => { currentEmail = e; ME = null; };
   const today = dayKey(now());
@@ -570,11 +573,11 @@ async function seedStations() {
   // 第 5 站：結案（一張全部達標、一張沒達標可延長觀察或轉處置）
   const [s5a] = await create('【第 5 站】請結案（已達標）', [AB], ['69%']); await reply(s5a, ROM, 'rq_careless'); await approve(s5a); await scores(s5a, [90, 88, 92]);
   const [s5b] = await create('【第 5 站】請結案（未達標）', [AC], ['63%']); await reply(s5b, JANE, 'rq_careless'); await approve(s5b); await scores(s5b, [60, 90, 70]);
-  // 處置分支：第 6 站交給 Ivy、第 7 站交給 Jane
+  // 處置分支：第 5、6 站交給 TW BPO 管理（Tina）、第 7 站交給 Jane
   const [s6] = await create('【第 6 站】請填專員處置', [AC], ['60%']); await reply(s6, JANE, 'rq_careless'); await approve(s6); await scores(s6, [62, 70, 75]);
-  as(IVY); await ACTIONS.c_act({ id: s6, act: 'dispose', note: '' });
+  as(TWB); await ACTIONS.c_act({ id: s6, act: 'dispose', note: '' });
   const [s7] = await create('【第 7 站】請回填處置證據', [AC], ['58%']); await reply(s7, JANE, 'rq_careless'); await approve(s7); await scores(s7, [55, 68, 72]);
-  as(IVY); await ACTIONS.c_act({ id: s7, act: 'dispose', note: '' });
+  as(TWB); await ACTIONS.c_act({ id: s7, act: 'dispose', note: '' });
   const m7 = await mid(s7);
   await ACTIONS.c_save({ id: s7, vals: { m: { [m7]: { DISP: fill('DISP', { dtype: 'dp_retrain', ddue: dayKey(now() + 7 * 86400000), exit: '再訓後每日測驗連續 3 次 ≥ 85%' }) } } } });
   await ACTIONS.c_act({ id: s7, act: 'submit', note: '' });
@@ -1097,6 +1100,7 @@ const ACTIONS = {
 
   // ───────── RRTP 立案申請（12/18）─────────
   // RRTP「長期追蹤」按「確認立案」時寫一筆 intakes/{id}（status pending）；這裡顯示確認畫面、按「建立」才開單
+  // 12/21：RRTP 按「確認立案」已經直接開單（申請馬上變 created）；這個畫面留給 12/21 前送出、還沒建立的申請，和 RRTP 開單失敗時備用
   // 資料全部由申請帶入、不能改；開單前再檢查一次這位專員有沒有進行中的測驗改善單
   in_get: async (b) => {
     const me = await whoAmI();

@@ -50,7 +50,21 @@
       monInCell: '觀察項目在下方設定（目前 {n} 項）', monInCellV: '觀察項目 {n} 項', monOfStep: '步驟 {n}「{name}」', monNoStep: '這條路徑沒有追蹤步驟。要設定觀察項目，請把某一步的動作改成「追蹤」。',
       delRoute: '刪除路徑', delRouteAsk: '確定刪除路徑「{n}」？已結案的單不受影響；有進行中的單時不能刪。', delRouteDone: '已刪除路徑',
       timesV: '測驗 {n} 次', tplAdd: '加入範本路徑', tplDone: '已加入範本路徑',
-      fl_title: '流程圖', fl_hint: '點方塊可跳到下方該步驟', fl_main: '主線', fl_loop: '退回／延長觀察', fl_endL: '結案', fl_done: '完成', fl_ret: '退回', fl_ext: '延長觀察',
+      pv_title: '站別預覽', pv_lang: '處理人畫面', pv_prev: '上一站', pv_next: '下一站', pv_toSet: '跳到這站的設定', pv_screen: '{who} 在案件頁看到的畫面（示意，按鈕不會送出）',
+      pv_who: '處理人', pv_whoNote: '休假時給代理人', pv_due: '期限', pv_fill: '要填', pv_rules: '這站的規則', pv_out: '按了會去哪', pv_in: '會從哪幾站來',
+      pv_noFill: '不用填欄位', pv_noItems: '還沒有觀察項目', pv_auto: '系統從 RRTP 帶入', pv_fc: '{n} 欄（必填 {r}）', pv_cond: '，其中 {n} 欄看其他欄位的值才出現',
+      pv_dueN: '送到這站後 {n} 天（{u}）', pv_dueNone: '沒有期限', pv_dueMon: '觀察期預設 {n} 天{adj}；沒填滿會自動展延', pv_adj: '，啟案人開單時可調 {a} 到 {b} 天',
+      pv_pp: '可以延期：最多 {m} 次、每次 {d} 天，要選原因', pv_ppNoRet: '；被退回重寫時不能延期', pv_fwdOpts: '往下走時要選結果：{o}', pv_sod: '職責分離：不能是成員或成員的 TL',
+      pv_autoClose: '每位成員都達標就自動結案（已改善），不經過結案站', pv_extThr: '延長門檻：近 N 次平均 ≥ {a}，且比立案時高 {g} 分',
+      pv_o_submit: '送出 → {to}', pv_o_approve: '通過 → {to}', pv_o_monAuto: '成績帶滿後系統自動送出 → {to}', pv_o_end: '{x} → 結束', pv_o_ext: '{x} → 回到 {to}', pv_extD: '，延 {d} 天', pv_extM: '，最多 {m} 次',
+      pv_o_to: '{x} → {to}', pv_o_ret: '退回 → {to}', pv_o_retR: '（選退回原因＋Remark）', pv_o_retN: '（Remark 必填）', pv_o_nofill: '無法補齊成績 → {to}', pv_o_nofillAuto: 'RRTP 標記專員離職 → 系統直接送 {to}', pv_o_corr: '要求更正 → {to}，改好回到這一站',
+      pv_i_create: '建立案件', pv_i_prev: '{from} 送出', pv_i_ret: '{from} 退回', pv_i_ext: '{from} 延長觀察', pv_i_disp: '{from} 轉處置', pv_i_corr: '第 2 站以後要求更正',
+      pv_createNote: '第 1 站在建立案件頁填寫；下面是被退回時啟案人看到的畫面。', pv_case: '整張單', pv_member: '每位成員（示範）',
+      pv_demo: '示意', pv_demoDep: '{g}的「{f}」是', pv_demoMon: '觀察結果', pv_met: '都達標', pv_notMet: '有成員沒達標', pv_tryCond: '下方有條件欄位，選了對應的值才會出現', pv_noneShown: '照上面示意的值，這站沒有要填的欄位，直接按往下走的按鈕。',
+      pv_res: '按下「{b}」：', pv_resNone: '按鈕不會真的送出，按了會在這裡說明案件會去哪裡。', pv_r_next: '案件送到 {to}，處理人：{who}{due}。', pv_r_dueN: '，期限 {n} 天',
+      pv_r_save: '只存草稿，案件留在這一站。', pv_r_pp: '期限往後延，案件留在這一站。', pv_r_ret: '案件退回 {to}，處理人：{who}。那一站送出後會回到這一站。', pv_r_close: '案件結案。',
+      pv_r_cancel: '案件直接結束，記下終止原因。', pv_r_ext: '案件回到 {to}，觀察期延長；不符合延長門檻會擋下來。', pv_r_resub: '案件送回退回它的那一站。',
+      fl_title: '流程圖', fl_hint: '點方塊看那一站處理人的畫面', fl_main: '主線', fl_loop: '退回／延長觀察', fl_endL: '結案', fl_done: '完成', fl_ret: '退回', fl_ext: '延長觀察',
       fl_go_create: '送出', fl_go_reply: '送出', fl_go_review: '通過', fl_go_check: '通過', fl_go_monitor: '送回', fl_go_close: '結案', fl_items: '觀察 {n} 項', fl_noGroups: '不用填欄位', fl_empty: '還沒有步驟',
       fl_disp: '爭議不在主線上：任何步驟都可以對成員或 RID 提出，裁決和上訴的人見下方「爭議設定」。',
       routeEditNote: '第 1 步固定是「建立」、最後一步固定是「結案」；處置分支的步驟放在最後，接在主線結案後面，最後一步也要是「結案」；複核和結案不能交給成員或成員的 TL。步驟有改動會升一版，進行中的單照舊版本走完。',
@@ -179,7 +193,21 @@
       monInCell: 'Set monitor items below ({n} now)', monInCellV: '{n} monitor item(s)', monOfStep: 'Step {n} "{name}"', monNoStep: 'This route has no Monitor step. To set monitor items, change a step\'s action to Monitor.',
       delRoute: 'Delete route', delRouteAsk: 'Delete route "{n}"? Closed cases are not affected. Routes with open cases cannot be deleted.', delRouteDone: 'Route deleted',
       timesV: '{n} tests', tplAdd: 'Add template route', tplDone: 'Template route added',
-      fl_title: 'Flow', fl_hint: 'Click a box to jump to that step below', fl_main: 'Main path', fl_loop: 'Return / extend', fl_endL: 'Close', fl_done: 'Done', fl_ret: 'Return', fl_ext: 'Extend',
+      pv_title: 'Step preview', pv_lang: 'Handler screen', pv_prev: 'Previous', pv_next: 'Next', pv_toSet: 'Go to step settings', pv_screen: "What {who} sees on the case page (preview; buttons don't send)",
+      pv_who: 'Handler', pv_whoNote: 'Goes to the delegate during leave', pv_due: 'Due', pv_fill: 'To fill in', pv_rules: 'Step rules', pv_out: 'Where buttons go', pv_in: 'Comes from',
+      pv_noFill: 'No fields', pv_noItems: 'No monitor items yet', pv_auto: 'filled from RRTP', pv_fc: '{n} field(s), {r} required', pv_cond: '; {n} appear only for certain answers',
+      pv_dueN: '{n} day(s) after it arrives ({u})', pv_dueNone: 'No due date', pv_dueMon: 'Tracking period {n} days by default{adj}; extends automatically if not filled', pv_adj: ' (initiator can set {a}–{b} days)',
+      pv_pp: 'Can postpone up to {m} time(s), {d} day(s) each, with a reason', pv_ppNoRet: '; not while rewriting a returned step', pv_fwdOpts: 'Outcome to pick when moving on: {o}', pv_sod: "Separation of duties: not the member or the member's TL",
+      pv_autoClose: 'Closes automatically (improved) when every member is on target', pv_extThr: 'Extension threshold: last-N average ≥ {a} and up by {g} points',
+      pv_o_submit: 'Submit → {to}', pv_o_approve: 'Approve → {to}', pv_o_monAuto: 'Sent automatically when all scores are in → {to}', pv_o_end: '{x} → ends', pv_o_ext: '{x} → back to {to}', pv_extD: ', +{d} day(s)', pv_extM: ', up to {m} time(s)',
+      pv_o_to: '{x} → {to}', pv_o_ret: 'Return → {to}', pv_o_retR: ' (reason + Remark)', pv_o_retN: ' (Remark required)', pv_o_nofill: 'Cannot complete scores → {to}', pv_o_nofillAuto: 'RRTP marks the agent as left → sent to {to}', pv_o_corr: 'Request correction → {to}, then back here',
+      pv_i_create: 'Case created', pv_i_prev: '{from} submits', pv_i_ret: '{from} returns', pv_i_ext: '{from} extends tracking', pv_i_disp: '{from} refers for action', pv_i_corr: 'Correction requests from step 2 on',
+      pv_createNote: 'Step 1 is filled on the create page. Below is what the initiator sees when the case is returned.', pv_case: 'Case', pv_member: 'Each member (sample)',
+      pv_demo: 'Preview', pv_demoDep: '{g} · {f} is', pv_demoMon: 'Tracking result', pv_met: 'All on target', pv_notMet: 'Some not on target', pv_tryCond: 'Some fields below appear only for certain answers', pv_noneShown: 'With the values above, there is nothing to fill in at this step.',
+      pv_res: '"{b}": ', pv_resNone: "Buttons don't send anything here; clicking one explains where the case goes.", pv_r_next: 'The case goes to {to}, handled by {who}{due}.', pv_r_dueN: ', due in {n} day(s)',
+      pv_r_save: 'Saves a draft; the case stays here.', pv_r_pp: 'Moves the due date; the case stays here.', pv_r_ret: 'The case goes back to {to}, handled by {who}. When that step submits, it returns here.', pv_r_close: 'The case is closed.',
+      pv_r_cancel: 'The case ends with the termination reason.', pv_r_ext: 'The case goes back to {to} with a longer tracking period; blocked if below the extension threshold.', pv_r_resub: 'The case goes back to the step that returned it.',
+      fl_title: 'Flow', fl_hint: "Click a box to see that step's handler screen", fl_main: 'Main path', fl_loop: 'Return / extend', fl_endL: 'Close', fl_done: 'Done', fl_ret: 'Return', fl_ext: 'Extend',
       fl_go_create: 'Submit', fl_go_reply: 'Submit', fl_go_review: 'Approve', fl_go_check: 'Approve', fl_go_monitor: 'Send back', fl_go_close: 'Close', fl_items: '{n} monitor item(s)', fl_noGroups: 'No fields', fl_empty: 'No steps yet',
       fl_disp: 'Disputes are not on the main path: they can be raised on a member or RID at any step. See Dispute settings below for who decides.',
       routeEditNote: 'Step 1 is always Create and the last step is always Close. Disposition steps go at the end, after the main Close, and also end with Close. Check and Close cannot go to the member or their TL. Changing steps creates a new version; open cases finish on their version.',
@@ -354,8 +382,8 @@
       ['第 2 站・BPO TL 回覆 RCA 與訪談複習紀錄', 'Station 2 · BPO TL replies with RCA and review record', ['rommel.tl@shopeemobile-external.com', 'jane.tl@shopeemobile-external.com']],
       ['第 3 站・TW 管理單位審核', 'Station 3 · TW review', ['ben.qa@shopee.com', 'amy.qa@shopee.com']],
       ['第 4 站・追蹤後續測驗成績', 'Station 4 · Track follow-up scores', ['bpo.mgr@shopeemobile-external.com']],
-      ['第 5 站・TW 管理單位結案', 'Station 5 · TW closes the case', ['sop.ivy@shopee.com']],
-      ['處置分支・第 6 站專員處置指示、第 7 站回填處置證據', 'Disposition · Station 6 instruction, Station 7 evidence', ['sop.ivy@shopee.com', 'jane.tl@shopeemobile-external.com']],
+      ['第 5 站・TW 管理單位結案', 'Station 5 · TW closes the case', ['tw.bpo@shopee.com']],
+      ['處置分支・第 6 站專員處置指示、第 7 站回填處置證據、第 8 站確認處置並結案', 'Disposition · Station 6 instruction, Station 7 evidence, Station 8 confirm and close', ['tw.bpo@shopee.com', 'jane.tl@shopeemobile-external.com']],
       ['管理員（看設定）', 'Admin (settings)', ['rr.admin@shopee.com']],
     ];
     return `<div class="pv2"><div class="small">${esc(t('pv2Lead'))}</div>
@@ -1893,19 +1921,198 @@
     return `<section class="box"><div class="row"><h2>${esc(t('fl_title'))}</h2>
         <div class="fl-legend"><span><i class="fl-l-main"></i>${esc(t('fl_main'))}</span><span><i class="fl-l-loop"></i>${esc(t('fl_loop'))}</span><span><i class="fl-l-ok"></i>${esc(t('fl_endL'))}</span>${(r.steps || []).some((s) => s.branch) ? `<span><i class="fl-l-disp"></i>${esc(t('fl_dispL'))}</span>` : ''}</div>
         <span class="spacer"></span><span class="sub" style="margin:0">${esc(t('fl_hint'))}</span></div>
-      <div class="fl-wrap" id="flowBox">${flowSvg(r)}</div><p class="note2">${esc(t(r.noCorrection ? 'fl_noCorr' : 'fl_corr'))}<br>${esc(t(r.noDispute ? 'fl_noDisp' : 'fl_disp'))}</p></section>`;
+      <div class="fl-wrap" id="flowBox">${flowSvg(r)}</div><p class="note2">${esc(t(r.noCorrection ? 'fl_noCorr' : 'fl_corr'))}<br>${esc(t(r.noDispute ? 'fl_noDisp' : 'fl_disp'))}</p>
+      ${(r.steps || []).length ? '<div class="stp" id="stPv"></div>' : ''}</section>`;
   }
-  /** 點流程圖方塊：捲到下方步驟那一列並標示；編輯模式順便把游標放到名稱欄 */
-  function bindFlow(body) {
-    $$('[data-fl]', body).forEach((g) => g.addEventListener('click', () => {
-      const i = g.dataset.fl;
-      const tr = $(`[data-si="${i}"]`, body) || $(`[data-row="${i}"]`, body);
-      if (!tr) return;
-      $$('tr.hl', body).forEach((x) => x.classList.remove('hl'));
-      tr.classList.add('hl');
-      tr.scrollIntoView({ block: 'center', behavior: 'smooth' });
-      const inp = $('input', tr); if (inp) inp.focus({ preventScroll: true });
+  /** 點流程圖方塊（12/21 改）：下方站別預覽換成那一站；要改設定按預覽上的「跳到這站的設定」 */
+  function bindFlow(body, r) {
+    stpCss();
+    if (r) pvRoute = r;
+    $$('[data-fl]', body).forEach((g) => {
+      g.setAttribute('tabindex', '0'); g.setAttribute('role', 'button');
+      const pick = () => { pvNo = Number(g.dataset.fl) + 1; pvMsg = ''; renderPv(body); const b = $('#stPv', body); if (b) b.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+      g.addEventListener('click', pick);
+      g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+    });
+    renderPv(body);
+  }
+
+  // ───────── 站別預覽（12/21）：點流程圖的一站，下方顯示那站的規則和處理人在案件頁看到的畫面 ─────────
+  // 畫面直接用案件頁的元件（groupBlock、yourStep），用路徑設定組一張示意的單；按鈕不送出，只說明會去哪
+  let pvNo = 1, pvLang = '', pvDemo = {}, pvRoute = null, pvMsg = '';
+  const STP_CSS = `.stp{border:1.5px solid #000184;border-radius:12px;overflow:hidden;background:#fff;margin-top:12px}
+.stp-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 16px;background:#E5E6F5;border-bottom:1px solid #B3B5E3}
+.stp-h h3{margin:0;font-size:15px;color:#000184}
+.stp-b{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr)}
+.stp-sum{padding:14px 16px;border-right:1px solid #E3E6EB;font-size:13px}
+.stp-sum dl{margin:0}.stp-sum dt{font-size:12px;color:#5A6270;font-weight:600;margin-top:10px}.stp-sum dt:first-child{margin-top:0}
+.stp-sum dd{margin:2px 0 0}.stp-sum ul{margin:2px 0 0;padding-left:18px}.stp-sum .sub{display:block;margin:0}
+.stp-go div{padding:3px 8px;border-left:3px solid #000184;background:#F7F7FC;border-radius:4px;margin-top:3px}
+.stp-go .r{border-left-color:#B4410A;background:#FFF8F3}.stp-go .x{border-left-color:#B42318;background:#FFF7F7}.stp-go .k{border-left-color:#14632F;background:#F4FAF6}
+.stp-scr{padding:12px 16px 16px;background:#F4F5F7;display:flex;flex-direction:column;gap:10px}
+.stp-cap{font-size:12px;color:#8A919C;font-weight:600}
+.stp-demo{background:#fff;border:1px dashed #CDD2D9;border-radius:8px;padding:6px 10px;display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap;font-size:13px}
+.stp-demo select{width:auto}
+.stp-mem{background:#fff;border:1px solid #E3E6EB;border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.stp-res{font-size:13px;background:#fff;border:1px solid #B3B5E3;border-left:4px solid #000184;border-radius:8px;padding:8px 12px}
+.fl-node.sel .fl-rect{stroke:#000184;stroke-width:2.6;fill:#F5F5FC}
+@media(max-width:900px){.stp-b{grid-template-columns:1fr}.stp-sum{border-right:0;border-bottom:1px solid #E3E6EB}}`;
+  function stpCss() { if ($('#stpCss')) return; const s = document.createElement('style'); s.id = 'stpCss'; s.textContent = STP_CSS; document.head.appendChild(s); }
+  const inLang = (l, fn) => { const o = lang; lang = l; try { return fn(); } finally { lang = o; } };
+  /** 路徑（含編輯中的草稿）→ 每站補上 no，可退回只留前面的站 */
+  const pvSteps = (r) => (r.steps || []).map((s, i) => Object.assign({}, s, { no: i + 1, branch: s.branch || '', returnTo: (s.returnTo || []).map(Number).filter((n) => n >= 1 && n <= i) }));
+  const pvNext = (steps, s) => steps.find((x) => x.no === s.no + 1 && !!x.branch === !!s.branch);
+  const pvNm = (steps, n) => { const x = steps.find((y) => y.no === n); return x ? `${n}. ${L(x.name) || '—'}` : ''; };
+  const pvDue = (s) => (s.due ? t('pv_dueN', { n: s.due, u: t(s.dueUnit === 'work' ? 'unitWork' : 'unitCal') }) : t('pv_dueNone'));
+  /** 這一站的欄位依賴其他欄位組（showIf.g）時，示意要選的值 */
+  function pvDeps(s) {
+    const out = [];
+    (s.groups || []).forEach((g) => ((CF.fields[g] || {}).fields || []).forEach((f) => {
+      if (!f.showIf || !f.showIf.g || f.showIf.g === g || !CF.fields[f.showIf.g]) return;
+      const src = CF.fields[f.showIf.g].fields.find((x) => x.key === f.showIf.key);
+      const id = `${f.showIf.g}.${f.showIf.key}`;
+      if (src && !out.some((d) => d.id === id)) out.push({ id, g: f.showIf.g, key: f.showIf.key, src, def: f.showIf.in[0] });
     }));
+    return out;
+  }
+  function pvSummary(r, steps, s) {
+    const snap = Object.assign({}, r, { steps });
+    const fills = (s.groups || []).filter((g) => CF.fields[g]).map((g) => {
+      const fs = CF.fields[g].fields, cond = fs.filter((f) => f.showIf).length;
+      const lv = new Set(fs.map((f) => f.lv));
+      return `<li>${esc(L(CF.fields[g].name))}${COL()}${esc(t('pv_fc', { n: fs.length, r: fs.filter((f) => f.req).length }))}${cond ? esc(t('pv_cond', { n: cond })) : ''} · ${esc(t(lv.size === 2 ? 'lvBoth' : lv.has('case') ? 'lvCase' : 'lvMember'))}</li>`;
+    });
+    const mItems = r.monitorItems || [];
+    let fill = fills.length ? `<ul>${fills.join('')}</ul>` : '';
+    if (s.action === 'monitor') fill += mItems.length ? `<ul>${mItems.map((it) => `<li>${esc(L(it.name) || it.id)} · ${esc(L(MT()[it.type]))}${it.type === 'score' ? ` · ${esc(t('timesV', { n: it.times || 1 }))} · ≥ ${it.target}${it.auto ? ` · ${esc(t('pv_auto'))}` : ''}` : it.type === 'evidence' ? '' : ` · ${it.target}`}</li>`).join('')}</ul>` : esc(t('pv_noItems'));
+    if (!fill) fill = esc(t('pv_noFill'));
+    const due = s.action === 'monitor' ? t('pv_dueMon', { n: s.due || 0, adj: r.monDaysMin != null && r.monDaysMin !== '' && r.monDaysMax != null && r.monDaysMax !== '' ? t('pv_adj', { a: r.monDaysMin, b: r.monDaysMax }) : '' }) : s.action === 'create' ? t('pv_dueNone') : pvDue(s);
+    const rules = [];
+    if (s.action === 'reply' && s.postpone && s.postpone.on) rules.push(t('pv_pp', { m: s.postpone.max, d: s.postpone.days }) + (s.postpone.noOnReturn ? t('pv_ppNoRet') : ''));
+    const fo = (s.fwdOpts || []).filter((o) => !o.off);
+    if (fo.length && ['reply', 'review', 'check', 'monitor'].includes(s.action) && s.no !== 1) rules.push(t('pv_fwdOpts', { o: fo.map(L).join(' / ') }));
+    if (['check', 'close'].includes(s.action)) rules.push(t('pv_sod'));
+    if (s.action === 'monitor' && s.autoClose) rules.push(t('pv_autoClose'));
+    // 往哪走
+    const out = [], nx = pvNext(steps, s), nxN = nx ? pvNm(steps, nx.no) : '';
+    const firstBr = steps.find((x) => x.branch), monS = steps.find((x) => x.action === 'monitor' && !x.branch);
+    if (s.action === 'create') out.push(['', t('pv_o_submit', { to: pvNm(steps, 2) })]);
+    else if (['reply'].includes(s.action) && nx) out.push(['', t('pv_o_submit', { to: nxN })]);
+    else if (['review', 'check'].includes(s.action) && nx) out.push(['', t('pv_o_approve', { to: nxN })]);
+    else if (s.action === 'monitor' && nx) out.push(['', t(DB().monAuto({ items: mItems }) ? 'pv_o_monAuto' : 'pv_o_submit', { to: nxN })]);
+    else if (s.action === 'close' && s.branch) out.push(['k', t('pv_o_end', { x: t('closeDisp') })]);
+    else if (s.action === 'close') {
+      const co = DB().closeOptsOf(snap, s);
+      if (!steps.some((x) => x.branch) && !s.closeOpts) out.push(['k', t('pv_o_end', { x: t('closeBtn') })]);
+      else {
+        if (co.improved.on) out.push(['k', t('pv_o_end', { x: L(co.improved) })]);
+        if (co.extend.on && monS) out.push(['r', t('pv_o_ext', { x: L(co.extend), to: pvNm(steps, monS.no) }) + (co.extend.days ? t('pv_extD', { d: co.extend.days }) : '') + (co.extend.max != null ? t('pv_extM', { m: co.extend.max }) : '')]);
+        if (co.dispose.on && firstBr) out.push(['x', t('pv_o_to', { x: L(co.dispose), to: pvNm(steps, firstBr.no) })]);
+        if (co.cancel.on) out.push(['x', t('pv_o_end', { x: L(co.cancel) })]);
+        if (co.extend.on && (co.extend.avgMin != null || co.extend.gainMin != null)) rules.push(t('pv_extThr', { a: co.extend.avgMin ?? '—', g: co.extend.gainMin ?? '—' }));
+      }
+    } else if (!nx) out.push(['', t('pv_o_submit', { to: '—' })]);
+    s.returnTo.forEach((n) => out.push(['r', t('pv_o_ret', { to: pvNm(steps, n) }) + t((s.retReasons || []).some((o) => !o.off) ? 'pv_o_retR' : 'pv_o_retN')]));
+    if (s.action === 'monitor' && r.monitorItems && r.monitorItems.length && nx) out.push(['x', t(DB().monAuto({ items: mItems }) ? 'pv_o_nofillAuto' : 'pv_o_nofill', { to: nxN })]);
+    if (s.no > 1 && !r.noCorrection) out.push(['r', t('pv_o_corr', { to: pvNm(steps, 1) })]);
+    // 從哪來
+    const inc = [];
+    if (s.no === 1) inc.push(t('pv_i_create'));
+    const prev = steps.find((x) => x.no === s.no - 1 && !!x.branch === !!s.branch);
+    if (prev) inc.push(t('pv_i_prev', { from: pvNm(steps, prev.no) }));
+    if (firstBr && s.no === firstBr.no) { const mc = steps.find((x) => x.action === 'close' && !x.branch); if (mc) inc.push(t('pv_i_disp', { from: pvNm(steps, mc.no) })); }
+    steps.filter((x) => x.returnTo.includes(s.no)).forEach((x) => inc.push(t('pv_i_ret', { from: pvNm(steps, x.no) })));
+    if (monS && s.no === monS.no) steps.filter((x) => x.action === 'close' && !x.branch && DB().closeOptsOf(snap, x).extend.on).forEach((x) => inc.push(t('pv_i_ext', { from: pvNm(steps, x.no) })));
+    if (s.no === 1 && !r.noCorrection) inc.push(t('pv_i_corr'));
+    return `<dl><dt>${esc(t('pv_who'))}</dt><dd><b>${esc(rulePlain(s.assignee))}</b><span class="sub">${esc(t('pv_whoNote'))}</span></dd>
+      <dt>${esc(t('pv_due'))}</dt><dd>${esc(due)}</dd>
+      <dt>${esc(t('pv_fill'))}</dt><dd>${fill}</dd>
+      ${rules.length ? `<dt>${esc(t('pv_rules'))}</dt><dd><ul>${rules.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></dd>` : ''}
+      <dt>${esc(t('pv_out'))}</dt><dd><div class="stp-go">${out.map(([c, x]) => `<div class="${c}">${esc(x)}</div>`).join('')}</div></dd>
+      <dt>${esc(t('pv_in'))}</dt><dd><ul>${[...new Set(inc)].map((x) => `<li>${esc(x)}</li>`).join('') || '<li>—</li>'}</ul></dd></dl>`;
+  }
+  /** 處理人畫面（用 pvLang 的語言畫） */
+  function pvScreen(r, steps, s) {
+    const snap = Object.assign({}, r, { steps });
+    const deps = pvDeps(s), all = {};
+    deps.forEach((d) => { all[d.g] = Object.assign(all[d.g] || {}, { [d.key]: pvDemo[d.id] ?? d.def }); });
+    const blocks = (lv, prefix) => (s.groups || []).filter((g) => CF.fields[g]).map((g) => groupBlock(g, lv, {}, true, prefix, Object.assign({}, all, { [g]: {} }))).join('');
+    const caseB = blocks('case', 'pvcase'), memB = blocks('member', 'pvm');
+    const gs = (s.groups || []).filter((g) => CF.fields[g]).map((g) => L(CF.fields[g].name));
+    const items = r.monitorItems || [];
+    const mon = items.length ? { items: items.map((it) => Object.assign({}, it)), days: (steps.find((x) => x.action === 'monitor') || {}).due || 0, startAt: 0, endAt: 0, autoItems: items.filter((it) => it.type === 'score' && it.auto).map((it) => it.id) } : null;
+    const c = { id: 'ACT-DEMO', status: 'open', step: s.no, snap, members: [{ id: 'pv', email: '', status: 'active' }], fields: { m: {} }, postponed: {}, ppN: {}, retN: {}, monitor: ['monitor', 'close'].includes(s.action) ? mon : null, _monOk: pvDemo.met !== false };
+    const monBox = s.action === 'monitor' && mon ? `<div class="stp-mem">${mon.items.map((it) => `<div><b>${esc(L(it.name) || it.id)}</b> <span class="sub" style="display:inline">${esc(L(MT()[it.type]))}${it.type === 'score' ? ` · ${esc(t('timesV', { n: it.times || 1 }))} · ≥ ${it.target}` : ''}</span></div>${it.type === 'score' && it.auto ? `<div class="sub" style="margin:0">${esc(t('autoNote'))}</div>` : ''}`).join('')}</div>` : '';
+    return `${s.no === 1 ? `<div class="banner info">${esc(t('pv_createNote'))}</div>` : ''}
+      ${gs.length && s.action !== 'create' ? `<div class="banner info"><b>Action${COL()}</b>${esc(t('fillBelow', { g: gs.join(lang === 'en' ? ', ' : '、'), btn: t(['review', 'check'].includes(s.action) ? 'approve' : 'submit') }))}</div>` : ''}
+      ${monBox}
+      ${caseB ? `<div class="stp-mem"><b>${esc(t('pv_case'))}</b>${caseB}</div>` : ''}
+      ${memB ? `<div class="stp-mem"><b>${esc(t('pv_member'))}</b>${memB}</div>` : ''}
+      ${gs.length && !caseB && !memB ? `<div class="banner info">${esc(t('pv_noneShown'))}</div>` : ''}
+      ${yourStep(c, s, null, false)}`;
+  }
+  function pvDemoBar(s, steps) {
+    const parts = pvDeps(s).map((d) => `<label class="row" style="gap:6px">${esc(t('pv_demoDep', { g: L(CF.fields[d.g].name), f: L(d.src.name) }))}<select class="in" data-pvd="${esc(d.id)}">${(d.src.opts || []).map((o) => `<option value="${esc(o)}" ${(pvDemo[d.id] ?? d.def) === o ? 'selected' : ''}>${esc(L(CF.opts[o]) || o)}</option>`).join('')}</select></label>`);
+    if (s.action === 'close' && !s.branch && (steps.some((x) => x.branch) || s.closeOpts)) parts.push(`<span>${esc(t('pv_demoMon'))}</span><div class="seg"><button type="button" data-pvm="1" class="${pvDemo.met !== false ? 'on' : ''}">${esc(t('pv_met'))}</button><button type="button" data-pvm="0" class="${pvDemo.met === false ? 'on' : ''}">${esc(t('pv_notMet'))}</button></div>`);
+    if ((s.groups || []).some((g) => CF.fields[g] && CF.fields[g].fields.some((f) => f.showIf && (!f.showIf.g || f.showIf.g === g)))) parts.push(`<span class="sub" style="margin:0">${esc(t('pv_tryCond'))}</span>`);
+    return parts.length ? `<div class="stp-demo"><b class="sub" style="margin:0">${esc(t('pv_demo'))}</b>${parts.join('')}</div>` : '';
+  }
+  function pvHtml() {
+    const r = pvRoute; if (!r) return '';
+    const steps = pvSteps(r);
+    if (!steps.length) return '';
+    pvNo = Math.max(1, Math.min(pvNo, steps.length));
+    if (!pvLang) pvLang = lang === 'en' ? 'en' : 'zh';
+    const s = steps[pvNo - 1];
+    const scr = inLang(pvLang, () => pvScreen(r, steps, s));
+    return `<div class="stp-h"><h3>${esc(t('pv_title'))} · ${esc(pvNm(steps, s.no))}</h3><span class="pill mine">${esc(t('a_' + s.action))}</span>${s.branch ? ` <span class="pill late">${esc(t('br_disp'))}</span>` : ''}
+        <span class="spacer"></span><span class="sub" style="margin:0">${esc(t('pv_lang'))}</span><div class="seg"><button type="button" data-pvl="zh" class="${pvLang === 'zh' ? 'on' : ''}">中文</button><button type="button" data-pvl="en" class="${pvLang === 'en' ? 'on' : ''}">EN</button></div>
+        <button class="btn sm" type="button" data-pvgo="-1" ${pvNo > 1 ? '' : 'disabled'}>${esc(t('pv_prev'))}</button><button class="btn sm" type="button" data-pvgo="1" ${pvNo < steps.length ? '' : 'disabled'}>${esc(t('pv_next'))}</button>
+        <button class="btn sm" type="button" data-pvset>${esc(t('pv_toSet'))}</button></div>
+      <div class="stp-b"><div class="stp-sum">${pvSummary(r, steps, s)}</div>
+        <div class="stp-scr"><div class="stp-cap">${esc(t('pv_screen', { who: rulePlain(s.assignee) }))}</div>${pvDemoBar(s, steps)}${scr}
+          <div class="stp-res">${pvMsg || esc(t('pv_resNone'))}</div></div></div>`;
+  }
+  /** 按下示意畫面的按鈕：說明案件會去哪 */
+  function pvExplain(box, a) {
+    const r = pvRoute, steps = pvSteps(r), s = steps[pvNo - 1];
+    const go = (n) => { const x = steps.find((y) => y.no === n); return x ? t('pv_r_next', { to: pvNm(steps, n), who: rulePlain(x.assignee), due: x.due ? t('pv_r_dueN', { n: x.due }) : '' }) : t('pv_r_close'); };
+    const nx = pvNext(steps, s), firstBr = steps.find((x) => x.branch), monS = steps.find((x) => x.action === 'monitor' && !x.branch);
+    if (a === 'save') return t('pv_r_save');
+    if (a === 'submit' || a === 'approve' || a === 'nofill') return nx ? go(nx.no) : t('pv_r_close');
+    if (a === 'resubmit') return t('pv_r_resub');
+    if (a === 'postpone') return t('pv_r_pp');
+    if (a === 'return') { const n = Number(($('#retTo', box) || {}).value) || s.returnTo[0]; const x = steps.find((y) => y.no === n); return t('pv_r_ret', { to: pvNm(steps, n), who: x ? rulePlain(x.assignee) : '—' }); }
+    if (a === 'extend') return monS ? t('pv_r_ext', { to: pvNm(steps, monS.no) }) : '';
+    if (a === 'dispose') return firstBr ? go(firstBr.no) : '';
+    if (a === 'cancel') return t('pv_r_cancel');
+    if (a === 'close') return t('pv_r_close');
+    return '';
+  }
+  function renderPv(body) {
+    const box = $('#stPv', body); if (!box) return;
+    box.innerHTML = pvHtml();
+    $$('[data-fl]', body).forEach((g) => g.classList.toggle('sel', Number(g.dataset.fl) === pvNo - 1));
+    box.onclick = (e) => {
+      const b = e.target.closest('button'); if (!b || b.disabled) return;
+      if (b.dataset.pvl) { pvLang = b.dataset.pvl; pvMsg = ''; renderPv(body); return; }
+      if (b.dataset.pvgo) { pvNo += Number(b.dataset.pvgo); pvMsg = ''; renderPv(body); return; }
+      if (b.dataset.pvm) { pvDemo.met = b.dataset.pvm === '1'; pvMsg = ''; renderPv(body); return; }
+      if (b.dataset.pvset != null) { pvJump(body); return; }
+      if (b.dataset.a) { e.preventDefault(); pvMsg = `<b>${esc(t('pv_res', { b: b.textContent.trim() }))}</b>${esc(pvExplain(box, b.dataset.a))}`; $('.stp-res', box).innerHTML = pvMsg; }
+    };
+    box.onchange = (e) => { const d = e.target.dataset && e.target.dataset.pvd; if (d) { pvDemo[d] = e.target.value; pvMsg = ''; renderPv(body); } };
+  }
+  /** 跳到這站的設定：檢視時捲到表格那一列；編輯時打開那一站的設定面板 */
+  function pvJump(body) {
+    const i = pvNo - 1;
+    const sel = $(`[data-sel="${i}"]`, body);
+    if (sel) { sel.click(); setTimeout(() => { const p = $('.spanel', document); if (p) p.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 0); return; }
+    const tr = $(`[data-si="${i}"]`, body) || $(`[data-row="${i}"]`, body);
+    if (!tr) return;
+    $$('tr.hl', body).forEach((x) => x.classList.remove('hl'));
+    tr.classList.add('hl');
+    tr.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
 
   function cfgRoutes(body, editing, draftIn) {
@@ -2074,8 +2281,8 @@
       ${editing ? `<p class="note2">${esc(t('routeEditNote'))}</p>` : ''}
       ${monIdxR < 0 ? (editing ? `<section class="box"><h2>${esc(t('monitorTitle'))}</h2><div class="sub" style="margin:0">${esc(t('monNoStep'))}</div></section>` : '') : monitor}${disputes}
       <p class="note2">${esc(t('actionsFixed'))}</p>`;
-    $$('[data-rk]', body).forEach((b) => b.addEventListener('click', () => { cfgRoute = b.dataset.rk; cfgRoutes(body, false); }));
-    bindFlow(body);
+    $$('[data-rk]', body).forEach((b) => b.addEventListener('click', () => { cfgRoute = b.dataset.rk; pvNo = 1; pvDemo = {}; pvMsg = ''; cfgRoutes(body, false); }));
+    bindFlow(body, r);
     if (!editing) bindTypes($('#typesBox', body), () => cfgRoutes(body, false));
     if (!me.isAdmin) return;
     if (!editing) {
@@ -2163,7 +2370,7 @@
       $$('[data-mv]', pn).forEach((b) => { b.onclick = () => { read(); const j = selI + Number(b.dataset.mv); if (j < 0 || j >= r.steps.length) return; [r.steps[selI], r.steps[j]] = [r.steps[j], r.steps[selI]]; r._sel = j; redraw(); }; });
     }
     // 編輯時流程圖即時更新：只重畫圖，不重畫面板（避免游標跑掉）
-    const liveFlow = () => { read(); $('#flowBox', body).innerHTML = flowSvg(r); bindFlow(body); };
+    const liveFlow = () => { read(); $('#flowBox', body).innerHTML = flowSvg(r); bindFlow(body, r); };   // 站別預覽也跟著更新（12/21）
     ['input', 'change'].forEach((ev) => $('#stepTbl', body).addEventListener(ev, liveFlow));
     if (isNew && r.newKey) $('#rKey', body).value = r.newKey;
     $$('[data-mi2] [data-k=type], [data-mi2] [data-k=judge]', body).forEach((sel) => sel.addEventListener('change', () => { read(); redraw(); }));
