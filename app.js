@@ -2367,6 +2367,7 @@
     return `<div class="card" style="margin-top:16px;padding:16px 20px"><b>${esc(U('案件通知', 'Case notifications'))}</b>
       <p class="note2">${esc(U('每一站要發哪些通知，在路徑畫布的「通知」設定。Apps Script 每分鐘檢查一次並發送。', 'Set per step on the route canvas, Notifications tab. An Apps Script checks every minute and sends.'))}</p>
       <div>${x.err ? `<span class="err-text">${esc(half2(x.err))}</span>` : !x.beat ? esc(U('發送程式還沒跑過，請先照設定步驟安裝。', 'The sender has not run yet.')) : `<span class="${old ? 'err-text' : ''}">${esc(U(`發送程式最近執行：${fmtDT(x.beat)}${old ? '，已經停了一段時間，請檢查 Apps Script 觸發器' : ''}`, `Last run: ${fmtDT(x.beat)}${old ? '. It seems to have stopped; check the Apps Script trigger' : ''}`))}</span>`}</div>
+      ${x.sync || x.syncErr ? `<div style="margin-top:8px"><span class="${x.syncErr || Date.now() - x.sync > 3 * 3600000 ? 'err-text' : ''}">${esc(U(`成績同步最近執行：${fmtDT(x.sync)}`, `Quiz score sync last run: ${fmtDT(x.sync)}`))}${x.sync && Date.now() - x.sync > 3 * 3600000 ? esc(U('，已經停了一段時間，請檢查 Apps Script 觸發器', '. It seems to have stopped; check the Apps Script trigger')) : ''}</span>${x.syncErr ? `<div class="small err-text">${esc(x.syncErr)}</div>` : ''}</div>` : ''}
       ${(x.fails || []).length ? `<div style="margin-top:8px"><b class="err-text">${esc(U('最近發送失敗', 'Recent failures'))}</b>${x.fails.map((f) => `<div class="small">${esc(f.caseId)} · ${esc(U('第 ' + f.step + ' 站', 'Step ' + f.step))} · ${esc((f.n || {}).grp || '')} · ${esc(f.err || '')}</div>`).join('')}</div>` : ''}</div>`;
   };
   async function cfgGroups(body) {

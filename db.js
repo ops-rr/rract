@@ -129,7 +129,7 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-23d';
+const VERSION = 'RRACT-dev-2026-12-23e';
 // 2026-12-21b：RRTP 按「確認立案」直接開單（RRTP db.js 照搬 c_create／in_create，這裡改要一起改）；QUIZ_STD 範本第 5、6、8 站改 TW BPO 管理
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
 // 2026-12-13q：案件類型分錯誤改善／績效輔導；觀察項目可取消、觀察期與額外條件可調；達標方向；爭議與上訴
@@ -2434,7 +2434,7 @@ const ACTIONS = {
     const me = await whoAmI();
     if (!me.internal) return { beat: 0, fails: [] };
     const [m, f] = await Promise.all([S.get('meta/notify'), S.query('notifyQ', 'st', '==', 'fail')]);
-    return { beat: (m || {}).at || 0, fails: f.sort((a, b) => b.made - a.made).slice(0, 5) };
+    return { beat: (m || {}).at || 0, sync: (m || {}).syncAt || 0, syncErr: (m || {}).syncErr || '', fails: f.sort((a, b) => b.made - a.made).slice(0, 5) };
   },
   /** SeaTalk 群組清單：名稱和代碼在 config/main（大家讀得到）；webhook 另存 hooks/seatalk（只有 TW 讀得到） */
   cfg_groups_save: async (b) => {
