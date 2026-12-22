@@ -16,6 +16,7 @@ const CFG = window.RRACT_CONFIG || {};
 const PREVIEW = /[?&]preview=[12](&|$)/.test(location.search);
 // preview=2（12/17）：站別測試——只開「測驗成績改善」，每一站都先放好等著處理的單，分享給各站的人自己測
 const PV2 = /[?&]preview=2(&|$)/.test(location.search);
+const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
 const SDK = 'https://www.gstatic.com/firebasejs/10.14.1/';
 
 // ───────── 儲存層：Firestore 或記憶體，介面相同（和 RRTP 一樣） ─────────
@@ -36,6 +37,7 @@ async function firestoreStore() {
     else if (o.op === 'update') b.update(ref(o.path), o.data);
     else if (o.op === 'del') b.delete(ref(o.path));
   });
+  let drv = null;   // 上傳用的 Google 授權（約 1 小時有效，只留在記憶體）
   return {
     async get(path) { const s = await F.getDoc(ref(path)); return s.exists() ? norm(s.data()) : null; },
     async list(coll) { const s = await F.getDocs(F.collection(db, coll)); return s.docs.map((d) => Object.assign({ id: d.id }, norm(d.data()))); },
@@ -53,7 +55,23 @@ async function firestoreStore() {
     },
     auth: {
       signIn: () => A.signInWithPopup(auth, new A.GoogleAuthProvider()),
-      signOut: () => A.signOut(auth),
+      signOut: () => { drv = null; return A.signOut(auth); },
+      /** 上傳到 Google Drive 的授權（drive.file：只能動 RRACT 自己上傳的檔案）；用目前登入的人的身分 */
+      driveToken: async () => {
+        const u = auth.currentUser; if (!u) fail('請重新登入 / Please sign in again');
+        if (drv && drv.uid === u.uid && drv.exp > Date.now()) return drv.token;
+        const p = new A.GoogleAuthProvider(); p.addScope(DRIVE_SCOPE); p.setCustomParameters({ login_hint: u.email });
+        let r;
+        try { r = await A.reauthenticateWithPopup(u, p); } catch (e) {
+          if (e.code === 'auth/user-mismatch') fail(`請選登入 RRACT 的帳號（${u.email}） / Choose the account you signed in with (${u.email})`);
+          const x = new Error('要先允許 RRACT 上傳檔案 / Allow RRACT to upload files first'); x.needAllow = true; throw x;
+        }
+        const token = (A.GoogleAuthProvider.credentialFromResult(r) || {}).accessToken || '';
+        const info = token ? await (await fetch('https://oauth2.googleapis.com/tokeninfo?access_token=' + token)).json() : {};
+        if (!String(info.scope || '').split(' ').includes(DRIVE_SCOPE)) { const x = new Error('沒有允許上傳檔案，請再按一次並勾選 Google Drive 權限 / Drive access was not granted, please try again'); x.needAllow = true; throw x; }
+        drv = { uid: u.uid, token, exp: Date.now() + Math.max(60, Number(info.expires_in || 3600) - 300) * 1000 };
+        return token;
+      },
       onAuth: (cb) => A.onAuthStateChanged(auth, (u) => cb(u ? { email: String(u.email || '').toLowerCase(), name: u.displayName || '' } : null)),
     },
   };
@@ -111,7 +129,7 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-22h';
+const VERSION = 'RRACT-dev-2026-12-23b';
 // 2026-12-21b：RRTP 按「確認立案」直接開單（RRTP db.js 照搬 c_create／in_create，這裡改要一起改）；QUIZ_STD 範本第 5、6、8 站改 TW BPO 管理
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
 // 2026-12-13q：案件類型分錯誤改善／績效輔導；觀察項目可取消、觀察期與額外條件可調；達標方向；爭議與上訴
@@ -257,7 +275,7 @@ function monItemStatus(it, entries, mon, t0) {
     return { met: es.length >= it.target, value: es.length, wj, label: `${es.length} / ${it.target}` };
   }
   if (it.type === 'report') return { met: es.length >= it.target, value: es.length, label: `${es.length} / ${it.target}` };
-  if (it.type === 'evidence') return { met: !!(last && (last.link || last.note)), value: last ? 1 : 0, label: last ? 'done' : '' , link: last && last.link };
+  if (it.type === 'evidence') return { met: !!(last && (last.link || last.note)), value: last ? 1 : 0, label: last ? 'done' : '', links: last ? linksOf(last.links || last.link) : [], note: (last && last.note) || '' };
   if (it.type === 'score') {
     // 12/15：X 格，每格一次測驗；同一格以最後一筆為準（舊資料沒有 slot 當第 1 格）。沒達標也照實填，填滿就能送出，結案時再判定
     const n = it.times || 1, slots = [];
@@ -1071,8 +1089,8 @@ async function pressBtn(c, step, b0, us, cf) {
   const pick = list.find((o) => o.k === (isFwd ? b0.outcome || b0.reason : b0.reason));
   if (list.length && !pick) fail(isFwd ? '請選結果 / Choose an outcome' : '請選原因 / Choose a reason');
   if (b.remark === 'req' && !note) fail(`請填${b.remarkLabel ? b.remarkLabel.zh : ' Remark'} / ${b.remarkLabel ? b.remarkLabel.en : 'Remark'} required`);
-  const link = b.link ? String(b0.link || '').trim() : '';
-  if (link && !/^https?:\/\//.test(link)) fail('連結要以 https:// 開頭 / The link must start with https://');
+  const links = b.link ? linksOf(b0.links || b0.link) : [], lw = linkBad(b.label.zh, links), link = links.length ? links[0].url : '';
+  if (lw) fail(`${lw} / Please check the links`);
   // 送出：欄位要填完；多位成員各自送出，全部送完才往下
   let part = '', mids = activeMembers(c).map((m) => m.id);
   const need = (miss) => { if (miss.length) fail(`還有 ${miss.length} 個必填欄位沒填 / ${miss.length} required field(s) missing`); };
@@ -1100,7 +1118,7 @@ async function pressBtn(c, step, b0, us, cf) {
   const toMon = isExtend(c, step, b);
   const act = b.kind === 'ret' ? 'return' : e ? (e.out === 'cancel' ? 'cancel' : 'close') : toMon ? 'extend' : b.kind === 'oth' ? 'press' : step.action === 'reply' || step.action === 'monitor' ? 'submit' : 'approve';
   const pk = pick ? { reason: pick.k, reasonName: { zh: pick.zh, en: pick.en } } : {};
-  const log = Object.assign({ act, step: from, actingFor: acting, note: note + (part ? (note ? ' ' : '') + part : ''), btn: b.id, label: b.label, to: b.to }, pk, link ? { link } : {}, b0._auto ? { auto: true } : {});
+  const log = Object.assign({ act, step: from, actingFor: acting, note: note + (part ? (note ? ' ' : '') + part : ''), btn: b.id, label: b.label, to: b.to }, pk, links.length ? { link, links } : {}, b0._auto ? { auto: true } : {});
   if (part) {
     c.pend = b.id;
     c.assignees = c.assignees.filter((x) => !x.mid || !c.done[x.mid]);
@@ -1112,7 +1130,7 @@ async function pressBtn(c, step, b0, us, cf) {
   if (act === 'submit' && c.monitor && c.monitor.small && step.action === 'monitor') log.note = '[Sample too small] ' + log.note;
   if (act === 'cancel' && pick) c.termReason = { k: pick.k, zh: pick.zh, en: pick.en };
   if (e) log.out = e.out;
-  c.last = Object.assign({ by: me.email, at: now(), step: from, kind: b.kind, label: b.label, note, link }, pk);
+  c.last = Object.assign({ by: me.email, at: now(), step: from, kind: b.kind, label: b.label, note, link, links }, pk, b0._auto ? { auto: true } : {});
   return commit(c, [log], us).then(() => ({ ok: true, advanced: true }));
 }
 
@@ -1193,6 +1211,45 @@ function cleanDraft(x) {
 
 // ───────── 欄位完成度 ─────────
 const filled = (v) => v != null && String(v).trim() !== '';
+
+// ───────── 連結（12/23）：欄位、完成證據、按鈕附的連結共用 ─────────
+// 值：[{ url, rm（Remark）, file（上傳的檔名）}]；以前的單是一個網址字串，照樣讀得到
+// 設定：many 可以填多筆、lmin／lmax 至少最多幾筆、upload 可以上傳照片和 PDF；沒設過＝都開、1 到 5 筆
+const linkCfg = (x) => { const many = (x || {}).many !== false, max = many ? Math.min(20, Math.max(1, Number((x || {}).lmax) || 5)) : 1; return { many, min: many ? Math.min(max, Math.max(1, Number((x || {}).lmin) || 1)) : 1, max, upload: (x || {}).upload !== false }; };
+const linksOf = (v) => (Array.isArray(v) ? v : filled(v) ? [{ url: String(v) }] : []).map((x) => ({ url: String(x.url || '').trim(), rm: String(x.rm || '').trim().slice(0, 200), file: String(x.file || '').slice(0, 200) })).filter((x) => x.url);
+/** 連結有沒有問題；沒問題回傳空字串 */
+function linkBad(nm, v, cfg) {
+  const l = linksOf(v), c = linkCfg(cfg);
+  if (l.some((x) => !/^https:\/\/[^\s]+$/.test(x.url))) return `${nm}：連結要以 https:// 開頭`;
+  if (new Set(l.map((x) => x.url)).size < l.length) return `${nm}：有重複的連結`;
+  if (l.length && l.length < c.min) return `${nm}：至少要 ${c.min} 個連結`;
+  if (l.length > c.max) return `${nm}：最多 ${c.max} 個連結`;
+  return '';
+}
+/** 上傳一個檔案到 Google Drive 資料夾，回傳 { url, file }；用處理人自己的身分上傳（12/15 測試頁同一套寫法） */
+async function driveUpload(file, folder, name) {
+  if (!/^image\/|^application\/pdf$/.test(file.type)) fail(`${file.name}：只能上傳照片或 PDF / Photos and PDF only`);
+  if (file.size > 100 * 1048576) fail(`${file.name}：檔案不能超過 100 MB / Max 100 MB`);
+  if (PREVIEW) { await new Promise((r) => setTimeout(r, 600)); return { url: `https://drive.google.com/file/d/preview-${logId()}/view`, file: file.name }; }
+  const token = await S.auth.driveToken(), fields = 'id,webViewLink', base = 'https://www.googleapis.com/upload/drive/v3/files';
+  const meta = { name: String(name || file.name).replace(/[\\/:*?"<>|]/g, '_'), parents: [folder] };
+  const bad = async (r) => {
+    let e = {}; try { e = (await r.json()).error || {}; } catch (_) { /* 沒有內容 */ }
+    if (r.status === 401) { const x = new Error('授權過期，請再按一次 / Access expired, please try again'); x.needAllow = true; throw x; }
+    if (r.status === 404) fail('找不到上傳資料夾，或你的帳號沒有這個資料夾的權限，請聯絡管理員 / Upload folder not found or not shared with you');
+    if (r.status === 403) fail('你的帳號不能新增檔案到這個資料夾，請聯絡管理員 / You are not allowed to add files to this folder');
+    fail(`上傳失敗（${r.status}）${e.message || ''} / Upload failed (${r.status})`);
+  };
+  const st = await fetch(`${base}?uploadType=resumable&supportsAllDrives=true&fields=${fields}`, { method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': file.type }, body: JSON.stringify(meta) });
+  if (!st.ok) await bad(st);
+  const loc = st.headers.get('Location');
+  let r;
+  if (loc) r = await fetch(loc, { method: 'PUT', body: file });
+  else { const fd = new FormData(); fd.append('metadata', new Blob([JSON.stringify(meta)], { type: 'application/json' })); fd.append('file', file); r = await fetch(`${base}?uploadType=multipart&supportsAllDrives=true&fields=${fields}`, { method: 'POST', headers: { Authorization: 'Bearer ' + token }, body: fd }); }
+  if (!r.ok) await bad(r);
+  const o = await r.json();
+  return { url: o.webViewLink || `https://drive.google.com/file/d/${o.id}/view`, file: file.name };
+}
 /** 追蹤期預計結束日：已開始用 endAt；還沒開始就用「到追蹤站前各站期限＋觀察天數」估（12/18） */
 function estMonEnd(c) {
   if (!c.monitor) return 0;
@@ -1216,6 +1273,7 @@ function badOf(c, step, mids) {
         if (mx && String(v) > mx) out.push(`${nm}不能晚於 ${mx}`);
         if (f.dMin === 'submit' && String(v) < today) out.push(`${nm}不能早於今天`);
       }
+      if (f.type === 'link') { const w = linkBad(nm, v, f); if (w) out.push(w); }
       if (f.type === 'int') { const n = Number(v); if (!Number.isInteger(n)) out.push(`${nm}要填整數`); else { if (f.min != null && n < f.min) out.push(`${nm}至少 ${f.min}`); if (f.max != null && n > f.max) out.push(`${nm}最多 ${f.max}`); } }
       if (f.type === 'person' && f.notMember && mid !== 'case') { const m = activeMembers(c).find((x) => x.id === mid); if (m && m.email === v) out.push(`${nm}不能是成員本人`); }
     };
@@ -1280,7 +1338,8 @@ function fieldsData(cf, b, all) {
     const prev = old.fields.find((y) => y.key === f.key) || {};
     const out = Object.assign({}, prev, { key: f.key, lv: f.lv === 'case' ? 'case' : 'member', type: f.type, req: !!f.req, name: { zh: f.name.zh.trim(), en: f.name.en.trim() } });
     delete out.opts; delete out.optOff; delete out.showIf;
-    ['min', 'max', 'units', 'notMember', 'dMin', 'dMax', 'planDue', 'noFuture'].forEach((k) => { delete out[k]; });
+    ['min', 'max', 'units', 'notMember', 'dMin', 'dMax', 'planDue', 'noFuture', 'many', 'lmin', 'lmax', 'upload'].forEach((k) => { delete out[k]; });
+    if (f.type === 'link') { const l = linkCfg(f); Object.assign(out, { many: l.many, lmin: l.min, lmax: l.max, upload: l.upload }); }
     // 類型的設定（12/18）：整數的範圍、選人的單位、日期的最早最晚
     const num = (v) => (v === '' || v == null || !Number.isFinite(Number(v)) ? null : Math.floor(Number(v)));
     if (f.type === 'int') { out.min = num(f.min); out.max = num(f.max); if (out.min != null && out.max != null && out.min > out.max) fail(`${nm}：最小不能大於最大 / min > max`); }
@@ -1658,7 +1717,7 @@ const ACTIONS = {
       else if (it.type === 'score' || it.type === 'daily') { const v = Number(e.value); if (!Number.isFinite(v)) fail(`${it.name.zh}：請填數字 / number required`); x.value = v; }
       if (it.type === 'score') x.slot = Math.min(Math.max(Number(e.slot) || 1, 1), it.times || 1);
       else if (it.type === 'rate') { const v = Number(e.value), n = Number(e.sample); if (!Number.isFinite(v) || !Number.isFinite(n)) fail(`${it.name.zh}：請填比率和樣本數 / rate and sample required`); Object.assign(x, { value: v, sample: n }); }
-      else if (it.type === 'evidence') { if (it.evidenceReq && !/^https?:\/\//.test(String(e.link || ''))) fail(`${it.name.zh}：請附連結 / link required`); Object.assign(x, { link: String(e.link || '').trim(), note: String(e.note || '').trim() }); }
+      else if (it.type === 'evidence') { const l = linksOf(e.links || e.link), w = linkBad(it.name.zh, l, it); if (it.evidenceReq && !l.length) fail(`${it.name.zh}：請附連結或上傳檔案 / Add a link or upload a file`); if (w) fail(`${w} / Please check the links`); Object.assign(x, { link: l.length ? l[0].url : '', links: l, note: String(e.note || '').trim() }); }
       else if (it.type === 'report') { if (!filled(e.note)) return; x.note = String(e.note).trim(); }
       if (e.link && !x.link) x.link = String(e.link).trim();
       ops.push({ op: 'set', path: `cases/${c.id}/mon/${logId()}`, data: x });
@@ -1668,24 +1727,24 @@ const ACTIONS = {
     await S.batch(ops);
     if (c.monitor.items.some((it) => it.type === 'score' || it.dep || it.needIf)) c.due = monCaseDue(c, await S.list(`cases/${c.id}/mon`), now());   // 勾了原因就往後延
     const acting = (myAssign(c)[0] || {}).actingFor || '';
-    const logs = [{ act: 'mon_update', step: c.step, actingFor: acting, note: (note ? note + ' ' : '') + `（${ops.length}）` }];
+    const logs = [{ act: 'mon_update', step: c.step, actingFor: acting, note, chg: ops.map((o) => { const x = Object.assign({}, o.data); if (x.links) x.nl = x.links.length; ['by', 'at', 'link', 'links', 'note'].forEach((k) => delete x[k]); return x; }) }];
     // 達標自動結案（12/18，追蹤站開關）：所有成員都達標就直接結案（已改善），不經過結案站
     let auto = false;
     if (step.autoClose) {
       const ents = await S.list(`cases/${c.id}/mon`);
       if (activeMembers(c).every((m) => monStatus(c.monitor, ents, m.id).ok)) {
         c.status = 'closed'; c.result = 'improved'; c.closedAt = now(); c.assignees = []; c.due = 0; auto = true;
-        logs.push({ act: 'close', step: c.step, actingFor: '', note: 'improved：系統自動結案 / auto-closed', auto: true });
+        logs.push({ act: 'close', step: c.step, actingFor: '', note: '全部達標，系統自動結案 / Everyone is on target, closed automatically', auto: true });
       }
     }
     await commit(c, logs, us);
     const ab = isBtn(c.snap) ? step.btns.find((x) => x.auto && x.cond === 'allMet') : null;   // 達標自動按（畫布版）：沒達標就不動
-    if (ab && !btnWhy(c, step, ab, await S.list(`cases/${c.id}/mon`), us)) { await pressBtn(c, step, { act: 'press', btn: ab.id, note: '系統自動送出 / automatic', _auto: true }, us, await conf()); auto = true; }
+    if (ab && !btnWhy(c, step, ab, await S.list(`cases/${c.id}/mon`), us)) { await pressBtn(c, step, { act: 'press', btn: ab.id, note: '全部達標 / Everyone is on target', _auto: true }, us, await conf()); auto = true; }
     // 人填的項目是最後一塊：該填的都填完了，沒有條件的自動按鈕就接著按（分數最後才到時由排程按）
     const sb = isBtn(c.snap) && !auto && ops.some((o) => items[o.data.item] && !items[o.data.item].auto) ? step.btns.find((x) => x.auto && x.kind === 'fwd' && !x.cond) : null;
     if (sb && !missingOf(c, step).length) {
       const ents = await S.list(`cases/${c.id}/mon`);
-      if (!btnWhy(c, step, sb, ents, us) && activeMembers(c).every((m) => monStatus(c.monitor, ents, m.id).met)) { await pressBtn(c, step, { act: 'press', btn: sb.id, note: '系統自動送出 / automatic', _auto: true }, us, await conf()); auto = true; }
+      if (!btnWhy(c, step, sb, ents, us) && activeMembers(c).every((m) => monStatus(c.monitor, ents, m.id).met)) { await pressBtn(c, step, { act: 'press', btn: sb.id, note: '該填的都填完 / Everything is filled in', _auto: true }, us, await conf()); auto = true; }
     }
     return { ok: true, n: ops.length, autoClosed: auto };
   },
@@ -1931,7 +1990,7 @@ const ACTIONS = {
       const from = c.step;
       if (step.autoClose && activeMembers(c).every((m) => monStatus(c.monitor, ents, m.id).ok)) {   // 達標自動結案
         c.status = 'closed'; c.result = 'improved'; c.closedAt = now(); c.assignees = []; c.due = 0;
-        return commit(c, [log({ act: 'submit', step: from }), log({ act: 'close', note: 'improved：系統自動結案 / auto-closed', auto: true })], us).then(() => ({ ok: true, advanced: true }));
+        return commit(c, [log({ act: 'submit', step: from }), log({ act: 'close', note: '全部達標，系統自動結案 / Everyone is on target, closed automatically', auto: true })], us).then(() => ({ ok: true, advanced: true }));
       }
       enterStep(c, c.step + 1, us);
       return commit(c, [log(Object.assign({ act: 'submit', step: from, note: (c.monitor.small ? '[Sample too small] ' : '') + note }, fwdOpt()))], us).then(() => ({ ok: true, advanced: true }));
@@ -2153,7 +2212,7 @@ const ACTIONS = {
         x.extraMin = num(it.extraMin); x.extraMax = num(it.extraMax);
         if ((x.extraMin == null) !== (x.extraMax == null) || (x.extraMin != null && !(x.extraMin <= x[k] && x[k] <= x.extraMax))) fail(`觀察項目 ${id}：額外條件的可調整範圍要包含預設值 / extra range must include the default`);
       }
-      if (it.type === 'evidence') x.evidenceReq = it.evidenceReq !== false;
+      if (it.type === 'evidence') { const l = linkCfg(it); Object.assign(x, { evidenceReq: it.evidenceReq !== false, many: l.many, lmin: l.min, lmax: l.max, upload: l.upload }); }
       const dep = depOf(it, r.monitorItems);
       if (dep) x.dep = { item: String(dep.item || ''), when: dep.when === 'ok' ? 'ok' : 'miss', days: Math.max(0, Math.floor(Number(dep.days ?? 2)) || 0) };
       return x;
@@ -2359,7 +2418,10 @@ const ACTIONS = {
     if (b.isNew && cf.units[key]) fail('這個單位代碼已經有了 / Unit code already exists');
     if (!b.isNew && !cf.units[key]) fail('找不到這個單位 / Unit not found');
     if (!filled(x.zh) || !filled(x.en)) fail('請填單位名稱（中英） / Name (zh/en) required');
-    const unit = { zh: String(x.zh).trim(), en: String(x.en).trim(), ext: !!x.ext };
+    // 上傳資料夾（12/23）：貼資料夾網址或 ID，存 ID；這個單位的專員，案件上傳的檔案放這裡
+    const fd = String(x.folder || '').trim(), folder = (fd.match(/\/folders\/([\w-]{10,})/) || fd.match(/^([\w-]{10,})$/) || [])[1] || '';
+    if (fd && !folder) fail('上傳資料夾要貼 Google Drive 資料夾的網址 / Paste a Google Drive folder link');
+    const unit = { zh: String(x.zh).trim(), en: String(x.en).trim(), ext: !!x.ext, folder };
     const ops = [{ op: 'update', path: 'config/main', data: { ['units.' + key]: unit } }];
     const items = {};
     Object.entries(us).filter(([, u]) => u.unit === key && !!u.ext !== unit.ext).forEach(([e, u]) => {
@@ -2611,7 +2673,7 @@ async function api(action, payload) {
     preview: PREVIEW,
     pv2: PV2,
     api,
-    FIELDS, OPT_NAME, MON_TYPES, monStatus, monOwe, depOf, depWord, DEP_TYPES, monWait, monAuto, monNotes, isBtn, toBtns, mainLine, orderSteps, routeProblems, endOf, fwdBtn, btnWhy, sodOf, apCfg, apLive, apCan, fieldOff, mdOf, labelsOf, termReasons, termWhoOf, closeOptsOf, PP_DEFAULT, NOFILL_DEFAULT, addDue, missingOf, badOf, roleOf, unitExt, dayKey, typeShow, KIND_DEFAULT,
+    FIELDS, OPT_NAME, MON_TYPES, monStatus, linkCfg, linksOf, driveUpload, monOwe, depOf, depWord, DEP_TYPES, monWait, monAuto, monNotes, isBtn, toBtns, mainLine, orderSteps, routeProblems, endOf, fwdBtn, btnWhy, sodOf, apCfg, apLive, apCan, fieldOff, mdOf, labelsOf, termReasons, termWhoOf, closeOptsOf, PP_DEFAULT, NOFILL_DEFAULT, addDue, missingOf, badOf, roleOf, unitExt, dayKey, typeShow, KIND_DEFAULT,
     signIn: async (email) => { try { await S.auth.signIn(email); } catch (e) { throw new Error(friendly(e)); } },
     signOut: () => { ME = null; currentEmail = null; return S.auth.signOut(); },
     onAuth: (cb) => S.auth.onAuth((u) => { ME = null; currentEmail = u ? u.email : null; cb(u); }),

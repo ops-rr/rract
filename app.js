@@ -743,7 +743,7 @@
     const keepMvals = () => $$('[name^="mem:"]', main).forEach((el) => { const [mk, g, k] = el.name.split('|'); const em = mk.slice(4); ((st.mvals[em] = st.mvals[em] || {})[g] = st.mvals[em][g] || {})[k] = el.value; });
     const s1MemberGroups = () => { const r = cf.routes[st.route]; return r ? (r.steps[0].groups || []).filter((g) => CF.fields[g] && CF.fields[g].fields.some((f) => f.lv === 'member')) : []; };
     const drawMembers = () => {
-      vSnap = cf.routes[st.route] || null;
+      vSnap = cf.routes[st.route] || null; vUp = { id: '', dir: {} };
       keepMvals();
       $('#mcount', main).textContent = typeShowNow().rids ? t('nMembers', { a: st.members.length, r: st.members.reduce((n, m) => n + m.rids.length, 0) }) : t('nPeople', { a: st.members.length });
       drawing = true;   // 重畫時輸入框會被移除並觸發 blur，這段期間不要再加 RID
@@ -832,7 +832,82 @@
   // 下拉複選（12/18）：值存成陣列；舊的單選值當成勾一項
   const asList = (v) => (Array.isArray(v) ? v : v == null || v === '' ? [] : [v]);
   const hitIn = (f, v) => asList(v).some((x) => f.showIf.in.includes(x));
+  // ───────── 連結元件（12/23）：貼多個連結、上傳照片和 PDF；欄位、完成證據、按鈕共用 ─────────
+  // 值放在隱藏欄位（JSON），畫面上的列都從它畫；上傳的檔案存進專員所屬單位的資料夾（設定 → 單位）
+  let vUp = { id: '', dir: {} };   // 目前案件：單號、每位成員的上傳資料夾
+  const upDirs = (c) => { if (!CF) return {}; const ms = c.members.filter((m) => m.status !== 'removed'), of = (m) => { const u = CF.users[m.email] || {}; return { folder: (CF.conf.units[u.unit] || {}).folder || '', who: u.name || '' }; }; const d = Object.fromEntries(ms.map((m) => [m.id, of(m)])); d.case = ms[0] ? { folder: of(ms[0]).folder, who: '' } : null; return d; };
+  function linkKind(u) {
+    if (!u) return ''; if (!/^https:\/\/\S+$/.test(u)) return U('連結要以 https:// 開頭', 'The link must start with https://');
+    const m = [[/drive\.google\.com\/.*folders/, 'Google Drive 資料夾', 'Google Drive folder'], [/drive\.google\.com/, 'Google Drive 檔案', 'Google Drive file'], [/docs\.google\.com\/document/, 'Google 文件', 'Google Docs'], [/docs\.google\.com\/spreadsheets/, 'Google 試算表', 'Google Sheets'], [/docs\.google\.com\/presentation/, 'Google 簡報', 'Google Slides']].find((x) => x[0].test(u));
+    if (m) return U(m[1], m[2]); try { return new URL(u).hostname; } catch (_) { return ''; }
+  }
+  function linkBox(v, cfg, attrs, mid) {
+    const c = DB().linkCfg(cfg), d = (vUp.dir || {})[mid] || (vUp.dir || {}).case || {}, l = DB().linksOf(v), js = esc(JSON.stringify(l));
+    return `<div class="lkb" data-many="${c.many ? 1 : ''}" data-max="${c.max}" data-folder="${esc(c.upload ? d.folder || '' : '')}" data-pre="${esc([vUp.id, d.who].filter(Boolean).join('_'))}"><input type="hidden" ${attrs} data-links data-orig="${js}" value="${js}"><div class="lkrows">${linkRows(l, c.many, c.max, c.upload && d.folder)}</div></div>`;
+  }
+  function linkRows(list, many, max, up, err) {
+    const l = list.length ? list : [{ url: '' }], full = l.length >= max;
+    return `${l.map((x, i) => { const k = linkKind(x.url), bad = x.url && !/^https:/.test(x.url); return `<div class="lkr" data-i="${i}">${x.file ? `<div><div class="lkf">${esc(x.file)}</div><div class="lkk">${x.up ? `<span data-upping>${esc(U('上傳中', 'Uploading'))}</span>` : esc(U('已上傳', 'Uploaded'))}</div></div>`
+        : `<div><input class="in" type="text" data-lk="url" value="${esc(x.url)}" placeholder="https://" aria-label="${esc(U('連結', 'Link'))} ${i + 1}"><div class="lkk ${bad ? 'bad' : ''}">${esc(k)}</div></div>`}
+        <input class="in" type="text" data-lk="rm" value="${esc(x.rm || '')}" maxlength="200" placeholder="${esc(U('Remark，例如面談紀錄', 'Remark, e.g. interview notes'))}" aria-label="Remark ${i + 1}">
+        <button class="btn sm ghost danger" type="button" data-lkdel ${list.length || l.length > 1 ? '' : 'disabled'}>${esc(t('remove'))}</button></div>`; }).join('')}
+      <div class="row">${many ? `<button class="btn sm" type="button" data-lkadd ${full ? 'disabled' : ''}>${esc(U('貼連結', 'Add link'))}</button>` : ''}${up ? `<button class="btn sm" type="button" data-lkup ${full && l.every((x) => x.url || x.file) ? 'disabled' : ''}>${esc(U('上傳檔案', 'Upload file'))}</button><input type="file" accept="image/*,application/pdf" ${many ? 'multiple' : ''} hidden>` : ''}
+        <span class="sub" style="margin:0">${esc((up ? U('Google 試算表、簡報、文件：貼連結。照片、PDF：上傳檔案。', 'Google Sheets, Slides, Docs: add a link. Photos and PDF: upload.') : U('貼上 Google 試算表、簡報、文件或檔案的連結。', 'Paste a link to the file.')) + (many ? U(`最多 ${max} 個。`, ` Up to ${max}.`) : ''))}</span></div>
+      ${err ? `<div class="row"><span class="err-text small" role="alert">${esc(half2(err.message))}</span>${err.files ? `<button class="btn sm primary" type="button" data-lkallow>${esc(U('允許並上傳', 'Allow and upload'))}</button>` : ''}</div>` : ''}`;
+  }
+  const lkGet = (b) => JSON.parse($('[data-links]', b).value || '[]');
+  function lkSet(b, l, err) { $('[data-links]', b).value = JSON.stringify(l); $('.lkrows', b).innerHTML = linkRows(l, !!b.dataset.many, Number(b.dataset.max), b.dataset.folder, err); }
+  /** 上傳：先列出檔名，一個一個傳；沒授權時留著檔案，等他按「允許並上傳」 */
+  async function lkUpload(b, files) {
+    if (b.dataset.folder === 'PREVIEW') { toast(U('這是預覽，不會真的上傳。', 'Preview only.')); return; }
+    const max = Number(b.dataset.max), keep = lkGet(b).filter((x) => x.url || x.file), fs = files.slice(0, max - keep.length);
+    if (fs.length < files.length) toast(U(`最多 ${max} 個，只上傳前 ${fs.length} 個`, `Up to ${max}; uploading the first ${fs.length}`));
+    const add = fs.map((f) => ({ url: '', rm: '', file: f.name, up: Math.random().toString(36).slice(2) }));
+    lkSet(b, keep.concat(add));
+    for (let i = 0; i < fs.length; i++) {
+      const upd = (fn) => fn(lkGet(b).findIndex((x) => x.up === add[i].up), lkGet(b));   // 上傳時可能同時改了別列，每次重新讀
+      try {
+        const r = await DB().driveUpload(fs[i], b.dataset.folder, [b.dataset.pre, fs[i].name].filter(Boolean).join('_'));
+        upd((at, l) => { if (at >= 0) { l[at].url = r.url; delete l[at].up; lkSet(b, l); } });
+      } catch (e) {
+        const left = add.slice(i).map((x) => x.up); b._files = e.needAllow ? fs.slice(i) : null;
+        lkSet(b, lkGet(b).filter((x) => !left.includes(x.up)), { message: e.message, files: !!e.needAllow }); return;
+      }
+    }
+  }
+  /** 存檔用的值：只有一個連結、沒有 Remark、不是上傳的，照以前存成網址字串 */
+  function lkPack(el) {
+    const l = JSON.parse(el.value || '[]'); if (l.some((x) => x.up)) throw new Error(U('檔案還在上傳，請稍等', 'Files are still uploading, please wait'));
+    const c = DB().linksOf(l); return !c.length ? '' : c.length === 1 && !c[0].rm && !c[0].file ? c[0].url : c.map((x) => Object.fromEntries(Object.entries(x).filter(([, y]) => y)));
+  }
+  /** 唯讀：有 Remark 用 Remark 當名稱，再來是檔名；以前只有網址的照樣顯示網址 */
+  function linksShow(v) {
+    const l = DB().linksOf(v); if (!Array.isArray(v)) return l.length ? (/^https?:\/\//.test(l[0].url) ? `<a href="${esc(l[0].url)}" target="_blank" rel="noopener">${esc(l[0].url)}</a>` : esc(l[0].url)) : '';
+    return `<ul class="lkl">${l.map((x, i) => { const n = esc(x.rm || x.file || U(`連結 ${i + 1}`, `Link ${i + 1}`)); return `<li>${/^https?:\/\//.test(x.url) ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${n}</a>` : n}<span class="lkk">${esc(x.file ? U('上傳的檔案', 'Uploaded file') : linkKind(x.url))}</span></li>`; }).join('')}</ul>`;
+  }
+  document.addEventListener('input', (e) => {
+    const el = e.target, b = el.dataset && el.dataset.lk && el.closest('.lkb'); if (!b) return;
+    const l = lkGet(b), i = Number(el.closest('.lkr').dataset.i); l[i] = l[i] || { url: '', rm: '' }; l[i][el.dataset.lk] = el.value.trim(); $('[data-links]', b).value = JSON.stringify(l);
+    if (el.dataset.lk === 'url') { const k = $('.lkk', el.parentNode); k.textContent = linkKind(l[i].url); k.classList.toggle('bad', !!l[i].url && !/^https:/.test(l[i].url)); }
+  });
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest && e.target.closest('[data-lkadd],[data-lkdel],[data-lkup],[data-lkallow]'), b = el && el.closest('.lkb'); if (!b) return;
+    const l = lkGet(b);
+    if (el.dataset.lkadd !== undefined) { if (!l.length) l.push({ url: '' }); l.push({ url: '' }); lkSet(b, l); [...b.querySelectorAll('[data-lk=url]')].pop().focus(); }
+    else if (el.dataset.lkdel !== undefined) { l.splice(Number(el.closest('.lkr').dataset.i), 1); lkSet(b, l); }
+    else if (el.dataset.lkup !== undefined) $('input[type=file]', b).click();
+    else if (b._files) lkUpload(b, b._files);
+  });
+  document.addEventListener('change', (e) => { const b = e.target.type === 'file' && e.target.closest('.lkb'); if (b && e.target.files.length) lkUpload(b, [...e.target.files]); });
+  document.addEventListener('paste', (e) => {   // 一次貼多行連結：自動分開
+    const el = e.target, b = el.dataset && el.dataset.lk === 'url' && el.closest('.lkb'); if (!b || !b.dataset.many) return;
+    const us = (e.clipboardData.getData('text') || '').split(/\s+/).filter((x) => /^https?:\/\//.test(x)); if (us.length < 2) return;
+    e.preventDefault(); const l = lkGet(b), i = Number(el.closest('.lkr').dataset.i), rm = (l[i] || {}).rm || '', max = Number(b.dataset.max), room = max - Math.max(0, l.length - 1), put = us.slice(0, room);
+    l.splice(i, 1, ...put.map((u, j) => ({ url: u, rm: j ? '' : rm }))); lkSet(b, l); if (put.length < us.length) toast(U(`最多 ${max} 個，只放進前 ${put.length} 個`, `Up to ${max}; added the first ${put.length}`));
+  });
+
   function fieldInput(f, v, name) {
+    if (f.type === 'link') return linkBox(v, f, `name="${name}"`, String(name).split('|')[0]);
     if (f.type === 'multi') { const vs = asList(v);
       return `<div class="msel">${f.opts.filter((o) => !(f.optOff || []).includes(o) || vs.includes(o)).map((o) => `<label class="ck"><input type="checkbox" name="${name}" value="${o}" ${vs.includes(o) ? 'checked' : ''}> ${esc(L(CF.opts[o]) || o)}</label>`).join('')}</div>`; }
     const val = v == null ? '' : v;
@@ -841,13 +916,13 @@
     if (f.type === 'date') return `<input type="date" name="${name}" value="${esc(val)}"${f.noFuture || f.dMax === 'today' ? ` max="${DB().dayKey(Date.now())}"` : ''}${f.dMin === 'submit' ? ` min="${DB().dayKey(Date.now())}"` : ''}>`;
     if (f.type === 'int') return `<input type="number" step="1" name="${name}" value="${esc(val)}"${f.min != null ? ` min="${f.min}"` : ''}${f.max != null ? ` max="${f.max}"` : ''} style="max-width:140px">`;
     if (f.type === 'person') return `<select name="${name}"><option value=""></option>${Object.entries(CF.users).filter(([e, u]) => (u.active !== false && (f.units || []).includes(u.unit)) || e === val).map(([e, u]) => `<option value="${esc(e)}" ${val === e ? 'selected' : ''}>${esc(u.name)}</option>`).join('')}</select>`;
-    return `<input type="text" name="${name}" value="${esc(val)}" ${f.type === 'link' ? 'placeholder="https://"' : ''}>`;
+    return `<input type="text" name="${name}" value="${esc(val)}">`;
   }
   function fieldShow(f, v) {
     if (v == null || String(v).trim() === '') return `<span class="soft">${esc(t('notFilled'))}</span>`;
     if (f.type === 'multi' || f.type === 'select') return asList(v).map((x) => esc(L(CF.opts[x]) || x)).join('、');
     if (f.type === 'person') return esc(uName(v));
-    if (f.type === 'link' && /^https?:\/\//.test(v)) return `<a href="${esc(v)}" target="_blank" rel="noopener">${esc(v)}</a>`;
+    if (f.type === 'link') return linksShow(v);
     return esc(v).replace(/\n/g, '<br>');
   }
   /** 一個欄位組的區塊：可編輯（輪到我、這一步的欄位組）或唯讀 */
@@ -878,7 +953,7 @@
     if (c.monitor) c._monOk = c.members.filter((m) => m.status !== 'removed').every((m) => DB().monStatus(c.monitor, d.mon || [], m.id, Date.now()).ok);
     const open = c.status === 'open';
     const myTurn = open && d.canAct;
-    vSnap = c.snap;
+    vSnap = c.snap; vUp = { id: c.id, dir: upDirs(c) };
     const isB = DB().isBtn(c.snap);   // 畫布版的路徑：處理區照這一站的按鈕畫（12/22）
     const apL = DB().apLive(c), apC = myTurn && DB().apCan(c);   // 平反（12/22）
     const mineAll = d.mine.includes('') || d.mine.includes('*') || me.isAdmin;
@@ -937,7 +1012,7 @@
         </div>
         <aside class="sidecol">
           ${open ? sideActions(c, step) : ''}
-          <section class="box"><h2>${esc(t('log'))}</h2>${logList(d.log, c.snap)}</section>
+          <section class="box"><h2>${esc(t('log'))}</h2>${logList(d.log, c.snap, c)}</section>
         </aside>
       </div>`;
     bindCaseActions(main, c, step);
@@ -978,9 +1053,12 @@
   function tile(it, st) {
     let v = st.label || '—', sub = '';
     if (it.type === 'caselog') sub = st.wj ? `<span class="late-text">${esc(t('wjN', { n: st.wj }))}</span>` : esc(t('wj0'));
-    else if (it.type === 'score') { v = scoreText(it, st); sub = esc(t('passAt', { op: '≥', n: it.target })); }
-    else if (it.type === 'rate') sub = esc(t('passAt', { op: it.dir === 'le' ? '≤' : '≥', n: it.target })) + (it.type === 'rate' && it.minSample ? ` · n ≥ ${it.minSample}` : '');
-    else if (it.type === 'evidence') { v = st.met ? t('done') : '—'; sub = st.link ? `<a href="${esc(st.link)}" target="_blank" rel="noopener">${esc(t('openLink'))}</a>` : ''; }
+    else if (it.type === 'score') {
+      v = it.judge === 'avg' ? (st.avg == null ? '—' : String(st.avg)) : `${st.pass || 0} / ${st.need || it.times || 1}`;
+      sub = esc(`${it.judge === 'avg' ? U(`近 ${it.n || 3} 次平均`, `last ${it.n || 3} avg`) : U('次達標', 'passed')} · ${U(`已考 ${st.value || 0} / ${it.times || 1}`, `${st.value || 0} / ${it.times || 1} taken`)}`);
+    }
+    else if (it.type === 'rate') { v = st.value == null ? '—' : `${st.value}%`; sub = (st.value == null ? '' : `n=${st.sample} · `) + esc(t('passAt', { op: it.dir === 'le' ? '≤' : '≥', n: it.target })) + (it.minSample ? ` · n ≥ ${it.minSample}` : ''); }
+    else if (it.type === 'evidence') { v = st.met ? t('done') : '—'; sub = st.links.length ? linksShow(st.links) : ''; }
     else if (it.type === 'daily') sub = esc(t('dailyRule', { op: it.dir === 'le' ? '≤' : '≥', n: it.target, m: it.minDays || 1 })) + (st.missed && st.missed.length ? ` · <span class="late-text">${esc(t('missedN', { n: st.missed.length }))}</span>` : '');
     else if (it.type === 'report') sub = esc(t('timesTarget', { n: it.target }));
     const pct = it.type === 'caselog' || it.type === 'report' ? Math.min(100, Math.round((st.value || 0) / Math.max(1, it.target) * 100)) : null;
@@ -1043,7 +1121,7 @@
               ${ro ? '' : `<input class="in" type="date" data-mv="${k}|${i + 1}" data-f="date" value="${e ? e.date : today}" style="max-width:170px"><input class="in num" type="number" min="0" max="100" data-mv="${k}|${i + 1}" data-f="value" placeholder="${esc(e ? t('scoreFix') : t('scorePh'))}" style="width:110px">`}${noteRows(d, m.id, e)}</div>`; }).join('')}</div>${ro ? `<div class="sub">${esc(t('autoNote'))}</div>` : ''}</div>`;
       }
       if (it.type === 'rate') return `<div class="mblk"><div class="fl">${esc(L(it.name))} <span class="h-sub">${esc(t('passAt', { op: it.dir === 'le' ? '≤' : '≥', n: it.target }))}${it.minSample ? ` · n ≥ ${it.minSample}` : ''}</span></div><div class="row"><input class="in" type="number" data-mv="${k}" data-f="value" style="max-width:140px" placeholder="%"><input class="in" type="number" data-mv="${k}" data-f="sample" style="max-width:140px" placeholder="${esc(t('sampleN'))}"></div></div>`;
-      if (it.type === 'evidence') return `<div class="mblk"><div class="fl">${esc(L(it.name))}${st.items.find((x) => x.it.id === it.id).st.met ? ` <span class="pill done" style="align-self:flex-start">${esc(t('done'))}</span>` : ''}${missNote(it, st)}</div><div class="row"><input class="in" data-mv="${k}" data-f="link" placeholder="https://" style="flex:1 1 300px"><input class="in" data-mv="${k}" data-f="note" placeholder="${esc(t('note'))}" style="flex:1 1 200px"></div></div>`;
+      if (it.type === 'evidence') return `<div class="mblk"><div class="fl">${esc(L(it.name))}${st.items.find((x) => x.it.id === it.id).st.met ? ` <span class="pill done" style="align-self:flex-start">${esc(t('done'))}</span>` : ''}${missNote(it, st)}</div>${(() => { const s2 = st.items.find((x) => x.it.id === it.id).st; return `${linkBox(s2.links, it, `data-ev="${k}" data-f="links"`, m.id)}<input class="in" data-ev="${k}" data-f="note" data-orig="${esc(s2.note)}" value="${esc(s2.note)}" placeholder="${esc(U('整體說明（選填）', 'Overall note (optional)'))}">`; })()}</div>`;
       if (it.type === 'daily') return `<div class="mblk"><div class="fl">${esc(L(it.name))} <span class="h-sub">${esc(t('dailyRule', { op: it.dir === 'le' ? '≤' : '≥', n: it.target, m: it.minDays || 1 }))}</span></div>
         <div class="row"><input class="in" type="date" data-mv="${k}" data-f="date" value="${today}" style="max-width:180px"><input class="in" type="number" data-mv="${k}" data-f="value" style="max-width:140px" placeholder="${esc(t('value'))}"></div>
         ${(() => { const s2 = st.items.find((x) => x.it.id === it.id).st; return s2.missed && s2.missed.length ? `<div class="sub late-text">${esc(t('missedDays'))}${COL()}${s2.missed.map((x) => x.slice(5).replace('-', '/')).join('、')}</div>` : ''; })()}</div>`;
@@ -1083,7 +1161,7 @@
       return ['wip', ''];
     };
     const showPlan = evG.length || dueF;
-    return `<div class="tbox"><table class="t"><thead><tr><th>${esc(t('member'))}</th>${c.monitor.items.map((it) => `<th>${esc(L(it.name))}</th>`).join('')}${showPlan ? `<th>${esc(t('planSt'))}</th>` : ''}<th>${esc(t('mLast'))}</th><th>${esc(t('targets'))}</th></tr></thead><tbody>
+    return `<div class="tbox"><table class="t" style="min-width:0"><thead><tr><th>${esc(t('member'))}</th>${c.monitor.items.map((it) => `<th>${esc(L(it.name))}</th>`).join('')}${showPlan ? `<th>${esc(t('planSt'))}</th>` : ''}<th>${esc(t('mLast'))}</th><th>${esc(t('targets'))}</th></tr></thead><tbody>
       ${ms.map((m) => { const st = monSt(c, d.mon, m.id); const lu = lastBy(m.id); const old = lu && (Date.now() - lu) / 86400e3 > stale;
         return `<tr><td><b>${esc(uName(m.email))}</b><div class="sub">${esc(t('sup'))} ${esc(uName((CF.users[m.email] || {}).sup))}</div></td>
         ${st.items.map((x) => `<td>${x.skip && !x.st.met ? `<span class="soft">${esc(U('不用填', 'Not needed'))}</span>` : x.it.type === 'evidence' ? (x.st.met ? esc(t('done')) : '—') : x.it.type === 'score' ? esc(scoreText(x.it, x.st)) : esc(x.st.label || '—')}${x.it.type === 'caselog' && x.st.wj ? `<div class="late-text small">${esc(t('wjN', { n: x.st.wj }))}</div>` : ''}${x.st.met ? (x.it.type === 'score' ? ` <span class="pill ${x.st.ok ? 'done' : 'warn'}">${esc(t(x.st.ok ? 'metShort' : 'filledShort'))}</span>` : ` <span class="pill done">${esc(t('metShort'))}</span>`) : ''}</td>`).join('')}
@@ -1113,15 +1191,13 @@
     const box = `<section class="box"><h2>${esc(t('comments'))} <span class="h-sub">${esc(t('commentsSub'))}</span></h2>
       ${comments.map((l) => `<div class="cmt"><div class="t2">${esc(uName(l.by))} · ${esc(fmtDT(l.at))}</div>${esc(l.note)}</div>`).join('') || '<div class="soft small">—</div>'}
       ${c.status === 'open' ? `<textarea id="cmtText" class="in" rows="2" placeholder="${esc(t('writeComment'))}"></textarea><div class="row"><span class="spacer"></span><button class="btn" type="button" id="cmtBtn">${esc(t('postComment'))}</button></div>` : ''}</section>`;
-    const updates = d.log.filter((l) => l.act === 'mon_update');
-    const hist = `<section class="box"><h2>${esc(t('mUpdates'))}</h2>${[...updates].reverse().map((l) => `<div class="cmt"><div class="t2">${esc(fmtDT(l.at))} · ${esc(uName(l.by))}</div>${esc(l.note || '')}</div>`).join('') || '<div class="soft small">—</div>'}</section>`;
     if (editing) {
       return `${monPeriod(c, d)}<div class="msec">${c.members.filter((m) => m.status !== 'removed').map((m) => monEditCard(c, d, m)).join('')}</div>`
         + `<div class="monfoot box"><div class="sub" style="margin:0" id="monMissing">${monMissing(c, d)}</div><textarea id="monNote" class="in" rows="2" placeholder="${esc(t('updNote'))}"></textarea>
           <div class="row"><span id="merr2" class="small err-text"></span><span class="spacer"></span><button class="btn" type="button" id="monSave">${esc(t('saveUpdate'))}</button>${DB().isBtn(c.snap) ? '' : `<button class="btn primary" type="button" id="monSend" ${monCanSend(c, d) ? '' : 'disabled'}>${esc(t('sendTW'))}</button>`}</div></div>`
-        + (DB().isBtn(c.snap) ? yourStep(c, step, null, true, d) : '') + box + hist;
+        + (DB().isBtn(c.snap) ? yourStep(c, step, null, true, d) : '') + box;
     }
-    return `<section class="box"><h2>${esc(t('monTitle'))} ${atMon ? `<span class="h-sub">${esc(t('monRO'))}</span>` : ''}</h2>${atMon ? monPeriod(c, d).replace('class="box period"', 'class="period flat"') : ''}${c.monitor.small ? `<div class="banner warn">${esc(t('smallSampleNote'))}</div>` : ''}${c.monitor.noFill ? `<div class="banner warn">${esc(t('noFillBanner', { r: L(c.monitor.noFill) }))}</div>` : ''}${monTable(c, d)}${monScoresRO(c, d)}</section>` + (atMon ? box + hist : (updates.length ? hist : ''));
+    return `<section class="box"><h2>${esc(t('monTitle'))} ${atMon ? `<span class="h-sub">${esc(t('monRO'))}</span>` : ''}</h2>${atMon ? monPeriod(c, d).replace('class="box period"', 'class="period flat"') : ''}${c.monitor.small ? `<div class="banner warn">${esc(t('smallSampleNote'))}</div>` : ''}${c.monitor.noFill ? `<div class="banner warn">${esc(t('noFillBanner', { r: L(c.monitor.noFill) }))}</div>` : ''}${monTable(c, d)}${monScoresRO(c, d)}</section>` + (atMon ? box : '');
   }
   const scoreBlanks = (c, d) => c.members.filter((m) => m.status !== 'removed').map((m) => ({ m, st: monSt(c, d.mon, m.id) })).filter((x) => x.st.items.some((y) => y.it.type === 'score' && !y.st.met));
   /** 有依賴的項目：現在要不要填 */
@@ -1161,6 +1237,13 @@
       Object.entries(pend).forEach(([k, list]) => { const [mid, item] = k.split('|'); list.forEach((x) => out.push(Object.assign({ mid, item }, x))); });
       const byKey = {};
       $$('[data-mv]', main).forEach((el) => { if (el.value.trim() === '' || (el.dataset.f === 'date')) return; (byKey[el.dataset.mv] = byKey[el.dataset.mv] || {})[el.dataset.f] = el.value.trim(); });
+      // 完成證據：畫面上已經有上次填的，有改才存一筆新的
+      const evs = {}; $$('[data-ev]', main).forEach((el) => { (evs[el.dataset.ev] = evs[el.dataset.ev] || []).push(el); });
+      Object.entries(evs).forEach(([k, els]) => {
+        const links = els.find((x) => x.dataset.f === 'links'), note = els.find((x) => x.dataset.f === 'note'), was = JSON.stringify(DB().linksOf(JSON.parse(links.dataset.orig))), l = lkPack(links);
+        if (JSON.stringify(DB().linksOf(l)) === was && note.value.trim() === note.dataset.orig.trim()) return;
+        const [mid, item] = k.split('|'); out.push({ mid, item, date: DB().dayKey(Date.now()), links: DB().linksOf(l), note: note.value.trim() });
+      });
       Object.entries(byKey).forEach(([k, v]) => {
         const [mid, item, x3] = k.split('|'); const dt = $(`[data-mv="${k}"][data-f=date]`, main);
         const o = Object.assign({ mid, item, date: dt ? dt.value : '' }, v);
@@ -1309,8 +1392,17 @@
   /** 橫向流程列（原型）：完成・日期 / 現在・期限 / 下一步 / 之後 */
   /** 步驟卡片（12/15）：每一步下面直接寫處理人和時間，主線一列、處置分支另一列
    *  info(s) 回傳 { cls, k（上排：狀態・時間）, who（處理人）} */
+  /** 結束的單：只列走過的站（終止時加上停下來的那一站），最後接「結束」；還在走的單不變 */
+  function endCards(c, steps, passed) {
+    if (c.status === 'open') return steps;
+    const list = steps.filter((s) => passed(s.no) || (c.status === 'cancelled' && s.no === c.step));
+    return list.concat({ no: 0, end: true, name: { zh: '結束', en: 'End' }, branch: list.length && list[list.length - 1].branch });
+  }
+  const endInfo = (c, s) => (s.end ? { cls: 'end', k: c.closedAt ? fmtDue(c.closedAt) : '', who: resName(c) } : c.status === 'cancelled' && s.no === c.step ? { cls: 'skip', k: U('停在這一站', 'Stopped here'), who: '' } : null);
+  /** 紀錄是誰做的：系統自動按的寫系統，不掛在最後儲存的人名下 */
+  const byName = (l) => (l.auto || l.by === 'rr-scheduler' ? U('系統', 'System') : uName(l.by));
   function stepCards(steps, info, brLabel) {
-    const card = (s) => { const x = info(s); return `<div class="sb ${x.cls || ''} ${s.branch ? 'br' : ''}"><div class="k">${esc(x.k)}</div><div class="n">${s.no}. ${esc(L(s.name))}</div><div class="s ${x.whoCls || ''}">${esc(x.who || '—')}</div></div>`; };
+    const card = (s) => { const x = info(s); return `<div class="sb ${x.cls || ''} ${s.branch ? 'br' : ''}"><div class="k">${esc(x.k)}</div><div class="n">${s.end ? '' : s.no + '. '}${esc(L(s.name))}</div><div class="s ${x.whoCls || ''}">${esc(x.who || '—')}</div></div>`; };
     const main = steps.filter((s) => !s.branch), br = steps.filter((s) => s.branch);
     return `<div class="stepbar" style="grid-template-columns:repeat(${main.length},minmax(140px,1fr))">${main.map(card).join('')}</div>`
       + (br.length ? `<div class="sb-brl">${esc(brLabel)}</div><div class="stepbar" style="grid-template-columns:repeat(${main.length},minmax(140px,1fr))">${br.map(card).join('')}</div>` : '');
@@ -1323,14 +1415,15 @@
     const doneLog = (no) => log.filter((x) => x.step === no && (x.btn || ['create', 'resubmit', 'nofill'].includes(x.act)));
     const late = open && c.due && c.due < Date.now(), nx = (DB().fwdBtn(st.find((s) => s.no === c.step) || {}) || {}).to;
     const list = line.map((n) => st.find((s) => s.no === n)).concat(st.filter((s) => !line.includes(s.no) && ((open && s.no === c.step) || doneLog(s.no).length)).map((s) => Object.assign({}, s, { branch: 'x' })));
-    return stepCards(list, (s) => {
-      const ls = doneLog(s.no), last = ls[ls.length - 1];
+    return stepCards(endCards(c, list, (n) => doneLog(n).length), (s) => {
+      const ls = doneLog(s.no), last = ls[ls.length - 1], ei = !last || s.end ? endInfo(c, s) : null;
+      if (ei) return ei;
       if (open && s.no === c.step) {
         const who = (c.assignees || []).map((a) => uName(a.email) + (a.actingFor ? `（${t('actingFor', { who: uName(a.actingFor) })}）` : '')), prog = ['reply', 'monitor'].includes(s.action) && members > 1 ? `（${t('mDone', { a: doneN, b: members })}）` : '';
         const due = s.action === 'monitor' && c.monitor && c.monitor.endAt ? t('endsOn', { d: fmtD(c.monitor.endAt) }) : c.due ? t('dueOn', { d: fmtDue(c.due, s.action) }) : '';
         return { cls: late ? 'now late' : 'now', k: `${late ? t('sbLate') : t('sbNow')}${due ? ' · ' + due : ''}`, who: [...new Set(who)].join('、') + prog };
       }
-      if (last && (!open || at < 0 || s.branch || line.indexOf(s.no) < at)) return { cls: 'done', k: `${t('sbDone')} · ${fmtDue(last.at)}`, who: [...new Set(ls.map((l) => uName(l.by)))].join('、') };
+      if (last && (!open || at < 0 || s.branch || line.indexOf(s.no) < at)) return { cls: 'done', k: `${t('sbDone')} · ${fmtDue(last.at)}`, who: [...new Set(ls.map(byName))].join('、') };
       if (!open) return { cls: 'skip', k: t('sbSkip'), who: '' };
       const next = s.no === nx;
       return { cls: next ? 'next' : 'later', k: `${next ? t('sbNext') : t('sbLater')}${stepDays(s) ? ' · ' + stepDays(s) : ''}`, who: [...new Set(((plan || {})[s.no] || []).map(uName))].join('、') || rulePlain(s.assignee) };
@@ -1345,11 +1438,12 @@
     const inBr = c.snap.steps.some((s) => s.branch && s.no <= c.step) || c.result === 'disposed';
     const list = c.snap.steps.filter((s) => !s.branch || inBr);
     const late = open && c.due && c.due < Date.now();
-    return stepCards(list, (s) => {
-      const ls = doneLog(s.no), last = ls[ls.length - 1];
+    return stepCards(endCards(c, list, (n) => doneLog(n).length), (s) => {
+      const ls = doneLog(s.no), last = ls[ls.length - 1], ei = !last || s.end ? endInfo(c, s) : null;
+      if (ei) return ei;
       if (!open || s.no < c.step) {
         if (!last) return { cls: 'skip', k: t('sbSkip'), who: '' };
-        return { cls: 'done', k: `${['ap_fix', 'ap_ok'].includes(last.act) ? apT('done') : t('sbDone')} · ${fmtDue(last.at)}`, who: [...new Set(ls.map((l) => uName(l.by)))].join('、') };
+        return { cls: 'done', k: `${['ap_fix', 'ap_ok'].includes(last.act) ? apT('done') : t('sbDone')} · ${fmtDue(last.at)}`, who: [...new Set(ls.map(byName))].join('、') };
       }
       if (s.no === c.step) {
         const who = (c.assignees || []).map((a) => uName(a.email) + (a.actingFor ? `（${t('actingFor', { who: uName(a.actingFor) })}）` : ''));
@@ -1366,10 +1460,24 @@
     if (r.startsWith('unit:')) return L(CF.conf.units[r.slice(5)]) || r.slice(5);
     return t('rule_' + r);
   }
-  function logList(log, snap) {
+  /** 追蹤更新填了什麼（12/23）：一筆一行；舊紀錄只有筆數 */
+  function chgText(l, c) {
+    const items = (c && c.monitor && c.monitor.items) || [], many = c && c.members.filter((m) => m.status !== 'removed').length > 1;
+    const one = (x) => {
+      const it = items.find((y) => y.id === x.item), m = many && c.members.find((y) => y.id === x.mid), d = x.date ? x.date.slice(5).replace('-', '/') : '';
+      const v = x.item === '_skip' ? `${d} ${t('skip_' + x.skip)}` : !it ? '' : it.type === 'score' ? `${t('slotN', { n: x.slot })} ${x.value}%（${d}）` : it.type === 'caselog' ? `RID ${x.rid} ${x.result === 'wj' ? 'WJ' : t('correct')}` : it.type === 'daily' ? `${d} ${x.value}` : it.type === 'rate' ? `${x.value}%（n=${x.sample}）` : x.nl ? U(`${x.nl} 個連結`, `${x.nl} link(s)`) : U('已填', 'filled in');
+      return `<div class="sub" style="margin:0">${esc((m ? uName(m.email) + COL() : '') + (it ? L(it.name) + ' ' : '') + v)}</div>`;
+    };
+    if (l.chg) return l.chg.map(one).join('');
+    const old = String(l.note || '').match(/（(\d+)）$/);
+    return old && l.by !== 'rr-scheduler' ? `<div class="sub" style="margin:0">${esc(U(`更新 ${old[1]} 筆`, `${old[1]} update(s)`))}</div>` : '';
+  }
+  /** 紀錄的 Remark：系統寫的取目前語言；追蹤更新後面的筆數不顯示 */
+  const logNote = (l) => (l.act === 'mon_update' && l.by !== 'rr-scheduler' ? String(l.note || '').replace(/\s*（\d+）$/, '') : l.auto ? half2(l.note || '') : l.note || '');
+  function logList(log, snap, c) {
     if (!log.length) return '<div class="soft small">—</div>';
     return `<div class="logl">${[...log].reverse().map((l) => `<div class="li"><div class="t2">${esc(fmtDT(l.at))} · ${esc(t('stepNo'))} ${l.step}</div>
-      <div><b>${esc(l.label ? L(l.label) : t('act_' + l.act))}</b>${l.auto && l.label ? `（${esc(U('系統', 'system'))}）` : ''} · ${esc(uName(l.by))}${l.actingFor ? `（${esc(t('actingFor', { who: uName(l.actingFor) }))}）` : ''}${l.reasonName ? `：［${esc(L(l.reasonName))}］` : ''}${l.note ? `${l.reasonName ? '' : '：'}${esc(l.note)}` : ''}${l.label && snap && l.to !== undefined ? `<div class="sub" style="margin:0">→ ${esc(goName(snap, l.to))}</div>` : ''}${/^https?:\/\//.test(l.link || '') ? `<div><a href="${esc(l.link)}" target="_blank" rel="noopener">${esc(U('連結', 'Link'))}</a></div>` : ''}</div></div>`).join('')}</div>`;
+      <div><b>${esc(l.label ? L(l.label) : t('act_' + l.act))}</b> · ${esc(byName(l))}${l.actingFor ? `（${esc(t('actingFor', { who: uName(l.actingFor) }))}）` : ''}${l.reasonName ? `：［${esc(L(l.reasonName))}］` : ''}${logNote(l) ? `${l.reasonName ? '' : COL()}${esc(logNote(l))}` : ''}${l.act === 'mon_update' ? chgText(l, c) : ''}${l.label && snap && l.to !== undefined ? `<div class="sub" style="margin:0">→ ${esc(goName(snap, l.to))}</div>` : ''}${/^https?:\/\//.test(l.link || '') ? `<div>${l.links && (l.links.length > 1 || l.links[0].rm || l.links[0].file) ? linksShow(l.links) : `<a href="${esc(l.link)}" target="_blank" rel="noopener">${esc(U('連結', 'Link'))}</a>`}</div>` : ''}</div></div>`).join('')}</div>`;
   }
   /** 退回原因（12/16）：只在這一步是被退回來的時候顯示；紀錄裡的「→ 2：」是給處理紀錄看的，這裡拿掉 */
   function retBanner(c, lr) {
@@ -1382,10 +1490,10 @@
   }
   /** 上一站交代的事（畫布版）：退回、平反、轉處置這類按鈕寫的原因、Remark、連結，讓接手的人先看到 */
   function lastBox(c) {
-    const x = c.last; if (!x || c.step === 1 || (!x.note && !x.link && (!x.reasonName || x.kind === 'fwd'))) return '';
+    const x = c.last; if (!x || x.auto || c.step === 1 || (!x.note && !x.link && (!x.reasonName || x.kind === 'fwd'))) return '';
     const s = c.snap.steps.find((y) => y.no === x.step);
     return `<div class="banner ${x.kind === 'fwd' ? 'info' : 'warn'}"><b>${esc(L(x.label))}</b><span class="sub" style="margin:0"> · ${esc(uName(x.by))}${s ? ` · ${s.no}. ${esc(L(s.name))}` : ''}</span>
-      ${x.reasonName ? `<div>${esc(L(x.reasonName))}</div>` : ''}${x.note ? `<div>${esc(x.note).replace(/\n/g, '<br>')}</div>` : ''}${/^https?:\/\//.test(x.link || '') ? `<div><a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.link)}</a></div>` : ''}</div>`;
+      ${x.reasonName ? `<div>${esc(L(x.reasonName))}</div>` : ''}${x.note ? `<div>${esc(x.note).replace(/\n/g, '<br>')}</div>` : ''}${/^https?:\/\//.test(x.link || '') ? `<div>${linksShow(x.links || x.link)}</div>` : ''}</div>`;
   }
   /** 這一步實際要填的欄位組：條件欄位（showIf）對所有成員都不成立的組不算（12/16） */
   function liveGroups(c, step) {
@@ -1411,7 +1519,7 @@
     const inner = why ? `<div class="why">${esc(half2(why))}</div>` : `${b.days ? `<div class="sub" style="margin:0">${esc(t('extDaysFixed', { n: b.days }))}</div>` : ''}
       ${list.length ? `<label class="fl2"><span>${esc(fwd ? t('fwdOptL') : b.kind === 'ret' ? t('rrLabel') : U('原因', 'Reason'))} <b class="req">*</b></span><select class="in" data-b="pick"><option value="">${esc(t('rrPick'))}</option>${list.map((o) => `<option value="${esc(o.k)}">${esc(L(o))}</option>`).join('')}</select></label>` : ''}
       ${(b.remark || 'none') !== 'none' ? `<textarea rows="2" data-b="note" aria-label="${esc(rl)}" placeholder="${esc(rl + (b.remark === 'req' ? U('（必填）', ' (required)') : U('（選填）', ' (optional)')))}"></textarea>` : ''}
-      ${b.link ? `<input class="in" type="text" data-b="link" aria-label="${esc(U('連結', 'Link'))}" placeholder="${esc(U('證據連結 https://（選填）', 'Evidence link https:// (optional)'))}">` : ''}`;
+      ${b.link ? linkBox('', {}, 'data-b="link"', 'case') : ''}`;
     return `<div class="ap ${cls}${why ? ' off' : ''}" data-bx="${esc(b.id)}"><div><div class="ap-h">${esc(L(b.label) || '—')}</div><div class="sub" style="margin:0">→ ${esc(goName(snap, b.to))}</div></div>${inner}
       <div class="row">${extra || ''}<span class="spacer"></span><button class="btn ${fwd ? 'primary' : b.kind === 'ret' ? 'back-btn' : 'oth-btn'}" type="button" data-press="${esc(b.id)}" ${why ? 'disabled' : ''}>${esc(L(b.label) || '—')}</button></div></div>`;
   }
@@ -1520,7 +1628,7 @@
       const [mid, g, k] = el.name.split('|');
       const box = mid === 'case' ? vals.case : (vals.m[mid] = vals.m[mid] || {});
       if (el.type === 'checkbox') { const o = (box[g] = box[g] || {}); if (!Array.isArray(o[k])) o[k] = []; if (el.checked) o[k].push(el.value); return; }   // 下拉複選
-      (box[g] = box[g] || {})[k] = el.value;
+      (box[g] = box[g] || {})[k] = el.dataset.links !== undefined ? lkPack(el) : el.value;
     });
     return vals;
   }
@@ -1535,7 +1643,7 @@
         if ($$('[name*="|"]', main).length) await api('c_save', { id: c.id, vals: collectVals(main) });
         const mo = main._mon && main._mon();
         if (mo && (mo.entries.length || mo.note)) { const r = await api('c_mon_save', { id: c.id, entries: mo.entries, note: mo.note }); if (r.autoClosed) { toast(t('advanced')); viewCase(c.id); return; } }
-        const r = await api('c_act', { id: c.id, act: 'press', btn: bt.id, note: v('note'), reason: v('pick'), outcome: v('pick'), link: v('link') });
+        const r = await api('c_act', { id: c.id, act: 'press', btn: bt.id, note: v('note'), reason: v('pick'), outcome: v('pick'), links: $('[data-b=link]', bx) ? DB().linksOf(lkPack($('[data-b=link]', bx))) : [] });
         toast(r.advanced ? t('advanced') : t('submittedPart'));
         viewCase(c.id);
       } catch (e) { $('#aerr', main).textContent = e.message; all.forEach((x, i) => { x.disabled = was[i]; }); }
@@ -2036,7 +2144,7 @@
         ${it.judge === 'avg' ? `${esc(t('judgeN'))} ${nIn('n', it.n || 3)} ${esc(t('judgeNU'))}` : ''}
         <label class="ck" style="margin-left:12px"><input type="checkbox" data-k="auto" ${it.auto ? 'checked' : ''}> ${esc(t('autoL'))}</label>`;
       if (it.type === 'report') return `${esc(t('r_report'))} ${nIn('target', it.target)} ${esc(u)}`;
-      if (it.type === 'evidence') return `${esc(t('r_evidence'))}<label class="ck" style="margin-left:12px"><input type="checkbox" data-k="evreq" ${it.evidenceReq !== false ? 'checked' : ''}> ${esc(t('r_evLink'))}</label>`;
+      if (it.type === 'evidence') return `${esc(t('r_evidence'))}<label class="ck" style="margin-left:12px"><input type="checkbox" data-k="evreq" ${it.evidenceReq !== false ? 'checked' : ''}> ${esc(t('r_evLink'))}</label><div class="row" style="margin-top:8px">${linkSet(it)}</div>`;
       if (it.type === 'daily') return `${esc(t('r_daily1'))} ${dirSel(it)} ${nIn('target', it.target)}${esc(t('r_daily2'))} ${nIn('extra', it.minDays || 1)} ${esc(t('r_daily3'))}`;
       if (it.type === 'rate') return `${esc(t('r_rate1'))} ${dirSel(it)} ${nIn('target', it.target)} %${esc(t('r_rate2'))} ${nIn('extra', it.minSample || 0)} ${esc(t('r_rate3'))}`;
       return '';
@@ -2074,6 +2182,7 @@
     r.monitorItems = $$('[data-mi2]', body).map((tr) => {
       const g = (k) => $(`[data-k=${k}]`, tr); const type = g('type').value;
       const x = { id: g('id').value.trim(), type, evidenceReq: g('evreq') ? g('evreq').checked : undefined, name: { zh: g('zh').value, en: g('en').value }, target: g('target') ? Number(g('target').value) || 0 : 1, dir: g('dir') ? g('dir').value : 'ge', min: !g('min') || g('min').value === '' ? null : Number(g('min').value), max: !g('max') || g('max').value === '' ? null : Number(g('max').value), required: g('req').checked };
+      if (type === 'evidence' && g('many')) Object.assign(x, linkSetRead(g));
       if (g('dep') && g('dep').value) { const [item, when] = g('dep').value.split('|'); x.dep = { item, when, days: g('depDays') && g('depDays').value !== '' ? Number(g('depDays').value) : 2 }; }
       if (type === 'daily') x.minDays = g('extra') ? Number(g('extra').value) || 1 : 1;
       if (type === 'rate') x.minSample = g('extra') ? Number(g('extra').value) || 0 : 0;
@@ -2083,7 +2192,7 @@
     });
   }
   const inLang = (l, fn) => { const o = lang; lang = l; try { return fn(); } finally { lang = o; } };
-  const withFields = (fields, opts, fn) => { const a = CF.fields, b = CF.opts, s = vSnap; CF.fields = fields; CF.opts = opts; vSnap = null; try { return fn(); } finally { CF.fields = a; CF.opts = b; vSnap = s; } };
+  const withFields = (fields, opts, fn) => { const a = CF.fields, b = CF.opts, s = vSnap; const u = vUp; CF.fields = fields; CF.opts = opts; vSnap = null; vUp = { id: '', dir: { case: { folder: 'PREVIEW' } } }; try { return fn(); } finally { CF.fields = a; CF.opts = b; vSnap = s; vUp = u; } };
   /** 畫布要用的工具 */
   const cvCtx = (key, route, x) => Object.assign({ DB, CF, api, esc, U, lang, key, route, inLang, withFields, btnBox, groupBlock, monItemsHtml, readMonItems }, x || {});
   function cfgRoutes(body) {
@@ -2191,13 +2300,14 @@
     const rows = Object.entries(cf.units).sort((a, b) => a[0].localeCompare(b[0])).concat(editKey === '+' ? [['', { zh: '', en: '', ext: true }]] : []);
     body.innerHTML = `<p class="note2">${esc(t('unitsLead'))}</p>
       ${me.isAdmin && !editKey ? `<div class="row"><span class="spacer"></span><button class="btn" type="button" id="unNew">${esc(t('unitAdd'))}</button></div>` : ''}
-      <div class="tbox"><table class="t" style="min-width:0"><thead><tr><th style="width:16%">${esc(t('unitCode'))}</th><th style="width:22%">中文</th><th style="width:22%">English</th><th style="width:16%">${esc(t('unitKind'))}</th><th style="width:8%">${esc(t('unitUsers'))}</th><th></th></tr></thead><tbody>
+      <div class="tbox"><table class="t" style="min-width:0"><thead><tr><th style="width:12%">${esc(t('unitCode'))}</th><th style="width:16%">中文</th><th style="width:16%">English</th><th style="width:13%">${esc(t('unitKind'))}</th><th>${esc(U('上傳資料夾（Google Drive）', 'Upload folder (Google Drive)'))}</th><th style="width:8%">${esc(t('unitUsers'))}</th><th></th></tr></thead><tbody>
       ${rows.map(([k, x]) => { const isExt = k ? DB().unitExt(cf, k) : x.ext;
         return editKey === (k || '+') ? `<tr data-unedit="${esc(k)}"><td>${k ? `<b class="mono">${esc(k)}</b>` : `<input class="in" data-uk="key" placeholder="BPO_QA">`}</td>
           <td><input class="in" data-uk="zh" value="${esc(x.zh)}"></td><td><input class="in" data-uk="en" value="${esc(x.en)}"></td>
           <td><select class="in" data-uk="ext"><option value="0" ${isExt ? '' : 'selected'}>${esc(t('unitInt'))}</option><option value="1" ${isExt ? 'selected' : ''}>${esc(t('unitExt'))}</option></select></td>
+          <td><input class="in" data-uk="folder" value="${esc(x.folder ? 'https://drive.google.com/drive/folders/' + x.folder : '')}" placeholder="${esc(U('貼資料夾網址；留空＝不開放上傳', 'Paste the folder link; blank = no upload'))}"></td>
           <td>${k ? cnt(k) : '—'}</td><td class="nowrap"><span id="unErr" class="small err-text"></span> <button class="btn sm" type="button" data-uncancel>${esc(t('cancel'))}</button> <button class="btn sm primary" type="button" data-unsave>${esc(t('save'))}</button></td></tr>`
-        : `<tr><td class="mono">${esc(k)}</td><td>${esc(x.zh)}</td><td>${esc(x.en)}</td><td>${isExt ? `<span class="pill late">${esc(t('unitExt'))}</span>` : `<span class="pill">${esc(t('unitInt'))}</span>`}</td><td>${cnt(k)}</td>
+        : `<tr><td class="mono">${esc(k)}</td><td>${esc(x.zh)}</td><td>${esc(x.en)}</td><td>${isExt ? `<span class="pill late">${esc(t('unitExt'))}</span>` : `<span class="pill">${esc(t('unitInt'))}</span>`}</td><td>${x.folder ? `<a href="https://drive.google.com/drive/folders/${esc(x.folder)}" target="_blank" rel="noopener">${esc(U('開啟資料夾', 'Open folder'))}</a>` : '<span class="soft">—</span>'}</td><td>${cnt(k)}</td>
           <td class="nowrap">${me.isAdmin && !editKey ? `<button class="btn sm ghost" type="button" data-unedit-btn="${esc(k)}">${esc(t('edit'))}</button> <button class="btn sm ghost danger" type="button" data-undel="${esc(k)}">${esc(t('remove'))}</button>` : ''}</td></tr>`; }).join('')}
       </tbody></table></div>`;
     if (!me.isAdmin) return;
@@ -2216,7 +2326,7 @@
       if (!isNew && DB().unitExt(cf, key) && !ext && !confirm(t('unitExtWarn'))) return;
       $('[data-unsave]', tr).disabled = true;
       try {
-        const r = await api('cfg_unit_save', { key, isNew, unit: { zh: g('zh').value, en: g('en').value, ext } });
+        const r = await api('cfg_unit_save', { key, isNew, unit: { zh: g('zh').value, en: g('en').value, ext, folder: g('folder').value } });
         await reloadCfg(); toast(r.moved ? t('unitMoved', { n: r.moved }) : t('unitSaved')); cfgUnits(body);
       } catch (e) { $('#unErr', tr).textContent = e.message; $('[data-unsave]', tr).disabled = false; }
     };
@@ -2243,6 +2353,9 @@
   // ───────── 欄位組編輯器（12/16）：程式裡的是預設值，在這裡改過的以設定為準 ─────────
   const FT = ['text', 'line', 'int', 'select', 'multi', 'date', 'person', 'link'];
   const rid = (p) => p + Date.now().toString(36).slice(-5) + Math.random().toString(36).slice(2, 5);
+  /** 連結的設定：欄位和完成證據共用 */
+  const linkSet = (x) => { const c = DB().linkCfg(x); return `<label class="ck"><input type="checkbox" data-k="many" ${c.many ? 'checked' : ''}> ${esc(U('可以填多筆', 'Multiple links'))}</label><span ${c.many ? '' : 'hidden'}>${esc(U('至少', 'min'))} <input class="in num" type="number" min="1" max="20" data-k="lmin" value="${c.min}"> ${esc(U('最多', 'max'))} <input class="in num" type="number" min="1" max="20" data-k="lmax" value="${c.many ? c.max : 5}"></span><label class="ck"><input type="checkbox" data-k="upload" ${c.upload ? 'checked' : ''}> ${esc(U('可以上傳照片、PDF', 'Allow photo / PDF upload'))}</label>`; };
+  const linkSetRead = (g) => ({ many: g('many').checked, lmin: Number(g('lmin').value) || 1, lmax: Number(g('lmax').value) || 5, upload: g('upload').checked });
   function cfgFields(body, editKey, draftIn) {
     const cf = CF.conf, base = new Set(CF.fieldsBase || []);
     const usedBy = (g) => Object.entries(cf.routes).filter(([, r]) => (r.steps || []).some((s) => (s.groups || []).includes(g))).map(([, r]) => `${L((cf.caseTypes[r.type] || {}).name) || r.type} · ${L(r.name)}`);
@@ -2274,6 +2387,7 @@
     const d = draftIn || { key: isNew ? '' : editKey, name: Object.assign({}, src.name), fields: src.fields.map((f) => ({
       key: f.key, name: Object.assign({}, f.name), type: f.type, lv: f.lv, req: !!f.req, old: true, w: f.w || '', off: !!f.off,
       min: f.min, max: f.max, units: (f.units || []).slice(), notMember: !!f.notMember, dMin: f.dMin || '', dMax: f.dMax || (f.noFuture ? 'today' : ''), planDue: !!f.planDue,
+      many: f.many, lmin: f.lmin, lmax: f.lmax, upload: f.upload,
       opts: (f.opts || []).map((k) => ({ k, zh: (CF.opts[k] || {}).zh || k, en: (CF.opts[k] || {}).en || k, off: (f.optOff || []).includes(k), old: true })),
       showIf: f.showIf ? { g: f.showIf.g || '', key: f.showIf.key, in: f.showIf.in.slice() } : null })) };
     // 條件可以選的下拉欄位：這一組的（草稿）＋其他組的
@@ -2290,6 +2404,7 @@
           <label class="tg">${esc(t('level'))} <select class="in" data-k="lv" style="width:auto"><option value="member" ${f.lv !== 'case' ? 'selected' : ''}>${esc(t('lvMember'))}</option><option value="case" ${f.lv === 'case' ? 'selected' : ''}>${esc(t('lvCase'))}</option></select></label>
           <label class="ck"><input type="checkbox" data-k="req" ${f.req ? 'checked' : ''}> ${esc(t('reqShort'))}</label></div>
         ${f.type === 'int' ? `<div class="row"><span class="fl" style="margin:0">${esc(t('feMin'))}</span><input class="in num" type="number" data-k="min" value="${f.min ?? ''}" placeholder="—"><span class="fl" style="margin:0">${esc(t('feMax'))}</span><input class="in num" type="number" data-k="max" value="${f.max ?? ''}" placeholder="${esc(t('noLimit'))}"></div>` : ''}
+        ${f.type === 'link' ? `<div class="row">${linkSet(f)}</div>` : ''}
         ${f.type === 'person' ? `<div class="row" style="gap:4px 16px"><span class="fl" style="margin:0">${esc(t('feUnits'))}</span>${Object.entries(CF.conf.units).map(([k, u]) => `<label class="ck"><input type="checkbox" data-pu="${esc(k)}" ${(f.units || []).includes(k) ? 'checked' : ''}> ${esc(L(u))}</label>`).join('')}<label class="ck"><input type="checkbox" data-k="notMember" ${f.notMember ? 'checked' : ''}> ${esc(t('feNotMember'))}</label></div>` : ''}
         ${f.type === 'date' ? `<div class="row"><span class="fl" style="margin:0">${esc(t('feDMin'))}</span><select class="in" data-k="dMin" style="width:auto"><option value="">${esc(t('noLimit'))}</option><option value="submit" ${f.dMin === 'submit' ? 'selected' : ''}>${esc(t('feDSubmit'))}</option></select>
           <span class="fl" style="margin:0">${esc(t('feDMax'))}</span><select class="in" data-k="dMax" style="width:auto"><option value="">${esc(t('noLimit'))}</option><option value="today" ${f.dMax === 'today' ? 'selected' : ''}>${esc(t('feDToday'))}</option><option value="monEnd" ${f.dMax === 'monEnd' ? 'selected' : ''}>${esc(t('feDMonEnd'))}</option></select>
@@ -2317,6 +2432,7 @@
         const f = d.fields[Number(card.dataset.fi)]; const g = (k) => $(`[data-k=${k}]`, card);
         f.name = { zh: g('zh').value, en: g('en').value }; f.type = g('type').value; f.lv = g('lv').value; f.req = g('req').checked;
         if (g('min')) { f.min = g('min').value; f.max = g('max').value; }
+        if (g('many')) Object.assign(f, linkSetRead(g));
         if ($('[data-pu]', card)) { f.units = $$('[data-pu]', card).filter((x) => x.checked).map((x) => x.dataset.pu); f.notMember = g('notMember').checked; }
         if (g('dMin')) { f.dMin = g('dMin').value; f.dMax = g('dMax').value; f.planDue = g('planDue').checked; }
         $$('[data-oi]', card).forEach((r) => { const o = f.opts[Number(r.dataset.oi)]; o.zh = $('[data-o=zh]', r).value; o.en = $('[data-o=en]', r).value; const off = $('[data-o=off]', r); if (off) o.off = off.checked; });

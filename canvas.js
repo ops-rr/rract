@@ -239,7 +239,7 @@ function control(f, li, val, name) {
   if (f.type === 'date') return `<input class="in" type="date" name="${name}">`;
   if (f.type === 'int') return `<input class="in" type="number" name="${name}" placeholder="0">`;
   if (f.type === 'person') return `<select class="in" name="${name}"><option>${T('選擇人員', 'Pick a person')}</option></select>`;
-  if (f.type === 'link') return `<input class="in" name="${name}" placeholder="https://">`;
+  if (f.type === 'link') { const c = DB().linkCfg(f); return `<input class="in" name="${name}" placeholder="https://"><div class="sub">${T(`${c.many ? `可以貼 ${c.min}–${c.max} 個連結` : '貼一個連結'}${c.upload ? '，或上傳照片、PDF' : ''}`, `${c.many ? `${c.min}–${c.max} links` : 'One link'}${c.upload ? ', or upload photos / PDF' : ''}`)}</div>`; }
   return `<input class="in" name="${name}" placeholder="${T('請輸入', 'Type here')}">`;
 }
 function usedBy(g, r0, s0) {
@@ -283,6 +283,7 @@ function fieldEditor(r, s, g, f) {
         <span class="row" style="gap:6px"><span class="sub">寬度</span><span class="seg"><button type="button" data-fw="full" class="${f.w !== 'half' ? 'on' : ''}">整行</button><button type="button" data-fw="half" class="${f.w === 'half' ? 'on' : ''}">半行</button></span></span></label></div>
     ${['select', 'multi'].includes(f.type) ? `<div class="fl">選項<div class="ol">${opts.map((k, j) => { const o = S.opt[k] || { zh: k, en: '' }, off = (f.optOff || []).includes(k); return `<div class="olr ${off ? 'off' : ''}"><input class="in" data-oz="${k}" value="${esc(o.zh)}" placeholder="中文"><input class="in" data-oe="${k}" value="${esc(o.en)}" placeholder="English">${o._o ? `<label class="ck"><input type="checkbox" data-ooff="${k}" ${off ? 'checked' : ''}> 停用</label>` : `<button class="btn sm ghost danger" type="button" data-odel="${j}">移除</button>`}</div>`; }).join('')}<div><button class="btn sm" type="button" data-oadd>新增選項</button></div></div></div>` : ''}
     ${f.type === 'int' ? `<div class="pg"><label>最小<input class="in" type="number" data-fx="min" value="${f.min ?? ''}" placeholder="不限"></label><label>最大<input class="in" type="number" data-fx="max" value="${f.max ?? ''}" placeholder="不限"></label></div>` : ''}
+    ${f.type === 'link' ? (() => { const c = DB().linkCfg(f); return `<div class="fl">連結<div class="row" style="gap:6px 14px"><label class="ck"><input type="checkbox" data-fx="many" ${c.many ? 'checked' : ''}> 可以填多筆</label><label class="ck"><input type="checkbox" data-fx="upload" ${c.upload ? 'checked' : ''}> 可以上傳照片、PDF</label></div></div>${c.many ? `<div class="pg"><label>至少幾個<input class="in" type="number" min="1" max="20" data-fx="lmin" value="${c.min}"></label><label>最多幾個<input class="in" type="number" min="1" max="20" data-fx="lmax" value="${c.max}"></label></div>` : ''}<div class="sub">上傳的檔案存進專員所屬單位的資料夾（設定 → 單位）。單位沒設資料夾就只能貼連結。</div>`; })() : ''}
     ${f.type === 'person' ? `<div class="fl">從哪些單位選<div class="row" style="gap:4px 12px">${Object.entries(UNITS).map(([k, u]) => `<label class="ck"><input type="checkbox" data-fu="${esc(k)}" ${(f.units || []).includes(k) ? 'checked' : ''}> ${esc(u[0])}</label>`).join('')}</div><label class="ck"><input type="checkbox" data-fx="notMember" ${f.notMember ? 'checked' : ''}> 不能選成員本人</label></div>` : ''}
     ${f.type === 'date' ? `<div class="pg"><label>最早<select class="in" data-fx="dMin"><option value="">不限</option><option value="submit" ${f.dMin === 'submit' ? 'selected' : ''}>送出當天</option></select></label><label>最晚<select class="in" data-fx="dMax"><option value="">不限</option><option value="today" ${f.dMax === 'today' ? 'selected' : ''}>今天</option><option value="monEnd" ${f.dMax === 'monEnd' ? 'selected' : ''}>追蹤期結束日</option></select></label></div><label class="ck"><input type="checkbox" data-fx="planDue" ${f.planDue ? 'checked' : ''}> 這是改善措施的預計完成日（顯示在案件上方）</label>` : ''}
     <div class="pg"><label>顯示條件${sel('cond', cv0, [['', '一直顯示']].concat(condSrc))}</label>
@@ -590,12 +591,12 @@ panel.addEventListener('change', (ev) => {
     else if (k === 'avgMin' || k === 'gainMin') { b2.thr = b2.thr || {}; b2.thr[k] = el.value === '' ? null : Number(el.value); }
     U.hl = b2.id; changed(); return;
   }
-  if (el.closest('.mitems')) { push(); X.readMonItems(panel, r); save(); if (['type', 'judge', 'dep'].includes(el.dataset.k)) changed(); else renderCanvas(); return; }
+  if (el.closest('.mitems')) { push(); X.readMonItems(panel, r); save(); if (['type', 'judge', 'dep', 'many'].includes(el.dataset.k)) changed(); else renderCanvas(); return; }
   const fed = el.closest('.fed');
   if (fed) {
     push(); const g = fed.dataset.fg, f = fieldsOf(g).find((x) => x.key === fed.dataset.fk);
     if (el.dataset.fe === 'type') { f.type = el.value; if (['select', 'multi'].includes(f.type) && !(f.opts || []).length) { f.opts = [newOpt('選項一', 'Option 1'), newOpt('選項二', 'Option 2')]; } }
-    if (el.dataset.fx) { const k = el.dataset.fx; f[k] = ['notMember', 'planDue'].includes(k) ? el.checked : ['min', 'max'].includes(k) ? (el.value === '' ? null : Number(el.value)) : el.value; }
+    if (el.dataset.fx) { const k = el.dataset.fx; f[k] = ['notMember', 'planDue', 'many', 'upload'].includes(k) ? el.checked : ['min', 'max', 'lmin', 'lmax'].includes(k) ? (el.value === '' ? null : Number(el.value)) : el.value; }
     if (el.dataset.fu) f.units = el.checked ? (f.units || []).concat(el.dataset.fu) : (f.units || []).filter((u) => u !== el.dataset.fu);
     if (el.dataset.fe === 'type' && f.type === 'person' && !(f.units || []).length) f.units = ['TWQA'].filter((u) => UNITS[u]);
     if (el.dataset.fe === 'lv') f.lv = el.value;
