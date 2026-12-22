@@ -132,14 +132,12 @@
 .cvx .ed .fgrid { gap:4px 6px }
 .cvx .ed .fr:hover { border-color:var(--brand-line);background:#FAFAFE }
 .cvx .ed .fr.on { border:1.5px solid var(--brand);background:#F7F7FD }
-.cvx .ed .fr .in, .cvx .ed .fr .mchips { pointer-events:none }
+.cvx .ed .fr .in, .cvx .ed .fr .msel { pointer-events:none }
 .cvx .ed .fr.off { opacity:.5 }
 .cvx .hd { position:absolute;left:5px;top:9px;width:8px;height:14px;background-image:radial-gradient(#8A919C 1.1px,transparent 1.3px);background-size:4px 4px;cursor:grab;opacity:.8 }
 .cvx .fr.dropB { box-shadow:0 -3px 0 0 var(--brand) }
 .cvx .fr.dropA { box-shadow:0 3px 0 0 var(--brand) }
 .cvx .fr.dragging { opacity:.35 }
-.cvx .mchips { display:flex;gap:6px;flex-wrap:wrap }
-.cvx .mchips label { display:inline-flex;gap:4px;align-items:center;font-size:12.5px;border:1px solid var(--line2);border-radius:999px;padding:2px 10px }
 .cvx .fed { grid-column:1/-1;border:1.5px solid var(--brand);border-radius:10px;background:#fff;padding:12px;display:flex;flex-direction:column;gap:10px;box-shadow:0 4px 14px rgba(0,1,132,.08) }
 .cvx .fed h5 { margin:0;font-size:13px;color:var(--brand) }
 .cvx .addf { display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line2);align-items:center }
@@ -251,3 +249,8 @@
 .cvx .mihead, .cvx .mirow { flex-wrap: wrap; }
 .cvx .scr.real .mcard { background: #fff; }
 .cvx .dlg .apwrap.flow { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+/* 勾選框和文字同一行：蓋掉 .pg label、.fgrid label 的直排 */
+.cvx label.ck { flex-direction: row; align-items: center; gap: 6px; padding: 0; font-weight: 400; color: var(--ink); }
+.cvx label.ck input { flex: none; margin: 0; }
+.cvx .msel { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+.cvx .dlg .msel { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }

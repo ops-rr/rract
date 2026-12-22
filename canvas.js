@@ -58,6 +58,7 @@ function load(r0) {
     if (s.postpone) (s.postpone.reasons || []).forEach((o) => { o.old = true; });
     if (s.action === 'monitor') { if (!(s.noFill || []).length) s.noFill = clone(DB().NOFILL_DEFAULT); s.noFill.forEach((o) => { o.old = true; }); }
   });
+  (r.monitorItems || []).forEach((it) => { const d = DB().depOf(it, r.monitorItems); if (d) it.dep = Object.assign({}, d); delete it.needIf; });
   r.ends = r.ends || [];
   if (r.steps.some((s) => !s.pos) || r.ends.some((e) => !e.pos)) layout(r);
   return r;
@@ -234,7 +235,7 @@ function control(f, li, val, name) {
   const T = (zh, en) => (li ? en : zh), opts = (f.opts || []).filter((k) => !(f.optOff || []).includes(k));
   if (f.type === 'text') return `<textarea class="in" name="${name}" placeholder="${T('請輸入', 'Type here')}"></textarea>`;
   if (f.type === 'select') return `<select class="in" name="${name}"><option value="">${T('請選擇', 'Select')}</option>${opts.map((k) => `<option value="${k}" ${val === k ? 'selected' : ''}>${esc(optName(k, li))}</option>`).join('')}</select>`;
-  if (f.type === 'multi') return `<div class="mchips">${opts.map((k) => `<label><input type="checkbox" name="${name}" value="${k}"> ${esc(optName(k, li))}</label>`).join('') || `<span class="sub">${T('還沒有選項', 'No options yet')}</span>`}</div>`;
+  if (f.type === 'multi') return `<div class="msel">${opts.map((k) => `<label class="ck"><input type="checkbox" name="${name}" value="${k}" ${[].concat(val || []).includes(k) ? 'checked' : ''}> ${esc(optName(k, li))}</label>`).join('') || `<span class="sub">${T('還沒有選項', 'No options yet')}</span>`}</div>`;
   if (f.type === 'date') return `<input class="in" type="date" name="${name}">`;
   if (f.type === 'int') return `<input class="in" type="number" name="${name}" placeholder="0">`;
   if (f.type === 'person') return `<select class="in" name="${name}"><option>${T('選擇人員', 'Pick a person')}</option></select>`;
@@ -285,11 +286,22 @@ function fieldEditor(r, s, g, f) {
     ${f.type === 'person' ? `<div class="fl">從哪些單位選<div class="row" style="gap:4px 12px">${Object.entries(UNITS).map(([k, u]) => `<label class="ck"><input type="checkbox" data-fu="${esc(k)}" ${(f.units || []).includes(k) ? 'checked' : ''}> ${esc(u[0])}</label>`).join('')}</div><label class="ck"><input type="checkbox" data-fx="notMember" ${f.notMember ? 'checked' : ''}> 不能選成員本人</label></div>` : ''}
     ${f.type === 'date' ? `<div class="pg"><label>最早<select class="in" data-fx="dMin"><option value="">不限</option><option value="submit" ${f.dMin === 'submit' ? 'selected' : ''}>送出當天</option></select></label><label>最晚<select class="in" data-fx="dMax"><option value="">不限</option><option value="today" ${f.dMax === 'today' ? 'selected' : ''}>今天</option><option value="monEnd" ${f.dMax === 'monEnd' ? 'selected' : ''}>追蹤期結束日</option></select></label></div><label class="ck"><input type="checkbox" data-fx="planDue" ${f.planDue ? 'checked' : ''}> 這是改善措施的預計完成日（顯示在案件上方）</label>` : ''}
     <div class="pg"><label>顯示條件${sel('cond', cv0, [['', '一直顯示']].concat(condSrc))}</label>
-      ${cf ? `<div class="fl">選到這些時才出現<div class="row" style="gap:4px 12px">${(cf.opts || []).map((k) => `<label class="ck"><input type="checkbox" data-cin="${k}" ${(f.showIf.in || []).includes(k) ? 'checked' : ''}> ${esc(optName(k))}</label>`).join('')}</div></div>` : '<span></span>'}</div>
+      ${cf ? `<div class="fl wide">選到這些時才出現<div class="msel">${(cf.opts || []).map((k) => `<label class="ck"><input type="checkbox" data-cin="${k}" ${(f.showIf.in || []).includes(k) ? 'checked' : ''}> ${esc(optName(k))}</label>`).join('')}</div></div>` : '<span></span>'}</div>
     <div class="row">${f._o ? `<button class="btn sm" type="button" data-foff>${f.off ? '重新啟用' : '停用這個欄位'}</button><span class="sub">用過的欄位只能停用，舊單照樣顯示。</span>` : `<button class="btn sm danger" type="button" data-fdel>刪除這個欄位</button>`}<span class="spacer"></span><button class="btn sm primary" type="button" data-fdone>完成</button></div></div>`;
 }
 function slotsHTML(r, li) {
   return (r.monitorItems || []).map((it) => `<div class="grp"><b>${esc(li ? it.name.en : it.name.zh)}</b><div class="sub">${esc(MTYPE[it.type])} · ${li ? 'Target' : '目標'} ${it.target ?? '—'}${it.type === 'score' ? ` · ${JUDGE[it.judge || 'count']}・${it.times || 1} 次` : ''}${it.auto ? '・分數由 RRTP 帶入' : ''}</div></div>`).join('') || '<div class="grp"><span class="sub">還沒有觀察項目</span></div>';
+}
+/** 有依賴的項目，什麼時候要填；一直要填就回傳空字串 */
+const depName = (r, it) => { const d = DB().depOf(it, r.monitorItems), u = d && r.monitorItems.find((y) => y.id === d.item); return u ? DB().depWord({ dep: d, up: { it: u } }).zh + '時才要填' : ''; };
+/** 沒有條件的自動按鈕：要等哪些項目填好 */
+function needText(r) {
+  const l = (r.monitorItems || []).filter((it) => it.required !== false);
+  return l.length ? `<div class="sub wide">會等這些填完：${esc(l.map((it) => `「${it.name.zh}」${depName(r, it) ? `（${depName(r, it)}）` : ''}`).join('、'))}。</div>` : '';
+}
+/** 觀察項目的達標標準，寫成一句話 */
+function targetText(r) {
+  return (r.monitorItems || []).filter((it) => it.required !== false && !DB().depOf(it, r.monitorItems)).map((it) => `「${it.name.zh}」` + (it.type !== 'score' ? '填完' : it.judge === 'avg' ? `近 ${it.n || 3} 次平均 ${it.target} 以上` : (it.judge === 'each' ? `${it.times || 1} 次都要 ${it.target} 以上` : `有 ${it.times || 1} 次 ${it.target} 以上`))).join('、') || '還沒設定觀察項目';
 }
 function condNote(b2, li) {
   const T = (zh, en) => (li ? en : zh), out = [];
@@ -298,7 +310,7 @@ function condNote(b2, li) {
   if (b2.max) out.push(T(`一張單最多按 ${b2.max} 次`, `Up to ${b2.max} time(s) per case`));
   if (b2.days) out.push(T(`期限延 ${b2.days} 天`, `Extends due by ${b2.days} day(s)`));
   if (b2.cond === 'first') out.push(T('這一站送出過就不能按', 'Not available after this step has been submitted'));
-  if (b2.auto) out.push(T('格子帶滿後系統自動按', 'Pressed automatically when all scores are in'));
+  if (b2.auto) out.push(b2.cond === 'allMet' ? T('全部達標時系統自動按', 'Pressed automatically when everyone is on target') : T('該填的都填完時系統自動按', 'Pressed automatically when all items are in'));
   return out.join('；');
 }
 function actsHTML(r, s, li) {
@@ -345,7 +357,7 @@ function btnsHTML(r, s) {
       ${b2.cond === 'extend' ? `<label>近 3 次平均至少<input class="in" type="number" data-bf="avgMin" value="${(b2.thr || {}).avgMin ?? ''}"></label><label>比立案時進步至少<input class="in" type="number" data-bf="gainMin" value="${(b2.thr || {}).gainMin ?? ''}"></label>` : ''}
       ${sOf(b2.to) && sOf(b2.to).action === 'monitor' ? `<label>回到追蹤時期限延幾天<input class="in" type="number" min="1" data-bf="days" value="${b2.days ?? ''}" placeholder="照追蹤站"></label>` : ''}
       ${b2.cond === 'extend' ? `<label class="wide">立案時的分數是哪個欄位<select class="in" data-bf="base"><option value="">請選</option>${pathBefore(r, s).flatMap((x) => (x.groups || []).flatMap((g) => fieldsOf(g).filter((f) => ['line', 'int'].includes(f.type)).map((f) => [`${g}|${f.key}`, `${S.fields[g].name.zh} · ${f.name.zh}`]))).map(([a, n]) => `<option value="${a}" ${(b2.thr || {}).base === a ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>` : ''}
-      ${s.action === 'monitor' && b2.kind === 'fwd' ? `<label class="wide" style="flex-direction:row"><span class="ck"><input type="checkbox" data-bf="auto" ${b2.auto ? 'checked' : ''}> 條件到了系統自動按（成績由 RRTP 帶入時用）</span></label>` : ''}
+      ${s.action === 'monitor' && b2.kind === 'fwd' && ['', 'allMet'].includes(b2.cond || '') ? `<label class="wide" style="flex-direction:row"><span class="ck"><input type="checkbox" data-bf="auto" ${b2.auto ? 'checked' : ''}> ${b2.cond === 'allMet' ? '全部成員達標時，系統自動按這顆' : '該填的都填完時，系統自動按這顆（測驗考滿就算，不管有沒有達標）'}</span></label>${b2.cond === 'allMet' ? `<div class="sub wide">達標標準：${esc(targetText(r))}。在「觀察項目」頁改。</div>` : needText(r)}` : ''}
       <label class="wide" style="flex-direction:row"><span class="ck"><input type="checkbox" data-bf="link" ${b2.link ? 'checked' : ''}> 可以附連結</span>${b2.kind === 'ret' ? `<span class="ck" style="margin-left:14px"><input type="checkbox" data-bf="rewrite" ${b2.noRewrite ? '' : 'checked'}> 算「退回重寫」</span>` : ''}</label></div>
     ${b2.kind === 'fwd' ? optList(`b:${b2.id}:opts`, b2.opts, '結果選項（選填，例如「通過」「通過（有小瑕疵）」）') : optList(`b:${b2.id}:reasons`, b2.reasons, b2.kind === 'ret' ? '退回原因（不設就只寫 Remark）' : '原因選項（選填）')}
   </div>`).join('');
@@ -570,7 +582,7 @@ panel.addEventListener('change', (ev) => {
     const b2 = btnOf(el); if (!b2) return; push(); const k = el.dataset.bf;
     if (k === 'to') { if (el.value === '__new') { const e = addEnd('improved', { x: s.pos.x + COLW, y: s.pos.y + 160 }); b2.to = e.id; toast('加了一個結束點，到畫布上點它可以改結果。'); } else b2.to = el.value; }
     else if (k === 'kind') b2.kind = el.value;
-    else if (k === 'remark' || k === 'cond') b2[k] = el.value;
+    else if (k === 'remark' || k === 'cond') { b2[k] = el.value; if (k === 'cond' && !['', 'allMet'].includes(el.value)) delete b2.auto; }
     else if (k === 'link' || k === 'auto') b2[k] = el.checked;
     else if (k === 'base') { b2.thr = b2.thr || {}; b2.thr.base = el.value; }
     else if (k === 'rewrite') b2.noRewrite = !el.checked;
@@ -578,7 +590,7 @@ panel.addEventListener('change', (ev) => {
     else if (k === 'avgMin' || k === 'gainMin') { b2.thr = b2.thr || {}; b2.thr[k] = el.value === '' ? null : Number(el.value); }
     U.hl = b2.id; changed(); return;
   }
-  if (el.closest('.mitems')) { push(); X.readMonItems(panel, r); save(); if (['type', 'judge'].includes(el.dataset.k)) changed(); else renderCanvas(); return; }
+  if (el.closest('.mitems')) { push(); X.readMonItems(panel, r); save(); if (['type', 'judge', 'dep'].includes(el.dataset.k)) changed(); else renderCanvas(); return; }
   const fed = el.closest('.fed');
   if (fed) {
     push(); const g = fed.dataset.fg, f = fieldsOf(g).find((x) => x.key === fed.dataset.fk);
@@ -606,6 +618,7 @@ panel.addEventListener('click', (ev) => {
   if (el.id === 'sDel') { push(); r.steps = r.steps.filter((x) => x !== s); r.steps.forEach((x) => (x.btns || []).forEach((b2) => { if (b2.to === s.id) b2.to = ''; })); U.sel = null; changed(); toast(`刪掉了「${s.name.zh}」，連到它的按鈕變成未連線。按「復原」可以拿回來。`); return; }
   if (el.id === 'eDel') { push(); const id = U.sel.id; r.ends = r.ends.filter((e) => e.id !== id); r.steps.forEach((x) => (x.btns || []).forEach((b2) => { if (b2.to === id) b2.to = ''; })); U.sel = null; changed(); toast('結束點刪掉了。'); return; }
   if (el.id === 'addItem') { push(); X.readMonItems(panel, r); let n = (r.monitorItems || []).length + 1; while (r.monitorItems.some((x) => x.id === 'item' + n)) n++; r.monitorItems.push({ id: 'item' + n, type: 'caselog', name: { zh: '', en: '' }, target: 10, min: null, max: null, required: true }); changed(); return; }
+  if (el.dataset.mmv) { push(); X.readMonItems(panel, r); const i = Number(el.closest('[data-mi2]').dataset.mi2), [m] = r.monitorItems.splice(i, 1); r.monitorItems.splice(i + Number(el.dataset.mmv), 0, m); changed(); return; }
   if (el.dataset.mdel !== undefined) { push(); X.readMonItems(panel, r); r.monitorItems.splice(Number(el.closest('[data-mi2]').dataset.mi2), 1); changed(); return; }
   if (el.dataset.badd && s) { push(); const k = el.dataset.badd, b2 = { id: nid('b'), kind: k, label: k === 'ret' ? { zh: '退回', en: 'Return' } : k === 'fwd' ? { zh: '送出', en: 'Submit' } : { zh: '新按鈕', en: 'New button' }, to: '', remark: k === 'ret' ? 'req' : 'opt' }; s.btns = (s.btns || []).concat(b2); U.hl = b2.id; changed(); toast('加了按鈕。到畫布上從它右邊的圓點拉線，或在下拉選單選去向。'); return; }
   if (el.dataset.bdel && s) { push(); s.btns = s.btns.filter((x) => x.id !== el.dataset.bdel); changed(); return; }
@@ -687,19 +700,40 @@ const base0 = () => score().target - 18;   // 示範：立案時的分數
 const oneMember = (r) => ((D.caseTypes[r.type] || {}).split ? '這個類型一位成員一張單' : r.oneRid ? '這條路徑一位成員、一筆 RID 一張單' : '');
 function runStart(n) {
   const r = R(), cr = r.steps.find((s) => s.action === 'create') || r.steps[0];
-  T = { key: r.key, step: cr ? cr.id : '', n: oneMember(r) ? 1 : n || (T && T.key === r.key ? T.n : 1), me: 0, cnt: {}, left: {}, seen: [], trail: [], log: [], vals: { case: {}, 0: {}, 1: {} }, box: {}, done: {}, mon: '', pp: {}, ret: '', back0: '', due: 0, end: '', err: '', back: [] };
+  T = { key: r.key, step: cr ? cr.id : '', n: oneMember(r) ? 1 : n || (T && T.key === r.key ? T.n : 1), me: 0, cnt: {}, left: {}, seen: [], trail: [], log: [], vals: { case: {}, 0: {}, 1: {} }, box: {}, done: {}, mon: '', it: {}, pp: {}, ret: '', back0: '', due: 0, end: '', err: '', back: [] };
   if (cr) T.due = cr.due || 0;
 }
 const runStep = () => sOf(T.step);
 const perMember = (s) => T.n > 1 && ['reply', 'monitor'].includes(s.action) && ['member', 'member_tl'].includes(s.assignee);
 const whoNow = (s) => (s.assignee === 'member_tl' ? PPL[T.me].tl : s.assignee === 'member' ? PPL[T.me].n : ruleName(s.assignee));
 const runVals = () => Object.assign({}, T.vals.case, T.vals[T.me]);
+/**
+ * 試跑的追蹤結果：把選的示範結果換成假的填寫紀錄，交給正式的 monStatus 判斷（規則只有一份，不在這裡另外寫）
+ * T.mon＝測驗成績的示範（met／prog／bad）；T.it[代碼]＝其他項目選了 ok 或 miss
+ */
+function monNow() {
+  const all = R().monitorItems || [], now = Date.now(), DAY = 864e5, off = { met: [3, 7, 5], prog: [-1, -1, -1], bad: [-17, -15, -16] }[T.mon], ents = [];
+  const used = new Set(all.map((it) => (DB().depOf(it, all) || {}).item)), hasScore = all.some((it) => it.type === 'score');
+  // 沒被別人依賴的項目跟著示範結果走，不用一個一個選；證據和回報當作處理人有填
+  const val = (it) => (it.type === 'score' ? (T.mon ? 'x' : '') : T.it[it.id] || (hasScore && T.mon && !DB().depOf(it, all) && !used.has(it.id) ? (['evidence', 'report'].includes(it.type) || T.mon === 'met' ? 'ok' : 'miss') : ''));
+  const add = (it, x) => ents.push(Object.assign({ mid: 't', item: it.id, at: now - 1, link: 'x', date: '2026-01-01' }, x));
+  all.forEach((it) => {
+    const v = val(it), n = Math.max(1, Number(it.target) || 1);
+    if (it.type === 'score' && v) for (let k = 0; k < (it.times || 1); k++) add(it, { slot: k + 1, value: it.target + off[k % 3] });
+    if (v !== 'ok') return;
+    if (it.type === 'evidence') add(it); else if (it.type === 'rate') add(it, { value: it.target, sample: it.minSample || 1 });
+    else for (let k = 0; k < (it.type === 'daily' ? it.minDays || 1 : n); k++) add(it, { value: it.target, date: 'd' + k });
+  });
+  const picked = all.length > 0 && all.every((it) => DB().depOf(it, all) || val(it));
+  const st = DB().monStatus({ items: all, startAt: now - 30 * DAY, endAt: picked ? now - 1 : now + DAY }, ents, 't', now);
+  return { st, val, picked, owe: st.items.filter((x) => x.up && !x.skip && !x.wait && !x.st.met), done: picked && st.items.every((x) => x.res) };
+}
 /** 這顆按鈕現在能不能按；不能就回傳原因 */
 function blocked(s, b) {
   if (!b.to || !(sOf(b.to) || eOf(b.to))) return '還沒連線，存檔時會擋下';
   if (b.max && (T.cnt[b.id] || 0) >= b.max) return `這張單已經按過 ${T.cnt[b.id]} 次，最多 ${b.max} 次`;
   if (b.cond === 'first' && T.left[s.id]) return '這一站已經送出過，被退回重寫時不能再按';
-  if (b.cond === 'allMet' && T.mon !== 'met') return T.mon ? '還有成員沒達標' : '還沒有追蹤結果';
+  if (b.cond === 'allMet') { const w = monNow(); if (!w.done) return '還沒有追蹤結果'; if (!w.st.ok) return '還有項目沒達標'; }
   if (b.cond === 'extend') {
     if (!T.mon) return '還沒有追蹤結果';
     const a = avgOf(T.mon), t = b.thr || {};
@@ -707,7 +741,7 @@ function blocked(s, b) {
     if (t.gainMin != null && a - base0() < t.gainMin) return `比立案時（${base0()}）只進步 ${Math.round((a - base0()) * 10) / 10} 分，沒到 ${t.gainMin} 分`;
   }
   if (b.kind === 'fwd' && perMember(s) && T.done[T.me]) return '你已經送出，等另一位 TL 或成員';
-  if (b.kind === 'fwd' && s.action === 'monitor' && !T.mon) return '先填追蹤結果（上面選一種示範）';
+  if (b.kind === 'fwd' && s.action === 'monitor') { const w = monNow(); if (w.owe.length) return `先補「${w.owe[0].it.name.zh}」（上面按「填好」）`; if (!w.done) return '先填追蹤結果（在上面選）'; }
   return '';
 }
 function enter(id, b) {
@@ -716,7 +750,7 @@ function enter(id, b) {
   if (e) { T.end = id; T.due = 0; return; }
   if (!s) return;
   T.step = id; T.due = s.due || 0;
-  if (s.action === 'monitor') { T.mon = ''; if (b && b.days) T.due = b.days; }
+  if (s.action === 'monitor') { T.mon = ''; T.it = {}; if (b && b.days) T.due = b.days; }
   T.ret = b && b.kind === 'ret' && !b.noRewrite ? id : '';
 }
 function press(b, x, auto) {
@@ -766,10 +800,19 @@ function runActs(s, li) {
   return X.inLang(li ? 'en' : 'zh', () => `<div class="apwrap flow">${st.btns.map((b, i) => X.btnBox(o, b, blocked(s, s.btns[i]))).join('') || '<div class="why">這站沒有按鈕，單會卡在這裡。</div>'}</div>`);
 }
 function monHTML(r, li) {
-  const row = T.mon ? demo()[T.mon][1] : [];
-  return `<div class="grp"><div class="gh"><b>${li ? 'Monitoring result' : '追蹤結果'}</b><span class="sub">示範：選一種結果填進去</span></div>
-    <div class="row">${Object.entries(demo()).map(([k, d]) => `<button class="btn sm ${T.mon === k ? 'primary' : ''}" type="button" data-mon="${k}">${d[0]}</button>`).join('')}</div>
-    ${(r.monitorItems || []).map((it) => `<div style="margin-top:10px"><b style="font-size:13px">${esc(L(it.name, li))}</b>${it.auto ? ' <span class="auto">分數由 RRTP 帶入</span>' : ''}${it.type === 'score' ? `<div class="sub">${row.length ? `近 3 次：${row.join('、')}，平均 ${avgOf(T.mon)}（目標 ${it.target}）` : `還沒有成績（目標 ${it.target}）`}</div>` : `<div class="sub">${T.mon ? (T.mon === 'met' ? '已達標' : '未達標') : '還沒填'}</div>`}</div>`).join('')}</div>`;
+  const w = monNow(), T2 = (zh, en) => (li ? en : zh), hasScore = w.st.items.some((x) => x.it.type === 'score');
+  const pick = (x, v, n) => `<button class="btn sm ${w.val(x.it) === v ? 'primary' : ''}" type="button" data-mit="${esc(x.it.id)}|${v}">${n}</button>`;
+  const line = (x) => {
+    const it = x.it, d = x.up && DB().depWord(x);
+    if (it.type === 'score') return T.mon ? `${x.st.slots.map((e) => e.value).join('、')}（目標 ${it.target}）：${x.res === 'ok' ? '達標' : '沒達標'}` : `還沒有成績（目標 ${it.target}）`;
+    if (x.skip) return '不用填';
+    if (x.wait) return `${d.zh}時才要填`;
+    if (x.up) return x.st.met ? '已填好' : `${d.zh}，要補 ${pick(x, 'ok', '填好（示範）')}`;
+    return `${pick(x, 'ok', '達標')} ${pick(x, 'miss', '沒達標')}`;
+  };
+  return `<div class="grp"><div class="gh"><b>${T2('追蹤結果', 'Monitoring result')}</b><span class="sub">示範：選結果填進去</span></div>
+    ${hasScore ? `<div class="row">${Object.entries(demo()).map(([k, d]) => `<button class="btn sm ${T.mon === k ? 'primary' : ''}" type="button" data-mon="${k}">${d[0]}</button>`).join('')}</div>` : ''}
+    ${w.st.items.map((x) => `<div style="margin-top:10px"><b style="font-size:13px">${esc(L(x.it.name, li))}</b>${x.it.auto ? ' <span class="auto">分數由 RRTP 帶入</span>' : ''}<div class="sub">${line(x)}</div></div>`).join('')}</div>`;
 }
 function runPanel() {
   const r = R(); if (!T || T.key !== r.key || !(sOf(T.step))) runStart();
@@ -816,9 +859,15 @@ panel.addEventListener('click', (ev) => {
   if (ds.rback != null) { const bk = T.back, x = JSON.parse(bk.pop()); T = Object.assign(x, { back: bk }); runDraw(true); return; }
   if (ds.me) { T.me = Number(ds.me); T.err = ''; T.box = {}; runPanel(); return; }
   if (ds.pp != null) { T.back.push(JSON.stringify(Object.assign({}, T, { back: [] }))); T.pp[s.id] = (T.pp[s.id] || 0) + 1; T.due += s.postpone.days; T.log.unshift({ who: whoNow(s), from: noOf(s), b: `延期 ${s.postpone.days} 天`, to: '留在原站', note: '' }); runDraw(); return; }
-  if (ds.mon) {
-    T.mon = ds.mon; T.err = ''; const au = (s.btns || []).find((b) => b.auto);
-    if (au) { press(au, { note: '分數帶滿，系統自動送出' }, true); toast('格子帶滿，系統自動按了「' + au.label.zh + '」。'); runDraw(true); } else runDraw(); return;
+  if (ds.mon || ds.mit) {
+    if (ds.mon) { T.mon = ds.mon; T.it = {}; } else { const [k, v] = ds.mit.split('|'); T.it[k] = v; }
+    T.err = ''; const w = monNow();
+    if (w.owe.length) toast(`${DB().depWord(w.owe[0]).zh}，還要先補「${w.owe[0].it.name.zh}」。`);
+    if (!w.done) { runDraw(); return; }
+    const fwd = (s.btns || []).filter((b) => b.kind === 'fwd' && b.auto && !(s.groups || []).length);
+    // 跟正式的一樣：全部達標先看「達標才能按」那顆，其他結果只會按沒有條件的那顆
+    const au = (w.st.ok && fwd.find((b) => b.cond === 'allMet')) || (w.st.met && fwd.find((b) => !b.cond));   // 期滿還沒填完的，等處理人自己按
+    if (au) { press(au, { note: au.cond ? '全部達標，系統自動按' : '該填的都填完，系統自動按' }, true); toast('系統自動按了「' + au.label.zh + '」。'); runDraw(true); } else runDraw(); return;
   }
   if (ds.fill != null) {
     s.groups.forEach((g) => fieldsOf(g).forEach((f) => { const k = `${g}|${f.key}`, sm = null; if (runVals()[k]) return; const o = (f.opts || [])[0];
