@@ -111,7 +111,7 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-22a';
+const VERSION = 'RRACT-dev-2026-12-22b';
 // 2026-12-21b：RRTP 按「確認立案」直接開單（RRTP db.js 照搬 c_create／in_create，這裡改要一起改）；QUIZ_STD 範本第 5、6、8 站改 TW BPO 管理
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
 // 2026-12-13q：案件類型分錯誤改善／績效輔導；觀察項目可取消、觀察期與額外條件可調；達標方向；爭議與上訴
@@ -404,6 +404,25 @@ function demoConfig() {
           st(4, '持續追蹤', 'Monitor', 'monitor', 'member_tl', [], 10),
           st(5, '結案', 'Close', 'close', 'initiator', [], 2, [2, 4]),
         ] },
+      // 12/22 Chris：WJ 標準路線＋平反旁支（一張單一位專員、一筆 RID）
+      WJ_APPEAL: { type: 'BPO_WJ', name: { zh: '標準（含平反）', en: 'Standard (with appeal)' }, version: 1, active: true,
+        appeal: { on: true, decider: 'unit:TWQA', decideDays: 2, correct: 'unit:TWQA', correctDays: 2 },
+        disputeDecider: '', appealArbiter: '', correctionOwner: '', monDaysMin: 10, monDaysMax: 21, noDispute: true,
+        monitorItems: [
+          { id: 'cases', type: 'caselog', name: { zh: '案件監控', en: 'Case monitoring' }, target: 10, min: 8, max: 15, required: true },
+          { id: 'kc', type: 'score', name: { zh: 'Knowledge Check', en: 'Knowledge check' }, target: 80, min: null, max: null, required: true },
+          { id: 'coach', type: 'evidence', name: { zh: '輔導紀錄', en: 'Coaching evidence' }, target: 1, min: null, max: null, required: true, evidenceReq: true },
+        ],
+        steps: [
+          st(1, '建立案件', 'Create', 'create', 'initiator'),
+          st(2, 'BPO TL 回覆 RCA', 'BPO TL RCA', 'reply', 'member_tl', ['RCA', 'ACTION'], 3),
+          st(3, 'TW 管理單位審核', 'TW Review', 'review', 'unit:TWQA', [], 2, [2]),
+          st(4, '持續追蹤', 'Monitor', 'monitor', 'unit:BPO_MGMT', [], 14),
+          st(5, 'WJ 管理單位結案', 'WJ Close', 'close', 'initiator', [], 2),
+          Object.assign(st(6, '專員處置指示', 'Disposition order', 'reply', 'initiator', ['DISP'], 2), { branch: 'disp' }),
+          Object.assign(st(7, 'TL 回覆處置完成', 'TL confirms disposition', 'reply', 'member_tl', ['DISP_DONE'], 3), { branch: 'disp' }),
+          Object.assign(st(8, '確認處置並結案', 'Confirm and close', 'close', 'initiator', [], 1, [7]), { branch: 'disp' }),
+        ] },
       // 12/15 草案：測驗成績改善追蹤（BPO、無 RID）；審核單位待確認，天數照 PDF 黃框的初期設定
       QUIZ_STD: { type: 'QUIZ', name: { zh: '標準', en: 'Standard' }, version: 1, active: true,
         disputeDecider: '', appealArbiter: '', correctionOwner: '', monDaysMin: 5, monDaysMax: 14, noDispute: true, noCorrection: true, extendMax: 1, postponeDays: 0,
@@ -610,6 +629,7 @@ const LABEL_DEFAULT = {
   res_disposed: { zh: '轉處置', en: 'Referred for action' },
   res_cancelled: { zh: '終止', en: 'Terminated' },
   res_not_improved: { zh: '未改善', en: 'Not improved' },
+  res_withdrawn: { zh: '撤案', en: 'Withdrawn' },
   tag_returned: { zh: '退回重寫', en: 'Returned for rewrite' },
   tag_extended: { zh: '延長觀察中', en: 'In extended tracking' },
   tag_disp: { zh: '處置分支', en: 'Disposition' },
@@ -744,6 +764,25 @@ function resolveStep(step, c, us, t) {
 const activeMembers = (c) => (c.members || []).filter((m) => m.status !== 'removed');
 const stepOf = (c, no) => c.snap.steps.find((s) => s.no === no);
 
+// ───────── 平反（12/22）─────────
+// 路徑開了 appeal 才有：第 2 站的處理人可以改成「提出平反」，單子停在第 2 站，換成審核人處理
+//   c.ap = { st, reason, link, by, at, decNote, decBy, decAt, corNote, ann, corBy, corAt }
+//   st：open 審核中 → rejected 駁回（回第 2 站寫 RCA）／ fix 成立、待改成績 → done 改好、撤案。一張單只能提一次
+// 沒開 appeal 的路徑（例如測驗成績改善）完全不會走到這裡
+const AP_STEP = 2;
+const apOn = (c) => !!(c.snap && c.snap.appeal && c.snap.appeal.on);
+const apLive = (c) => c.status === 'open' && !!c.ap && ['open', 'fix'].includes(c.ap.st);
+/** 還能不能提平反：在第 2 站、沒提過、不是被第 3 站退回重寫（退回代表已經回覆過 RCA） */
+const apCan = (c) => apOn(c) && c.status === 'open' && c.step === AP_STEP && !c.ap && !(c.retN || {})[AP_STEP];
+const AP_NAME = { open: { zh: '平反審核', en: 'Appeal review' }, fix: { zh: '平反成立，待改成績', en: 'Appeal upheld, score to be fixed' } };
+/** 換成平反的處理人和期限 */
+function apAssign(c, rule, days, us, what) {
+  c.assignees = resolveRole(rule, c, us, what).map((e) => ({ email: e, actingFor: '', mid: '' }));
+  c.stepAt = now(); c.done = {}; c.due = days ? now() + days * DAY : 0;
+}
+/** 開了平反的路徑不問「是否同意 QA 判斷」：選回覆 RCA 就是接受 */
+const fieldOff = (snap, g, f) => !!(snap && snap.appeal && snap.appeal.on) && g === 'RCA' && f.key === 'agree';
+
 // ───────── 爭議與上訴（Spec 4.7）─────────
 // 每筆爭議存在案件的 disputes 陣列：{ id, mid, rid（沒有 RID 時空白＝對整位成員）, level（1 爭議 / 2 上訴）, parent,
 //   reason, by, at, who（決定者）, status: open → rejected / upheld → (correcting →) done, decision, decNote, decBy, decAt, corBy, corNote, corAt }
@@ -867,7 +906,7 @@ function fieldOn(c, mid, g, f) {
 function missingOf(c, step, mid) {
   const out = [];
   (step.groups || []).forEach((g) => (FIELDS[g] ? FIELDS[g].fields : []).forEach((f) => {
-    if (!f.req) return;
+    if (!f.req || fieldOff(c.snap, g, f)) return;
     if (f.showIf) {   // 依條件出現的欄位：條件成立才算必填
       if (f.lv === 'case') { if ((mid === undefined || mid === 'case') && fieldOn(c, 'case', g, f) && !filled(((c.fields.case || {})[g] || {})[f.key])) out.push({ mid: 'case', group: g, key: f.key }); return; }
       activeMembers(c).filter((m) => mid === undefined || mid === m.id).forEach((m) => { if (fieldOn(c, m.id, g, f) && !filled((((c.fields.m || {})[m.id] || {})[g] || {})[f.key])) out.push({ mid: m.id, group: g, key: f.key }); });
@@ -887,7 +926,7 @@ function summaryOf(c, us) {
   const step = stepOf(c, c.step) || {};
   return {
     title: c.title, type: c.type, route: c.route, routeName: c.routeName, severity: c.severity, source: c.source, l2: c.l2 || [],
-    step: c.step, stepName: step.name || null, action: step.action || '', status: c.status, due: c.due || 0,
+    step: c.step, stepName: apLive(c) ? AP_NAME[c.ap.st] : step.name || null, action: apLive(c) ? 'appeal' : step.action || '', status: c.status, due: c.due || 0,
     assignees: (c.assignees || []).map((a) => a.email), assigneeNames: (c.assignees || []).map((a) => (us[a.email] || {}).name || a.email),
     rids: activeMembers(c).flatMap((m) => (m.rids || []).filter((x) => !x.removed).map((x) => x.rid)),
     dWho: uniq((c.disputes || []).filter((d) => D_OPEN.includes(d.status)).flatMap((d) => d.who || [])), dOpen: (c.disputes || []).filter((d) => D_OPEN.includes(d.status)).length,
@@ -897,6 +936,7 @@ function summaryOf(c, us) {
     batch: c.batch || '', batchN: c.batchN || 0,
     // 狀態呈現（12/18）：退回重寫第幾次、延長觀察次數、是否在處置分支、終止原因
     retN: c.status === 'open' && c.retFlag === c.step ? ((c.retN || {})[c.step] || 1) : 0, extN: c.extN || 0, inBr: !!step.branch, termReason: c.termReason || null,
+    ...(c.ap ? { ap: c.ap.st } : {}),
   };
 }
 // RRTP 立案申請（12/18）：路線＝第一條啟用中的測驗成績改善路線；欄位內容由申請算出（RRTP 已算好的近 N 次平均、各題正確率）
@@ -1073,8 +1113,11 @@ const ACTIONS = {
       if (dup.length) fail('這些 RID 已在進行中的單裡 / RIDs already in an open case: ' + dup.map((x) => `${x}（${used[x]}）`).join('、'));
     }
     // 每位成員各開一張單（12/15，案件類型設定 split）：一次選多位專員，送出後拆成多張，標題和說明共用，第 1 步的成員欄位各自帶入
-    const split = !!(cf.caseTypes[b.type] || {}).split && ms.length > 1;
-    const groups = split ? ms.map((m) => [m]) : [ms];
+    // 開了平反的路徑（12/22）：一位專員、一筆 RID 開一張單，貼多筆就拆成多張
+    const ap = r.appeal && r.appeal.on ? r.appeal : null;
+    const one = ap ? ms.flatMap((m) => { const l = (m.rids || []).map((x) => String(x).trim()).filter(Boolean); return l.length ? l.map((rid) => [Object.assign({}, m, { rids: [rid] })]) : [[m]]; }) : null;
+    const split = one ? one.length > 1 : !!(cf.caseTypes[b.type] || {}).split && ms.length > 1;
+    const groups = one || (split ? ms.map((m) => [m]) : [ms]);
     const yymm = new Date().toISOString().slice(2, 7).replace('-', '');
     const s1 = r.steps[0];
     const build = (gms, id) => {
@@ -1099,6 +1142,7 @@ const ACTIONS = {
     }
     // 先把每一步都試算一次，有違反職責分離或找不到人就擋下
     r.steps.forEach((st) => resolveStep(st, c, us, now()));
+    if (ap) { resolveRole(ap.decider, c, us, '審核平反'); resolveRole(ap.correct, c, us, '改成績'); }
     return c;
     };
     // 全部先檢查過（必填、處理人），沒問題才開單，避免拆單開到一半失敗
@@ -1176,6 +1220,7 @@ const ACTIONS = {
     const us = await users();
     const c = await loadCase(b.id);
     if (!canAct(c)) fail('現在不是你處理的步驟 / Not your step');
+    if (apLive(c)) fail('平反處理中，不能填這一站的欄位 / Appeal in progress');
     const step = stepOf(c, c.step);
     const mine = myAssign(c).map((a) => a.mid);
     const okMid = (mid) => ME.isAdmin || mine.includes('') || mine.includes(mid);
@@ -1370,6 +1415,35 @@ const ACTIONS = {
     }
     if (!canAct(c)) fail('現在不是你處理的步驟 / Not your step');
 
+    // 平反（12/22）：提出 → 審核（成立、駁回）→ 改成績 → 撤案
+    if (b.act === 'ap_raise') {
+      if (!apCan(c)) fail(c.ap ? '這張單已經提過平反，只能提一次 / Already appealed once' : '現在不能提平反 / Appeal is not available now');
+      if (!note) fail('請填平反理由 / Reason required');
+      const link = String(b.link || '').trim();
+      if (link && !/^https?:\/\//.test(link)) fail('證據連結要以 https:// 開頭 / The link must start with https://');
+      c.ap = { st: 'open', reason: note, link, by: me.email, at: now() };
+      apAssign(c, c.snap.appeal.decider, c.snap.appeal.decideDays, us, '審核平反');
+      return commit(c, [log({ act: 'ap_raise' })], us).then(() => ({ ok: true }));
+    }
+    if (b.act === 'ap_ok' || b.act === 'ap_no') {
+      if (!apLive(c) || c.ap.st !== 'open') fail('這張單沒有待審核的平反 / No appeal to review');
+      if (!note) fail('請填審核說明 / Note required');
+      Object.assign(c.ap, { decNote: note, decBy: me.email, decAt: now() });
+      if (b.act === 'ap_no') { c.ap.st = 'rejected'; enterStep(c, AP_STEP, us); }   // 回第 2 站寫 RCA，期限重新計算
+      else { c.ap.st = 'fix'; apAssign(c, c.snap.appeal.correct, c.snap.appeal.correctDays, us, '改成績'); }
+      return commit(c, [log({ act: b.act, step: AP_STEP })], us).then(() => ({ ok: true }));
+    }
+    if (b.act === 'ap_fix') {
+      if (!apLive(c) || c.ap.st !== 'fix') fail('這張單沒有待改的成績 / No score to fix');
+      if (!note) fail('請填修正說明或證據連結 / Note or evidence required');
+      const ann = String(b.ann || '').trim();
+      if (ann && !/^https?:\/\//.test(ann)) fail('公告連結要以 https:// 開頭 / The link must start with https://');
+      Object.assign(c.ap, { st: 'done', corNote: note, ann, corBy: me.email, corAt: now() });
+      c.status = 'closed'; c.result = 'withdrawn'; c.closedAt = now(); c.assignees = []; c.due = 0;
+      return commit(c, [log({ act: 'ap_fix' })], us).then(() => ({ ok: true }));
+    }
+    if (apLive(c)) fail('平反處理中，不能做這個動作 / Appeal in progress');
+
     if (b.act === 'correction') {
       if (c.step === 1) fail('已經在啟案人這一步 / Already with the initiator');
       if (c.snap.noCorrection) fail('這條路徑不開放要求更正 / Correction requests are off on this route');
@@ -1456,14 +1530,16 @@ const ACTIONS = {
       // 送出自己負責的成員；所有成員都送出後才往下一步（Spec 4.3 推進規則）
       const mine = myAssign(c).map((a) => a.mid);
       const mids = activeMembers(c).map((m) => m.id).filter((mid) => me.isAdmin || mine.includes('') || mine.includes(mid));
-      const miss = mids.flatMap((mid) => missingOf(c, step, mid)).concat(hasCaseLevel(step) && (me.isAdmin || mine.includes('')) ? missingOf(c, step, 'case') : []);
+      // 整張單共用的欄位（例如團隊措施）：單位處理人負責；處理人是成員本人或成員的 TL 時，由最後送出的人負責（12/22：原本沒人能填，送出後會卡住）
+      const caseMine = me.isAdmin || mine.includes('') || activeMembers(c).every((m) => c.done[m.id] || mids.includes(m.id));
+      const miss = mids.flatMap((mid) => missingOf(c, step, mid)).concat(hasCaseLevel(step) && caseMine ? missingOf(c, step, 'case') : []);
       if (miss.length) fail(`還有 ${miss.length} 個必填欄位沒填 / ${miss.length} required field(s) missing`);
       const bad = badOf(c, step, mids);
       if (bad.length) fail(`${bad.join('；')} / Please check the field values`);
       const fut = futureOf(c, step, mids);
       if (fut.length) fail(`${fut.join('、')}不能是未來的日期：要做完再送出，專員不在請申請延期 / Dates cannot be in the future; postpone if the agent is away`);
       mids.forEach((mid) => { c.done[mid] = true; });
-      if (hasCaseLevel(step) && (me.isAdmin || mine.includes(''))) c.done.case = true;
+      if (hasCaseLevel(step) && caseMine) c.done.case = true;
       const allDone = activeMembers(c).every((m) => c.done[m.id]) && (!hasCaseLevel(step) || c.done.case);
       const from = c.step;
       if (allDone) enterStep(c, c.step + 1, us);
@@ -1686,6 +1762,15 @@ const ACTIONS = {
     const okRule = (v) => !v || rules.includes(v);
     ['disputeDecider', 'appealArbiter', 'correctionOwner'].forEach((k) => { if (!okRule(r[k])) fail('爭議設定的執行者不正確 / invalid dispute setting'); });
     if (['member', 'member_tl'].includes(r.disputeDecider)) fail('爭議裁決不能由成員或成員的 TL 決定 / Separation of duties');
+    // 平反（12/22）：開了就取代爭議
+    let appeal = null;
+    if (r.appeal && r.appeal.on) {
+      const a = r.appeal, day = (v) => Math.max(0, Math.floor(Number(v) || 0));
+      if (!steps[1] || steps[1].action !== 'reply' || steps[1].branch) fail('開放平反時，第 2 站的動作要是「回覆」 / With appeals on, step 2 must be a Reply step');
+      [[a.decider, '平反審核'], [a.correct, '改成績']].forEach(([v, n]) => { if (!v || !rules.includes(v) || ['member', 'member_tl', 'initiator'].includes(v)) fail(`平反設定：請選「${n}」的處理人，不能是啟案人、成員本人或成員的 TL / Appeal: choose who handles it`); });
+      appeal = { on: true, decider: a.decider, decideDays: day(a.decideDays), correct: a.correct, correctDays: day(a.correctDays) };
+    }
+    const apSig = (a) => (a && a.on ? [a.decider, a.decideDays, a.correct, a.correctDays].join('|') : '');
     // 觀察項目：類型固定在程式裡，這裡只設定名稱、目標、起案人可調整的範圍
     const ids = new Set();
     const monitorItems = (r.monitorItems || []).map((it) => {
@@ -1714,11 +1799,12 @@ const ACTIONS = {
     if (monStep && ((dMin == null) !== (dMax == null) || (dMin != null && !(dMin <= monStep.due && monStep.due <= dMax)))) fail('觀察期的可調整範圍要包含 Monitor 步驟的期限 / period range must include the monitor step due days');
     monitorItems.filter((x) => x.type === 'daily').forEach((x) => { const top = dMax != null ? dMax : (monStep ? monStep.due : 0); if ((x.extraMax != null ? x.extraMax : x.minDays) > top && monStep) fail(`觀察項目 ${x.id}：至少達標天數不能超過觀察期 / days to meet exceed the period`); });
     // 步驟或觀察項目有改才升版；只改名稱、規則不升版（比較整理過的觀察項目，不比畫面送來的原始資料）
-    const version = old ? (sig(old) === JSON.stringify(steps) && JSON.stringify(old.monitorItems || []) === JSON.stringify(monitorItems) ? old.version : (old.version || 1) + 1) : 1;
+    const version = old ? (sig(old) === JSON.stringify(steps) && JSON.stringify(old.monitorItems || []) === JSON.stringify(monitorItems) && apSig(old.appeal) === apSig(appeal) ? old.version : (old.version || 1) + 1) : 1;
     const route = { type: r.type, name: { zh: r.name.zh.trim(), en: r.name.en.trim() }, version, active: r.active !== false, monitorItems, monDaysMin: dMin, monDaysMax: dMax,
       disputeDecider: r.disputeDecider || '', appealArbiter: r.appealArbiter || '', correctionOwner: r.correctionOwner || '', steps,
       // 路徑規則（12/15）：不開放爭議、延長觀察上限（空白＝不限）、回覆步驟可自行延期的天數（0＝不開放）
-      noDispute: !!r.noDispute, noCorrection: !!r.noCorrection, extendMax: r.extendMax === '' || r.extendMax == null ? null : Math.max(0, Number(r.extendMax) || 0), postponeDays: Math.max(0, Number(r.postponeDays) || 0) };
+      noDispute: !!r.noDispute || !!appeal, noCorrection: !!r.noCorrection, extendMax: r.extendMax === '' || r.extendMax == null ? null : Math.max(0, Number(r.extendMax) || 0), postponeDays: Math.max(0, Number(r.postponeDays) || 0) };
+    if (appeal) route.appeal = appeal;
     await S.batch([{ op: 'update', path: 'config/main', data: { ['routes.' + key]: route } }]);
     CONF = null;
     return { key, version };
@@ -1866,7 +1952,7 @@ const ACTIONS = {
     const data = { ['routes.' + key]: Object.assign({}, r, { version: 1 }) };
     if (!cf.caseTypes[r.type]) data['caseTypes.' + r.type] = demo.caseTypes[r.type];
     // 執行者用到的單位，正式設定沒有就一起加
-    r.steps.map((s) => s.assignee).concat([r.disputeDecider, r.appealArbiter, r.correctionOwner]).filter((x) => String(x || '').startsWith('unit:')).forEach((x) => {
+    r.steps.map((s) => s.assignee).concat([r.disputeDecider, r.appealArbiter, r.correctionOwner, (r.appeal || {}).decider, (r.appeal || {}).correct]).filter((x) => String(x || '').startsWith('unit:')).forEach((x) => {
       const u = x.slice(5); if (!cf.units[u] && demo.units[u]) data['units.' + u] = demo.units[u];
     });
     await S.batch([{ op: 'update', path: 'config/main', data }]);
@@ -1974,7 +2060,7 @@ const ACTIONS = {
     const n = Object.values(us).filter((u) => u.unit === key).length;
     if (n) fail(`還有 ${n} 位使用者在這個單位，不能刪除 / ${n} user(s) still in this unit`);
     const rule = 'unit:' + key;
-    const rs = Object.entries(cf.routes).filter(([, r]) => (r.steps || []).some((s) => s.assignee === rule) || [r.disputeDecider, r.appealArbiter, r.correctionOwner].includes(rule)).map(([k]) => k);
+    const rs = Object.entries(cf.routes).filter(([, r]) => (r.steps || []).some((s) => s.assignee === rule) || [r.disputeDecider, r.appealArbiter, r.correctionOwner, (r.appeal || {}).decider, (r.appeal || {}).correct].includes(rule)).map(([k]) => k);
     if (rs.length) fail(`路徑 ${rs.join('、')} 還用到這個單位，不能刪除 / Used by route(s) ${rs.join(', ')}`);
     await S.batch([{ op: 'update', path: 'config/main', data: { ['units.' + key]: S.deleteField() } }]);
     CONF = null;
@@ -2177,7 +2263,7 @@ const ACTIONS = {
     CONF = null; ME = null;
     // 示範使用者沒有的單位，列出來提醒（那些步驟會找不到處理人）
     const us = await users();
-    const used = new Set(Object.values(x.routes).flatMap((r) => (r.steps || []).map((st) => st.assignee).concat([r.disputeDecider, r.appealArbiter, r.correctionOwner])).filter((v) => String(v || '').startsWith('unit:')).map((v) => v.slice(5)));
+    const used = new Set(Object.values(x.routes).flatMap((r) => (r.steps || []).map((st) => st.assignee).concat([r.disputeDecider, r.appealArbiter, r.correctionOwner, (r.appeal || {}).decider, (r.appeal || {}).correct])).filter((v) => String(v || '').startsWith('unit:')).map((v) => v.slice(5)));
     const missing = [...used].filter((u) => !Object.values(us).some((p) => p.unit === u && p.active !== false));
     return { routes: Object.keys(x.routes).length, missing };
   },
@@ -2206,7 +2292,7 @@ async function api(action, payload) {
     preview: PREVIEW,
     pv2: PV2,
     api,
-    FIELDS, OPT_NAME, MON_TYPES, monStatus, monWait, monAuto, monNotes, mdOf, labelsOf, termReasons, termWhoOf, closeOptsOf, PP_DEFAULT, NOFILL_DEFAULT, addDue, missingOf, badOf, roleOf, unitExt, dayKey, typeShow, KIND_DEFAULT,
+    FIELDS, OPT_NAME, MON_TYPES, monStatus, monWait, monAuto, monNotes, apOn, apLive, apCan, fieldOff, mdOf, labelsOf, termReasons, termWhoOf, closeOptsOf, PP_DEFAULT, NOFILL_DEFAULT, addDue, missingOf, badOf, roleOf, unitExt, dayKey, typeShow, KIND_DEFAULT,
     signIn: async (email) => { try { await S.auth.signIn(email); } catch (e) { throw new Error(friendly(e)); } },
     signOut: () => { ME = null; currentEmail = null; return S.auth.signOut(); },
     onAuth: (cb) => S.auth.onAuth((u) => { ME = null; currentEmail = u ? u.email : null; cb(u); }),

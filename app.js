@@ -115,7 +115,7 @@
       ds_open: '待裁決', ds_appeal: '上訴中', ds_rejected: '不成立', ds_upheld: '成立', ds_correcting: '待修正成績', ds_done: '成立，已移除', ds_appealed: '已上訴',
       decResult: '裁決', arbResult: '仲裁', dec_upheld: '爭議成立', dec_rejected: '爭議不成立', decNotePh: '裁決說明（必填）', waitDecide: '等待 {who} 裁決', waitCorrect: '等待 {who} 修正成績',
       corHint: '請先到原系統（例如 QA 系統）修正成績，再回來確認。', corNotePh: '修正說明或證據連結（必填）', corBtn: '已修正成績', corDone: '成績已修正',
-      appealPh: '上訴理由（必填），上訴只能一次', appealBtn: '提出上訴', res_withdrawn: '爭議成立，撤案',
+      appealPh: '上訴理由（必填），上訴只能一次', appealBtn: '提出上訴', res_withdrawn: '撤案',
       act_d_raise: '提出爭議', act_d_decide: '裁決爭議', act_d_arbitrate: '仲裁上訴', act_d_appeal: '提出上訴', act_d_correct: '確認成績已修正', act_d_remove: '移除 RID', act_d_member_out: '成員退出',
       ct_groups: 'SeaTalk 群組',
       appSub: 'RR 輔導追蹤平台', signIn: '請使用公司 Google 帳號登入', signInGoogle: '使用 Google 帳號登入', signOut: '登出', loading: '載入中…',
@@ -129,7 +129,7 @@
       brNote: '結案時若未達標，可以轉處置（另外 {n} 步），轉處置後才會出現在案件上。',
       sbSkip: '未經過', sbLate: '逾期', sbBrL: '未達標轉處置時', sbCreateNow: '建立（你）', monDaysS: '觀察 {n} 天',
       cfgExport: '匯出設定', cfgExportHint: '下載目前的路徑、案件類型、單位、L1/L2，給預覽模式匯入測試', cfgExported: '已下載設定檔，到預覽模式的設定頁按「匯入正式設定」', cfgImport: '匯入正式設定', cfgImported: '已匯入 {n} 條路徑', cfgImpMissing: '；這些單位沒有示範使用者，相關步驟會找不到處理人：{u}（可以在「使用者與角色」新增）',
-      ct_labels: '顯示名稱', lbLead: '案件結果和清單上小標籤的文字。全系統共用；只改顯示的文字，什麼時候出現由系統判斷。', lbKind: '類別', lbWhen: '什麼時候出現', lbRes: '結果', lbTag: '標籤', lbw_res_improved: '主線結案（達標）', lbw_res_disposed: '處置分支走完結案', lbw_res_cancelled: '按「終止案件」', lbw_tag_returned: '這一步是被退回來的', lbw_tag_extended: '在追蹤步驟且延長觀察過', lbw_tag_disp: '已轉處置、還在處置分支', lbTermLead: '終止案件時要選的原因。用過的只能停用。', lbRestore: '還原預設', lbRestoreAsk: '確定把顯示名稱和終止原因還原成預設？',
+      ct_labels: '顯示名稱', lbLead: '案件結果和清單上小標籤的文字。全系統共用；只改顯示的文字，什麼時候出現由系統判斷。', lbKind: '類別', lbWhen: '什麼時候出現', lbRes: '結果', lbTag: '標籤', lbw_res_improved: '主線結案（達標）', lbw_res_withdrawn: '平反或爭議成立，整張單撤案', lbw_res_disposed: '處置分支走完結案', lbw_res_cancelled: '按「終止案件」', lbw_tag_returned: '這一步是被退回來的', lbw_tag_extended: '在追蹤步驟且延長觀察過', lbw_tag_disp: '已轉處置、還在處置分支', lbTermLead: '終止案件時要選的原因。用過的只能停用。', lbRestore: '還原預設', lbRestoreAsk: '確定把顯示名稱和終止原因還原成預設？',
       feMin: '最小', feMax: '最大', feUnits: '從哪些單位選', feNotMember: '不能選成員本人', feDMin: '最早', feDMax: '最晚', feDSubmit: '送出當天之後', feDToday: '今天', feDMonEnd: '追蹤期結束日', fePlanDue: '這是計畫完成日', ft_int: '整數', ft_person: '選人', ct_calendar: '假日表', calLead: '時限設成「台灣工作天」的步驟會跳過週末和這裡的放假日；補班日照常算工作天。一行一個日期，後面寫「放假」或「補班」，整份貼上後儲存（會取代原本的）。', calYear: '{y} 年放假 {n} 天', calOn: '補班 {n} 天', calNone: '還沒有假日資料，現在只跳過週末', calSaved: '已儲存：放假 {a} 天、補班 {b} 天', planSt: '計畫', plan_done: '已完成', plan_early: '提前達標，免繼續執行', plan_miss: '未完成', plan_wip: '進行中',
       judgeL: '判定方式', judge_count: '達標次數夠', judge_each: '每次都要達標', judge_avg: '近 N 次平均', judgeN: '看最近', judgeNU: '次', pMon: '追蹤站', autoCloseL: '達標就自動結案（已改善），不經過結案站', noFillLead: '「無法補齊成績」的原因選項', noFillT: '無法補齊成績', noFillHint: '例如專員離職；選原因、在上面 Remark 說明，送到下一站判斷', noFillBtn: '無法補齊，送出', coThr: '門檻：近 N 次平均 ≥', coThr2: '且比立案時高', coThr3: '分，立案時分數取自', coBasePick: '選欄位', act_nofill: '無法補齊成績',
       pickOutcome: '請先選結果', ppLeftN: '這一步還可以延期 {n} 次，每次 {d} 天', ppPick: '選延期原因', postponeBtnD: '延期 {d} 天', fwdOptL: '結果', closeNoImproved: '這條路徑的結案站沒有開放「已改善」，請用右邊的選項。', extDaysFixed: '從今天起延長 {n} 天',
@@ -156,6 +156,7 @@
       approve: '通過', returnTo: '退回到', returnBtn: '退回', note: 'Remark', reasonReq: 'Remark（必填）', correction: '要求更正', correctionHint: '判斷沒問題、但單子內容錯了（算錯人、RID 貼錯、情境寫錯），退回啟案人修正',
       resubmit: '修正後重新送出', closeAs: '結案結果', closeBtn: '結案', cancelCase: '終止案件', reassign: '改派', reassignTo: '改派給',
       cancelAsk: '確定終止 {id}？', submittedPart: '已送出，等其他成員完成後才會進到下一步', advanced: '已送出，進到下一步',
+      act_ap_raise: '提出平反', act_ap_ok: '平反成立', act_ap_no: '駁回平反', act_ap_fix: '確認成績已修正，撤案',
       act_create: '建立', act_approve: '通過', act_return: '退回', act_submit: '送出', act_close: '結案', act_cancel: '終止', act_correction: '要求更正', act_resubmit: '修正後重送', act_reassign: '改派',
       actingFor: '代理 {who}', returnedNote: '退回原因：', missingN: '還有 {n} 個必填欄位', doneTag: '已送出', sod: '職責分離',
       monitorSoon: 'Monitor 的觀察項目（案件監控、成績、每日指標等）下一輪做，現在先用文字回報追蹤結果。',
@@ -258,7 +259,7 @@
       ds_open: 'Awaiting decision', ds_appeal: 'Under appeal', ds_rejected: 'Rejected', ds_upheld: 'Upheld', ds_correcting: 'Score correction pending', ds_done: 'Upheld, removed', ds_appealed: 'Appealed',
       decResult: 'Decision', arbResult: 'Arbitration', dec_upheld: 'Uphold dispute', dec_rejected: 'Reject dispute', decNotePh: 'Decision note (required)', waitDecide: 'Waiting for {who} to decide', waitCorrect: 'Waiting for {who} to correct the score',
       corHint: 'Fix the score in the source system (e.g. the QA system) first, then confirm here.', corNotePh: 'Correction note or evidence link (required)', corBtn: 'Score corrected', corDone: 'Score corrected',
-      appealPh: 'Appeal reason (required). One appeal only', appealBtn: 'Appeal', res_withdrawn: 'Dispute upheld, withdrawn',
+      appealPh: 'Appeal reason (required). One appeal only', appealBtn: 'Appeal', res_withdrawn: 'Withdrawn',
       act_d_raise: 'Dispute raised', act_d_decide: 'Dispute decided', act_d_arbitrate: 'Appeal decided', act_d_appeal: 'Appeal raised', act_d_correct: 'Score correction confirmed', act_d_remove: 'RID removed', act_d_member_out: 'Member left the case',
       ct_groups: 'SeaTalk groups',
       appSub: 'RR Coaching & Tracking', signIn: 'Sign in with your company Google account', signInGoogle: 'Sign in with Google', signOut: 'Sign out', loading: 'Loading…',
@@ -272,7 +273,7 @@
       brNote: 'If not met at close, the case can go to disposition ({n} more steps); they appear on the case only after that.',
       sbSkip: 'Skipped', sbLate: 'Overdue', sbBrL: 'If not met, disposition', sbCreateNow: 'Create (you)', monDaysS: 'monitor {n} days',
       cfgExport: 'Export settings', cfgExportHint: 'Download routes, case types, units and L1/L2 to import into preview mode', cfgExported: 'Settings file downloaded. In preview mode, open Settings and click Import live settings', cfgImport: 'Import live settings', cfgImported: '{n} route(s) imported', cfgImpMissing: '; no demo users in these units, so their steps have no assignee: {u} (add users under Users and roles)',
-      ct_labels: 'Display names', lbLead: 'Wording for case results and the small tags in the case list. Shared by the whole system; only the text changes, the system still decides when each one appears.', lbKind: 'Kind', lbWhen: 'When it appears', lbRes: 'Result', lbTag: 'Tag', lbw_res_improved: 'Closed on the main line (target met)', lbw_res_disposed: 'Closed after the disposition branch', lbw_res_cancelled: 'Terminate case', lbw_tag_returned: 'This step was returned', lbw_tag_extended: 'In the tracking step after an extension', lbw_tag_disp: 'Referred, still in the disposition branch', lbTermLead: 'Reasons to choose when terminating a case. Used ones can only be turned off.', lbRestore: 'Restore defaults', lbRestoreAsk: 'Restore the display names and termination reasons to the defaults?',
+      ct_labels: 'Display names', lbLead: 'Wording for case results and the small tags in the case list. Shared by the whole system; only the text changes, the system still decides when each one appears.', lbKind: 'Kind', lbWhen: 'When it appears', lbRes: 'Result', lbTag: 'Tag', lbw_res_withdrawn: 'Appeal or dispute upheld, case withdrawn', lbw_res_improved: 'Closed on the main line (target met)', lbw_res_disposed: 'Closed after the disposition branch', lbw_res_cancelled: 'Terminate case', lbw_tag_returned: 'This step was returned', lbw_tag_extended: 'In the tracking step after an extension', lbw_tag_disp: 'Referred, still in the disposition branch', lbTermLead: 'Reasons to choose when terminating a case. Used ones can only be turned off.', lbRestore: 'Restore defaults', lbRestoreAsk: 'Restore the display names and termination reasons to the defaults?',
       feMin: 'Min', feMax: 'Max', feUnits: 'Pick from units', feNotMember: 'Not the member', feDMin: 'Earliest', feDMax: 'Latest', feDSubmit: 'From the day sent', feDToday: 'Today', feDMonEnd: 'End of tracking', fePlanDue: 'This is the plan due date', ft_int: 'Whole number', ft_person: 'Person', ct_calendar: 'Holidays', calLead: 'Steps timed in TW working days skip weekends and the days off listed here; make-up workdays count as working days. One date per line followed by 放假 (off) or 補班 (workday). Pasting replaces the whole list.', calYear: '{y}: {n} days off', calOn: '{n} make-up workdays', calNone: 'No holidays yet; only weekends are skipped', calSaved: 'Saved: {a} days off, {b} make-up workdays', planSt: 'Plan', plan_done: 'Completed', plan_early: 'Not needed, target met early', plan_miss: 'Not completed', plan_wip: 'In progress',
       judgeL: 'Judge by', judge_count: 'Enough passes', judge_each: 'Every test passes', judge_avg: 'Average of last N', judgeN: 'last', judgeNU: 'tests', pMon: 'Tracking', autoCloseL: 'Close automatically (improved) when on target, skipping the close step', noFillLead: 'Reasons for "cannot complete scores"', noFillT: 'Cannot complete scores', noFillHint: 'For example the agent left. Pick a reason, explain in the Remark above, and send it to the next step', noFillBtn: 'Send without full scores', coThr: 'Threshold: last-N average ≥', coThr2: 'and up by', coThr3: 'points from the baseline in', coBasePick: 'Field', act_nofill: 'Cannot complete scores',
       pickOutcome: 'Choose an outcome first', ppLeftN: '{n} postponement(s) left for this step, {d} day(s) each', ppPick: 'Reason', postponeBtnD: 'Postpone {d} day(s)', fwdOptL: 'Outcome', closeNoImproved: 'Improved is not enabled at this close step. Use the options on the right.', extDaysFixed: 'Extends {n} day(s) from today',
@@ -297,6 +298,7 @@
       approve: 'Approve', returnTo: 'Return to', returnBtn: 'Return', note: 'Remark', reasonReq: 'Remark (required)', correction: 'Request correction', correctionHint: 'The judgement stands but the case details are wrong (wrong agent, RID or scenario): send back to the initiator',
       resubmit: 'Resubmit', closeAs: 'Result', closeBtn: 'Close case', cancelCase: 'Terminate case', reassign: 'Reassign', reassignTo: 'Reassign to',
       cancelAsk: 'Terminate {id}?', submittedPart: 'Submitted. The case moves on when all members are done', advanced: 'Submitted, moved to the next step',
+      act_ap_raise: 'Appeal submitted', act_ap_ok: 'Appeal upheld', act_ap_no: 'Appeal rejected', act_ap_fix: 'Score fixed, case withdrawn',
       act_create: 'Created', act_approve: 'Approved', act_return: 'Returned', act_submit: 'Submitted', act_close: 'Closed', act_cancel: 'Terminated', act_correction: 'Correction requested', act_resubmit: 'Resubmitted', act_reassign: 'Reassigned',
       actingFor: 'on behalf of {who}', returnedNote: 'Reason for return: ', missingN: '{n} required field(s) left', doneTag: 'Submitted', sod: 'Separation of duties',
       monitorSoon: 'Monitor items (case log, scores, daily metrics, etc.) come next round. For now, report the result as text.',
@@ -357,6 +359,7 @@
   // 測驗成績的摘要文字（12/18）：平均模式顯示近 N 次平均
   const scoreText = (it, st) => (it.judge === 'avg' ? t('scoreAvg', { a: st.value || 0, b: it.times || 1, avg: st.avg == null ? '—' : st.avg, k: st.avgN || 0, n: it.n || 3 }) : t('scoreFill', { a: st.value || 0, b: it.times || 1, p: st.pass || 0, n: st.need || it.times || 1 }));
   const resName = (s) => (s.status === 'cancelled' ? LB('res_cancelled') : s.result ? LB('res_' + s.result) : t('st_closed'));
+  const U = (zh, en) => (lang === 'en' ? en : zh);
   /** 狀態標籤（照原型）：逾期、輪到我、進行中、已改善、轉處置、終止 */
   function statusPill(s) {
     if (s.status === 'open') {
@@ -364,7 +367,7 @@
       if (isMine(s)) return `<span class="pill mine">${esc(t('myTurn'))}</span>`;
       return `<span class="pill">${esc(t('st_open'))}</span>`;
     }
-    if (s.status === 'closed') return `<span class="pill ${s.result === 'improved' ? 'done' : 'late'}">${esc(resName(s))}</span>`;
+    if (s.status === 'closed') return `<span class="pill ${s.result === 'improved' ? 'done' : s.result === 'withdrawn' ? '' : 'late'}">${esc(resName(s))}</span>`;
     return `<span class="pill">${esc(resName(s))}</span>${s.termReason ? `<div class="sub">${esc(L(s.termReason))}</div>` : ''}`;
   }
   function dueText(s) {
@@ -751,7 +754,9 @@
           ${s1MemberGroups().length ? `<div class="mfields">${s1MemberGroups().map((g) => groupBlock(g, 'member', ((st.mvals[m.email] || {})[g]) || {}, true, 'mem:' + m.email)).join('')}</div>` : ''}</div>`;
       }).join('') || `<div class="sub" style="margin:0">${esc(t('noMembers'))}</div>`;
       const ct = cf.caseTypes[st.type] || {};
-      if (ct.split && st.members.length > 1) $('#mlist', main).insertAdjacentHTML('beforeend', `<div class="banner info" style="margin-top:4px">${esc(t('splitNote', { n: st.members.length }))}</div>`);
+      const rt = cf.routes[st.route], nR = rt && rt.appeal && rt.appeal.on ? st.members.reduce((n, m) => n + Math.max(1, m.rids.length), 0) : 0;
+      if (nR > 1) $('#mlist', main).insertAdjacentHTML('beforeend', `<div class="banner info" style="margin-top:4px">${esc(U(`這條路徑一位專員、一筆 RID 開一張單：送出後會建立 ${nR} 張，標題和內容說明共用。`, `This route opens one case per agent and RID: ${nR} cases will be created with the same title and description.`))}</div>`);
+      else if (!nR && ct.split && st.members.length > 1) $('#mlist', main).insertAdjacentHTML('beforeend', `<div class="banner info" style="margin-top:4px">${esc(t('splitNote', { n: st.members.length }))}</div>`);
       drawing = false;
       $$('[data-mi]', main).forEach((row) => {
         const m = st.members[Number(row.dataset.mi)];
@@ -844,11 +849,12 @@
   }
   /** 一個欄位組的區塊：可編輯（輪到我、這一步的欄位組）或唯讀 */
   /** 欄位組。all＝這位成員（或整張單）所有欄位組的值，用來判斷 showIf（依另一個欄位的值才出現，12/16） */
+  let vSnap = null;   // 正在畫的路徑快照：開了平反的路徑不顯示「是否同意 QA 判斷」（12/22）
   function groupBlock(g, lv, vals, editable, prefix, all) {
     const def = CF.fields[g]; all = all || { [g]: vals };
     const on = (f) => !f.showIf || hitIn(f, ((f.showIf.g && f.showIf.g !== g ? all[f.showIf.g] : vals) || {})[f.showIf.key]);
     // 同一組的條件欄位，編輯時跟著主欄位即時出現或隱藏；其他組的條件，不成立就不畫
-    const fs = def.fields.filter((f) => f.lv === lv && (on(f) || (editable && f.showIf && (!f.showIf.g || f.showIf.g === g))));
+    const fs = def.fields.filter((f) => f.lv === lv && !DB().fieldOff(vSnap, g, f) && (on(f) || (editable && f.showIf && (!f.showIf.g || f.showIf.g === g))));
     if (!fs.length) return '';
     return `<div class="fg"><div class="fg-h">${esc(L(def.name))}</div>${fs.map((f) => { const dyn = editable && f.showIf && (!f.showIf.g || f.showIf.g === g);
       return `<div class="fg-r"${dyn ? ` data-sif="${esc(`${prefix}|${g}|${f.showIf.key}`)}" data-sin="${esc(f.showIf.in.join(','))}"${on(f) ? '' : ' hidden'}` : ''}><div class="fg-k">${esc(L(f.name))}${f.req && editable ? ' <span class="req">*</span>' : ''}</div>
@@ -869,14 +875,17 @@
     if (c.monitor) c._monOk = c.members.filter((m) => m.status !== 'removed').every((m) => DB().monStatus(c.monitor, d.mon || [], m.id, Date.now()).ok);
     const open = c.status === 'open';
     const myTurn = open && d.canAct;
+    vSnap = c.snap;
+    const apL = DB().apLive(c), apC = myTurn && DB().apCan(c);   // 平反（12/22）
     const mineAll = d.mine.includes('') || d.mine.includes('*') || me.isAdmin;
     const replyStep = ['reply', 'monitor'].includes(step.action);
     // 退回啟案人（第 1 步）時，第 1 步的欄位（例如測驗未達標資料）可以改（12/15）
     const fixing = myTurn && step.action === 'create';
-    const editMid = (mid) => fixing || (myTurn && (replyStep ? (mineAll || d.mine.includes(mid)) && !(c.done || {})[mid] : ['check', 'review'].includes(step.action) && mineAll));
-    const editCase = fixing || (myTurn && replyStep && mineAll && !(c.done || {}).case);
+    const editMid = (mid) => !apL && (fixing || (myTurn && (replyStep ? (mineAll || d.mine.includes(mid)) && !(c.done || {})[mid] : ['check', 'review'].includes(step.action) && mineAll)));
+    const editCase = !apL && (fixing || (myTurn && replyStep && !(c.done || {}).case));   // 12/22：處理人是成員的 TL 時，整張單共用的欄位也由他填
     // 顯示到目前為止走過的步驟的欄位組
-    const shownGroups = uniqGroups(c.snap.steps.filter((s) => s.no <= c.step || !open));
+    // 平反處理中、平反成立撤案時沒有 RCA 可看，不列一排「未填」（12/22）
+    const shownGroups = apL || (c.ap && c.ap.st === 'done') ? [] : uniqGroups(c.snap.steps.filter((s) => s.no <= c.step || !open));
     const stepGroups = new Set(step.groups || []);
     const members = c.members.filter((m) => m.status !== 'removed');
     const memberCount = (k) => members.filter((m) => (c.done || {})[m.id]).length;
@@ -900,14 +909,15 @@
     }).join('');
 
     // 要填欄位的步驟（回覆，或有欄位的審核）：上面只放提示，填寫區在下方成員區，送出按鈕放在填完的位置（12/15）
-    const fillHere = myTurn && (step.action === 'reply' || (['review', 'check'].includes(step.action) && liveGroups(c, step).length > 0));
+    const fillHere = myTurn && !apL && (step.action === 'reply' || (['review', 'check'].includes(step.action) && liveGroups(c, step).length > 0));
     main.innerHTML = `<div><a href="#/cases" class="small">${esc(t('back'))}</a>
         <div class="dhead2"><h1>${esc(c.id)} · ${esc(c.title)}</h1>${statusPill(s0)}</div>
         <div class="meta">${esc(L(CF.conf.caseTypes[c.type] && CF.conf.caseTypes[c.type].name))}${c.source ? ` · ${esc(t('src_' + c.source))}` : ''} · ${esc(t('severity'))} ${esc(t('sev_' + c.severity))} · ${esc(t('opened', { d: fmtD(c.createdAt), who: uName(c.initiator) }))} · ${esc(t('routeLocked', { v: c.snap.version || 1 }))}${c.batch ? ` · ${esc(t('batchOf', { n: c.batchN }))}${COL()}${batchIds(c).map((x) => x === c.id ? `<b>${esc(x.slice(-3))}</b>` : `<a href="#/case/${esc(x)}">${esc(x.slice(-3))}</a>`).join(' ')}` : ''}${open && c.due ? ` · ${esc(t('colDue'))} <span class="${isOverdue(s0) ? 'late-text' : ''}">${fmtDue(c.due, step.action)}</span>` : ''}</div></div>
       <section class="box stepbar-wrap">${stepBar(c, d.log, memberCount(), d.plan)}</section>
       <div class="cols">
         <div class="maincol">
-          ${fillHere ? guideBox(c, step, lastReturn) : myTurn && !(step.action === 'monitor' && c.monitor) ? yourStep(c, step, lastReturn) : open && !myTurn ? `<div class="waitbox">${esc(t('waitFor', { who: (c.assignees || []).map((a) => uName(a.email)).join('、') }))}</div>` : ''}
+          ${apC ? apChoice(c) : ''}${c.ap ? apCard(c, step, myTurn) : ''}
+          ${apL && myTurn ? '' : fillHere ? guideBox(c, step, lastReturn) : myTurn && !(step.action === 'monitor' && c.monitor) ? yourStep(c, step, lastReturn) : open && !myTurn ? `<div class="waitbox">${esc(t('waitFor', { who: (c.assignees || []).map((a) => uName(a.email)).join('、') }))}</div>` : ''}
           ${disputeSection(c)}
           ${monSection(c, d, step, myTurn)}
           <section class="box casebox"><h2>${esc(t('facts'))}</h2>
@@ -937,6 +947,7 @@
     if ($('#goFill', main)) $('#goFill', main).onclick = () => { const f = $('#ff', main); f.scrollIntoView({ behavior: 'smooth', block: 'start' }); const x = $('textarea, select, input', f); if (x) setTimeout(() => x.focus({ preventScroll: true }), 400); };
     bindMon(main, c, d);
     bindDisputes(main, c);
+    bindAppeal(main, c);
   }
   // ───────── Monitor（原型 MonitorUpdate：BPO 多次儲存；MonitorTW：TW 唯讀＋留言）─────────
   const MT = () => DB().MON_TYPES;
@@ -1163,6 +1174,56 @@
     };
   }
 
+  // ───────── 平反（12/22）─────────
+  const AP_T = {
+    open: ['平反審核中', 'Appeal under review'], fix: ['平反成立，待改成績', 'Appeal upheld, score to be fixed'], rejected: ['平反已駁回', 'Appeal rejected'], done: ['平反成立，已撤案', 'Appeal upheld, case withdrawn'],
+  };
+  const apT = (st) => U(...(AP_T[st] || ['', '']));
+  /** 第 2 站：先選回覆 RCA 或提出平反 */
+  function apChoice(c) {
+    const a = c.snap.appeal, s2 = c.snap.steps.find((s) => s.no === c.step) || {};
+    return `<section class="box" id="apBox"><h2>${esc(U('你要怎麼回覆？', 'How do you want to respond?'))}</h2>
+      <div class="ap-pick"><button type="button" class="on" data-apk="rca" aria-pressed="true"><b>${esc(U('回覆 RCA', 'Reply with RCA'))}</b><span>${esc(U('同意判錯，填寫原因和改善措施', 'You accept the judgement: fill in the cause and the action plan'))}</span></button>
+        <button type="button" data-apk="ap" aria-pressed="false"><b>${esc(U('提出平反', 'Appeal'))}</b><span>${esc(U(`認為判斷有誤，由 ${rulePlain(a.decider)} 重新審核，只能提一次`, `You think the judgement is wrong: ${rulePlain(a.decider)} will review it. One appeal only`))}</span></button></div>
+      <div id="apForm" hidden>
+        <label class="fl2"><span>${esc(U('平反理由', 'Reason'))} <b class="req">*</b></span><textarea id="apWhy" class="in" rows="4" placeholder="${esc(U('說明為什麼判斷有誤，附 SOP 依據', 'Why the judgement is wrong, with the SOP basis'))}"></textarea></label>
+        <label class="fl2"><span>${esc(U('證據連結（選填）', 'Evidence link (optional)'))}</span><input id="apLink" class="in" placeholder="https://"></label>
+        <div class="banner warn">${esc(U(`送出後先不用寫 RCA。${a.decideDays ? `審核期限 ${a.decideDays} 天；` : ''}駁回的話單子會回到這裡，${s2.due ? `重新給 ${s2.due} 天` : '再'}寫 RCA。`, `No RCA needed for now. ${a.decideDays ? `The review takes up to ${a.decideDays} day(s). ` : ''}If rejected, the case comes back here for the RCA${s2.due ? ` with a new ${s2.due}-day due date` : ''}.`))}</div>
+        <div class="row"><span class="err-text small" id="apErr"></span><span class="spacer"></span><button class="btn primary" type="button" data-ap="ap_raise">${esc(U('送出平反', 'Submit appeal'))}</button></div>
+      </div></section>`;
+  }
+  /** 平反內容和結果；輪到我時下面多出審核或改成績的欄位 */
+  function apCard(c, step, myTurn) {
+    const a = c.ap, live = DB().apLive(c), row = (k, v) => `<div class="ap-r"><span>${esc(k)}</span><div>${v}</div></div>`;
+    const txt = (x) => esc(x || '').replace(/\n/g, '<br>'), lk = (u) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a>`, by = (e, at) => `${esc(uName(e))} · ${esc(fmtDT(at))}`;
+    const act = !live || !myTurn ? '' : a.st === 'open'
+      ? `<div class="ap-act"><label class="fl2"><span>${esc(U('審核說明', 'Review note'))} <b class="req">*</b></span><textarea id="apNote" class="in" rows="3" placeholder="${esc(U('寫下判斷依據，TL 看得到', 'Explain the decision. The TL can see it'))}"></textarea></label>
+          <div class="row"><span class="err-text small" id="apErr"></span><span class="spacer"></span><button class="btn" type="button" data-ap="ap_no">${esc(U('駁回，請 TL 寫 RCA', 'Reject, TL writes the RCA'))}</button><button class="btn primary" type="button" data-ap="ap_ok">${esc(U('平反成立', 'Uphold'))}</button></div></div>`
+      : `<div class="ap-act"><label class="fl2"><span>${esc(U('修正說明或證據連結', 'Fix note or evidence link'))} <b class="req">*</b></span><textarea id="apNote" class="in" rows="2" placeholder="${esc(U('在原系統改好分數後填寫', 'Fill in after fixing the score in the source system'))}"></textarea></label>
+          <label class="fl2"><span>${esc(U('公告連結（選填）', 'Announcement link (optional)'))}</span><input id="apAnn" class="in" placeholder="https://"></label>
+          <div class="sub" style="margin:0">${esc(U('RRACT 不會改原系統的分數，要先到原系統改好再按。', 'RRACT does not change the source system. Fix the score there first.'))}</div>
+          <div class="row"><span class="err-text small" id="apErr"></span><span class="spacer"></span><button class="btn primary" type="button" data-ap="ap_fix">${esc(U('成績已修正，撤案', 'Score fixed, withdraw the case'))}</button></div></div>`;
+    return `<section class="box"><h2>${esc(U('平反', 'Appeal'))} <span class="pill ${live ? 'warn' : a.st === 'done' ? 'done' : ''}">${esc(apT(a.st))}</span></h2>
+      ${a.st === 'rejected' && myTurn && c.step === 2 ? `<div class="banner warn"><b>${esc(U('平反已駁回，請填寫 RCA 和改善措施', 'Appeal rejected. Please fill in the RCA and action plan'))}</b><br>${txt(a.decNote)}</div>` : ''}
+      ${row(U('平反理由', 'Reason'), txt(a.reason) + (a.link ? `<br>${lk(a.link)}` : ''))}${row(U('提出', 'By'), by(a.by, a.at))}
+      ${a.decAt ? row(U('審核', 'Review'), `${esc(a.st === 'rejected' ? U('駁回', 'Rejected') : U('成立', 'Upheld'))} · ${by(a.decBy, a.decAt)}<br>${txt(a.decNote)}`) : ''}
+      ${a.corAt ? row(U('改成績', 'Score fix'), `${by(a.corBy, a.corAt)}<br>${txt(a.corNote)}${a.ann ? `<br>${esc(U('公告：', 'Announcement: '))}${lk(a.ann)}` : ''}`) : ''}${act}</section>`;
+  }
+  function bindAppeal(main, c) {
+    $$('[data-apk]', main).forEach((b) => { b.onclick = () => {
+      const ap = b.dataset.apk === 'ap';
+      $$('[data-apk]', main).forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); });
+      $('#apForm', main).hidden = !ap; main.classList.toggle('ap-mode', ap);   // 選平反時收起 RCA 的欄位和送出區
+      if (ap) $('#apWhy', main).focus();
+    }; });
+    $$('[data-ap]', main).forEach((b) => { b.onclick = async () => {
+      const act = b.dataset.ap, v = (s) => ($(s, main) || {}).value || '';
+      $$('[data-ap]', main).forEach((x) => { x.disabled = true; }); $('#apErr', main).textContent = '';
+      try { await api('c_act', { id: c.id, act, note: act === 'ap_raise' ? v('#apWhy') : v('#apNote'), link: v('#apLink'), ann: v('#apAnn') }); main.classList.remove('ap-mode'); toast(t('saved')); viewCase(c.id); }
+      catch (e) { $('#apErr', main).textContent = e.message; $$('[data-ap]', main).forEach((x) => { x.disabled = false; }); }
+    }; });
+  }
+
   // ───────── 爭議與上訴（Spec 4.7）─────────
   const D_LIVE = ['open', 'correcting'];
   const dLabel = (d) => t('ds_' + (d.status === 'open' && d.level === 2 ? 'appeal' : d.status));
@@ -1242,7 +1303,7 @@
   function stepBar(c, log, doneN, plan) {
     const open = c.status === 'open';
     const members = c.members.filter((m) => m.status !== 'removed').length;
-    const doneLog = (no) => log.filter((x) => x.step === no && ['create', 'approve', 'submit', 'close', 'resubmit', 'dispose'].includes(x.act));
+    const doneLog = (no) => log.filter((x) => x.step === no && ['create', 'approve', 'submit', 'close', 'resubmit', 'dispose', 'ap_fix'].includes(x.act));
     // 處置分支：還沒轉處置時只顯示主線；轉處置後顯示主線＋分支
     const inBr = c.snap.steps.some((s) => s.branch && s.no <= c.step) || c.result === 'disposed';
     const list = c.snap.steps.filter((s) => !s.branch || inBr);
@@ -1251,13 +1312,13 @@
       const ls = doneLog(s.no), last = ls[ls.length - 1];
       if (!open || s.no < c.step) {
         if (!last) return { cls: 'skip', k: t('sbSkip'), who: '' };
-        return { cls: 'done', k: `${t('sbDone')} · ${fmtDue(last.at)}`, who: [...new Set(ls.map((l) => uName(l.by)))].join('、') };
+        return { cls: 'done', k: `${last.act === 'ap_fix' ? apT('done') : t('sbDone')} · ${fmtDue(last.at)}`, who: [...new Set(ls.map((l) => uName(l.by)))].join('、') };
       }
       if (s.no === c.step) {
         const who = (c.assignees || []).map((a) => uName(a.email) + (a.actingFor ? `（${t('actingFor', { who: uName(a.actingFor) })}）` : ''));
         const prog = ['reply', 'monitor'].includes(s.action) && members > 1 ? `（${t('mDone', { a: doneN, b: members })}）` : '';
         const due = s.action === 'monitor' && c.monitor && c.monitor.endAt ? t('endsOn', { d: fmtD(c.monitor.endAt) }) : c.due ? t('dueOn', { d: fmtDue(c.due, s.action) }) : '';
-        return { cls: late ? 'now late' : 'now', k: `${late ? t('sbLate') : t('sbNow')}${due ? ' · ' + due : ''}`, who: [...new Set(who)].join('、') + prog };
+        return { cls: late ? 'now late' : 'now', k: `${DB().apLive(c) ? apT(c.ap.st) + (late ? ` · ${t('sbLate')}` : '') : late ? t('sbLate') : t('sbNow')}${due ? ' · ' + due : ''}`, who: [...new Set(who)].join('、') + prog };
       }
       const p = (plan || {})[s.no] || [];
       return { cls: s.no === c.step + 1 ? 'next' : 'later', k: `${s.no === c.step + 1 ? t('sbNext') : t('sbLater')}${stepDays(s) ? ' · ' + stepDays(s) : ''}`, who: [...new Set(p.map(uName))].join('、') || rulePlain(s.assignee) };
@@ -1358,7 +1419,7 @@
   /** 右欄「其他動作」（12/15 改）：平常只列動作，點了哪一個才展開原因欄和確認按鈕 */
   function sideActions(c, step) {
     const acts = [];
-    if (c.step !== 1 && !c.snap.noCorrection && (myAssigned(c) || me.isAdmin)) acts.push(['correction', t('correction'), t('correctionHint'), '']);
+    if (c.step !== 1 && !c.snap.noCorrection && !DB().apLive(c) && (myAssigned(c) || me.isAdmin)) acts.push(['correction', t('correction'), t('correctionHint'), '']);
     if (me.isAdmin) acts.push(['reassign', t('reassign'), t('reassignHint'), '']);
     const tw = DB().termWhoOf(CF.conf);
     if (c.status === 'open' && (me.isAdmin || (tw.initiator && c.initiator === me.email) || (tw.units || []).includes(me.unit))) acts.push(['cancel', t('cancelCase'), t('cancelHint'), 'danger']);
@@ -1413,7 +1474,6 @@
   }
 
   // ───────── 公告（Spec 5；原型 Announcement / AnnouncementAdmin / AnnouncementEditor）─────────
-  const U = (zh, en) => (lang === 'en' ? en : zh);
   const filled = (v) => v != null && String(v).trim() !== '';
   const LIB = { purify: 'https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js', tuiJs: 'https://uicdn.toast.com/editor/latest/toastui-editor-all.min.js', tuiCss: 'https://uicdn.toast.com/editor/latest/toastui-editor.min.css' };
   const libLoaded = {};
@@ -1828,7 +1888,7 @@
   // ───────── 顯示名稱（12/18）：結果、標籤的中英文字，以及終止原因；全系統共用，只改文字 ─────────
   function cfgLabels(body, draftIn) {
     const LBS = DB().labelsOf(CF.conf);
-    const keys = ['res_improved', 'res_disposed', 'res_cancelled', 'tag_returned', 'tag_extended', 'tag_disp'];
+    const keys = ['res_improved', 'res_disposed', 'res_cancelled', 'res_withdrawn', 'tag_returned', 'tag_extended', 'tag_disp'];
     const d = draftIn || { labels: JSON.parse(JSON.stringify(LBS)), term: DB().termReasons(CF.conf).map((o) => Object.assign({ old: true }, o)), who: JSON.parse(JSON.stringify(DB().termWhoOf(CF.conf))) };
     const ed = me.isAdmin;
     const inp = (v, attrs) => (ed ? `<input class="in" ${attrs} value="${esc(v)}">` : esc(v));
@@ -1872,7 +1932,9 @@
   function flowSvg(r) {
     const steps = r.steps || [];
     if (!steps.length) return `<div class="soft small">${esc(t('fl_empty'))}</div>`;
-    const COLW = 220, W = 184, H = 92, EW = 120, PX = 12, TOP = 12, LANE = 28, GAP = 36;
+    const COLW = 220, W = 184, H = 92, EW = 120, PX = 12, LANE = 28, GAP = 36;
+    // 平反旁支（12/22）：開了才在主線上面多一列
+    const ap = r.appeal && r.appeal.on && steps.length > 1 ? r.appeal : null, APG = 50, TOP = 12 + (ap ? H + APG : 0);
     // 主線一列；處置分支（12/15）放第二列，從主線結案的正下方開始
     const bk = steps.findIndex((s) => s.branch);
     const main = bk >= 0 ? steps.slice(0, bk) : steps, br = bk >= 0 ? steps.slice(bk) : [];
@@ -1900,7 +1962,7 @@
     const row0 = TOP, row1 = TOP + H + (mLanes ? 24 + mLanes * LANE : 0) + GAP;
     const ny = (row) => (row ? row1 : row0);
     const nx = (col) => PX + col * COLW;
-    const lastCol = Math.max(main.length - 1 + (mainEnd ? 1 : 0), br.length ? bk - 1 + br.length - 1 + (brEnd ? 1 : 0) : 0);
+    const lastCol = Math.max(main.length - 1 + (mainEnd ? 1 : 0), br.length ? bk - 1 + br.length - 1 + (brEnd ? 1 : 0) : 0, ap ? 4 : 0);
     const width = PX * 2 + lastCol * COLW + W;
     const height = (br.length ? row1 + H + (bLanes ? 24 + bLanes * LANE : 16) : row0 + H + (mLanes ? 24 + mLanes * LANE : 16));
     const pill = (x, y, label, c) => { const w = txtPx(label, 12) + 18; return `<rect x="${x - w / 2}" y="${y - 10}" width="${w}" height="20" rx="10" fill="#fff" stroke="${c}" stroke-opacity=".35"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="12" font-weight="600" fill="${c}">${esc(label)}</text>`; };
@@ -1927,6 +1989,19 @@
       return `<path d="${d}" stroke="${FL_C.loop}" stroke-width="1.6" stroke-dasharray="5 3" fill="none" marker-end="url(#fl_loop)"/>${pill((x1 + x2) / 2, yb, t(lp.kind === 'ext' ? 'fl_ext' : 'fl_ret'), FL_C.loop)}`;
     };
     edges += mLoops.concat(bLoops).map(loopSvg).join('');
+    let apN = '';
+    if (ap) {
+      const y0 = 12, ym = y0 + H / 2, xu = nx(1) + W * 0.25, xd = nx(1) + W * 0.75, xr = nx(2) + W * 0.5, yg = y0 + H + APG / 2;
+      const seg = (d, dash) => `<path d="${d}" stroke="${FL_C.loop}" stroke-width="1.8" ${dash ? 'stroke-dasharray="5 3"' : ''} fill="none" marker-end="url(#fl_loop)"/>`;
+      edges += seg(`M ${xu} ${row0} L ${xu} ${ym + 6} Q ${xu} ${ym} ${xu + 6} ${ym} L ${nx(2) - 6} ${ym}`) + pill(xu + 62, ym, U('提出平反', 'Appeal'), FL_C.loop)
+        + seg(`M ${xr} ${y0 + H} L ${xr} ${yg - 6} Q ${xr} ${yg} ${xr - 6} ${yg} L ${xd + 6} ${yg} Q ${xd} ${yg} ${xd} ${yg + 6} L ${xd} ${row0 - 6}`, true) + pill((xr + xd) / 2, yg, U('駁回，回寫 RCA', 'Rejected, write RCA'), FL_C.loop)
+        + seg(`M ${nx(2) + W} ${ym} L ${nx(3) - 6} ${ym}`) + seg(`M ${nx(3) + W} ${ym} L ${nx(4) - 6} ${ym}`);
+      const nd = (col, tag, name, who, d) => { const tw = txtPx(tag, 12) + 16; return `<g transform="translate(${nx(col)}, ${y0})"><rect width="${W}" height="${H}" rx="8" fill="#fff" stroke="#CDD2D9" stroke-width="1.2"/>
+        <rect x="10" y="9" width="${tw}" height="20" rx="10" fill="#FDEBDD"/><text x="${10 + tw / 2}" y="23" text-anchor="middle" font-size="12" font-weight="600" fill="#8A3108">${esc(tag)}</text>
+        ${d ? `<text x="${W - 10}" y="23" text-anchor="end" font-size="12" font-weight="600" fill="#5A6270">${esc(t('days', { n: d }))}</text>` : ''}
+        <text x="10" y="47" font-size="13" font-weight="700" fill="#16191D">${esc(fitPx(name, W - 20, 13))}</text><text x="10" y="65" font-size="12" fill="#5A6270">${esc(fitPx(who, W - 20, 12))}</text></g>`; };
+      apN = nd(2, U('平反審核', 'Appeal'), U('審核平反', 'Review the appeal'), ap.decider ? rulePlain(ap.decider) : '—', ap.decideDays) + nd(3, U('改成績', 'Score fix'), U('成立，改成績', 'Upheld, fix the score'), ap.correct ? rulePlain(ap.correct) : '—', ap.correctDays);
+    }
     // 方塊
     const nodes = steps.map((s, i) => {
       const [bg, fg] = s.branch ? FL_TAG.disp : FL_TAG[s.action] || FL_TAG.create;
@@ -1945,13 +2020,14 @@
     const endNode = (col, y, label, color) => `<g transform="translate(${nx(col)}, ${y})"><rect width="${EW}" height="${H}" rx="20" fill="#F6F7F9" stroke="#8A919C" stroke-width="1.2" stroke-dasharray="4 2"/>
         <text x="${EW / 2}" y="${H / 2 + 5}" text-anchor="middle" font-size="13" font-weight="700" fill="${color}">${esc(label)}</text></g>`;
     const ends = (mainEnd ? endNode(pos(main.length).col + 1, row0, t(br.length ? 'fl_doneOk' : 'fl_done'), FL_C.ok) : '') + (brEnd ? endNode(pos(steps.length).col + 1, row1, t('fl_doneDisp'), FL_C.disp) : '');
-    return `<svg class="fl-svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><defs>${['main', 'loop', 'ok', 'disp'].map(arrow).join('')}</defs>${edges}${nodes}${ends}</svg>`;
+    if (ap) apN += endNode(4, 12, U('平反撤案', 'Withdrawn'), FL_C.loop);
+    return `<svg class="fl-svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><defs>${['main', 'loop', 'ok', 'disp'].map(arrow).join('')}</defs>${edges}${nodes}${apN}${ends}</svg>`;
   }
   function flowBox(r) {
     return `<section class="box"><div class="row"><h2>${esc(t('fl_title'))}</h2>
         <div class="fl-legend"><span><i class="fl-l-main"></i>${esc(t('fl_main'))}</span><span><i class="fl-l-loop"></i>${esc(t('fl_loop'))}</span><span><i class="fl-l-ok"></i>${esc(t('fl_endL'))}</span>${(r.steps || []).some((s) => s.branch) ? `<span><i class="fl-l-disp"></i>${esc(t('fl_dispL'))}</span>` : ''}</div>
         <span class="spacer"></span><span class="sub" style="margin:0">${esc(t('fl_hint'))}</span></div>
-      <div class="fl-wrap" id="flowBox">${flowSvg(r)}</div><p class="note2">${esc(t(r.noCorrection ? 'fl_noCorr' : 'fl_corr'))}<br>${esc(t(r.noDispute ? 'fl_noDisp' : 'fl_disp'))}</p>
+      <div class="fl-wrap" id="flowBox">${flowSvg(r)}</div><p class="note2">${esc(t(r.noCorrection ? 'fl_noCorr' : 'fl_corr'))}<br>${esc(r.appeal && r.appeal.on ? U('平反：第 2 站的處理人可以改提平反，一張單一次；成立就改成績、撤案，駁回就回第 2 站寫 RCA。', 'Appeal: the step 2 handler can appeal once per case. Upheld: fix the score and withdraw. Rejected: back to step 2 for the RCA.') : t(r.noDispute ? 'fl_noDisp' : 'fl_disp'))}</p>
       ${(r.steps || []).length ? '<div class="stp" id="stPv"></div>' : ''}</section>`;
   }
   /** 點流程圖方塊（12/21 改）：下方站別預覽換成那一站；要改設定按預覽上的「跳到這站的設定」 */
@@ -2008,7 +2084,7 @@
   function pvSummary(r, steps, s) {
     const snap = Object.assign({}, r, { steps });
     const fills = (s.groups || []).filter((g) => CF.fields[g]).map((g) => {
-      const fs = CF.fields[g].fields, cond = fs.filter((f) => f.showIf).length;
+      const fs = CF.fields[g].fields.filter((f) => !DB().fieldOff(r, g, f)), cond = fs.filter((f) => f.showIf).length;
       const lv = new Set(fs.map((f) => f.lv));
       return `<li>${esc(L(CF.fields[g].name))}${COL()}${esc(t('pv_fc', { n: fs.length, r: fs.filter((f) => f.req).length }))}${cond ? esc(t('pv_cond', { n: cond })) : ''} · ${esc(t(lv.size === 2 ? 'lvBoth' : lv.has('case') ? 'lvCase' : 'lvMember'))}</li>`;
     });
@@ -2042,6 +2118,7 @@
         if (co.extend.on && (co.extend.avgMin != null || co.extend.gainMin != null)) rules.push(t('pv_extThr', { a: co.extend.avgMin ?? '—', g: co.extend.gainMin ?? '—' }));
       }
     } else if (!nx) out.push(['', t('pv_o_submit', { to: '—' })]);
+    if (r.appeal && r.appeal.on && s.no === 2) out.push(['r', U(`提出平反 → ${rulePlain(r.appeal.decider)} 審核（${r.appeal.decideDays || 0} 天）；成立 → 改成績後撤案；駁回 → 回到這一站`, `Appeal → reviewed by ${rulePlain(r.appeal.decider)} (${r.appeal.decideDays || 0} days); upheld → score fixed, withdrawn; rejected → back to this step`)]);
     s.returnTo.forEach((n) => out.push(['r', t('pv_o_ret', { to: pvNm(steps, n) }) + t((s.retReasons || []).some((o) => !o.off) ? 'pv_o_retR' : 'pv_o_retN')]));
     if (s.action === 'monitor' && r.monitorItems && r.monitorItems.length && nx) out.push(['x', t(DB().monAuto({ items: mItems }) ? 'pv_o_nofillAuto' : 'pv_o_nofill', { to: nxN })]);
     if (s.no > 1 && !r.noCorrection) out.push(['r', t('pv_o_corr', { to: pvNm(steps, 1) })]);
@@ -2064,6 +2141,7 @@
   /** 處理人畫面（用 pvLang 的語言畫） */
   function pvScreen(r, steps, s) {
     const snap = Object.assign({}, r, { steps });
+    vSnap = r;
     const deps = pvDeps(s), all = {};
     deps.forEach((d) => { all[d.g] = Object.assign(all[d.g] || {}, { [d.key]: pvDemo[d.id] ?? d.def }); });
     const blocks = (lv, prefix) => (s.groups || []).filter((g) => CF.fields[g]).map((g) => groupBlock(g, lv, {}, true, prefix, Object.assign({}, all, { [g]: {} }))).join('');
@@ -2073,7 +2151,7 @@
     const mon = items.length ? { items: items.map((it) => Object.assign({}, it)), days: (steps.find((x) => x.action === 'monitor') || {}).due || 0, startAt: 0, endAt: 0, autoItems: items.filter((it) => it.type === 'score' && it.auto).map((it) => it.id) } : null;
     const c = { id: 'ACT-DEMO', status: 'open', step: s.no, snap, members: [{ id: 'pv', email: '', status: 'active' }], fields: { m: {} }, postponed: {}, ppN: {}, retN: {}, monitor: ['monitor', 'close'].includes(s.action) ? mon : null, _monOk: pvDemo.met !== false };
     const monBox = s.action === 'monitor' && mon ? `<div class="stp-mem">${mon.items.map((it) => `<div><b>${esc(L(it.name) || it.id)}</b> <span class="sub" style="display:inline">${esc(L(MT()[it.type]))}${it.type === 'score' ? ` · ${esc(t('timesV', { n: it.times || 1 }))} · ≥ ${it.target}` : ''}</span></div>${it.type === 'score' && it.auto ? `<div class="sub" style="margin:0">${esc(t('autoNote'))}</div>` : ''}`).join('')}</div>` : '';
-    return `${s.no === 1 ? `<div class="banner info">${esc(t('pv_createNote'))}</div>` : ''}
+    return `${r.appeal && r.appeal.on && s.no === 2 ? `<div class="banner warn">${esc(U('這一站會先讓處理人選「回覆 RCA」或「提出平反」；下面是選回覆 RCA 時的畫面。', 'The handler first chooses to reply with the RCA or to appeal. Below is the RCA screen.'))}</div>` : ''}${s.no === 1 ? `<div class="banner info">${esc(t('pv_createNote'))}</div>` : ''}
       ${gs.length && s.action !== 'create' ? `<div class="banner info"><b>Action${COL()}</b>${esc(t('fillBelow', { g: gs.join(lang === 'en' ? ', ' : '、'), btn: t(['review', 'check'].includes(s.action) ? 'approve' : 'submit') }))}</div>` : ''}
       ${monBox}
       ${caseB ? `<div class="stp-mem"><b>${esc(t('pv_case'))}</b>${caseB}</div>` : ''}
@@ -2304,8 +2382,12 @@
       ${editing ? `<section class="box"><h2>${esc(t('ruleTitle'))}</h2><div class="row" style="gap:24px">
           <label class="ck"><input type="checkbox" id="rNoD" ${r.noDispute ? 'checked' : ''}> ${esc(t('noDispute'))}</label>
           <label class="ck"><input type="checkbox" id="rNoC" ${r.noCorrection ? 'checked' : ''}> ${esc(t('noCorrection'))}</label>
-          <span class="sub" style="margin:0">${esc(t('ruleMoved'))}</span></div></section>`
-        : `<div class="sub" style="margin:0">${esc(t('ruleTitle'))}${COL()}${esc(r.noDispute ? t('disputeOff') + '・' : '')}${esc(r.noCorrection ? t('correctionOff') + '・' : '')}${esc(r.extendMax != null ? t('extendLim', { n: r.extendMax }) : t('extendNoLim'))}・${esc(r.postponeDays ? t('postponeOn', { n: r.postponeDays }) : t('postponeOff'))}</div>`}
+          <span class="sub" style="margin:0">${esc(t('ruleMoved'))}</span></div>
+          <div class="row" style="gap:8px 14px;margin-top:8px"><label class="ck"><input type="checkbox" id="apOn" ${(r.appeal || {}).on ? 'checked' : ''}> ${esc(U('第 2 站開放平反（取代爭議）', 'Allow an appeal at step 2 (replaces disputes)'))}</label>
+            ${(r.appeal || {}).on ? `<label class="tg">${esc(U('審核', 'Review'))} <select class="in" id="apDec" style="width:auto">${ruleOptions(r.appeal.decider || '', true)}</select></label><label class="tg"><input class="in num" type="number" min="0" id="apDecD" value="${r.appeal.decideDays ?? 2}" style="width:64px"> ${esc(U('天', 'days'))}</label>
+            <label class="tg">${esc(U('改成績', 'Score fix'))} <select class="in" id="apCor" style="width:auto">${ruleOptions(r.appeal.correct || '', true)}</select></label><label class="tg"><input class="in num" type="number" min="0" id="apCorD" value="${r.appeal.correctDays ?? 2}" style="width:64px"> ${esc(U('天', 'days'))}</label>
+            <span class="sub" style="margin:0;flex-basis:100%">${esc(U('開了以後，這條路徑一位專員、一筆 RID 開一張單，也不問「是否同意 QA 判斷」。啟案人和專員的主管不能審核。', 'With this on, the route opens one case per agent and RID, and the "Agree with QA judgement" field is hidden. The initiator and the agent\'s supervisor cannot review.'))}</span>` : ''}</div></section>`
+        : `<div class="sub" style="margin:0">${esc(t('ruleTitle'))}${COL()}${esc(r.appeal && r.appeal.on ? U('第 2 站開放平反', 'Appeal at step 2') + '・' : r.noDispute ? t('disputeOff') + '・' : '')}${esc(r.noCorrection ? t('correctionOff') + '・' : '')}${esc(r.extendMax != null ? t('extendLim', { n: r.extendMax }) : t('extendNoLim'))}・${esc(r.postponeDays ? t('postponeOn', { n: r.postponeDays }) : t('postponeOff'))}</div>`}
       ${editing ? stepEditor() : `<div class="tbox" id="stepTbl"><table class="t"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`}
       ${bar}
       ${editing ? `<p class="note2">${esc(t('routeEditNote'))}</p>` : ''}
@@ -2339,6 +2421,7 @@
     const read = () => {
       r.type = $('#rType', body).value; r.name = { zh: $('#rZh', body).value, en: $('#rEn', body).value }; r.active = $('#rAct', body).checked;
       r.disputeDecider = $('#dDec', body).value; r.appealArbiter = $('#dArb', body).value; r.correctionOwner = $('#dCor', body).value;
+      { const on = $('#apOn', body).checked, a = r.appeal || {}; r.appeal = $('#apDec', body) ? { on, decider: $('#apDec', body).value, decideDays: $('#apDecD', body).value, correct: $('#apCor', body).value, correctDays: $('#apCorD', body).value } : on || a.decider ? Object.assign({ decideDays: 2, correctDays: 2 }, a, { on }) : undefined; }
       r.noDispute = $('#rNoD', body).checked; r.noCorrection = $('#rNoC', body).checked;
       // 這一站的面板 → draft（其他站沒打開，維持 draft 原樣）
       const st = r.steps[selI], pn = $('.spanel', body);
@@ -2387,6 +2470,7 @@
     };
     const redraw = () => cfgRoutes(body, true, Object.assign(r, { isNew, }));
     const pn = $('.spanel', body);
+    $('#apOn', body).addEventListener('change', () => { read(); redraw(); });
     $$('[data-sel]', body).forEach((b) => { b.onclick = () => { read(); r._sel = Number(b.dataset.sel); redraw(); }; });
     if (pn) {
       ['action', 'branch', 'ppOn'].forEach((k) => { const el = $(`[data-p=${k}]`, pn); if (el) el.addEventListener('change', () => { read(); redraw(); }); });

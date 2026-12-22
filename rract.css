@@ -368,6 +368,19 @@ details.pp .row { margin-top: 8px; }
 .rchip { font-size: 13px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); background: #fff; }
 .rchip.pass { border-color: var(--ok); color: var(--ok); }
 .rchip.fail { border-color: var(--late-ink); color: var(--late-ink); }
+/* 平反（12/22） */
+.ap-pick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.ap-pick button { font: inherit; color: inherit; text-align: left; padding: 12px 16px; border: 1px solid var(--line2, #CDD2D9); border-radius: 8px; background: #fff; cursor: pointer; }
+.ap-pick button.on { border-color: var(--navy, #000184); box-shadow: inset 0 0 0 1px var(--navy, #000184); background: #EEEFF9; }
+.ap-pick b, .ap-pick span { display: block; }
+.ap-pick span { font-size: 13px; color: var(--muted); }
+#apForm { margin-top: 14px; }
+#apForm:not([hidden]), .ap-act { display: flex; flex-direction: column; gap: 12px; }
+.ap-act { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 14px; }
+.ap-r { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 12px; padding: 5px 0; overflow-wrap: anywhere; }
+.ap-r > span { color: var(--muted); font-size: 13px; font-weight: 600; }
+.ap-mode .yourstep, .ap-mode .msec .fg, .ap-mode .case-fields { display: none; }
+@media (max-width: 700px) { .ap-pick { grid-template-columns: minmax(0, 1fr); } }
 /* 錯誤註記（12/22）：每次考試下面一列一題 */
 .rosc-m { display: flex; flex-direction: column; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
 .slot-a { margin-left: auto; font-size: 13px; }
