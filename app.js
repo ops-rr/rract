@@ -544,7 +544,7 @@
   async function viewCases(startTab) {
     const cf = CF.conf;
     const main = shell('cases', `<div class="pagehead"><div><h1>${esc(t('cases'))}</h1><p class="lead">${esc(t('casesLead'))}</p></div>
-        ${me.internal ? `<a class="btn primary" href="#/new">${esc(t('newCase'))}</a>` : ''}</div>
+        <div class="row">${me.isAdmin ? `<button class="btn" type="button" id="delMode">${esc(U('刪除案件', 'Delete cases'))}</button>` : ''}${me.internal ? `<a class="btn primary" href="#/new">${esc(t('newCase'))}</a>` : ''}</div></div>
       <div class="stats4" id="stats">${spinBox()}</div>
       <div class="utabs" id="tabs"></div>
       <div class="filters">
@@ -554,7 +554,7 @@
         <label>${esc(t('source'))}<select id="fSrc"><option value="">${esc(t('allSrc'))}</option><option value="online">${esc(t('src_online'))}</option><option value="offline">${esc(t('src_offline'))}</option></select></label>
       </div>
       <div class="tbox" id="box">${spinBox()}</div>`);
-    let rows = [], tab = startTab || 'mine';
+    let rows = [], tab = startTab || 'mine', del = null;   // del：刪除模式，記勾選的單號（只有管理員）
     const TABS = { mine: (s) => isMine(s), open: (s) => s.status === 'open', done: (s) => s.status !== 'open' };
     const draw = () => {
       const q = $('#q', main).value.trim().toLowerCase(), ty = $('#fType', main).value, l2 = $('#fL2', main).value, src = $('#fSrc', main).value;
@@ -564,9 +564,32 @@
       const list = rows.filter(TABS[tab]).filter((s) => (!ty || s.type === ty) && (!l2 || (s.l2 || []).includes(l2)) && (!src || s.source === src))
         .filter((s) => !q || [s.id, s.title].concat(s.memberNames, s.members, s.rids || []).join(' ').toLowerCase().includes(q));
       if (tab === 'mine') list.sort((a, b) => (a.due || 9e15) - (b.due || 9e15));
+      if (del) { drawDel(list); return; }
       $('#box', main).innerHTML = (tab === 'mine' ? batchBanner(rows.filter(isMine)) : '') + (tab === 'mine' && !list.length && !q ? `<div class="empty-state">${esc(t('todoEmpty'))}</div>` : caseRows(list));
       bindRows(main);
     };
+    /** 刪除模式：勾選、輸入 DELETE 才能刪；刪了救不回來 */
+    const drawDel = (list) => {
+      const shown = new Set(list.map((s) => s.id)); [...del].forEach((id) => { if (!shown.has(id)) del.delete(id); });   // 只刪畫面上看得到的
+      $('#box', main).innerHTML = `<div class="delbar"><b>${esc(U('刪除案件', 'Delete cases'))}</b><span class="sub" style="margin:0">${esc(U('連同處理紀錄、追蹤成績、還沒發的通知一起永久刪除，無法復原。', 'Removes the case with its history, tracking records and pending notifications. This cannot be undone.'))}</span></div>
+        <table class="t" style="min-width:0"><thead><tr><th style="width:44px"><input type="checkbox" id="dAll" aria-label="${esc(U('全選', 'Select all'))}" ${list.length && list.every((s) => del.has(s.id)) ? 'checked' : ''}></th><th style="width:16%">${esc(U('單號', 'Case'))}</th><th>${esc(U('標題', 'Title'))}</th><th style="width:20%">${esc(U('成員', 'Members'))}</th><th style="width:20%">${esc(U('目前', 'Status'))}</th><th style="width:15%">${esc(U('建立時間', 'Created'))}</th></tr></thead><tbody>
+        ${list.map((s) => `<tr><td><input type="checkbox" data-del="${esc(s.id)}" aria-label="${esc(s.id)}" ${del.has(s.id) ? 'checked' : ''}></td><td class="mono">${esc(s.id)}</td><td>${esc(s.title)}</td><td>${esc(s.memberNames.join('、'))}</td><td>${esc(s.status === 'open' ? `${s.step}. ${L(s.stepName)}` : s.status === 'cancelled' ? U('已終止', 'Terminated') : U('已結案', 'Closed'))}</td><td>${esc(fmtDT(s.createdAt))}</td></tr>`).join('') || `<tr><td colspan="6" class="soft">${esc(U('沒有案件', 'No cases'))}</td></tr>`}</tbody></table>
+        <div class="delbar"><span id="dN"></span><span class="spacer"></span><label class="row" style="gap:8px">${esc(U('輸入 DELETE 確認', 'Type DELETE to confirm'))}<input class="in" id="dOk" autocomplete="off" style="width:120px"></label><button class="btn" type="button" id="dNo">${esc(U('取消', 'Cancel'))}</button><button class="btn danger" type="button" id="dGo">${esc(U('永久刪除', 'Delete permanently'))}</button></div><div class="err-text small" id="dErr" role="alert"></div>`;
+      const upd = () => { $('#dN', main).textContent = U(`已選 ${del.size} 張`, `${del.size} selected`); $('#dGo', main).disabled = !del.size || $('#dOk', main).value.trim() !== 'DELETE'; };
+      $$('[data-del]', main).forEach((x) => { x.onchange = () => { if (x.checked) del.add(x.dataset.del); else del.delete(x.dataset.del); upd(); }; });
+      $('#dAll', main).onchange = (e) => { $$('[data-del]', main).forEach((x) => { x.checked = e.target.checked; x.onchange(); }); };
+      $('#dOk', main).oninput = upd; $('#dNo', main).onclick = () => { del = null; draw(); };
+      $('#dGo', main).onclick = async () => {
+        $('#dGo', main).disabled = true; $('#dGo', main).textContent = U('刪除中', 'Deleting');
+        try {
+          const r = await api('c_delete', { ids: [...del] });
+          rows = rows.filter((s) => !r.ok.includes(s.id)); toast(U(`已刪除 ${r.ok.length} 張`, `${r.ok.length} deleted`));
+          if (r.bad.length) { del = new Set(r.bad.map((x) => x.id)); draw(); $('#dErr', main).textContent = r.bad.map((x) => `${x.id}：${half2(x.msg)}`).join('；'); } else viewCases(tab);
+        } catch (e) { $('#dErr', main).textContent = half2(e.message); upd(); $('#dGo', main).textContent = U('永久刪除', 'Delete permanently'); }
+      };
+      upd();
+    };
+    if ($('#delMode', main)) $('#delMode', main).onclick = () => { del = del ? null : new Set(); draw(); };
     ['#q', '#fType', '#fL2', '#fSrc'].forEach((id) => $(id, main).addEventListener('input', draw));
     try {
       rows = await api('c_list');

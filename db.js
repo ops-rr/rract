@@ -129,7 +129,7 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-23c';
+const VERSION = 'RRACT-dev-2026-12-23d';
 // 2026-12-21b：RRTP 按「確認立案」直接開單（RRTP db.js 照搬 c_create／in_create，這裡改要一起改）；QUIZ_STD 範本第 5、6、8 站改 TW BPO 管理
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
 // 2026-12-13q：案件類型分錯誤改善／績效輔導；觀察項目可取消、觀察期與額外條件可調；達標方向；爭議與上訴
@@ -1439,7 +1439,7 @@ function viewersOf(c, us) {
   return uniq([c.initiator].concat(ms.map((e) => (us[e] || {}).sup), (c.assignees || []).map((a) => a.email), (c.disputes || []).flatMap((d) => (d.who || []).concat([d.by])), c.viewers || []));
 }
 // ───────── SeaTalk 通知（12/23）─────────
-// 每一站自己的通知：steps[].notify = [{ id, when, days（期限前幾天）, repeat（逾期每天發）, grp（SeaTalk 群組代碼）, who 處理人, sup 處理人的主管, ini 啟案人, mails, type: card／text }]
+// 每一站自己的通知：steps[].notify = [{ id, when, days（期限前幾天）, repeat（逾期每天發）, grp（SeaTalk 群組代碼）, who 處理人, sup 處理人的主管, dlg 處理人的代理人, ini 啟案人, mails, type: card／text }]
 // 存檔時站別、期限、處理人有變，就寫一筆 notifyQ（什麼時候發、發什麼）；Apps Script 每分鐘發時間到的。這裡不碰 webhook
 // Hourly_RRACT_Quiz_Sync.py 的 notify_docs 要一起改
 const NT_WHEN = { enter: ['進到這一站', 'Enters this step'], before: ['期限前', 'Before due'], overdue: ['逾期', 'Overdue'], return: ['被退回到這一站', 'Returned to this step'], close: ['從這一站結案', 'Closed from this step'] };
@@ -1807,6 +1807,24 @@ const ACTIONS = {
     for (const id of (b.ids || []).slice(0, 50)) {
       try { await ACTIONS.c_act({ id, act: b.act, note: b.note || '', result: b.act === 'close' ? 'improved' : undefined, outcome: b.outcome || '' }); ok.push(id); }
       catch (e) { bad.push({ id, msg: e.message }); }
+    }
+    return { ok, bad };
+  },
+
+  /** 刪除案件（12/23，只有管理員）：連同處理紀錄、追蹤紀錄、還沒發的通知一起永久刪除，留一筆誰刪的 */
+  c_delete: async (b) => {
+    const me = await whoAmI();
+    if (!me.isAdmin) fail('只有管理員可以刪除案件 / Admins only');
+    const ok = [], bad = [];
+    for (const id of uniq(b.ids || []).slice(0, 100)) {
+      try {
+        const [sm, mon, log, nq] = await Promise.all([S.get('caseSummaries/' + id), S.list(`cases/${id}/mon`), S.list(`cases/${id}/log`), S.query('notifyQ', 'caseId', '==', id)]);
+        // 案件和摘要排最後：中途斷線時單還在清單上，可以再刪一次
+        await S.batch([{ op: 'set', path: 'delLog/' + logId(), data: { caseId: id, title: (sm || {}).title || '', by: me.email, at: now() } }]
+          .concat(mon.map((x) => ({ op: 'del', path: `cases/${id}/mon/${x.id}` })), log.map((x) => ({ op: 'del', path: `cases/${id}/log/${x.id}` })), nq.map((x) => ({ op: 'del', path: 'notifyQ/' + x.id })),
+            [{ op: 'del', path: 'cases/' + id }, { op: 'del', path: 'caseSummaries/' + id }]));
+        ok.push(id);
+      } catch (e) { bad.push({ id, msg: friendly(e) }); }
     }
     return { ok, bad };
   },
@@ -2235,7 +2253,7 @@ const ACTIONS = {
           return o;
         }) };
       if (s.tag === 'disp') x.tag = 'disp';
-      if ((s.notify || []).length) x.notify = s.notify.map((n) => Object.assign({ id: String(n.id), when: n.when, grp: String(n.grp || ''), who: !!n.who, sup: !!n.sup, ini: !!n.ini, mails: uniq((n.mails || []).map((e) => String(e).trim().toLowerCase()).filter(Boolean)), type: n.type === 'text' ? 'text' : 'card' },
+      if ((s.notify || []).length) x.notify = s.notify.map((n) => Object.assign({ id: String(n.id), when: n.when, grp: String(n.grp || ''), who: !!n.who, sup: !!n.sup, dlg: !!n.dlg, ini: !!n.ini, mails: uniq((n.mails || []).map((e) => String(e).trim().toLowerCase()).filter(Boolean)), type: n.type === 'text' ? 'text' : 'card' },
         n.when === 'before' ? { days: int(n.days, 1) || 1 } : {}, n.when === 'overdue' ? { repeat: !!n.repeat } : {}));
       if (s.pos) x.pos = { x: Math.round(Number(s.pos.x) || 0), y: Math.round(Number(s.pos.y) || 0) };
       return x;

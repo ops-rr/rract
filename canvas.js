@@ -380,7 +380,7 @@ const NTT = { enter: ['輪到你處理', 'Your turn'], return: ['退回給你修
 const ntWhen = (s) => Object.entries(DB().NT_WHEN).filter(([k]) => s.action !== 'create' || ['return', 'close'].includes(k));
 function ntPreview(r, s, n) {
   const g = (cf.seatalkGroups || {})[n.grp], li = !!g && g.lang !== 'zh', T = (zh, en) => (li ? en : zh), i = noOf(s), end = n.when === 'close';
-  const at = [!end && n.who ? T('處理人', 'Assignee') : '', !end && n.sup ? T('處理人的主管', 'Supervisor') : '', n.ini ? T('啟案人', 'Initiator') : ''].concat(n.mails || []).filter(Boolean).map((x) => '@' + x).join(' ');
+  const at = [!end && n.who ? T('處理人', 'Assignee') : '', !end && n.sup ? T('處理人的主管', 'Supervisor') : '', !end && n.dlg ? T('處理人的代理人', 'Delegate') : '', n.ini ? T('啟案人', 'Initiator') : ''].concat(n.mails || []).filter(Boolean).map((x) => '@' + x).join(' ');
   const rows = [`ACT-2612-001 ${T('案件標題', 'Case title')}`, T(`第 ${i} 站 ${s.name.zh}`, `Step ${i} ${s.name.en || s.name.zh}`), end ? T('結果：已改善', 'Result: Improved') : s.due || s.action === 'monitor' ? T('期限：2026/12/30', 'Due: 2026/12/30') : ''].filter(Boolean);
   return `<div class="ntpv"><b>${esc(T(...NTT[n.when] || ['', '']))}</b>${at ? `<div class="ntat">${esc(at)}</div>` : ''}${rows.map((x) => `<div>${esc(x)}</div>`).join('')}${n.type === 'text' ? `<div class="ntat">https://…/#/case/ACT-2612-001</div>` : `<div class="ntbt">${esc(T('開啟案件', 'Open case'))}</div>`}</div>`;
 }
@@ -392,7 +392,7 @@ function notifyHTML(r, s) {
       ${n.when === 'before' ? `<label>期限前幾天<input class="in" type="number" min="1" data-nf="days" value="${n.days || 1}"></label>` : n.when === 'overdue' ? `<label>發幾次<select class="in" data-nf="repeat"><option value="">只發一次</option><option value="1" ${n.repeat ? 'selected' : ''}>每天一次，直到處理完</option></select></label>` : '<span></span>'}
       <label>發到哪個群組<select class="in" data-nf="grp"><option value="">請選</option>${gs.map(([k, g]) => `<option value="${esc(k)}" ${n.grp === k ? 'selected' : ''}>${esc(g.zh)}</option>`).join('')}</select></label>
       <label>類型<select class="in" data-nf="type"><option value="card">卡片</option><option value="text" ${n.type === 'text' ? 'selected' : ''}>文字</option></select></label>
-      <div class="fl wide">提醒誰（@）<div class="row" style="gap:6px 16px">${end ? '' : ck('who', '這一站的處理人') + ck('sup', '處理人的主管')}${ck('ini', '啟案人')}</div></div>
+      <div class="fl wide">提醒誰（@）<div class="row" style="gap:6px 16px">${end ? '' : ck('who', '這一站的處理人') + ck('sup', '處理人的主管') + ck('dlg', '處理人的代理人')}${ck('ini', '啟案人')}</div>${end ? '' : `<div class="sub">${String(s.assignee).startsWith('unit:') ? '處理人是單位時，會提醒該單位目前所有能處理這張單的人。' : ''}處理人在 RRACT 設了休假時，單會自動換給代理人，不用勾代理人也會提醒到。</div>`}</div>
       <label class="wide">其他人的 Email（可以多個，用逗號或換行分開）<textarea class="in" rows="2" data-nf="mails">${esc((n.mails || []).join('\n'))}</textarea></label></div>
     ${ntPreview(r, s, n)}</div>`; }).join('');
   return `<div class="sub">這一站的 SeaTalk 通知。送出後大約一分鐘內會收到；期限前和逾期的通知只在早上 9 點到晚上 8 點發。改了通知，還停在各站的單也會用新的設定（期限前、逾期已經排好的除外）。</div>
@@ -402,7 +402,7 @@ function notifyHTML(r, s) {
 }
 /** 複製到其他站：一樣的不重複加；那一站不能用的時機跳過 */
 function ntCopyTo(s, ids) {
-  const sig = (n) => JSON.stringify([n.when, n.days || 0, !!n.repeat, n.grp, !!n.who, !!n.sup, !!n.ini, (n.mails || []).join(), n.type || 'card']); let k = 0, skip = 0;
+  const sig = (n) => JSON.stringify([n.when, n.days || 0, !!n.repeat, n.grp, !!n.who, !!n.sup, !!n.dlg, !!n.ini, (n.mails || []).join(), n.type || 'card']); let k = 0, skip = 0;
   ids.map(sOf).forEach((x) => (s.notify || []).forEach((n) => {
     const dueBad = ['before', 'overdue'].includes(n.when) && x.action !== 'monitor' && (!(x.due > 0) || (n.when === 'before' && (n.days || 1) >= x.due));
     if (dueBad || !ntWhen(x).some(([w]) => w === n.when)) { skip++; return; }
