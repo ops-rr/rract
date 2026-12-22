@@ -881,9 +881,14 @@
     const c = DB().linksOf(l); return !c.length ? '' : c.length === 1 && !c[0].rm && !c[0].file ? c[0].url : c.map((x) => Object.fromEntries(Object.entries(x).filter(([, y]) => y)));
   }
   /** 唯讀：有 Remark 用 Remark 當名稱，再來是檔名；以前只有網址的照樣顯示網址 */
+  /** Google 連結帶上登入 RRACT 的 email，同時登入多個帳號時才不會用錯帳號開（12/23） */
+  function gUrl(u) {
+    if (!/^https:\/\/(drive|docs|sheets|slides)\.google\.com\//.test(u || '')) return u;
+    try { const x = new URL(u); x.searchParams.set('authuser', me.email); x.pathname = x.pathname.replace(/\/u\/\d+(?=\/|$)/, ''); return x.href; } catch (_) { return u; }
+  }
   function linksShow(v) {
-    const l = DB().linksOf(v); if (!Array.isArray(v)) return l.length ? (/^https?:\/\//.test(l[0].url) ? `<a href="${esc(l[0].url)}" target="_blank" rel="noopener">${esc(l[0].url)}</a>` : esc(l[0].url)) : '';
-    return `<ul class="lkl">${l.map((x, i) => { const n = esc(x.rm || x.file || U(`連結 ${i + 1}`, `Link ${i + 1}`)); return `<li>${/^https?:\/\//.test(x.url) ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${n}</a>` : n}<span class="lkk">${esc(x.file ? U('上傳的檔案', 'Uploaded file') : linkKind(x.url))}</span></li>`; }).join('')}</ul>`;
+    const l = DB().linksOf(v); if (!Array.isArray(v)) return l.length ? (/^https?:\/\//.test(l[0].url) ? `<a href="${esc(gUrl(l[0].url))}" target="_blank" rel="noopener">${esc(l[0].url)}</a>` : esc(l[0].url)) : '';
+    return `<ul class="lkl">${l.map((x, i) => { const n = esc(x.rm || x.file || U(`連結 ${i + 1}`, `Link ${i + 1}`)); return `<li>${/^https?:\/\//.test(x.url) ? `<a href="${esc(gUrl(x.url))}" target="_blank" rel="noopener">${n}</a>` : n}<span class="lkk">${esc(x.file ? U('上傳的檔案', 'Uploaded file') : linkKind(x.url))}</span></li>`; }).join('')}</ul>`;
   }
   document.addEventListener('input', (e) => {
     const el = e.target, b = el.dataset && el.dataset.lk && el.closest('.lkb'); if (!b) return;
@@ -1295,7 +1300,7 @@
   /** 平反內容和結果；輪到我時下面多出審核或改成績的欄位 */
   function apCard(c, step, myTurn) {
     const a = c.ap, live = DB().apLive(c), row = (k, v) => `<div class="ap-r"><span>${esc(k)}</span><div>${v}</div></div>`;
-    const txt = (x) => esc(x || '').replace(/\n/g, '<br>'), lk = (u) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a>`, by = (e, at) => `${esc(uName(e))} · ${esc(fmtDT(at))}`;
+    const txt = (x) => esc(x || '').replace(/\n/g, '<br>'), lk = (u) => `<a href="${esc(gUrl(u))}" target="_blank" rel="noopener">${esc(u)}</a>`, by = (e, at) => `${esc(uName(e))} · ${esc(fmtDT(at))}`;
     const act = !live || !myTurn ? '' : a.st === 'open'
       ? `<div class="ap-act"><label class="fl2"><span>${esc(U('審核說明', 'Review note'))} <b class="req">*</b></span><textarea id="apNote" class="in" rows="3" placeholder="${esc(U('寫下判斷依據，提出的人看得到', 'Explain the decision. The person appealing can see it'))}"></textarea></label>
           <div class="row"><span class="err-text small" id="apErr"></span><span class="spacer"></span><button class="btn" type="button" data-ap="ap_no">${esc(U(`駁回，回到第 ${c.step} 站`, `Reject, back to step ${c.step}`))}</button><button class="btn primary" type="button" data-ap="ap_ok">${esc((DB().apCfg(c.snap) || {}).correct ? U('平反成立', 'Uphold') : U('平反成立，撤案', 'Uphold and withdraw'))}</button></div></div>`
@@ -1477,7 +1482,7 @@
   function logList(log, snap, c) {
     if (!log.length) return '<div class="soft small">—</div>';
     return `<div class="logl">${[...log].reverse().map((l) => `<div class="li"><div class="t2">${esc(fmtDT(l.at))} · ${esc(t('stepNo'))} ${l.step}</div>
-      <div><b>${esc(l.label ? L(l.label) : t('act_' + l.act))}</b> · ${esc(byName(l))}${l.actingFor ? `（${esc(t('actingFor', { who: uName(l.actingFor) }))}）` : ''}${l.reasonName ? `：［${esc(L(l.reasonName))}］` : ''}${logNote(l) ? `${l.reasonName ? '' : COL()}${esc(logNote(l))}` : ''}${l.act === 'mon_update' ? chgText(l, c) : ''}${l.label && snap && l.to !== undefined ? `<div class="sub" style="margin:0">→ ${esc(goName(snap, l.to))}</div>` : ''}${/^https?:\/\//.test(l.link || '') ? `<div>${l.links && (l.links.length > 1 || l.links[0].rm || l.links[0].file) ? linksShow(l.links) : `<a href="${esc(l.link)}" target="_blank" rel="noopener">${esc(U('連結', 'Link'))}</a>`}</div>` : ''}</div></div>`).join('')}</div>`;
+      <div><b>${esc(l.label ? L(l.label) : t('act_' + l.act))}</b> · ${esc(byName(l))}${l.actingFor ? `（${esc(t('actingFor', { who: uName(l.actingFor) }))}）` : ''}${l.reasonName ? `：［${esc(L(l.reasonName))}］` : ''}${logNote(l) ? `${l.reasonName ? '' : COL()}${esc(logNote(l))}` : ''}${l.act === 'mon_update' ? chgText(l, c) : ''}${l.label && snap && l.to !== undefined ? `<div class="sub" style="margin:0">→ ${esc(goName(snap, l.to))}</div>` : ''}${/^https?:\/\//.test(l.link || '') ? `<div>${l.links && (l.links.length > 1 || l.links[0].rm || l.links[0].file) ? linksShow(l.links) : `<a href="${esc(gUrl(l.link))}" target="_blank" rel="noopener">${esc(U('連結', 'Link'))}</a>`}</div>` : ''}</div></div>`).join('')}</div>`;
   }
   /** 退回原因（12/16）：只在這一步是被退回來的時候顯示；紀錄裡的「→ 2：」是給處理紀錄看的，這裡拿掉 */
   function retBanner(c, lr) {
@@ -2307,7 +2312,7 @@
           <td><select class="in" data-uk="ext"><option value="0" ${isExt ? '' : 'selected'}>${esc(t('unitInt'))}</option><option value="1" ${isExt ? 'selected' : ''}>${esc(t('unitExt'))}</option></select></td>
           <td><input class="in" data-uk="folder" value="${esc(x.folder ? 'https://drive.google.com/drive/folders/' + x.folder : '')}" placeholder="${esc(U('貼資料夾網址；留空＝不開放上傳', 'Paste the folder link; blank = no upload'))}"></td>
           <td>${k ? cnt(k) : '—'}</td><td class="nowrap"><span id="unErr" class="small err-text"></span> <button class="btn sm" type="button" data-uncancel>${esc(t('cancel'))}</button> <button class="btn sm primary" type="button" data-unsave>${esc(t('save'))}</button></td></tr>`
-        : `<tr><td class="mono">${esc(k)}</td><td>${esc(x.zh)}</td><td>${esc(x.en)}</td><td>${isExt ? `<span class="pill late">${esc(t('unitExt'))}</span>` : `<span class="pill">${esc(t('unitInt'))}</span>`}</td><td>${x.folder ? `<a href="https://drive.google.com/drive/folders/${esc(x.folder)}" target="_blank" rel="noopener">${esc(U('開啟資料夾', 'Open folder'))}</a>` : '<span class="soft">—</span>'}</td><td>${cnt(k)}</td>
+        : `<tr><td class="mono">${esc(k)}</td><td>${esc(x.zh)}</td><td>${esc(x.en)}</td><td>${isExt ? `<span class="pill late">${esc(t('unitExt'))}</span>` : `<span class="pill">${esc(t('unitInt'))}</span>`}</td><td>${x.folder ? `<a href="${esc(gUrl('https://drive.google.com/drive/folders/' + x.folder))}" target="_blank" rel="noopener">${esc(U('開啟資料夾', 'Open folder'))}</a>` : '<span class="soft">—</span>'}</td><td>${cnt(k)}</td>
           <td class="nowrap">${me.isAdmin && !editKey ? `<button class="btn sm ghost" type="button" data-unedit-btn="${esc(k)}">${esc(t('edit'))}</button> <button class="btn sm ghost danger" type="button" data-undel="${esc(k)}">${esc(t('remove'))}</button>` : ''}</td></tr>`; }).join('')}
       </tbody></table></div>`;
     if (!me.isAdmin) return;
@@ -2332,15 +2337,25 @@
     };
   }
 
+  window.addEventListener('rract-notify-fail', () => toast(U('已送出，但 SeaTalk 通知沒有排進去，請告訴管理員', 'Submitted, but the SeaTalk notification was not queued. Please tell the admin.')));
+  /** 通知發送程式（Apps Script）還有沒有在跑、最近失敗的 */
+  const ntState = (x) => {
+    const old = x.beat && Date.now() - x.beat > 30 * 60000;
+    return `<div class="card" style="margin-top:16px;padding:16px 20px"><b>${esc(U('案件通知', 'Case notifications'))}</b>
+      <p class="note2">${esc(U('每一站要發哪些通知，在路徑畫布的「通知」設定。Apps Script 每分鐘檢查一次並發送。', 'Set per step on the route canvas, Notifications tab. An Apps Script checks every minute and sends.'))}</p>
+      <div>${x.err ? `<span class="err-text">${esc(half2(x.err))}</span>` : !x.beat ? esc(U('發送程式還沒跑過，請先照設定步驟安裝。', 'The sender has not run yet.')) : `<span class="${old ? 'err-text' : ''}">${esc(U(`發送程式最近執行：${fmtDT(x.beat)}${old ? '，已經停了一段時間，請檢查 Apps Script 觸發器' : ''}`, `Last run: ${fmtDT(x.beat)}${old ? '. It seems to have stopped; check the Apps Script trigger' : ''}`))}</span>`}</div>
+      ${(x.fails || []).length ? `<div style="margin-top:8px"><b class="err-text">${esc(U('最近發送失敗', 'Recent failures'))}</b>${x.fails.map((f) => `<div class="small">${esc(f.caseId)} · ${esc(U('第 ' + f.step + ' 站', 'Step ' + f.step))} · ${esc((f.n || {}).grp || '')} · ${esc(f.err || '')}</div>`).join('')}</div>` : ''}</div>`;
+  };
   async function cfgGroups(body) {
     const hooks = me.isAdmin ? (await api('cfg_hooks', {})).groups : {};
+    const nst = await api('nt_status', {}).catch((e) => ({ err: e.message }));
     const list = Object.entries(CF.conf.seatalkGroups || {}).map(([code, g]) => ({ code, zh: g.zh, en: g.en, lang: g.lang, hook: hooks[code] || '' }));
     const draw = () => {
       body.innerHTML = `<p class="note2">${esc(U('公告發布和提醒時可以選這些群組，發布後由瀏覽器直接送到 SeaTalk。webhook 只有管理員在這頁看得到，BPO 讀不到；外流時到 SeaTalk 重新產生一組，貼回這裡儲存即可。', 'Groups to pick when publishing or reminding; messages are sent from the browser. Only admins see webhooks here and BPO cannot read them. If one leaks, regenerate it in SeaTalk and paste it here.'))}</p>
         <div class="tbox"><table class="t" style="min-width:0"><thead><tr><th style="width:16%">${esc(U('代碼', 'Code'))}</th><th style="width:16%">${esc(U('名稱（中文）', 'Name (zh)'))}</th><th style="width:16%">${esc(U('名稱（英文）', 'Name (en)'))}</th><th style="width:10%">${esc(U('語言', 'Language'))}</th>${me.isAdmin ? `<th>Webhook</th><th style="width:8%"></th>` : ''}</tr></thead><tbody>
         ${list.map((g, i) => me.isAdmin ? `<tr data-gi="${i}"><td><input class="in" data-g="code" value="${esc(g.code)}"></td><td><input class="in" data-g="zh" value="${esc(g.zh)}"></td><td><input class="in" data-g="en" value="${esc(g.en)}"></td><td><select class="in" data-g="lang"><option value="en" ${g.lang !== 'zh' ? 'selected' : ''}>English</option><option value="zh" ${g.lang === 'zh' ? 'selected' : ''}>中文</option></select></td><td><input class="in mono" data-g="hook" value="${esc(g.hook)}" placeholder="https://openapi.seatalk.io/webhook/group/…"></td><td><button class="btn sm ghost danger" type="button" data-gx>${esc(t('remove'))}</button></td></tr>`
           : `<tr><td class="mono">${esc(g.code)}</td><td>${esc(g.zh)}</td><td>${esc(g.en)}</td><td>${g.lang === 'zh' ? '中文' : 'English'}</td></tr>`).join('') || `<tr><td colspan="6" class="soft">${esc(U('還沒有群組', 'No groups yet'))}</td></tr>`}</tbody></table></div>
-        ${me.isAdmin ? `<div class="row"><button class="btn sm" type="button" id="gAdd">${esc(U('＋ 群組', '+ Group'))}</button><span class="spacer"></span><span id="gErr" class="small err-text"></span><button class="btn primary" type="button" id="gSave">${esc(t('save'))}</button></div>` : ''}`;
+        ${me.isAdmin ? `<div class="row"><button class="btn sm" type="button" id="gAdd">${esc(U('＋ 群組', '+ Group'))}</button><span class="spacer"></span><span id="gErr" class="small err-text"></span><button class="btn primary" type="button" id="gSave">${esc(t('save'))}</button></div>` : ''}${ntState(nst)}`;
       if (!me.isAdmin) return;
       const read = () => $$('[data-gi]', body).forEach((tr) => { const g = list[Number(tr.dataset.gi)]; ['code', 'zh', 'en', 'lang', 'hook'].forEach((k) => { g[k] = $(`[data-g=${k}]`, tr).value; }); });
       $$('[data-gx]', body).forEach((b) => { b.onclick = () => { read(); list.splice(Number(b.closest('[data-gi]').dataset.gi), 1); draw(); }; });

@@ -254,3 +254,9 @@
 .cvx label.ck input { flex: none; margin: 0; }
 .cvx .msel { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
 .cvx .dlg .msel { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+
+/* 通知（12/23） */
+.cvx .ntpv { margin-top: 4px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--chip); font-size: 13px; display: flex; flex-direction: column; gap: 3px; overflow-wrap: anywhere; }
+.cvx .ntat { color: var(--brand); }
+.cvx .ntbt { margin-top: 6px; padding: 6px; text-align: center; border: 1px solid var(--brand); border-radius: 6px; color: var(--brand); }
+.cvx .ntcp { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }

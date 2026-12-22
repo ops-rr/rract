@@ -129,7 +129,7 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-23b';
+const VERSION = 'RRACT-dev-2026-12-23c';
 // 2026-12-21b：RRTP 按「確認立案」直接開單（RRTP db.js 照搬 c_create／in_create，這裡改要一起改）；QUIZ_STD 範本第 5、6、8 站改 TW BPO 管理
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
 // 2026-12-13q：案件類型分錯誤改善／績效輔導；觀察項目可取消、觀察期與額外條件可調；達標方向；爭議與上訴
@@ -980,6 +980,14 @@ function routeProblems(r, fields, cf) {
     if (cr[0] && !from1.has(s.no)) P(s, '沒有線連進來，單走不到這裡', 'cannot be reached');
     else if (!(r.ends || []).some((e) => reach(s.no).has(e.id))) P(s, '之後走不到任何結束點', 'cannot reach an end point');
   });
+  st.forEach((s) => (s.notify || []).forEach((n, i) => {   // 通知（12/23）
+    const Q = (zh, en) => P(s, `通知 ${i + 1}：${zh}`, `Notification ${i + 1}: ${en}`);
+    if (!NT_WHEN[n.when] || (s.action === 'create' && !['return', 'close'].includes(n.when))) Q('請選什麼時候發', 'choose when to send');
+    if (!(cf.seatalkGroups || {})[n.grp]) Q('請選 SeaTalk 群組', 'choose a SeaTalk group');
+    const badMail = (n.mails || []).find((e) => !/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(e)); if (badMail) Q(`Email 不正確：${badMail}`, `invalid email: ${badMail}`);
+    if (['before', 'overdue'].includes(n.when) && s.action !== 'monitor' && !(Number(s.due) > 0)) Q('這一站沒有設期限，不會發', 'this step has no due date');
+    if (n.when === 'before' && s.action !== 'monitor' && Number(s.due) > 0 && Number(n.days || 1) >= Number(s.due)) Q(`這一站期限只有 ${s.due} 天，提前天數要比它小`, `must be less than the ${s.due}-day due date`);
+  }));
   return out;
 }
 /** 站號照流向重排：主線在前，其他站照原本順序；按鈕的去向一起換 */
@@ -1236,9 +1244,16 @@ async function driveUpload(file, folder, name) {
   const bad = async (r) => {
     let e = {}; try { e = (await r.json()).error || {}; } catch (_) { /* 沒有內容 */ }
     if (r.status === 401) { const x = new Error('授權過期，請再按一次 / Access expired, please try again'); x.needAllow = true; throw x; }
-    if (r.status === 404) fail('找不到上傳資料夾，或你的帳號沒有這個資料夾的權限，請聯絡管理員 / Upload folder not found or not shared with you');
-    if (r.status === 403) fail('你的帳號不能新增檔案到這個資料夾，請聯絡管理員 / You are not allowed to add files to this folder');
-    fail(`上傳失敗（${r.status}）${e.message || ''} / Upload failed (${r.status})`);
+    // Google 的原因代碼 → 看得懂的說明（12/23）；沒列到的直接顯示 Google 的原文，方便查
+    const why = ((e.errors || [])[0] || {}).reason || e.status || '', off = /has not been used|is disabled/i.test(e.message || '');
+    const T = why === 'accessNotConfigured' || off ? ['RRACT 專案還沒開啟 Google Drive API，請聯絡管理員', 'Google Drive API is not enabled for RRACT, please contact the admin']
+      : why === 'domainPolicy' ? ['公司政策不允許這個上傳方式，請聯絡管理員', 'Blocked by your company policy, please contact the admin']
+      : /storageQuota|teamDriveFileLimit/.test(why) ? ['Google Drive 空間不足', 'Google Drive storage is full']
+      : why === 'appNotAuthorizedToFile' ? ['RRACT 沒有這個資料夾的權限，請聯絡管理員', 'RRACT cannot access this folder, please contact the admin']
+      : /RateLimit/i.test(why) ? ['上傳太頻繁，請等一分鐘再試', 'Too many uploads, please try again in a minute']
+      : r.status === 404 ? ['找不到上傳資料夾，或這個資料夾沒有分享給你的帳號', 'Upload folder not found or not shared with your account']
+      : /insufficient.*Permissions|teamDriveMembershipRequired/.test(why) ? ['你的帳號不能新增檔案到這個資料夾（要編輯權限）', 'Your account needs edit access to this folder'] : [`上傳失敗：${e.message || ''}`, `Upload failed: ${e.message || ''}`];
+    fail(`${T[0]}〔${r.status} ${why}〕 / ${T[1]} [${r.status} ${why}]`);
   };
   const st = await fetch(`${base}?uploadType=resumable&supportsAllDrives=true&fields=${fields}`, { method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': file.type }, body: JSON.stringify(meta) });
   if (!st.ok) await bad(st);
@@ -1423,13 +1438,47 @@ function viewersOf(c, us) {
   const ms = activeMembers(c).map((m) => m.email);
   return uniq([c.initiator].concat(ms.map((e) => (us[e] || {}).sup), (c.assignees || []).map((a) => a.email), (c.disputes || []).flatMap((d) => (d.who || []).concat([d.by])), c.viewers || []));
 }
-/** 一次寫入案件、摘要、紀錄 */
+// ───────── SeaTalk 通知（12/23）─────────
+// 每一站自己的通知：steps[].notify = [{ id, when, days（期限前幾天）, repeat（逾期每天發）, grp（SeaTalk 群組代碼）, who 處理人, sup 處理人的主管, ini 啟案人, mails, type: card／text }]
+// 存檔時站別、期限、處理人有變，就寫一筆 notifyQ（什麼時候發、發什麼）；Apps Script 每分鐘發時間到的。這裡不碰 webhook
+// Hourly_RRACT_Quiz_Sync.py 的 notify_docs 要一起改
+const NT_WHEN = { enter: ['進到這一站', 'Enters this step'], before: ['期限前', 'Before due'], overdue: ['逾期', 'Overdue'], return: ['被退回到這一站', 'Returned to this step'], close: ['從這一站結案', 'Closed from this step'] };
+const ORIG = new WeakMap();   // 案件讀進來時的樣子，存檔時拿來比
+const ntSnap = (c) => ({ status: c.status, step: c.step, stepAt: c.stepAt || 0, due: c.due || 0, who: (c.assignees || []).map((a) => a.email) });
+/** 期限提醒、逾期只在台灣時間 9:00–20:00 發，其他時間順延到早上 9 點 */
+function ntHours(ms) { const H = 3600000, d = Math.floor((ms + 8 * H) / DAY) * DAY - 8 * H, h = (ms - d) / H; return h < 9 ? d + 9 * H : h >= 20 ? d + DAY + 9 * H : ms; }
+/** 這一站的通知設定：路徑版本沒變就用現在的設定（改通知馬上生效），變了用開單時的 */
+function ntList(c, cf, no) {
+  const r = ((cf || {}).routes || {})[c.route], src = r && r.version === (c.snap || {}).version ? r : c.snap;
+  return ((((src || {}).steps || []).find((s) => s.no === no) || {}).notify || []).filter((n) => ((cf || {}).seatalkGroups || {})[n.grp]);
+}
+function notifyDocs(p, c, cf, t) {
+  const cur = ntSnap(c), out = [], add = (n, kind, step, at) => out.push({ caseId: c.id, step, stepAt: cur.stepAt, due: cur.due, kind, n, at, st: 'wait', tries: 0, made: t });
+  if (cur.status !== 'open') { if (p && p.status === 'open') ntList(c, cf, p.step).filter((n) => n.when === 'close').forEach((n) => add(n, 'close', p.step, t)); return out; }
+  const list = ntList(c, cf, cur.step), moved = !p || p.status !== 'open' || p.step !== cur.step || p.stepAt !== cur.stepAt;
+  const back = moved && (c.retFlag === c.step || (c.step === 1 && !!p) || (c.last && c.last.kind === 'ret' && c.last.at >= cur.stepAt));
+  if (moved || cur.who.some((e) => !p.who.includes(e))) {   // 換站，或換了處理人
+    const ret = back ? list.filter((n) => n.when === 'return') : [];
+    (ret.length ? ret : list.filter((n) => n.when === 'enter')).forEach((n) => add(n, back ? 'return' : 'enter', cur.step, t));
+  }
+  if (cur.due && (moved || p.due !== cur.due)) list.forEach((n) => {
+    if (n.when === 'before') { const at = ntHours(cur.due - n.days * DAY); if (at > t && at < cur.due) add(n, 'before', cur.step, at); }
+    if (n.when === 'overdue') add(n, 'overdue', cur.step, ntHours(Math.max(cur.due + 60000, t)));
+  });
+  return out;
+}
+/** 一次寫入案件、摘要、紀錄；通知另外寫，寫不進去不影響案件 */
 async function commit(c, logs, us) {
   c.updatedAt = now();
   c.viewers = viewersOf(c, us);
   const ops = [{ op: 'set', path: 'cases/' + c.id, data: c }, { op: 'set', path: 'caseSummaries/' + c.id, data: summaryOf(c, us) }];
   (logs || []).forEach((l) => ops.push({ op: 'set', path: `cases/${c.id}/log/${logId()}`, data: Object.assign({ at: now(), by: ME.email, actingFor: '', step: c.step, note: '' }, l) }));
   await S.batch(ops);
+  try {
+    const nq = notifyDocs(ORIG.get(c), c, await conf(), now());
+    ORIG.set(c, ntSnap(c));
+    if (nq.length) await S.batch(nq.map((x) => ({ op: 'set', path: `notifyQ/${c.id}_${logId()}`, data: Object.assign(x, { by: ME.email }) })));
+  } catch (e) { console.error('notifyQ', e); window.dispatchEvent(new CustomEvent('rract-notify-fail', { detail: e.message })); }
   return c;
 }
 /** 進到某一步：解析執行者、重算期限、清掉這一步的完成標記 */
@@ -1473,6 +1522,7 @@ async function loadCase(id) {
   const c = await S.get('cases/' + id);
   if (!c) fail('找不到案件 ' + id + ' / Case not found');
   apNorm(c.snap);
+  ORIG.set(c, ntSnap(c));
   return c;
 }
 
@@ -2185,6 +2235,8 @@ const ACTIONS = {
           return o;
         }) };
       if (s.tag === 'disp') x.tag = 'disp';
+      if ((s.notify || []).length) x.notify = s.notify.map((n) => Object.assign({ id: String(n.id), when: n.when, grp: String(n.grp || ''), who: !!n.who, sup: !!n.sup, ini: !!n.ini, mails: uniq((n.mails || []).map((e) => String(e).trim().toLowerCase()).filter(Boolean)), type: n.type === 'text' ? 'text' : 'card' },
+        n.when === 'before' ? { days: int(n.days, 1) || 1 } : {}, n.when === 'overdue' ? { repeat: !!n.repeat } : {}));
       if (s.pos) x.pos = { x: Math.round(Number(s.pos.x) || 0), y: Math.round(Number(s.pos.y) || 0) };
       return x;
     });
@@ -2227,7 +2279,7 @@ const ACTIONS = {
     if (bad.length) fail(`${bad.slice(0, 3).map((x) => x.zh).join('；')}${bad.length > 3 ? `，還有 ${bad.length - 3} 個` : ''} / ${bad.slice(0, 3).map((x) => x.en).join('; ')}`);
     const old = cf.routes[key];
     // 站別、按鈕或觀察項目有改才升版；只改名稱、規則、畫布位置不升版
-    const sig = (x) => JSON.stringify([((x && x.steps) || []).map((s) => { const o = Object.assign({}, s); delete o.pos; return canon(o); }), ((x && x.ends) || []).map((e) => [e.id, e.out]), canon((x && x.monitorItems) || [])]);
+    const sig = (x) => JSON.stringify([((x && x.steps) || []).map((s) => { const o = Object.assign({}, s); delete o.pos; delete o.notify; return canon(o); }), ((x && x.ends) || []).map((e) => [e.id, e.out]), canon((x && x.monitorItems) || [])]);
     const version = old ? (sig(old) === sig({ steps, ends, monitorItems }) ? old.version || 1 : (old.version || 1) + 1) : 1;
     const route = { type: r.type, name: str(r.name), version, active: r.active !== false, monitorItems, monDaysMin: dMin, monDaysMax: dMax,
       disputeDecider: r.disputeDecider || '', appealArbiter: r.appealArbiter || '', correctionOwner: r.correctionOwner || '', steps, ends,
@@ -2359,6 +2411,13 @@ const ACTIONS = {
     if (!me.isAdmin) return { groups: {} };
     return { groups: ((await S.get('hooks/seatalk')) || {}).groups || {} };
   },
+  /** 通知發送程式（Apps Script）的狀況：最近執行時間、最近失敗的通知 */
+  nt_status: async () => {
+    const me = await whoAmI();
+    if (!me.internal) return { beat: 0, fails: [] };
+    const [m, f] = await Promise.all([S.get('meta/notify'), S.query('notifyQ', 'st', '==', 'fail')]);
+    return { beat: (m || {}).at || 0, fails: f.sort((a, b) => b.made - a.made).slice(0, 5) };
+  },
   /** SeaTalk 群組清單：名稱和代碼在 config/main（大家讀得到）；webhook 另存 hooks/seatalk（只有 TW 讀得到） */
   cfg_groups_save: async (b) => {
     const me = await whoAmI();
@@ -2374,6 +2433,7 @@ const ACTIONS = {
       g[code] = { zh: x.zh.trim(), en: x.en.trim(), lang: x.lang === 'zh' ? 'zh' : 'en' };
       h[code] = url;
     });
+    Object.values((await conf()).routes || {}).forEach((r) => (r.steps || []).forEach((s) => (s.notify || []).forEach((n) => { if (!g[n.grp]) fail(`「${r.name.zh}」第 ${s.no} 站的通知還在用群組 ${n.grp}，要先改掉 / Group ${n.grp} is still used by a route notification`); })));
     await S.batch([{ op: 'update', path: 'config/main', data: { seatalkGroups: g } }, { op: 'set', path: 'hooks/seatalk', data: { groups: h, by: me.email, at: now() } }]);
     CONF = null;
     return { ok: true };
@@ -2673,7 +2733,7 @@ async function api(action, payload) {
     preview: PREVIEW,
     pv2: PV2,
     api,
-    FIELDS, OPT_NAME, MON_TYPES, monStatus, linkCfg, linksOf, driveUpload, monOwe, depOf, depWord, DEP_TYPES, monWait, monAuto, monNotes, isBtn, toBtns, mainLine, orderSteps, routeProblems, endOf, fwdBtn, btnWhy, sodOf, apCfg, apLive, apCan, fieldOff, mdOf, labelsOf, termReasons, termWhoOf, closeOptsOf, PP_DEFAULT, NOFILL_DEFAULT, addDue, missingOf, badOf, roleOf, unitExt, dayKey, typeShow, KIND_DEFAULT,
+    FIELDS, OPT_NAME, MON_TYPES, monStatus, NT_WHEN, linkCfg, linksOf, driveUpload, monOwe, depOf, depWord, DEP_TYPES, monWait, monAuto, monNotes, isBtn, toBtns, mainLine, orderSteps, routeProblems, endOf, fwdBtn, btnWhy, sodOf, apCfg, apLive, apCan, fieldOff, mdOf, labelsOf, termReasons, termWhoOf, closeOptsOf, PP_DEFAULT, NOFILL_DEFAULT, addDue, missingOf, badOf, roleOf, unitExt, dayKey, typeShow, KIND_DEFAULT,
     signIn: async (email) => { try { await S.auth.signIn(email); } catch (e) { throw new Error(friendly(e)); } },
     signOut: () => { ME = null; currentEmail = null; return S.auth.signOut(); },
     onAuth: (cb) => S.auth.onAuth((u) => { ME = null; currentEmail = u ? u.email : null; cb(u); }),
