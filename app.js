@@ -467,14 +467,14 @@
     if (!rows.length) return `<div class="empty-state">${esc(t('empty'))}</div>`;
     return `<table class="t"><thead><tr><th style="width:11%">${esc(t('colCase'))}</th><th style="width:27%">${esc(t('title'))}</th><th style="width:12%">${esc(t('type'))}</th><th style="width:11%">${esc(t('colMembers'))}</th><th style="width:16%">${esc(t('colStep'))}</th><th style="width:11%">${esc(t('colWho'))}</th><th style="width:6%">${esc(t('colDue'))}</th><th style="width:6%">${esc(t('colStatus'))}</th></tr></thead><tbody>
       ${rows.map((s) => {
-        const total = (CF.conf.routes[s.route] || { steps: [] }).steps.length || '?';
+        const total = DB().mainLine(CF.conf.routes[s.route] || { steps: [] }).length || '?';
         const who = s.status !== 'open' ? '<span class="soft">—</span>' : isMine(s) ? esc(t('me')) : s.assigneeNames.map(esc).join('<br>');
         return `<tr class="click" data-case="${esc(s.id)}">
         <td><a href="#/case/${esc(s.id)}" class="cid">${esc(s.id)}</a></td>
         <td><div class="ttl">${esc(s.title)}</div><div class="sub">${(s.l2 || []).map((x) => esc(tagName(x))).join('、') || '—'}</div></td>
         <td>${esc(L(CF.conf.caseTypes[s.type] && CF.conf.caseTypes[s.type].name))}<div class="sub">${s.source ? esc(t('src_' + s.source)) + '・' : ''}${esc(t('sev_' + s.severity))}</div></td>
         <td>${esc(t('nMembers', { a: s.members.length, r: (s.rids || []).length }))}<div class="sub">${s.memberNames.map(esc).join('、')}</div></td>
-        <td>${s.status === 'open' ? `${esc(t('stepOf', { n: s.step, m: total }))} · ${esc(L(s.stepName))}${stepTags(s)}` : '<span class="soft">—</span>'}</td>
+        <td>${s.status === 'open' ? `${s.step <= total ? esc(t('stepOf', { n: s.step, m: total })) + ' · ' : ''}${esc(L(s.stepName))}${stepTags(s)}` : '<span class="soft">—</span>'}</td>
         <td>${who}</td><td>${dueText(s)}</td><td>${statusPill(s)}</td></tr>`;
       }).join('')}</tbody></table>`;
   }
@@ -510,6 +510,7 @@
       const ds = await Promise.all(rows.map((s) => api('c_get', { id: s.id })));
       const step = ds[0].c.snap.steps.find((x) => x.no === Number(sno));
       const isClose = step.action === 'close';
+      const bOpts = (DB().isBtn(ds[0].c.snap) ? (DB().fwdBtn(step) || {}).opts || [] : step.fwdOpts || []).filter((o) => !o.off);
       $('#bLead', main).textContent = `${L(step.name)} · ${t(isClose ? 'batchLeadClose' : 'batchLeadReview')}`;
       // 每張單要看的內容：審核看前面步驟填的成員欄位（RCA、計畫）；結案看觀察結果。結案時沒全部達標的預設不勾
       const detail = (d) => {
@@ -523,7 +524,7 @@
       $('#bBox', main).innerHTML = `<section class="box">${ds.map((d) => `<div class="brow"><label class="ck"><input type="checkbox" data-bid="${esc(d.c.id)}" ${allPass(d) ? 'checked' : ''}> <b class="mono">${esc(d.c.id)}</b></label>
           <span class="sub" style="margin:0">${esc(d.c.title)} · ${esc(t('colDue'))} ${fmtDue(d.c.due, step.action)}${isClose && !allPass(d) ? ` · <span class="late-text">${esc(t('batchNotAll'))}</span>` : ''}</span><span class="spacer"></span><a href="#/case/${esc(d.c.id)}" class="small">${esc(t('batchOne'))}</a>
           <details ${ds.length <= 3 ? 'open' : ''}><summary class="small">${esc(t('batchDetail'))}</summary>${detail(d)}</details></div>`).join('')}
-        ${!isClose && (step.fwdOpts || []).filter((o) => !o.off).length ? `<label class="fl2"><span>${esc(t('fwdOptL'))} <b class="req">*</b></span><select id="bOut" class="in"><option value="">${esc(t('rrPick'))}</option>${step.fwdOpts.filter((o) => !o.off).map((o) => `<option value="${esc(o.k)}">${esc(L(o))}</option>`).join('')}</select></label>` : ''}
+        ${!isClose && bOpts.length ? `<label class="fl2"><span>${esc(t('fwdOptL'))} <b class="req">*</b></span><select id="bOut" class="in"><option value="">${esc(t('rrPick'))}</option>${bOpts.map((o) => `<option value="${esc(o.k)}">${esc(L(o))}</option>`).join('')}</select></label>` : ''}
         <textarea id="bNote" rows="2" placeholder="${esc(t('note'))}"></textarea>
         <div class="row"><span class="sub" style="margin:0">${esc(t(isClose ? 'batchHintClose' : 'batchHintReview'))}</span><span class="spacer"></span><span id="bErr" class="small err-text"></span><button class="btn primary" type="button" id="bGo"></button></div></section>`;
       const sel = () => $$('[data-bid]', main).filter((x) => x.checked).map((x) => x.dataset.bid);
@@ -719,13 +720,13 @@
       const r = cf.routes[st.route];
       if (!r) { $('#chain', main).innerHTML = ''; return; }
       // 處置分支（12/15）：建立時只顯示主線，分支等轉處置後才在案件頁出現；這裡留一行提示
-      const brN = r.steps.filter((s) => s.branch).length;
-      $('#chain', main).innerHTML = stepCards(r.steps.filter((s) => !s.branch), (s) => {
+      const line = DB().mainLine(r), brN = r.steps.length - line.length;
+      $('#chain', main).innerHTML = stepCards(r.steps.filter((s) => line.includes(s.no)), (s) => {
         if (s.no === 1) return { cls: 'now', k: t('sbCreateNow'), who: me.name || me.email };
         const p = (pv.route === st.route ? pv.steps : []).find((x) => x.no === s.no);
         const who = !p ? '…' : p.waitMembers ? t('afterMembers') : p.ok ? [...new Set(p.who.map((w) => w.name + (w.actingFor ? `（${t('actingFor', { who: uName(w.actingFor) })}）` : '')))].join('、') : p.err;
         return { cls: 'later', k: `${t('a_' + s.action)}${stepDays(s) ? ' · ' + stepDays(s) : ''}`, who, whoCls: p && !p.ok ? 'err-text' : p && p.waitMembers ? 'soft' : '' };
-      }, t('sbBrL')) + (brN ? `<div class="sub" style="margin:10px 0 0">${esc(t('brNote', { n: brN }))}</div>` : '');
+      }, t('sbBrL')) + (brN ? `<div class="sub" style="margin:10px 0 0">${esc(U(`另外有 ${brN} 站（例如平反、處置），走到時才會出現。`, `${brN} more step(s), such as appeals or disposition, appear only when needed.`))}</div>` : '');
     };
     const drawTags = () => {
       const active = Object.entries(cf.tags).filter(([k, x]) => x.active && !st.l2.includes(k));
@@ -741,6 +742,7 @@
     const keepMvals = () => $$('[name^="mem:"]', main).forEach((el) => { const [mk, g, k] = el.name.split('|'); const em = mk.slice(4); ((st.mvals[em] = st.mvals[em] || {})[g] = st.mvals[em][g] || {})[k] = el.value; });
     const s1MemberGroups = () => { const r = cf.routes[st.route]; return r ? (r.steps[0].groups || []).filter((g) => CF.fields[g] && CF.fields[g].fields.some((f) => f.lv === 'member')) : []; };
     const drawMembers = () => {
+      vSnap = cf.routes[st.route] || null;
       keepMvals();
       $('#mcount', main).textContent = typeShowNow().rids ? t('nMembers', { a: st.members.length, r: st.members.reduce((n, m) => n + m.rids.length, 0) }) : t('nPeople', { a: st.members.length });
       drawing = true;   // 重畫時輸入框會被移除並觸發 blur，這段期間不要再加 RID
@@ -754,7 +756,7 @@
           ${s1MemberGroups().length ? `<div class="mfields">${s1MemberGroups().map((g) => groupBlock(g, 'member', ((st.mvals[m.email] || {})[g]) || {}, true, 'mem:' + m.email)).join('')}</div>` : ''}</div>`;
       }).join('') || `<div class="sub" style="margin:0">${esc(t('noMembers'))}</div>`;
       const ct = cf.caseTypes[st.type] || {};
-      const rt = cf.routes[st.route], nR = rt && rt.appeal && rt.appeal.on ? st.members.reduce((n, m) => n + Math.max(1, m.rids.length), 0) : 0;
+      const nR = (cf.routes[st.route] || {}).oneRid ? st.members.reduce((n, m) => n + Math.max(1, m.rids.length), 0) : 0;
       if (nR > 1) $('#mlist', main).insertAdjacentHTML('beforeend', `<div class="banner info" style="margin-top:4px">${esc(U(`這條路徑一位專員、一筆 RID 開一張單：送出後會建立 ${nR} 張，標題和內容說明共用。`, `This route opens one case per agent and RID: ${nR} cases will be created with the same title and description.`))}</div>`);
       else if (!nR && ct.split && st.members.length > 1) $('#mlist', main).insertAdjacentHTML('beforeend', `<div class="banner info" style="margin-top:4px">${esc(t('splitNote', { n: st.members.length }))}</div>`);
       drawing = false;
@@ -854,10 +856,10 @@
     const def = CF.fields[g]; all = all || { [g]: vals };
     const on = (f) => !f.showIf || hitIn(f, ((f.showIf.g && f.showIf.g !== g ? all[f.showIf.g] : vals) || {})[f.showIf.key]);
     // 同一組的條件欄位，編輯時跟著主欄位即時出現或隱藏；其他組的條件，不成立就不畫
-    const fs = def.fields.filter((f) => f.lv === lv && !DB().fieldOff(vSnap, g, f) && (on(f) || (editable && f.showIf && (!f.showIf.g || f.showIf.g === g))));
+    const fs = def.fields.filter((f) => f.lv === lv && (f.off ? !editable && filled(vals[f.key]) : !DB().fieldOff(vSnap, g, f)) && (on(f) || (editable && f.showIf && (!f.showIf.g || f.showIf.g === g))));
     if (!fs.length) return '';
     return `<div class="fg"><div class="fg-h">${esc(L(def.name))}</div>${fs.map((f) => { const dyn = editable && f.showIf && (!f.showIf.g || f.showIf.g === g);
-      return `<div class="fg-r"${dyn ? ` data-sif="${esc(`${prefix}|${g}|${f.showIf.key}`)}" data-sin="${esc(f.showIf.in.join(','))}"${on(f) ? '' : ' hidden'}` : ''}><div class="fg-k">${esc(L(f.name))}${f.req && editable ? ' <span class="req">*</span>' : ''}</div>
+      return `<div class="fg-r${f.w === 'half' ? ' half' : ''}"${dyn ? ` data-sif="${esc(`${prefix}|${g}|${f.showIf.key}`)}" data-sin="${esc(f.showIf.in.join(','))}"${on(f) ? '' : ' hidden'}` : ''}><div class="fg-k">${esc(L(f.name))}${f.req && editable ? ' <span class="req">*</span>' : ''}</div>
       <div class="fg-v">${editable ? fieldInput(f, vals[f.key], `${prefix}|${g}|${f.key}`) : fieldShow(f, vals[f.key])}</div></div>`; }).join('')}</div>`;
   }
   // 條件欄位：主欄位改了，跟著出現或隱藏
@@ -876,16 +878,18 @@
     const open = c.status === 'open';
     const myTurn = open && d.canAct;
     vSnap = c.snap;
+    const isB = DB().isBtn(c.snap);   // 畫布版的路徑：處理區照這一站的按鈕畫（12/22）
     const apL = DB().apLive(c), apC = myTurn && DB().apCan(c);   // 平反（12/22）
     const mineAll = d.mine.includes('') || d.mine.includes('*') || me.isAdmin;
     const replyStep = ['reply', 'monitor'].includes(step.action);
     // 退回啟案人（第 1 步）時，第 1 步的欄位（例如測驗未達標資料）可以改（12/15）
     const fixing = myTurn && step.action === 'create';
-    const editMid = (mid) => !apL && (fixing || (myTurn && (replyStep ? (mineAll || d.mine.includes(mid)) && !(c.done || {})[mid] : ['check', 'review'].includes(step.action) && mineAll)));
+    const editMid = (mid) => !apL && (fixing || (myTurn && (replyStep ? (mineAll || d.mine.includes(mid)) && !(c.done || {})[mid] : ['check', 'review'].concat(isB ? ['close'] : []).includes(step.action) && mineAll)));
     const editCase = !apL && (fixing || (myTurn && replyStep && !(c.done || {}).case));   // 12/22：處理人是成員的 TL 時，整張單共用的欄位也由他填
     // 顯示到目前為止走過的步驟的欄位組
-    // 平反處理中、平反成立撤案時沒有 RCA 可看，不列一排「未填」（12/22）
-    const shownGroups = apL || (c.ap && c.ap.st === 'done') ? [] : uniqGroups(c.snap.steps.filter((s) => s.no <= c.step || !open));
+    // 平反處理中、平反成立撤案時，提出平反那一站還沒填，不列一排「未填」；前面幾站填過的照樣看得到（12/22）
+    const been = new Set([1, c.step].concat(d.log.map((l) => l.step)));   // 走過的站
+    const shownGroups = uniqGroups(c.snap.steps.filter((s) => (isB ? been.has(s.no) && (open || s.no !== c.step || !(c.last && c.last.kind !== 'fwd')) : apL || (c.ap && c.ap.st === 'done') ? s.no < c.step : s.no <= c.step || !open)));
     const stepGroups = new Set(step.groups || []);
     const members = c.members.filter((m) => m.status !== 'removed');
     const memberCount = (k) => members.filter((m) => (c.done || {})[m.id]).length;
@@ -909,15 +913,15 @@
     }).join('');
 
     // 要填欄位的步驟（回覆，或有欄位的審核）：上面只放提示，填寫區在下方成員區，送出按鈕放在填完的位置（12/15）
-    const fillHere = myTurn && !apL && (step.action === 'reply' || (['review', 'check'].includes(step.action) && liveGroups(c, step).length > 0));
+    const fillHere = myTurn && !apL && (step.action === 'reply' || (['review', 'check'].concat(isB ? ['close'] : []).includes(step.action) && liveGroups(c, step).length > 0));
     main.innerHTML = `<div><a href="#/cases" class="small">${esc(t('back'))}</a>
         <div class="dhead2"><h1>${esc(c.id)} · ${esc(c.title)}</h1>${statusPill(s0)}</div>
         <div class="meta">${esc(L(CF.conf.caseTypes[c.type] && CF.conf.caseTypes[c.type].name))}${c.source ? ` · ${esc(t('src_' + c.source))}` : ''} · ${esc(t('severity'))} ${esc(t('sev_' + c.severity))} · ${esc(t('opened', { d: fmtD(c.createdAt), who: uName(c.initiator) }))} · ${esc(t('routeLocked', { v: c.snap.version || 1 }))}${c.batch ? ` · ${esc(t('batchOf', { n: c.batchN }))}${COL()}${batchIds(c).map((x) => x === c.id ? `<b>${esc(x.slice(-3))}</b>` : `<a href="#/case/${esc(x)}">${esc(x.slice(-3))}</a>`).join(' ')}` : ''}${open && c.due ? ` · ${esc(t('colDue'))} <span class="${isOverdue(s0) ? 'late-text' : ''}">${fmtDue(c.due, step.action)}</span>` : ''}</div></div>
       <section class="box stepbar-wrap">${stepBar(c, d.log, memberCount(), d.plan)}</section>
       <div class="cols">
         <div class="maincol">
-          ${apC ? apChoice(c) : ''}${c.ap ? apCard(c, step, myTurn) : ''}
-          ${apL && myTurn ? '' : fillHere ? guideBox(c, step, lastReturn) : myTurn && !(step.action === 'monitor' && c.monitor) ? yourStep(c, step, lastReturn) : open && !myTurn ? `<div class="waitbox">${esc(t('waitFor', { who: (c.assignees || []).map((a) => uName(a.email)).join('、') }))}</div>` : ''}
+          ${isB && open ? lastBox(c) : ''}${apC ? apChoice(c) : ''}${c.ap ? apCard(c, step, myTurn) : ''}
+          ${apL && myTurn ? '' : fillHere ? guideBox(c, step, lastReturn) : myTurn && !(step.action === 'monitor' && c.monitor) ? yourStep(c, step, lastReturn, false, d) : open && !myTurn ? `<div class="waitbox">${esc(t('waitFor', { who: (c.assignees || []).map((a) => uName(a.email)).join('、') }))}</div>` : ''}
           ${disputeSection(c)}
           ${monSection(c, d, step, myTurn)}
           <section class="box casebox"><h2>${esc(t('facts'))}</h2>
@@ -928,11 +932,11 @@
               ${caseBlock ? `<div class="case-fields">${caseBlock}</div>` : ''}</div>
             ${c.src && c.src.from === 'rrtp' ? `<div class="cb-part"><div class="cb-h">${esc(U('來自 RRTP 長期追蹤', 'From RRTP long-term tracking'))}</div><div class="sub" style="margin:0">${esc(U('作答明細：', 'Answer details: '))}${(c.src.links || []).map((l) => /^https?:\/\//.test(l.url) ? `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>` : esc(l.label)).join('　') || '—'}</div></div>` : ''}
             <div class="cb-part"><div class="cb-h">${esc(t(c.kind === 'perf' ? 'membersOnly' : 'members'))}</div><form id="ff" class="msec">${memberCards}</form></div></section>
-          ${fillHere ? yourStep(c, step, lastReturn, true) : ''}
+          ${fillHere ? yourStep(c, step, lastReturn, true, d) : ''}
         </div>
         <aside class="sidecol">
           ${open ? sideActions(c, step) : ''}
-          <section class="box"><h2>${esc(t('log'))}</h2>${logList(d.log)}</section>
+          <section class="box"><h2>${esc(t('log'))}</h2>${logList(d.log, c.snap)}</section>
         </aside>
       </div>`;
     bindCaseActions(main, c, step);
@@ -1113,8 +1117,8 @@
     if (editing) {
       return `${monPeriod(c, d)}<div class="msec">${c.members.filter((m) => m.status !== 'removed').map((m) => monEditCard(c, d, m)).join('')}</div>`
         + `<div class="monfoot box"><div class="sub" style="margin:0" id="monMissing">${monMissing(c, d)}</div><textarea id="monNote" class="in" rows="2" placeholder="${esc(t('updNote'))}"></textarea>
-          <div class="row"><span id="merr2" class="small err-text"></span><span class="spacer"></span><button class="btn" type="button" id="monSave">${esc(t('saveUpdate'))}</button><button class="btn primary" type="button" id="monSend" ${monCanSend(c, d) ? '' : 'disabled'}>${esc(t('sendTW'))}</button></div></div>`
-        + box + hist;
+          <div class="row"><span id="merr2" class="small err-text"></span><span class="spacer"></span><button class="btn" type="button" id="monSave">${esc(t('saveUpdate'))}</button>${DB().isBtn(c.snap) ? '' : `<button class="btn primary" type="button" id="monSend" ${monCanSend(c, d) ? '' : 'disabled'}>${esc(t('sendTW'))}</button>`}</div></div>`
+        + (DB().isBtn(c.snap) ? yourStep(c, step, null, true, d) : '') + box + hist;
     }
     return `<section class="box"><h2>${esc(t('monTitle'))} ${atMon ? `<span class="h-sub">${esc(t('monRO'))}</span>` : ''}</h2>${atMon ? monPeriod(c, d).replace('class="box period"', 'class="period flat"') : ''}${c.monitor.small ? `<div class="banner warn">${esc(t('smallSampleNote'))}</div>` : ''}${c.monitor.noFill ? `<div class="banner warn">${esc(t('noFillBanner', { r: L(c.monitor.noFill) }))}</div>` : ''}${monTable(c, d)}${monScoresRO(c, d)}</section>` + (atMon ? box + hist : (updates.length ? hist : ''));
   }
@@ -1155,6 +1159,7 @@
       });
       return out;
     };
+    main._mon = $('#monSave', main) ? () => ({ entries: collect(), note: $('#monNote', main).value.trim() }) : null;   // 按下面的按鈕前，先存還沒儲存的更新
     if ($('#monSave', main)) $('#monSave', main).onclick = async () => {
       $('#monSave', main).disabled = true; $('#merr2', main).textContent = '';
       try { await api('c_mon_save', { id: c.id, entries: collect(), note: $('#monNote', main).value }); toast(t('saved')); viewCase(c.id); }
@@ -1179,16 +1184,17 @@
     open: ['平反審核中', 'Appeal under review'], fix: ['平反成立，待改成績', 'Appeal upheld, score to be fixed'], rejected: ['平反已駁回', 'Appeal rejected'], done: ['平反成立，已撤案', 'Appeal upheld, case withdrawn'],
   };
   const apT = (st) => U(...(AP_T[st] || ['', '']));
-  /** 第 2 站：先選回覆 RCA 或提出平反 */
+  /** 開平反的那一站：先選照常回覆或提出平反。文字跟著站名和欄位組走，不寫死 RCA */
   function apChoice(c) {
-    const a = c.snap.appeal, s2 = c.snap.steps.find((s) => s.no === c.step) || {};
+    const a = DB().apCfg(c.snap), s2 = c.snap.steps.find((s) => s.no === c.step) || {};
+    const gs = (s2.groups || []).filter((g) => CF.fields[g]).map((g) => L(CF.fields[g].name)).join(lang === 'en' ? ', ' : '、');
     return `<section class="box" id="apBox"><h2>${esc(U('你要怎麼回覆？', 'How do you want to respond?'))}</h2>
-      <div class="ap-pick"><button type="button" class="on" data-apk="rca" aria-pressed="true"><b>${esc(U('回覆 RCA', 'Reply with RCA'))}</b><span>${esc(U('同意判錯，填寫原因和改善措施', 'You accept the judgement: fill in the cause and the action plan'))}</span></button>
-        <button type="button" data-apk="ap" aria-pressed="false"><b>${esc(U('提出平反', 'Appeal'))}</b><span>${esc(U(`認為判斷有誤，由 ${rulePlain(a.decider)} 重新審核，只能提一次`, `You think the judgement is wrong: ${rulePlain(a.decider)} will review it. One appeal only`))}</span></button></div>
+      <div class="ap-pick"><button type="button" class="on" data-apk="rca" aria-pressed="true"><b>${esc(U('接受並回覆', 'Accept and reply'))}</b><span>${esc(U(`接受這次的判定，填寫：${gs}`, `You accept the judgement. Fill in: ${gs}`))}</span></button>
+        <button type="button" data-apk="ap" aria-pressed="false"><b>${esc(U('提出平反', 'Appeal'))}</b><span>${esc(U(`認為判定有誤，由 ${rulePlain(a.decider)} 重新審核，只能提一次`, `You think the judgement is wrong: ${rulePlain(a.decider)} will review it. One appeal only`))}</span></button></div>
       <div id="apForm" hidden>
-        <label class="fl2"><span>${esc(U('平反理由', 'Reason'))} <b class="req">*</b></span><textarea id="apWhy" class="in" rows="4" placeholder="${esc(U('說明為什麼判斷有誤，附 SOP 依據', 'Why the judgement is wrong, with the SOP basis'))}"></textarea></label>
+        <label class="fl2"><span>${esc(U('平反理由', 'Reason'))} <b class="req">*</b></span><textarea id="apWhy" class="in" rows="4" placeholder="${esc(U('說明為什麼判定有誤，附上依據（例如 SOP）', 'Why the judgement is wrong, with the basis (e.g. the SOP)'))}"></textarea></label>
         <label class="fl2"><span>${esc(U('證據連結（選填）', 'Evidence link (optional)'))}</span><input id="apLink" class="in" placeholder="https://"></label>
-        <div class="banner warn">${esc(U(`送出後先不用寫 RCA。${a.decideDays ? `審核期限 ${a.decideDays} 天；` : ''}駁回的話單子會回到這裡，${s2.due ? `重新給 ${s2.due} 天` : '再'}寫 RCA。`, `No RCA needed for now. ${a.decideDays ? `The review takes up to ${a.decideDays} day(s). ` : ''}If rejected, the case comes back here for the RCA${s2.due ? ` with a new ${s2.due}-day due date` : ''}.`))}</div>
+        <div class="banner warn">${esc(U(`送出後先不用填這一站的內容。${a.decideDays ? `審核期限 ${a.decideDays} 天；` : ''}駁回的話單子會回到這裡，${s2.due ? `重新給 ${s2.due} 天` : '再'}填寫。`, `Nothing else to fill in for now. ${a.decideDays ? `The review takes up to ${a.decideDays} day(s). ` : ''}If rejected, the case comes back here to be filled in${s2.due ? ` with a new ${s2.due}-day due date` : ''}.`))}</div>
         <div class="row"><span class="err-text small" id="apErr"></span><span class="spacer"></span><button class="btn primary" type="button" data-ap="ap_raise">${esc(U('送出平反', 'Submit appeal'))}</button></div>
       </div></section>`;
   }
@@ -1197,14 +1203,14 @@
     const a = c.ap, live = DB().apLive(c), row = (k, v) => `<div class="ap-r"><span>${esc(k)}</span><div>${v}</div></div>`;
     const txt = (x) => esc(x || '').replace(/\n/g, '<br>'), lk = (u) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a>`, by = (e, at) => `${esc(uName(e))} · ${esc(fmtDT(at))}`;
     const act = !live || !myTurn ? '' : a.st === 'open'
-      ? `<div class="ap-act"><label class="fl2"><span>${esc(U('審核說明', 'Review note'))} <b class="req">*</b></span><textarea id="apNote" class="in" rows="3" placeholder="${esc(U('寫下判斷依據，TL 看得到', 'Explain the decision. The TL can see it'))}"></textarea></label>
-          <div class="row"><span class="err-text small" id="apErr"></span><span class="spacer"></span><button class="btn" type="button" data-ap="ap_no">${esc(U('駁回，請 TL 寫 RCA', 'Reject, TL writes the RCA'))}</button><button class="btn primary" type="button" data-ap="ap_ok">${esc(U('平反成立', 'Uphold'))}</button></div></div>`
+      ? `<div class="ap-act"><label class="fl2"><span>${esc(U('審核說明', 'Review note'))} <b class="req">*</b></span><textarea id="apNote" class="in" rows="3" placeholder="${esc(U('寫下判斷依據，提出的人看得到', 'Explain the decision. The person appealing can see it'))}"></textarea></label>
+          <div class="row"><span class="err-text small" id="apErr"></span><span class="spacer"></span><button class="btn" type="button" data-ap="ap_no">${esc(U(`駁回，回到第 ${c.step} 站`, `Reject, back to step ${c.step}`))}</button><button class="btn primary" type="button" data-ap="ap_ok">${esc((DB().apCfg(c.snap) || {}).correct ? U('平反成立', 'Uphold') : U('平反成立，撤案', 'Uphold and withdraw'))}</button></div></div>`
       : `<div class="ap-act"><label class="fl2"><span>${esc(U('修正說明或證據連結', 'Fix note or evidence link'))} <b class="req">*</b></span><textarea id="apNote" class="in" rows="2" placeholder="${esc(U('在原系統改好分數後填寫', 'Fill in after fixing the score in the source system'))}"></textarea></label>
           <label class="fl2"><span>${esc(U('公告連結（選填）', 'Announcement link (optional)'))}</span><input id="apAnn" class="in" placeholder="https://"></label>
           <div class="sub" style="margin:0">${esc(U('RRACT 不會改原系統的分數，要先到原系統改好再按。', 'RRACT does not change the source system. Fix the score there first.'))}</div>
           <div class="row"><span class="err-text small" id="apErr"></span><span class="spacer"></span><button class="btn primary" type="button" data-ap="ap_fix">${esc(U('成績已修正，撤案', 'Score fixed, withdraw the case'))}</button></div></div>`;
     return `<section class="box"><h2>${esc(U('平反', 'Appeal'))} <span class="pill ${live ? 'warn' : a.st === 'done' ? 'done' : ''}">${esc(apT(a.st))}</span></h2>
-      ${a.st === 'rejected' && myTurn && c.step === 2 ? `<div class="banner warn"><b>${esc(U('平反已駁回，請填寫 RCA 和改善措施', 'Appeal rejected. Please fill in the RCA and action plan'))}</b><br>${txt(a.decNote)}</div>` : ''}
+      ${a.st === 'rejected' && myTurn && c.step === (DB().apCfg(c.snap) || {}).no && !c.apPast ? `<div class="banner warn"><b>${esc(U('平反已駁回，請填寫這一站的內容', 'Appeal rejected. Please fill in this step'))}</b><br>${txt(a.decNote)}</div>` : ''}
       ${row(U('平反理由', 'Reason'), txt(a.reason) + (a.link ? `<br>${lk(a.link)}` : ''))}${row(U('提出', 'By'), by(a.by, a.at))}
       ${a.decAt ? row(U('審核', 'Review'), `${esc(a.st === 'rejected' ? U('駁回', 'Rejected') : U('成立', 'Upheld'))} · ${by(a.decBy, a.decAt)}<br>${txt(a.decNote)}`) : ''}
       ${a.corAt ? row(U('改成績', 'Score fix'), `${by(a.corBy, a.corAt)}<br>${txt(a.corNote)}${a.ann ? `<br>${esc(U('公告：', 'Announcement: '))}${lk(a.ann)}` : ''}`) : ''}${act}</section>`;
@@ -1300,10 +1306,30 @@
   }
   const stepDays = (s) => (s.action === 'monitor' ? t('monDaysS', { n: s.due || 0 }) : s.due ? t('days', { n: s.due }) : '');
   /** 案件頁的步驟列：完成的寫完成日和誰做的；目前這步寫期限和處理人（逾期標紅）；之後的寫期限天數和預計處理人 */
+  /** 畫布版：主線一列；走過或正在的其他站（平反、處置）放第二列 */
+  function stepBarB(c, log, doneN, plan) {
+    const open = c.status === 'open', line = DB().mainLine(c.snap), st = c.snap.steps, at = line.indexOf(c.step), members = c.members.filter((m) => m.status !== 'removed').length;
+    const doneLog = (no) => log.filter((x) => x.step === no && (x.btn || ['create', 'resubmit', 'nofill'].includes(x.act)));
+    const late = open && c.due && c.due < Date.now(), nx = (DB().fwdBtn(st.find((s) => s.no === c.step) || {}) || {}).to;
+    const list = line.map((n) => st.find((s) => s.no === n)).concat(st.filter((s) => !line.includes(s.no) && ((open && s.no === c.step) || doneLog(s.no).length)).map((s) => Object.assign({}, s, { branch: 'x' })));
+    return stepCards(list, (s) => {
+      const ls = doneLog(s.no), last = ls[ls.length - 1];
+      if (open && s.no === c.step) {
+        const who = (c.assignees || []).map((a) => uName(a.email) + (a.actingFor ? `（${t('actingFor', { who: uName(a.actingFor) })}）` : '')), prog = ['reply', 'monitor'].includes(s.action) && members > 1 ? `（${t('mDone', { a: doneN, b: members })}）` : '';
+        const due = s.action === 'monitor' && c.monitor && c.monitor.endAt ? t('endsOn', { d: fmtD(c.monitor.endAt) }) : c.due ? t('dueOn', { d: fmtDue(c.due, s.action) }) : '';
+        return { cls: late ? 'now late' : 'now', k: `${late ? t('sbLate') : t('sbNow')}${due ? ' · ' + due : ''}`, who: [...new Set(who)].join('、') + prog };
+      }
+      if (last && (!open || at < 0 || s.branch || line.indexOf(s.no) < at)) return { cls: 'done', k: `${t('sbDone')} · ${fmtDue(last.at)}`, who: [...new Set(ls.map((l) => uName(l.by)))].join('、') };
+      if (!open) return { cls: 'skip', k: t('sbSkip'), who: '' };
+      const next = s.no === nx;
+      return { cls: next ? 'next' : 'later', k: `${next ? t('sbNext') : t('sbLater')}${stepDays(s) ? ' · ' + stepDays(s) : ''}`, who: [...new Set(((plan || {})[s.no] || []).map(uName))].join('、') || rulePlain(s.assignee) };
+    }, U('主線以外的站', 'Other steps'));
+  }
   function stepBar(c, log, doneN, plan) {
+    if (DB().isBtn(c.snap)) return stepBarB(c, log, doneN, plan);
     const open = c.status === 'open';
     const members = c.members.filter((m) => m.status !== 'removed').length;
-    const doneLog = (no) => log.filter((x) => x.step === no && ['create', 'approve', 'submit', 'close', 'resubmit', 'dispose', 'ap_fix'].includes(x.act));
+    const doneLog = (no) => log.filter((x) => x.step === no && ['create', 'approve', 'submit', 'close', 'resubmit', 'dispose', 'ap_fix'].concat(c.ap && c.ap.st === 'done' ? ['ap_ok'] : []).includes(x.act));
     // 處置分支：還沒轉處置時只顯示主線；轉處置後顯示主線＋分支
     const inBr = c.snap.steps.some((s) => s.branch && s.no <= c.step) || c.result === 'disposed';
     const list = c.snap.steps.filter((s) => !s.branch || inBr);
@@ -1312,7 +1338,7 @@
       const ls = doneLog(s.no), last = ls[ls.length - 1];
       if (!open || s.no < c.step) {
         if (!last) return { cls: 'skip', k: t('sbSkip'), who: '' };
-        return { cls: 'done', k: `${last.act === 'ap_fix' ? apT('done') : t('sbDone')} · ${fmtDue(last.at)}`, who: [...new Set(ls.map((l) => uName(l.by)))].join('、') };
+        return { cls: 'done', k: `${['ap_fix', 'ap_ok'].includes(last.act) ? apT('done') : t('sbDone')} · ${fmtDue(last.at)}`, who: [...new Set(ls.map((l) => uName(l.by)))].join('、') };
       }
       if (s.no === c.step) {
         const who = (c.assignees || []).map((a) => uName(a.email) + (a.actingFor ? `（${t('actingFor', { who: uName(a.actingFor) })}）` : ''));
@@ -1329,19 +1355,26 @@
     if (r.startsWith('unit:')) return L(CF.conf.units[r.slice(5)]) || r.slice(5);
     return t('rule_' + r);
   }
-  function logList(log) {
+  function logList(log, snap) {
     if (!log.length) return '<div class="soft small">—</div>';
     return `<div class="logl">${[...log].reverse().map((l) => `<div class="li"><div class="t2">${esc(fmtDT(l.at))} · ${esc(t('stepNo'))} ${l.step}</div>
-      <div><b>${esc(t('act_' + l.act))}</b> · ${esc(uName(l.by))}${l.actingFor ? `（${esc(t('actingFor', { who: uName(l.actingFor) }))}）` : ''}${l.reasonName ? `：［${esc(L(l.reasonName))}］` : ''}${l.note ? `${l.reasonName ? '' : '：'}${esc(l.note)}` : ''}</div></div>`).join('')}</div>`;
+      <div><b>${esc(l.label ? L(l.label) : t('act_' + l.act))}</b>${l.auto && l.label ? `（${esc(U('系統', 'system'))}）` : ''} · ${esc(uName(l.by))}${l.actingFor ? `（${esc(t('actingFor', { who: uName(l.actingFor) }))}）` : ''}${l.reasonName ? `：［${esc(L(l.reasonName))}］` : ''}${l.note ? `${l.reasonName ? '' : '：'}${esc(l.note)}` : ''}${l.label && snap && l.to !== undefined ? `<div class="sub" style="margin:0">→ ${esc(goName(snap, l.to))}</div>` : ''}${/^https?:\/\//.test(l.link || '') ? `<div><a href="${esc(l.link)}" target="_blank" rel="noopener">${esc(U('連結', 'Link'))}</a></div>` : ''}</div></div>`).join('')}</div>`;
   }
   /** 退回原因（12/16）：只在這一步是被退回來的時候顯示；紀錄裡的「→ 2：」是給處理紀錄看的，這裡拿掉 */
   function retBanner(c, lr) {
-    if (!lr) return '';
+    if (!lr || (lr.btn && c.step !== 1)) return '';   // 畫布版的單用 lastBox 顯示
     const m = String(lr.note || '').match(/^→\s*(\d+)[:：]\s*([\s\S]*)$/);
-    const to = lr.act === 'correction' ? 1 : m ? Number(m[1]) : 0;
+    const to = lr.act === 'correction' ? 1 : lr.btn ? lr.to : m ? Number(m[1]) : 0;
     if (to !== c.step || (c.stepAt && lr.at < c.stepAt - 5000)) return '';
     const why = lr.reasonName ? `${L(lr.reasonName)} · Remark${COL()}` : '';
     return `<div class="banner warn"><b>${esc(t('returnedNote'))}</b>${esc(why)}${esc(m ? m[2] : lr.note || '')}<span class="sub" style="margin:0"> · ${esc(uName(lr.by))}${lr.n ? ' · ' + esc(t('retNth', { n: lr.n })) : ''}</span></div>`;
+  }
+  /** 上一站交代的事（畫布版）：退回、平反、轉處置這類按鈕寫的原因、Remark、連結，讓接手的人先看到 */
+  function lastBox(c) {
+    const x = c.last; if (!x || c.step === 1 || (!x.note && !x.link && (!x.reasonName || x.kind === 'fwd'))) return '';
+    const s = c.snap.steps.find((y) => y.no === x.step);
+    return `<div class="banner ${x.kind === 'fwd' ? 'info' : 'warn'}"><b>${esc(L(x.label))}</b><span class="sub" style="margin:0"> · ${esc(uName(x.by))}${s ? ` · ${s.no}. ${esc(L(s.name))}` : ''}</span>
+      ${x.reasonName ? `<div>${esc(L(x.reasonName))}</div>` : ''}${x.note ? `<div>${esc(x.note).replace(/\n/g, '<br>')}</div>` : ''}${/^https?:\/\//.test(x.link || '') ? `<div><a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.link)}</a></div>` : ''}</div>`;
   }
   /** 這一步實際要填的欄位組：條件欄位（showIf）對所有成員都不成立的組不算（12/16） */
   function liveGroups(c, step) {
@@ -1354,10 +1387,45 @@
     const rn = ((c.retN || {})[c.step]) || 0;
     return `<section class="box yourstep"><h2>${c.step}. ${esc(L(step.name))}${rn ? ` <span class="pill ${rn >= 2 ? 'late' : 'warn'}">${esc(t('retN', { n: rn }))}</span>` : ''}</h2>
       ${retBanner(c, lastReturn)}
-      <div class="row"><span><b>Action${COL()}</b>${esc(t('fillBelow', { g: gs.join('、'), btn: t(['review', 'check'].includes(step.action) ? 'approve' : 'submit') }))}</span><span class="spacer"></span><button class="btn primary" type="button" id="goFill">${esc(t('goFill'))}</button></div></section>`;
+      <div class="row"><span><b>Action${COL()}</b>${esc(t('fillBelow', { g: gs.join('、'), btn: DB().isBtn(c.snap) ? L((DB().fwdBtn(step) || { label: '' }).label) : t(['review', 'check'].includes(step.action) ? 'approve' : 'submit') }))}</span><span class="spacer"></span><button class="btn primary" type="button" id="goFill">${esc(t('goFill'))}</button></div></section>`;
   }
-  /** 處理區（12/15 改）：左邊藍框往下一站（常用），右邊紅框退回或其他結果；各有自己的 Remark */
-  function yourStep(c, step, lastReturn, atBottom) {
+  const goName = (snap, to) => { const s = snap.steps.find((x) => x.no === to), e = s ? null : DB().endOf(snap, to); return s ? `${s.no}. ${L(s.name)}` : e ? U(`案件結束：${LB(END_LB[e.out])}`, `Case ends: ${LB(END_LB[e.out])}`) : '—'; };
+  const END_LB = { improved: 'res_improved', notimp: 'res_not_improved', disp: 'res_disposed', cancel: 'res_cancelled', withdraw: 'res_withdrawn' };
+  const half2 = (s) => { const i = String(s).indexOf(' / '); return i < 0 ? s : lang === 'en' ? s.slice(i + 3) : s.slice(0, i); };   // 「中文 / English」取目前語言那半
+  /** 一顆按鈕＝一個框（12/22 畫布版）：藍框送出、紅框退回、橘框其他。設定頁的畫面預覽也用這個；why＝現在不能按的原因 */
+  function btnBox(snap, b, why, extra) {
+    const e = DB().endOf(snap, b.to), live = (l) => (l || []).filter((o) => !o.off), fwd = b.kind === 'fwd';
+    const list = fwd ? live(b.opts) : live(b.reasons).length ? live(b.reasons) : e && e.out === 'cancel' ? live(DB().termReasons(CF.conf)) : [];
+    const rl = b.remarkLabel ? L(b.remarkLabel) : 'Remark', cls = { fwd: 'fwd', ret: 'back', oth: 'other' }[b.kind];
+    const inner = why ? `<div class="why">${esc(half2(why))}</div>` : `${b.days ? `<div class="sub" style="margin:0">${esc(t('extDaysFixed', { n: b.days }))}</div>` : ''}
+      ${list.length ? `<label class="fl2"><span>${esc(fwd ? t('fwdOptL') : b.kind === 'ret' ? t('rrLabel') : U('原因', 'Reason'))} <b class="req">*</b></span><select class="in" data-b="pick"><option value="">${esc(t('rrPick'))}</option>${list.map((o) => `<option value="${esc(o.k)}">${esc(L(o))}</option>`).join('')}</select></label>` : ''}
+      ${(b.remark || 'none') !== 'none' ? `<textarea rows="2" data-b="note" aria-label="${esc(rl)}" placeholder="${esc(rl + (b.remark === 'req' ? U('（必填）', ' (required)') : U('（選填）', ' (optional)')))}"></textarea>` : ''}
+      ${b.link ? `<input class="in" type="text" data-b="link" aria-label="${esc(U('連結', 'Link'))}" placeholder="${esc(U('證據連結 https://（選填）', 'Evidence link https:// (optional)'))}">` : ''}`;
+    return `<div class="ap ${cls}${why ? ' off' : ''}" data-bx="${esc(b.id)}"><div><div class="ap-h">${esc(L(b.label) || '—')}</div><div class="sub" style="margin:0">→ ${esc(goName(snap, b.to))}</div></div>${inner}
+      <div class="row">${extra || ''}<span class="spacer"></span><button class="btn ${fwd ? 'primary' : b.kind === 'ret' ? 'back-btn' : 'oth-btn'}" type="button" data-press="${esc(b.id)}" ${why ? 'disabled' : ''}>${esc(L(b.label) || '—')}</button></div></div>`;
+  }
+  function stepBtns(c, step, atBottom, d) {
+    const pp = step.postpone && step.postpone.on ? step.postpone : null, left = pp ? pp.max - (((c.ppN || {})[c.step]) || 0) : 0;
+    const ppo = pp ? (pp.reasons && pp.reasons.length ? pp.reasons : DB().PP_DEFAULT).filter((o) => !o.off) : [];
+    const ppH = pp && left > 0 && !(pp.noOnReturn && c.retFlag === c.step) ? `<details class="pp"><summary>${esc(t('ppAsk'))}</summary><div class="row"><span class="sub" style="margin:0">${esc(t('ppLeftN', { n: left, d: pp.days }))}</span><select id="ppReason" class="in" style="width:auto"><option value="">${esc(t('ppPick'))}</option>${ppo.map((o) => `<option value="${esc(o.k)}">${esc(L(o))}</option>`).join('')}</select><button class="btn sm" type="button" data-a="postpone">${esc(t('postponeBtnD', { d: pp.days }))}</button></div></details>` : '';
+    const save = step.action === 'reply' || (step.action !== 'monitor' && liveGroups(c, step).length) ? `<button class="btn" type="button" data-a="save">${esc(t('saveDraft'))}</button>` : '';
+    const f0 = (step.btns || []).find((b) => b.kind === 'fwd');
+    const boxes = (step.btns || []).filter((b) => !(b.auto && b.cond === 'allMet')).map((b) => {
+      const why = DB().btnWhy(c, step, b, d.mon || [], CF.users) || (b.kind === 'fwd' && step.action === 'monitor' && c.monitor && !monCanSend(c, d) ? '追蹤結果還沒填完；填完按「儲存更新」就會開放 / Fill in the results and save the update to enable this' : '');
+      return btnBox(c.snap, b, why, b === f0 ? ppH + save : '');
+    });
+    if (step.action === 'monitor' && c.monitor && !(DB().monAuto(c.monitor) && !DB().preview)) {
+      const nfo = (step.noFill && step.noFill.length ? step.noFill : DB().NOFILL_DEFAULT).filter((o) => !o.off);
+      boxes.push(`<div class="ap other"><div><div class="ap-h">${esc(t('noFillT'))}</div><div class="sub" style="margin:0">${esc(U('例如專員離職。寫明原因，送到下一站判斷。', 'For example the agent has left. Explain why; the next step will decide.'))}</div></div><label class="fl2"><span>${esc(U('原因', 'Reason'))} <b class="req">*</b></span><select id="nfReason" class="in"><option value="">${esc(t('rrPick'))}</option>${nfo.map((o) => `<option value="${esc(o.k)}">${esc(L(o))}</option>`).join('')}</select></label>
+        <textarea id="othNote" rows="2" placeholder="${esc(t('reasonReq'))}"></textarea><div class="row"><span class="spacer"></span><button class="btn oth-btn" type="button" data-a="nofill">${esc(t('noFillBtn'))}</button></div></div>`);
+    }
+    const rn = ((c.retN || {})[c.step]) || 0;
+    return `<section class="box yourstep" id="actBox"><h2>${atBottom ? 'Action' : `${c.step}. ${esc(L(step.name))}`}${rn ? ` <span class="pill ${rn >= 2 ? 'late' : 'warn'}">${esc(t('retN', { n: rn }))}</span>` : ''}</h2>
+      <div class="apwrap flow">${boxes.join('')}</div><div id="aerr" class="small err-text"></div></section>`;
+  }
+  /** 處理區（12/15 改）：左邊藍框往下一站（常用），右邊紅框退回或其他結果；各有自己的 Remark。畫布版的路徑改用 stepBtns */
+  function yourStep(c, step, lastReturn, atBottom, d) {
+    if (DB().isBtn(c.snap) && c.step !== 1) return stepBtns(c, step, atBottom, d);
     const nm = (n) => { const x = c.snap.steps.find((y) => y.no === n); return x ? `${n}. ${L(x.name)}` : ''; };
     const next = c.snap.steps.find((x) => x.no === c.step + 1 && !!x.branch === !!step.branch);
     const ppLeft = step.action === 'reply' && !step.postpone ? (c.snap.postponeDays || 0) - (((c.postponed || {})[c.step]) || 0) : 0;
@@ -1374,7 +1442,7 @@
     const fos = ['reply', 'review', 'check', 'monitor'].includes(step.action) && c.step !== 1 ? (step.fwdOpts || []).filter((o) => !o.off) : [];
     const fwdSel = fos.length ? `<label class="fl2"><span>${esc(t('fwdOptL'))} <b class="req">*</b></span><select id="fwdOpt" class="in"><option value="">${esc(t('rrPick'))}</option>${fos.map((o) => `<option value="${esc(o.k)}">${esc(L(o))}</option>`).join('')}</select></label>` : '';
     let fwdT = '', fwdB = '';
-    if (c.step === 1) { fwdT = t('fwdTo', { to: nm(c.returnedFrom || 2) }); fwdB = `<button class="btn primary" type="button" data-a="resubmit">${esc(t('resubmit'))}</button>`; }
+    if (c.step === 1) { fwdT = t('fwdTo', { to: nm(c.returnedFrom || (DB().isBtn(c.snap) ? DB().fwdBtn(step).to : 2)) }); fwdB = `<button class="btn primary" type="button" data-a="resubmit">${esc(t('resubmit'))}</button>`; }
     else if (['reply', 'monitor'].includes(step.action)) { fwdT = next ? t('fwdTo', { to: nm(next.no) }) : t('submit'); fwdB = save + `<button class="btn primary" type="button" data-a="submit">${esc(t('submit'))}</button>`; }
     else if (['review', 'check'].includes(step.action)) { fwdT = next ? t('fwdApprove', { to: nm(next.no) }) : t('approve'); fwdB = ((step.groups || []).length ? save : '') + `<button class="btn primary" type="button" data-a="approve">${esc(t('approve'))}</button>`; }
     else if (step.action === 'close' && step.branch) { fwdT = t('closeDisp'); fwdB = `<button class="btn primary" type="button" data-a="close">${esc(t('closeDisp'))}</button>`; }
@@ -1446,6 +1514,21 @@
     return vals;
   }
   function bindCaseActions(main, c, step) {
+    // 畫布版的按鈕：先存還沒存的欄位和追蹤更新，再按
+    $$('[data-press]', main).forEach((b) => b.addEventListener('click', async () => {
+      const bx = b.closest('[data-bx]'), bt = step.btns.find((x) => x.id === b.dataset.press), v = (k) => { const e = $(`[data-b=${k}]`, bx); return e ? e.value : ''; };
+      if ((DB().endOf(c.snap, bt.to) || {}).out === 'cancel' && !confirm(t('cancelAsk', { id: c.id }))) return;
+      const all = $$('[data-press], [data-a]', main), was = all.map((x) => x.disabled);
+      all.forEach((x) => { x.disabled = true; }); $('#aerr', main).textContent = '';
+      try {
+        if ($$('[name*="|"]', main).length) await api('c_save', { id: c.id, vals: collectVals(main) });
+        const mo = main._mon && main._mon();
+        if (mo && (mo.entries.length || mo.note)) { const r = await api('c_mon_save', { id: c.id, entries: mo.entries, note: mo.note }); if (r.autoClosed) { toast(t('advanced')); viewCase(c.id); return; } }
+        const r = await api('c_act', { id: c.id, act: 'press', btn: bt.id, note: v('note'), reason: v('pick'), outcome: v('pick'), link: v('link') });
+        toast(r.advanced ? t('advanced') : t('submittedPart'));
+        viewCase(c.id);
+      } catch (e) { $('#aerr', main).textContent = e.message; all.forEach((x, i) => { x.disabled = was[i]; }); }
+    }));
     $$('[data-a]', main).forEach((b) => b.addEventListener('click', async () => {
       const a = b.dataset.a, note = ((b.closest('.sidecol') ? $('#sideNote', main) : b.closest('.ap.back') ? $('#retNote', main) : b.closest('.ap.other') ? $('#othNote', main) : $('#actNote', main)) || {}).value || '';
       const err = (m) => { const e = b.closest('.sidecol') ? $('#aerr2', main) : $('#aerr', main); if (e) e.textContent = m; else toast(m); };
@@ -1923,408 +2006,14 @@
     };
   }
 
-  // ───────── 路徑流程圖（12/15）：照路徑設定自動畫，不寫死步驟 ─────────
-  // 主線＝步驟順序；虛線＝「可退回到」和結案的「延長觀察」，依跨度分層排開避免疊在一起
-  const txtPx = (str, fs) => { let u = 0; for (const ch of String(str)) u += ch.charCodeAt(0) > 255 ? 1.05 : 0.62; return Math.ceil(u * fs); };
-  const fitPx = (str, max, fs) => { str = String(str ?? ''); if (txtPx(str, fs) <= max) return str; let o = ''; for (const ch of str) { if (txtPx(o + ch + '…', fs) > max) break; o += ch; } return o + '…'; };
-  const FL_TAG = { create: ['#F1F2F4', '#16191D'], reply: ['#E5E6F5', '#000184'], review: ['#E5E6F5', '#000184'], check: ['#E5E6F5', '#000184'], monitor: ['#E3F3E8', '#14632F'], close: ['#E3F3E8', '#14632F'], disp: ['#FDECEC', '#B42318'] };
-  const FL_C = { main: '#000184', loop: '#B4410A', ok: '#14632F', disp: '#B42318' };
-  function flowSvg(r) {
-    const steps = r.steps || [];
-    if (!steps.length) return `<div class="soft small">${esc(t('fl_empty'))}</div>`;
-    const COLW = 220, W = 184, H = 92, EW = 120, PX = 12, LANE = 28, GAP = 36;
-    // 平反旁支（12/22）：開了才在主線上面多一列
-    const ap = r.appeal && r.appeal.on && steps.length > 1 ? r.appeal : null, APG = 50, TOP = 12 + (ap ? H + APG : 0);
-    // 主線一列；處置分支（12/15）放第二列，從主線結案的正下方開始
-    const bk = steps.findIndex((s) => s.branch);
-    const main = bk >= 0 ? steps.slice(0, bk) : steps, br = bk >= 0 ? steps.slice(bk) : [];
-    const mainEnd = main.length && main[main.length - 1].action === 'close';
-    const brEnd = br.length && br[br.length - 1].action === 'close';
-    // 迴圈：from、to 都是第幾步（1 起算）；分層：跨度小的放上層，同一層的區間不能重疊
-    const loopsOf = (list, off) => {
-      const out = [];
-      list.forEach((s, j) => { const i = off + j; (s.returnTo || []).map(Number).filter((n) => n >= off + 1 && n <= i).forEach((n) => out.push({ from: i + 1, to: n, kind: 'ret' })); });
-      return out;
-    };
-    const lanesOf = (loops) => {
-      loops.sort((a, b) => (a.from - a.to) - (b.from - b.to) || a.from - b.from);
-      const lanes = [];
-      loops.forEach((lp) => { let k = 0; while ((lanes[k] || []).some((x) => !(lp.from < x.to || lp.to > x.from))) k++; (lanes[k] = lanes[k] || []).push(lp); lp.lane = k; });
-      return lanes.length;
-    };
-    const mLoops = loopsOf(main, 0);
-    const monIdx = main.findIndex((s) => s.action === 'monitor');
-    if (mainEnd && monIdx >= 0 && r.monitorItems && r.monitorItems.length) mLoops.push({ from: main.length, to: monIdx + 1, kind: 'ext' });
-    const bLoops = loopsOf(br, bk);
-    const mLanes = lanesOf(mLoops), bLanes = lanesOf(bLoops);
-    // 位置：第 n 步在哪一欄、哪一列
-    const pos = (no) => (bk >= 0 && no > bk ? { col: bk - 1 + (no - bk - 1), row: 1 } : { col: no - 1, row: 0 });
-    const row0 = TOP, row1 = TOP + H + (mLanes ? 24 + mLanes * LANE : 0) + GAP;
-    const ny = (row) => (row ? row1 : row0);
-    const nx = (col) => PX + col * COLW;
-    const lastCol = Math.max(main.length - 1 + (mainEnd ? 1 : 0), br.length ? bk - 1 + br.length - 1 + (brEnd ? 1 : 0) : 0, ap ? 4 : 0);
-    const width = PX * 2 + lastCol * COLW + W;
-    const height = (br.length ? row1 + H + (bLanes ? 24 + bLanes * LANE : 16) : row0 + H + (mLanes ? 24 + mLanes * LANE : 16));
-    const pill = (x, y, label, c) => { const w = txtPx(label, 12) + 18; return `<rect x="${x - w / 2}" y="${y - 10}" width="${w}" height="20" rx="10" fill="#fff" stroke="${c}" stroke-opacity=".35"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="12" font-weight="600" fill="${c}">${esc(label)}</text>`; };
-    const arrow = (k) => `<marker id="fl_${k}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="${FL_C[k]}"/></marker>`;
-    const line = (x1, y, x2, k, tip) => `<path d="M ${x1} ${y} L ${x2} ${y}" stroke="${FL_C[k]}" stroke-width="1.8" fill="none" marker-end="url(#fl_${k})">${tip ? `<title>${esc(tip)}</title>` : ''}</path>`;
-    let edges = '';
-    // 主線、分支的直線
-    [[main, 0, 'main'], [br, bk, 'disp']].forEach(([list, off, k]) => list.slice(0, -1).forEach((s, j) => {
-      const a = pos(off + j + 1), b2 = pos(off + j + 2), y = ny(a.row) + H / 2;
-      edges += line(nx(a.col) + W, y, nx(b2.col) - 6, k, t('fl_go_' + s.action));
-    }));
-    if (mainEnd) { const a = pos(main.length); edges += line(nx(a.col) + W, row0 + H / 2, nx(a.col + 1) - 6, 'ok'); }
-    if (brEnd) { const a = pos(steps.length); edges += line(nx(a.col) + W, row1 + H / 2, nx(a.col + 1) - 6, 'disp'); }
-    // 結案 → 處置分支（往下）
-    if (br.length) {
-      const a = pos(bk), x = nx(a.col) + W * 0.86, y1 = row0 + H, y2 = row1 - 6;
-      edges += `<path d="M ${x} ${y1} L ${x} ${y2}" stroke="${FL_C.disp}" stroke-width="1.8" fill="none" marker-end="url(#fl_disp)"/>${pill(x, row1 - GAP / 2 - 4, t('fl_dispGo'), FL_C.disp)}`;
-    }
-    // 迴圈（虛線，從下方繞回）
-    const loopSvg = (lp) => {
-      const a = pos(lp.from), b2 = pos(lp.to), yB = ny(a.row) + H, yb = yB + 24 + lp.lane * LANE;
-      const x1 = nx(a.col) + W * 0.3 - lp.lane * 12, x2 = nx(b2.col) + W * 0.7 + lp.lane * 12;
-      const d = `M ${x1} ${yB} L ${x1} ${yb - 6} Q ${x1} ${yb} ${x1 - 6} ${yb} L ${x2 + 6} ${yb} Q ${x2} ${yb} ${x2} ${yb - 6} L ${x2} ${yB + 6}`;
-      return `<path d="${d}" stroke="${FL_C.loop}" stroke-width="1.6" stroke-dasharray="5 3" fill="none" marker-end="url(#fl_loop)"/>${pill((x1 + x2) / 2, yb, t(lp.kind === 'ext' ? 'fl_ext' : 'fl_ret'), FL_C.loop)}`;
-    };
-    edges += mLoops.concat(bLoops).map(loopSvg).join('');
-    let apN = '';
-    if (ap) {
-      const y0 = 12, ym = y0 + H / 2, xu = nx(1) + W * 0.25, xd = nx(1) + W * 0.75, xr = nx(2) + W * 0.5, yg = y0 + H + APG / 2;
-      const seg = (d, dash) => `<path d="${d}" stroke="${FL_C.loop}" stroke-width="1.8" ${dash ? 'stroke-dasharray="5 3"' : ''} fill="none" marker-end="url(#fl_loop)"/>`;
-      edges += seg(`M ${xu} ${row0} L ${xu} ${ym + 6} Q ${xu} ${ym} ${xu + 6} ${ym} L ${nx(2) - 6} ${ym}`) + pill(xu + 62, ym, U('提出平反', 'Appeal'), FL_C.loop)
-        + seg(`M ${xr} ${y0 + H} L ${xr} ${yg - 6} Q ${xr} ${yg} ${xr - 6} ${yg} L ${xd + 6} ${yg} Q ${xd} ${yg} ${xd} ${yg + 6} L ${xd} ${row0 - 6}`, true) + pill((xr + xd) / 2, yg, U('駁回，回寫 RCA', 'Rejected, write RCA'), FL_C.loop)
-        + seg(`M ${nx(2) + W} ${ym} L ${nx(3) - 6} ${ym}`) + seg(`M ${nx(3) + W} ${ym} L ${nx(4) - 6} ${ym}`);
-      const nd = (col, tag, name, who, d) => { const tw = txtPx(tag, 12) + 16; return `<g transform="translate(${nx(col)}, ${y0})"><rect width="${W}" height="${H}" rx="8" fill="#fff" stroke="#CDD2D9" stroke-width="1.2"/>
-        <rect x="10" y="9" width="${tw}" height="20" rx="10" fill="#FDEBDD"/><text x="${10 + tw / 2}" y="23" text-anchor="middle" font-size="12" font-weight="600" fill="#8A3108">${esc(tag)}</text>
-        ${d ? `<text x="${W - 10}" y="23" text-anchor="end" font-size="12" font-weight="600" fill="#5A6270">${esc(t('days', { n: d }))}</text>` : ''}
-        <text x="10" y="47" font-size="13" font-weight="700" fill="#16191D">${esc(fitPx(name, W - 20, 13))}</text><text x="10" y="65" font-size="12" fill="#5A6270">${esc(fitPx(who, W - 20, 12))}</text></g>`; };
-      apN = nd(2, U('平反審核', 'Appeal'), U('審核平反', 'Review the appeal'), ap.decider ? rulePlain(ap.decider) : '—', ap.decideDays) + nd(3, U('改成績', 'Score fix'), U('成立，改成績', 'Upheld, fix the score'), ap.correct ? rulePlain(ap.correct) : '—', ap.correctDays);
-    }
-    // 方塊
-    const nodes = steps.map((s, i) => {
-      const [bg, fg] = s.branch ? FL_TAG.disp : FL_TAG[s.action] || FL_TAG.create;
-      const tag = `${i + 1}. ${s.branch ? t('fl_dispTag') + ' · ' : ''}${t('a_' + s.action)}`, tw = txtPx(tag, 12) + 16;
-      const name = L(s.name) || '—', who = rulePlain(s.assignee);
-      const extra = s.action === 'monitor' ? t('fl_items', { n: (r.monitorItems || []).length }) : (s.groups || []).filter((g) => CF.fields[g]).map((g) => L(CF.fields[g].name)).join('、') || (s.action === 'create' ? '' : t('fl_noGroups'));
-      const p0 = pos(i + 1);
-      return `<g class="fl-node" data-fl="${i}" transform="translate(${nx(p0.col)}, ${ny(p0.row)})"><title>${esc(name)}｜${esc(who)}${extra ? '｜' + esc(extra) : ''}</title>
-        <rect class="fl-rect" width="${W}" height="${H}" rx="8" fill="#fff" stroke="#CDD2D9" stroke-width="1.2"/>
-        <rect x="10" y="9" width="${tw}" height="20" rx="10" fill="${bg}"/><text x="${10 + tw / 2}" y="23" text-anchor="middle" font-size="12" font-weight="600" fill="${fg}">${esc(tag)}</text>
-        ${s.due ? `<text x="${W - 10}" y="23" text-anchor="end" font-size="12" font-weight="600" fill="#5A6270">${esc(t('days', { n: s.due }))}</text>` : ''}
-        <text x="10" y="47" font-size="13" font-weight="700" fill="#16191D">${esc(fitPx(name, W - 20, 13))}</text>
-        <text x="10" y="65" font-size="12" fill="#5A6270">${esc(fitPx(who, W - 20, 12))}</text>
-        <text x="10" y="82" font-size="11" fill="#8A919C">${esc(fitPx(extra, W - 20, 11))}</text></g>`;
-    }).join('');
-    const endNode = (col, y, label, color) => `<g transform="translate(${nx(col)}, ${y})"><rect width="${EW}" height="${H}" rx="20" fill="#F6F7F9" stroke="#8A919C" stroke-width="1.2" stroke-dasharray="4 2"/>
-        <text x="${EW / 2}" y="${H / 2 + 5}" text-anchor="middle" font-size="13" font-weight="700" fill="${color}">${esc(label)}</text></g>`;
-    const ends = (mainEnd ? endNode(pos(main.length).col + 1, row0, t(br.length ? 'fl_doneOk' : 'fl_done'), FL_C.ok) : '') + (brEnd ? endNode(pos(steps.length).col + 1, row1, t('fl_doneDisp'), FL_C.disp) : '');
-    if (ap) apN += endNode(4, 12, U('平反撤案', 'Withdrawn'), FL_C.loop);
-    return `<svg class="fl-svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><defs>${['main', 'loop', 'ok', 'disp'].map(arrow).join('')}</defs>${edges}${nodes}${apN}${ends}</svg>`;
-  }
-  function flowBox(r) {
-    return `<section class="box"><div class="row"><h2>${esc(t('fl_title'))}</h2>
-        <div class="fl-legend"><span><i class="fl-l-main"></i>${esc(t('fl_main'))}</span><span><i class="fl-l-loop"></i>${esc(t('fl_loop'))}</span><span><i class="fl-l-ok"></i>${esc(t('fl_endL'))}</span>${(r.steps || []).some((s) => s.branch) ? `<span><i class="fl-l-disp"></i>${esc(t('fl_dispL'))}</span>` : ''}</div>
-        <span class="spacer"></span><span class="sub" style="margin:0">${esc(t('fl_hint'))}</span></div>
-      <div class="fl-wrap" id="flowBox">${flowSvg(r)}</div><p class="note2">${esc(t(r.noCorrection ? 'fl_noCorr' : 'fl_corr'))}<br>${esc(r.appeal && r.appeal.on ? U('平反：第 2 站的處理人可以改提平反，一張單一次；成立就改成績、撤案，駁回就回第 2 站寫 RCA。', 'Appeal: the step 2 handler can appeal once per case. Upheld: fix the score and withdraw. Rejected: back to step 2 for the RCA.') : t(r.noDispute ? 'fl_noDisp' : 'fl_disp'))}</p>
-      ${(r.steps || []).length ? '<div class="stp" id="stPv"></div>' : ''}</section>`;
-  }
-  /** 點流程圖方塊（12/21 改）：下方站別預覽換成那一站；要改設定按預覽上的「跳到這站的設定」 */
-  function bindFlow(body, r) {
-    stpCss();
-    if (r) pvRoute = r;
-    $$('[data-fl]', body).forEach((g) => {
-      g.setAttribute('tabindex', '0'); g.setAttribute('role', 'button');
-      const pick = () => { pvNo = Number(g.dataset.fl) + 1; pvMsg = ''; renderPv(body); const b = $('#stPv', body); if (b) b.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
-      g.addEventListener('click', pick);
-      g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
-    });
-    renderPv(body);
-  }
-
-  // ───────── 站別預覽（12/21）：點流程圖的一站，下方顯示那站的規則和處理人在案件頁看到的畫面 ─────────
-  // 畫面直接用案件頁的元件（groupBlock、yourStep），用路徑設定組一張示意的單；按鈕不送出，只說明會去哪
-  let pvNo = 1, pvLang = '', pvDemo = {}, pvRoute = null, pvMsg = '';
-  const STP_CSS = `.stp{border:1.5px solid #000184;border-radius:12px;overflow:hidden;background:#fff;margin-top:12px}
-.stp-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 16px;background:#E5E6F5;border-bottom:1px solid #B3B5E3}
-.stp-h h3{margin:0;font-size:15px;color:#000184}
-.stp-b{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr)}
-.stp-sum{padding:14px 16px;border-right:1px solid #E3E6EB;font-size:13px}
-.stp-sum dl{margin:0}.stp-sum dt{font-size:12px;color:#5A6270;font-weight:600;margin-top:10px}.stp-sum dt:first-child{margin-top:0}
-.stp-sum dd{margin:2px 0 0}.stp-sum ul{margin:2px 0 0;padding-left:18px}.stp-sum .sub{display:block;margin:0}
-.stp-go div{padding:3px 8px;border-left:3px solid #000184;background:#F7F7FC;border-radius:4px;margin-top:3px}
-.stp-go .r{border-left-color:#B4410A;background:#FFF8F3}.stp-go .x{border-left-color:#B42318;background:#FFF7F7}.stp-go .k{border-left-color:#14632F;background:#F4FAF6}
-.stp-scr{padding:12px 16px 16px;background:#F4F5F7;display:flex;flex-direction:column;gap:10px}
-.stp-cap{font-size:12px;color:#8A919C;font-weight:600}
-.stp-demo{background:#fff;border:1px dashed #CDD2D9;border-radius:8px;padding:6px 10px;display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap;font-size:13px}
-.stp-demo select{width:auto}
-.stp-mem{background:#fff;border:1px solid #E3E6EB;border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
-.stp-res{font-size:13px;background:#fff;border:1px solid #B3B5E3;border-left:4px solid #000184;border-radius:8px;padding:8px 12px}
-.fl-node.sel .fl-rect{stroke:#000184;stroke-width:2.6;fill:#F5F5FC}
-@media(max-width:900px){.stp-b{grid-template-columns:1fr}.stp-sum{border-right:0;border-bottom:1px solid #E3E6EB}}`;
-  function stpCss() { if ($('#stpCss')) return; const s = document.createElement('style'); s.id = 'stpCss'; s.textContent = STP_CSS; document.head.appendChild(s); }
-  const inLang = (l, fn) => { const o = lang; lang = l; try { return fn(); } finally { lang = o; } };
-  /** 路徑（含編輯中的草稿）→ 每站補上 no，可退回只留前面的站 */
-  const pvSteps = (r) => (r.steps || []).map((s, i) => Object.assign({}, s, { no: i + 1, branch: s.branch || '', returnTo: (s.returnTo || []).map(Number).filter((n) => n >= 1 && n <= i) }));
-  const pvNext = (steps, s) => steps.find((x) => x.no === s.no + 1 && !!x.branch === !!s.branch);
-  const pvNm = (steps, n) => { const x = steps.find((y) => y.no === n); return x ? `${n}. ${L(x.name) || '—'}` : ''; };
-  const pvDue = (s) => (s.due ? t('pv_dueN', { n: s.due, u: t(s.dueUnit === 'work' ? 'unitWork' : 'unitCal') }) : t('pv_dueNone'));
-  /** 這一站的欄位依賴其他欄位組（showIf.g）時，示意要選的值 */
-  function pvDeps(s) {
-    const out = [];
-    (s.groups || []).forEach((g) => ((CF.fields[g] || {}).fields || []).forEach((f) => {
-      if (!f.showIf || !f.showIf.g || f.showIf.g === g || !CF.fields[f.showIf.g]) return;
-      const src = CF.fields[f.showIf.g].fields.find((x) => x.key === f.showIf.key);
-      const id = `${f.showIf.g}.${f.showIf.key}`;
-      if (src && !out.some((d) => d.id === id)) out.push({ id, g: f.showIf.g, key: f.showIf.key, src, def: f.showIf.in[0] });
-    }));
-    return out;
-  }
-  function pvSummary(r, steps, s) {
-    const snap = Object.assign({}, r, { steps });
-    const fills = (s.groups || []).filter((g) => CF.fields[g]).map((g) => {
-      const fs = CF.fields[g].fields.filter((f) => !DB().fieldOff(r, g, f)), cond = fs.filter((f) => f.showIf).length;
-      const lv = new Set(fs.map((f) => f.lv));
-      return `<li>${esc(L(CF.fields[g].name))}${COL()}${esc(t('pv_fc', { n: fs.length, r: fs.filter((f) => f.req).length }))}${cond ? esc(t('pv_cond', { n: cond })) : ''} · ${esc(t(lv.size === 2 ? 'lvBoth' : lv.has('case') ? 'lvCase' : 'lvMember'))}</li>`;
-    });
-    const mItems = r.monitorItems || [];
-    let fill = fills.length ? `<ul>${fills.join('')}</ul>` : '';
-    if (s.action === 'monitor') fill += mItems.length ? `<ul>${mItems.map((it) => `<li>${esc(L(it.name) || it.id)} · ${esc(L(MT()[it.type]))}${it.type === 'score' ? ` · ${esc(t('timesV', { n: it.times || 1 }))} · ≥ ${it.target}${it.auto ? ` · ${esc(t('pv_auto'))}` : ''}` : it.type === 'evidence' ? '' : ` · ${it.target}`}</li>`).join('')}</ul>` : esc(t('pv_noItems'));
-    if (!fill) fill = esc(t('pv_noFill'));
-    const due = s.action === 'monitor' ? t('pv_dueMon', { n: s.due || 0, adj: r.monDaysMin != null && r.monDaysMin !== '' && r.monDaysMax != null && r.monDaysMax !== '' ? t('pv_adj', { a: r.monDaysMin, b: r.monDaysMax }) : '' }) : s.action === 'create' ? t('pv_dueNone') : pvDue(s);
-    const rules = [];
-    if (s.action === 'reply' && s.postpone && s.postpone.on) rules.push(t('pv_pp', { m: s.postpone.max, d: s.postpone.days }) + (s.postpone.noOnReturn ? t('pv_ppNoRet') : ''));
-    const fo = (s.fwdOpts || []).filter((o) => !o.off);
-    if (fo.length && ['reply', 'review', 'check', 'monitor'].includes(s.action) && s.no !== 1) rules.push(t('pv_fwdOpts', { o: fo.map(L).join(' / ') }));
-    if (['check', 'close'].includes(s.action)) rules.push(t('pv_sod'));
-    if (s.action === 'monitor' && s.autoClose) rules.push(t('pv_autoClose'));
-    // 往哪走
-    const out = [], nx = pvNext(steps, s), nxN = nx ? pvNm(steps, nx.no) : '';
-    const firstBr = steps.find((x) => x.branch), monS = steps.find((x) => x.action === 'monitor' && !x.branch);
-    if (s.action === 'create') out.push(['', t('pv_o_submit', { to: pvNm(steps, 2) })]);
-    else if (['reply'].includes(s.action) && nx) out.push(['', t('pv_o_submit', { to: nxN })]);
-    else if (['review', 'check'].includes(s.action) && nx) out.push(['', t('pv_o_approve', { to: nxN })]);
-    else if (s.action === 'monitor' && nx) out.push(['', t(DB().monAuto({ items: mItems }) ? 'pv_o_monAuto' : 'pv_o_submit', { to: nxN })]);
-    else if (s.action === 'close' && s.branch) out.push(['k', t('pv_o_end', { x: t('closeDisp') })]);
-    else if (s.action === 'close') {
-      const co = DB().closeOptsOf(snap, s);
-      if (!steps.some((x) => x.branch) && !s.closeOpts) out.push(['k', t('pv_o_end', { x: t('closeBtn') })]);
-      else {
-        if (co.improved.on) out.push(['k', t('pv_o_end', { x: L(co.improved) })]);
-        if (co.extend.on && monS) out.push(['r', t('pv_o_ext', { x: L(co.extend), to: pvNm(steps, monS.no) }) + (co.extend.days ? t('pv_extD', { d: co.extend.days }) : '') + (co.extend.max != null ? t('pv_extM', { m: co.extend.max }) : '')]);
-        if (co.dispose.on && firstBr) out.push(['x', t('pv_o_to', { x: L(co.dispose), to: pvNm(steps, firstBr.no) })]);
-        if (co.cancel.on) out.push(['x', t('pv_o_end', { x: L(co.cancel) })]);
-        if (co.extend.on && (co.extend.avgMin != null || co.extend.gainMin != null)) rules.push(t('pv_extThr', { a: co.extend.avgMin ?? '—', g: co.extend.gainMin ?? '—' }));
-      }
-    } else if (!nx) out.push(['', t('pv_o_submit', { to: '—' })]);
-    if (r.appeal && r.appeal.on && s.no === 2) out.push(['r', U(`提出平反 → ${rulePlain(r.appeal.decider)} 審核（${r.appeal.decideDays || 0} 天）；成立 → 改成績後撤案；駁回 → 回到這一站`, `Appeal → reviewed by ${rulePlain(r.appeal.decider)} (${r.appeal.decideDays || 0} days); upheld → score fixed, withdrawn; rejected → back to this step`)]);
-    s.returnTo.forEach((n) => out.push(['r', t('pv_o_ret', { to: pvNm(steps, n) }) + t((s.retReasons || []).some((o) => !o.off) ? 'pv_o_retR' : 'pv_o_retN')]));
-    if (s.action === 'monitor' && r.monitorItems && r.monitorItems.length && nx) out.push(['x', t(DB().monAuto({ items: mItems }) ? 'pv_o_nofillAuto' : 'pv_o_nofill', { to: nxN })]);
-    if (s.no > 1 && !r.noCorrection) out.push(['r', t('pv_o_corr', { to: pvNm(steps, 1) })]);
-    // 從哪來
-    const inc = [];
-    if (s.no === 1) inc.push(t('pv_i_create'));
-    const prev = steps.find((x) => x.no === s.no - 1 && !!x.branch === !!s.branch);
-    if (prev) inc.push(t('pv_i_prev', { from: pvNm(steps, prev.no) }));
-    if (firstBr && s.no === firstBr.no) { const mc = steps.find((x) => x.action === 'close' && !x.branch); if (mc) inc.push(t('pv_i_disp', { from: pvNm(steps, mc.no) })); }
-    steps.filter((x) => x.returnTo.includes(s.no)).forEach((x) => inc.push(t('pv_i_ret', { from: pvNm(steps, x.no) })));
-    if (monS && s.no === monS.no) steps.filter((x) => x.action === 'close' && !x.branch && DB().closeOptsOf(snap, x).extend.on).forEach((x) => inc.push(t('pv_i_ext', { from: pvNm(steps, x.no) })));
-    if (s.no === 1 && !r.noCorrection) inc.push(t('pv_i_corr'));
-    return `<dl><dt>${esc(t('pv_who'))}</dt><dd><b>${esc(rulePlain(s.assignee))}</b><span class="sub">${esc(t('pv_whoNote'))}</span></dd>
-      <dt>${esc(t('pv_due'))}</dt><dd>${esc(due)}</dd>
-      <dt>${esc(t('pv_fill'))}</dt><dd>${fill}</dd>
-      ${rules.length ? `<dt>${esc(t('pv_rules'))}</dt><dd><ul>${rules.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></dd>` : ''}
-      <dt>${esc(t('pv_out'))}</dt><dd><div class="stp-go">${out.map(([c, x]) => `<div class="${c}">${esc(x)}</div>`).join('')}</div></dd>
-      <dt>${esc(t('pv_in'))}</dt><dd><ul>${[...new Set(inc)].map((x) => `<li>${esc(x)}</li>`).join('') || '<li>—</li>'}</ul></dd></dl>`;
-  }
-  /** 處理人畫面（用 pvLang 的語言畫） */
-  function pvScreen(r, steps, s) {
-    const snap = Object.assign({}, r, { steps });
-    vSnap = r;
-    const deps = pvDeps(s), all = {};
-    deps.forEach((d) => { all[d.g] = Object.assign(all[d.g] || {}, { [d.key]: pvDemo[d.id] ?? d.def }); });
-    const blocks = (lv, prefix) => (s.groups || []).filter((g) => CF.fields[g]).map((g) => groupBlock(g, lv, {}, true, prefix, Object.assign({}, all, { [g]: {} }))).join('');
-    const caseB = blocks('case', 'pvcase'), memB = blocks('member', 'pvm');
-    const gs = (s.groups || []).filter((g) => CF.fields[g]).map((g) => L(CF.fields[g].name));
-    const items = r.monitorItems || [];
-    const mon = items.length ? { items: items.map((it) => Object.assign({}, it)), days: (steps.find((x) => x.action === 'monitor') || {}).due || 0, startAt: 0, endAt: 0, autoItems: items.filter((it) => it.type === 'score' && it.auto).map((it) => it.id) } : null;
-    const c = { id: 'ACT-DEMO', status: 'open', step: s.no, snap, members: [{ id: 'pv', email: '', status: 'active' }], fields: { m: {} }, postponed: {}, ppN: {}, retN: {}, monitor: ['monitor', 'close'].includes(s.action) ? mon : null, _monOk: pvDemo.met !== false };
-    const monBox = s.action === 'monitor' && mon ? `<div class="stp-mem">${mon.items.map((it) => `<div><b>${esc(L(it.name) || it.id)}</b> <span class="sub" style="display:inline">${esc(L(MT()[it.type]))}${it.type === 'score' ? ` · ${esc(t('timesV', { n: it.times || 1 }))} · ≥ ${it.target}` : ''}</span></div>${it.type === 'score' && it.auto ? `<div class="sub" style="margin:0">${esc(t('autoNote'))}</div>` : ''}`).join('')}</div>` : '';
-    return `${r.appeal && r.appeal.on && s.no === 2 ? `<div class="banner warn">${esc(U('這一站會先讓處理人選「回覆 RCA」或「提出平反」；下面是選回覆 RCA 時的畫面。', 'The handler first chooses to reply with the RCA or to appeal. Below is the RCA screen.'))}</div>` : ''}${s.no === 1 ? `<div class="banner info">${esc(t('pv_createNote'))}</div>` : ''}
-      ${gs.length && s.action !== 'create' ? `<div class="banner info"><b>Action${COL()}</b>${esc(t('fillBelow', { g: gs.join(lang === 'en' ? ', ' : '、'), btn: t(['review', 'check'].includes(s.action) ? 'approve' : 'submit') }))}</div>` : ''}
-      ${monBox}
-      ${caseB ? `<div class="stp-mem"><b>${esc(t('pv_case'))}</b>${caseB}</div>` : ''}
-      ${memB ? `<div class="stp-mem"><b>${esc(t('pv_member'))}</b>${memB}</div>` : ''}
-      ${gs.length && !caseB && !memB ? `<div class="banner info">${esc(t('pv_noneShown'))}</div>` : ''}
-      ${yourStep(c, s, null, false)}`;
-  }
-  function pvDemoBar(s, steps) {
-    const parts = pvDeps(s).map((d) => `<label class="row" style="gap:6px">${esc(t('pv_demoDep', { g: L(CF.fields[d.g].name), f: L(d.src.name) }))}<select class="in" data-pvd="${esc(d.id)}">${(d.src.opts || []).map((o) => `<option value="${esc(o)}" ${(pvDemo[d.id] ?? d.def) === o ? 'selected' : ''}>${esc(L(CF.opts[o]) || o)}</option>`).join('')}</select></label>`);
-    if (s.action === 'close' && !s.branch && (steps.some((x) => x.branch) || s.closeOpts)) parts.push(`<span>${esc(t('pv_demoMon'))}</span><div class="seg"><button type="button" data-pvm="1" class="${pvDemo.met !== false ? 'on' : ''}">${esc(t('pv_met'))}</button><button type="button" data-pvm="0" class="${pvDemo.met === false ? 'on' : ''}">${esc(t('pv_notMet'))}</button></div>`);
-    if ((s.groups || []).some((g) => CF.fields[g] && CF.fields[g].fields.some((f) => f.showIf && (!f.showIf.g || f.showIf.g === g)))) parts.push(`<span class="sub" style="margin:0">${esc(t('pv_tryCond'))}</span>`);
-    return parts.length ? `<div class="stp-demo"><b class="sub" style="margin:0">${esc(t('pv_demo'))}</b>${parts.join('')}</div>` : '';
-  }
-  function pvHtml() {
-    const r = pvRoute; if (!r) return '';
-    const steps = pvSteps(r);
-    if (!steps.length) return '';
-    pvNo = Math.max(1, Math.min(pvNo, steps.length));
-    if (!pvLang) pvLang = lang === 'en' ? 'en' : 'zh';
-    const s = steps[pvNo - 1];
-    const scr = inLang(pvLang, () => pvScreen(r, steps, s));
-    return `<div class="stp-h"><h3>${esc(t('pv_title'))} · ${esc(pvNm(steps, s.no))}</h3><span class="pill mine">${esc(t('a_' + s.action))}</span>${s.branch ? ` <span class="pill late">${esc(t('br_disp'))}</span>` : ''}
-        <span class="spacer"></span><span class="sub" style="margin:0">${esc(t('pv_lang'))}</span><div class="seg"><button type="button" data-pvl="zh" class="${pvLang === 'zh' ? 'on' : ''}">中文</button><button type="button" data-pvl="en" class="${pvLang === 'en' ? 'on' : ''}">EN</button></div>
-        <button class="btn sm" type="button" data-pvgo="-1" ${pvNo > 1 ? '' : 'disabled'}>${esc(t('pv_prev'))}</button><button class="btn sm" type="button" data-pvgo="1" ${pvNo < steps.length ? '' : 'disabled'}>${esc(t('pv_next'))}</button>
-        <button class="btn sm" type="button" data-pvset>${esc(t('pv_toSet'))}</button></div>
-      <div class="stp-b"><div class="stp-sum">${pvSummary(r, steps, s)}</div>
-        <div class="stp-scr"><div class="stp-cap">${esc(t('pv_screen', { who: rulePlain(s.assignee) }))}</div>${pvDemoBar(s, steps)}${scr}
-          <div class="stp-res">${pvMsg || esc(t('pv_resNone'))}</div></div></div>`;
-  }
-  /** 按下示意畫面的按鈕：說明案件會去哪 */
-  function pvExplain(box, a) {
-    const r = pvRoute, steps = pvSteps(r), s = steps[pvNo - 1];
-    const go = (n) => { const x = steps.find((y) => y.no === n); return x ? t('pv_r_next', { to: pvNm(steps, n), who: rulePlain(x.assignee), due: x.due ? t('pv_r_dueN', { n: x.due }) : '' }) : t('pv_r_close'); };
-    const nx = pvNext(steps, s), firstBr = steps.find((x) => x.branch), monS = steps.find((x) => x.action === 'monitor' && !x.branch);
-    if (a === 'save') return t('pv_r_save');
-    if (a === 'submit' || a === 'approve' || a === 'nofill') return nx ? go(nx.no) : t('pv_r_close');
-    if (a === 'resubmit') return t('pv_r_resub');
-    if (a === 'postpone') return t('pv_r_pp');
-    if (a === 'return') { const n = Number(($('#retTo', box) || {}).value) || s.returnTo[0]; const x = steps.find((y) => y.no === n); return t('pv_r_ret', { to: pvNm(steps, n), who: x ? rulePlain(x.assignee) : '—' }); }
-    if (a === 'extend') return monS ? t('pv_r_ext', { to: pvNm(steps, monS.no) }) : '';
-    if (a === 'dispose') return firstBr ? go(firstBr.no) : '';
-    if (a === 'cancel') return t('pv_r_cancel');
-    if (a === 'close') return t('pv_r_close');
-    return '';
-  }
-  function renderPv(body) {
-    const box = $('#stPv', body); if (!box) return;
-    box.innerHTML = pvHtml();
-    $$('[data-fl]', body).forEach((g) => g.classList.toggle('sel', Number(g.dataset.fl) === pvNo - 1));
-    box.onclick = (e) => {
-      const b = e.target.closest('button'); if (!b || b.disabled) return;
-      if (b.dataset.pvl) { pvLang = b.dataset.pvl; pvMsg = ''; renderPv(body); return; }
-      if (b.dataset.pvgo) { pvNo += Number(b.dataset.pvgo); pvMsg = ''; renderPv(body); return; }
-      if (b.dataset.pvm) { pvDemo.met = b.dataset.pvm === '1'; pvMsg = ''; renderPv(body); return; }
-      if (b.dataset.pvset != null) { pvJump(body); return; }
-      if (b.dataset.a) { e.preventDefault(); pvMsg = `<b>${esc(t('pv_res', { b: b.textContent.trim() }))}</b>${esc(pvExplain(box, b.dataset.a))}`; $('.stp-res', box).innerHTML = pvMsg; }
-    };
-    box.onchange = (e) => { const d = e.target.dataset && e.target.dataset.pvd; if (d) { pvDemo[d] = e.target.value; pvMsg = ''; renderPv(body); } };
-  }
-  /** 跳到這站的設定：檢視時捲到表格那一列；編輯時打開那一站的設定面板 */
-  function pvJump(body) {
-    const i = pvNo - 1;
-    const sel = $(`[data-sel="${i}"]`, body);
-    if (sel) { sel.click(); setTimeout(() => { const p = $('.spanel', document); if (p) p.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 0); return; }
-    const tr = $(`[data-si="${i}"]`, body) || $(`[data-row="${i}"]`, body);
-    if (!tr) return;
-    $$('tr.hl', body).forEach((x) => x.classList.remove('hl'));
-    tr.classList.add('hl');
-    tr.scrollIntoView({ block: 'center', behavior: 'smooth' });
-  }
-
-  function cfgRoutes(body, editing, draftIn) {
-    const cf = CF.conf;
-    const keys = Object.keys(cf.routes);
-    if (!cfgRoute || !cf.routes[cfgRoute]) cfgRoute = keys[0] || '';
-    const isNew = draftIn && draftIn.isNew;
-    const r = draftIn || JSON.parse(JSON.stringify(cf.routes[cfgRoute] || { type: Object.keys(cf.caseTypes)[0], name: { zh: '', en: '' }, version: 1, active: true, steps: [] }));
-    if (!draftIn) (r.steps || []).forEach((st) => {
-      // 已儲存的選項只能停用，不能刪
-      [st.retReasons, st.fwdOpts, st.noFill, st.postpone && st.postpone.reasons].forEach((l) => (l || []).forEach((o) => { o.old = true; }));
-      if (st.action === 'monitor' && !(st.noFill || []).length) st.noFill = DB().NOFILL_DEFAULT.map((o) => Object.assign({}, o));
-      // 舊路徑升級成每站設定（12/18）：延期原本是整條路徑的天數上限、延長次數也是路徑設定
-      if (st.action === 'reply' && st.postpone === undefined) st.postpone = r.postponeDays ? { on: true, max: r.postponeDays, days: 1, noOnReturn: false, reasons: DB().PP_DEFAULT.map((o) => Object.assign({}, o)) } : null;
-      if (st.action === 'close' && !st.branch && !st.closeOpts) st.closeOpts = JSON.parse(JSON.stringify(DB().closeOptsOf(r, st)));
-    });
-    const typeName = (x) => L(cf.caseTypes[x.type] && cf.caseTypes[x.type].name);
-    const pills = keys.map((k) => { const x = cf.routes[k]; return `<button type="button" class="rpill ${k === cfgRoute && !isNew ? 'on' : ''}" data-rk="${esc(k)}">${esc(typeName(x))} · ${esc(L(x.name))} · v${x.version}${x.active ? '' : ` · ${esc(t('inactive'))}`}</button>`; }).join('');
-    const actName = (a) => t('a_' + a);
-    const grpNames = (gs) => (gs || []).map((g) => L(CF.fields[g].name)).join('、') || '—';
-    const lvOf = (gs) => { const lv = new Set(); (gs || []).forEach((g) => CF.fields[g].fields.forEach((f) => lv.add(f.lv))); return lv.size === 2 ? t('lvBoth') : lv.has('case') ? t('lvCase') : lv.has('member') ? t('lvMember') : '—'; };
-    // 退回原因選項（12/18）：有設定「可退回到」的步驟才出現；不設選項就只寫 Remark
-    const retReasonRow = (s, i) => ((s.returnTo || []).length ? `<tr data-rr="${i}"><td></td><td colspan="7"><div class="rr-box"><div class="sub" style="margin:0 0 4px">${esc(t('rrLead'))}</div>
-        ${(s.retReasons || []).map((o, j) => `<div class="rr-row" data-ro="${j}"><input class="in" data-o="zh" value="${esc(o.zh)}" placeholder="中文"><input class="in" data-o="en" value="${esc(o.en)}" placeholder="English"><input type="hidden" data-o="k" value="${esc(o.k)}">
-          ${o.old ? `<label class="ck"><input type="checkbox" data-o="off" ${o.off ? 'checked' : ''}> ${esc(t('feOff'))}</label>` : `<button class="btn sm ghost danger" type="button" data-rodel="${j}">${esc(t('remove'))}</button>`}</div>`).join('')}
-        <button class="btn sm" type="button" data-roadd="${i}">${esc(t('feAddOpt'))}</button></div></td></tr>` : '');
-    // ───── 每站設定面板（12/18）：左邊站點清單，右邊這一站的設定 ─────
-    const PFX = { fwd: 'f_', ret: 'r_', pp: 'p_', nf: 'n_' };
-    const optEd = (key, list, lead) => `<div class="rr-box" data-ol="${key}"><div class="sub" style="margin:0 0 4px">${esc(lead)}</div>
-        ${(list || []).map((o, j) => `<div class="rr-row" data-oi="${j}"><input class="in" data-o="zh" value="${esc(o.zh)}" placeholder="中文"><input class="in" data-o="en" value="${esc(o.en)}" placeholder="English"><input type="hidden" data-o="k" value="${esc(o.k)}"><input type="hidden" data-o="old" value="${o.old ? 1 : ''}">
-          ${o.old ? `<label class="ck"><input type="checkbox" data-o="off" ${o.off ? 'checked' : ''}> ${esc(t('feOff'))}</label>` : `<button class="btn sm ghost danger" type="button" data-oldel="${key}|${j}">${esc(t('remove'))}</button>`}</div>`).join('')}
-        <button class="btn sm" type="button" data-oladd="${key}">${esc(t('feAddOpt'))}</button></div>`;
-    const selI = Math.max(0, Math.min(r._sel || 0, r.steps.length - 1));
-    const stepEditor = () => {
-      const s = r.steps[selI] || { name: { zh: '', en: '' } };
-      const unitTxt = (x) => t(x.dueUnit === 'work' ? 'unitWork' : 'unitCal');
-      const list = r.steps.map((x, i) => `<button type="button" class="sitem ${i === selI ? 'on' : ''} ${x.branch ? 'br' : ''}" data-sel="${i}"><b>${i + 1}. ${esc(L(x.name) || '—')}</b><span class="sub">${esc(actName(x.action))} · ${esc(rulePlain(x.assignee))} · ${x.due || 0} ${esc(unitTxt(x))}</span></button>`).join('');
-      const blk = (title, inner, isNew) => `<div class="pblk"><h4>${esc(title)}${isNew ? '' : ''}</h4>${inner}</div>`;
-      const basic = `<div class="pgrid">
-          <label>${esc(t('nameZh'))}<input class="in" data-p="zh" value="${esc(s.name.zh)}"></label><label>${esc(t('nameEn'))}<input class="in" data-p="en" value="${esc(s.name.en)}"></label>
-          <label>${esc(t('action'))}<select class="in" data-p="action">${['create', 'review', 'reply', 'check', 'monitor', 'close'].map((a) => `<option value="${a}" ${s.action === a ? 'selected' : ''}>${esc(actName(a))}</option>`).join('')}</select></label>
-          <label>${esc(t('assignee'))}<select class="in" data-p="assignee">${ruleOptions(s.assignee)}</select></label>
-          <label>${esc(t('branchL'))}<select class="in" data-p="branch"><option value="">${esc(t('br_main'))}</option><option value="disp" ${s.branch ? 'selected' : ''}>${esc(t('br_disp'))}</option></select></label>
-          <label>${esc(t('dueDays'))}<span class="row" style="flex-wrap:nowrap"><input class="in num" type="number" min="0" data-p="due" value="${s.due || 0}"><select class="in" data-p="dueUnit" style="width:auto"><option value="">${esc(t('unitCal'))}</option><option value="work" ${s.dueUnit === 'work' ? 'selected' : ''}>${esc(t('unitWork'))}</option></select></span></label></div>`;
-      const groups = `<div class="row" style="gap:4px 16px">${Object.entries(CF.fields).map(([g, d]) => `<label class="ck"><input type="checkbox" data-g="${g}" ${(s.groups || []).includes(g) ? 'checked' : ''}> ${esc(L(d.name))}</label>`).join('')}</div>${s.action === 'monitor' ? `<div class="sub">${esc(t('monInCell', { n: (r.monitorItems || []).length }))}</div>` : ''}`;
-      const fwd = ['reply', 'review', 'check', 'monitor'].includes(s.action) ? blk(t('pFwd'), optEd('fwd', s.fwdOpts, t('pFwdLead'))) : '';
-      const prev = r.steps.slice(0, selI).map((x, i) => ({ n: i + 1, x }));
-      const ret = selI > 0 && s.action !== 'create' ? blk(t('pRet'), `<div class="row" style="gap:4px 16px"><span class="fl" style="margin:0">${esc(t('retTo'))}</span>${prev.map(({ n, x }) => `<label class="ck"><input type="checkbox" data-ret="${n}" ${(s.returnTo || []).map(Number).includes(n) ? 'checked' : ''}> ${n}. ${esc(L(x.name) || '—')}</label>`).join('')}</div>
-          ${(s.returnTo || []).length ? optEd('ret', s.retReasons, t('rrLead')) : ''}`) : '';
-      const ppo = s.postpone || null;
-      const pp = s.action === 'reply' ? blk(t('pPp'), `<div class="row"><label class="ck"><input type="checkbox" data-p="ppOn" ${ppo && ppo.on ? 'checked' : ''}> ${esc(t('ppOnL'))}</label>
-          ${ppo && ppo.on ? `<span class="fl" style="margin:0">${esc(t('ppMax'))}</span><input class="in num" type="number" min="1" data-p="ppMax" value="${ppo.max || 1}"><span>${esc(t('ppMaxU'))}</span><input class="in num" type="number" min="1" data-p="ppDays" value="${ppo.days || 1}"><span>${esc(t('ppDaysU'))}</span>
-          <label class="ck"><input type="checkbox" data-p="ppNoRet" ${ppo.noOnReturn ? 'checked' : ''}> ${esc(t('ppNoRet'))}</label>` : ''}</div>
-          ${ppo && ppo.on ? optEd('pp', ppo.reasons, t('ppReasonsLead')) : ''}`) : '';
-      const mon = s.action === 'monitor' ? blk(t('pMon'), `<label class="ck"><input type="checkbox" data-p="autoClose" ${s.autoClose ? 'checked' : ''}> ${esc(t('autoCloseL'))}</label>
-          ${optEd('nf', s.noFill, t('noFillLead'))}`) : '';
-      const baseOpts = Object.entries(CF.fields).flatMap(([g, d]) => d.fields.filter((f) => ['line', 'int'].includes(f.type)).map((f) => [`${g}|${f.key}`, `${L(d.name)} · ${L(f.name)}`]));
-      const co = s.closeOpts;
-      const coRow = (k) => `<div class="corow" data-co="${k}"><label class="ck"><input type="checkbox" data-c="on" ${co[k].on ? 'checked' : ''}> ${esc(t('co_' + k))}</label><input class="in" data-c="zh" value="${esc(co[k].zh)}"><input class="in" data-c="en" value="${esc(co[k].en)}"></div>`;
-      const close = s.action === 'close' && !s.branch && co ? blk(t('pClose'), `<div class="sub" style="margin:0 0 6px">${esc(t('pCloseLead'))}</div>${coRow('improved')}${coRow('extend')}
-          <div class="cothr"><span>${esc(t('coMax'))}</span><input class="in num" type="number" min="0" data-x="max" value="${co.extend.max ?? ''}" placeholder="${esc(t('noLimit'))}"><span>${esc(t('coMaxU'))}</span>
-            <span>${esc(t('coDays'))}</span><input class="in num" type="number" min="1" data-x="days" value="${co.extend.days ?? ''}" placeholder="${esc(t('coDaysPh'))}"><span>${esc(t('coDaysU'))}</span></div>
-          <div class="cothr"><span>${esc(t('coThr'))}</span><input class="in num" type="number" data-x="avgMin" value="${co.extend.avgMin ?? ''}" placeholder="—"><span>${esc(t('coThr2'))}</span><input class="in num" type="number" data-x="gainMin" value="${co.extend.gainMin ?? ''}" placeholder="—"><span>${esc(t('coThr3'))}</span>
-            <select class="in" data-x="base" style="width:auto"><option value="">${esc(t('coBasePick'))}</option>${baseOpts.map(([v, n]) => `<option value="${esc(v)}" ${co.extend.base === v ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div>
-          ${coRow('dispose')}${coRow('cancel')}<div class="sub">${esc(t('coCancelNote'))}</div>`) : '';
-      const panel = `<div class="spanel"><div class="ph"><h3>${selI + 1}. ${esc(L(s.name) || '—')}</h3><span class="spacer"></span><button class="btn sm ghost" type="button" data-mv="-1" ${selI ? '' : 'disabled'}>${esc(t('moveUp'))}</button><button class="btn sm ghost" type="button" data-mv="1" ${selI < r.steps.length - 1 ? '' : 'disabled'}>${esc(t('moveDown'))}</button><button class="btn sm ghost danger" type="button" data-del>${esc(t('delStep'))}</button></div>
-        ${blk(t('pBasic'), basic)}${blk(t('groups'), groups)}${fwd}${ret}${pp}${mon}${close}</div>`;
-      return `<div class="slayout" id="stepTbl"><div class="slist">${list}</div>${panel}</div>`;
-    };
-    const rows = r.steps.map((s, i) => editing ? `<tr data-si="${i}">
-        <td>${i + 1}</td>
-        <td><input class="in" data-f="zh" value="${esc(s.name.zh)}" placeholder="中文"><input class="in" data-f="en" value="${esc(s.name.en)}" placeholder="English">
-          <select class="in" data-f="branch"><option value="">${esc(t('br_main'))}</option><option value="disp" ${s.branch ? 'selected' : ''}>${esc(t('br_disp'))}</option></select></td>
-        <td><select class="in" data-f="action">${['create', 'review', 'reply', 'check', 'monitor', 'close'].map((a) => `<option value="${a}" ${s.action === a ? 'selected' : ''}>${esc(actName(a))}</option>`).join('')}</select></td>
-        <td><select class="in" data-f="assignee">${ruleOptions(s.assignee)}</select></td>
-        <td>${s.action === 'monitor' ? `<div class="sub" style="margin:0">${esc(t('monInCell', { n: (r.monitorItems || []).length }))}</div>`
-          : Object.entries(CF.fields).filter(([g]) => g !== 'MONITOR' || (s.groups || []).includes(g)).map(([g, d]) => `<label class="ck"><input type="checkbox" data-g="${g}" ${(s.groups || []).includes(g) ? 'checked' : ''}> ${esc(L(d.name))}</label>`).join('')}</td>
-        <td><input class="in num" type="number" min="0" data-f="due" value="${s.due || 0}"></td>
-        <td><input class="in" data-f="ret" value="${esc((s.returnTo || []).join(', '))}" placeholder="1, 3"></td>
-        <td class="nowrap"><button class="btn sm ghost" type="button" data-mv="-1">↑</button><button class="btn sm ghost" type="button" data-mv="1">↓</button><button class="btn sm ghost danger" type="button" data-del>${esc(t('remove'))}</button></td></tr>${retReasonRow(s, i)}`
-      : `<tr data-row="${i}"><td>${s.no}</td><td>${esc(L(s.name))}${s.branch ? ` <span class="pill late">${esc(t('br_disp'))}</span>` : ''}</td><td>${esc(actName(s.action))}${['check', 'close'].includes(s.action) ? ` <span class="pill">${esc(t('sod'))}</span>` : ''}</td><td>${esc(rulePlain(s.assignee))}</td><td>${s.action === 'monitor' ? esc(t('monInCellV', { n: (r.monitorItems || []).length })) : esc(grpNames(s.groups))}</td><td>${s.action === 'monitor' ? esc(t('lvMember')) : esc(lvOf(s.groups))}</td><td>${s.due || '—'}</td><td>${(s.returnTo || []).length ? esc(t('stepN', { n: s.returnTo.join(t('or')) })) + ((s.retReasons || []).filter((o) => !o.off).length ? `<div class="sub" style="margin:0">${esc(t('rrCount', { n: s.retReasons.filter((o) => !o.off).length }))}</div>` : '') : '—'}</td></tr>`).join('');
-    const head = editing ? `<th style="width:4%">#</th><th style="width:18%">${esc(t('stepName'))}</th><th style="width:11%">${esc(t('action'))}</th><th style="width:17%">${esc(t('assignee'))}</th><th style="width:20%">${esc(t('groups'))}</th><th style="width:7%">${esc(t('dueDays'))}</th><th style="width:9%">${esc(t('retTo'))}</th><th></th>`
-      : `<th style="width:6%">${esc(t('stepNo'))}</th><th style="width:16%">${esc(t('stepName'))}</th><th style="width:11%">${esc(t('action'))}</th><th style="width:20%">${esc(t('assignee'))}</th><th style="width:20%">${esc(t('groups'))}</th><th style="width:9%">${esc(t('level'))}</th><th style="width:8%">${esc(t('dueDays'))}</th><th style="width:10%">${esc(t('retTo'))}</th>`;
-    const meta = editing ? `<section class="box"><div class="fgrid">
-        <label>${esc(t('routeCode'))}<input class="in" id="rKey" value="${esc(isNew ? '' : cfgRoute)}" ${isNew ? '' : 'disabled'} placeholder="WJ_REPEAT"></label>
-        <label>${esc(t('type'))}<select class="in" id="rType">${Object.entries(cf.caseTypes).map(([k, x]) => `<option value="${esc(k)}" ${r.type === k ? 'selected' : ''}>${esc(L(x.name))}</option>`).join('')}</select></label>
-        <label>${esc(t('routeName'))}（中文）<input class="in" id="rZh" value="${esc(r.name.zh)}"></label>
-        <label>${esc(t('routeName'))}（English）<input class="in" id="rEn" value="${esc(r.name.en)}"></label>
-        <label class="ck"><input type="checkbox" id="rAct" ${r.active ? 'checked' : ''}> ${esc(t('activeRoute'))}</label></div></section>` : '';
-    const disputes = `<section class="box"><h2>${esc(t('disputesTitle'))}</h2>
-      <div class="tbox"><table class="t" style="min-width:0"><thead><tr><th>${esc(t('route'))}</th><th>${esc(t('decidedBy'))}</th><th>${esc(t('arbiter'))}</th><th>${esc(t('correctionOwner'))}</th></tr></thead><tbody>
-      ${editing ? `<tr><td>${esc(L(r.name) || '—')}</td><td><select class="in" id="dDec">${ruleOptions(r.disputeDecider, true)}</select></td><td><select class="in" id="dArb">${ruleOptions(r.appealArbiter, true)}</select></td><td><select class="in" id="dCor">${ruleOptions(r.correctionOwner, true)}</select></td></tr>`
-        : keys.map((k) => { const x = cf.routes[k]; const v = (q) => (q ? esc(rulePlain(q)) : `<span class="soft">${esc(t('none'))}</span>`); return `<tr><td>${esc(typeName(x))} · ${esc(L(x.name))}</td><td>${v(x.disputeDecider)}</td><td>${v(x.appealArbiter)}</td><td>${v(x.correctionOwner)}</td></tr>`; }).join('')}
-      </tbody></table></div><p class="note2">${esc(t('disputesNote'))}</p></section>`;
-    // 觀察項目（Spec 4.6）：類型固定，路徑只設定名稱、目標、起案人可調整的範圍
+  // ───────── 路徑設定（12/22 畫布版）：畫面在 canvas.js，這裡只列路徑、開畫布、刪除、加範本 ─────────
+  /** 觀察項目的編輯卡片（畫布的「觀察項目」頁用） */
+  function monItemsHtml(r) {
     const mItems = r.monitorItems || [];
     const typeOpts = (sel) => Object.entries(MT()).map(([k, x]) => `<option value="${k}" ${sel === k ? 'selected' : ''}>${esc(L(x))}</option>`).join('');
-    const rng = (a, b) => (a != null && b != null ? `（${t('adjShort')} ${a}–${b}）` : '');
-    const extra = (it) => (it.type === 'daily' ? t('minDaysV', { n: it.minDays || 1 }) + rng(it.extraMin, it.extraMax) : it.type === 'rate' ? t('minSampleV', { n: it.minSample || 0 }) + rng(it.extraMin, it.extraMax) : it.type === 'evidence' ? (it.evidenceReq !== false ? t('linkReq') : '') : it.type === 'score' ? t('timesV', { n: it.times || 1 }) + rng(it.extraMin, it.extraMax) : '');
     const monStepR = (r.steps || []).find((s) => s.action === 'monitor');
-    const periodRow = monStepR ? (editing
-      ? `<div class="micard"><div class="mirow"><span class="lab">${esc(t('periodL'))}</span><span class="sent">${esc(t('p_def', { n: monStepR.due || 0 }))}</span></div>
-          <div class="mirow"><span class="lab">${esc(t('r_adj'))}</span><span class="sent">${esc(t('p_adj'))} <input class="in num" type="number" id="pdMin" value="${r.monDaysMin ?? ''}" placeholder="${esc(t('lowest'))}"> ${esc(t('to'))} <input class="in num" type="number" id="pdMax" value="${r.monDaysMax ?? ''}" placeholder="${esc(t('highest'))}"> ${esc(t('dayUnit'))} <span class="soft">${esc(t('r_blankFixed'))}</span></span></div></div>`
-      : `<div class="sub" style="margin:0">${esc(t('periodL'))}${COL()}${esc(t('days', { n: monStepR.due || 0 }))}${esc(rng(r.monDaysMin, r.monDaysMax))}</div>`) : '';
+    const periodRow = `<div class="micard"><div class="mirow"><span class="lab">${esc(t('periodL'))}</span><span class="sent">${esc(t('p_def', { n: (monStepR || {}).due || 0 }))}</span></div>
+          <div class="mirow"><span class="lab">${esc(t('r_adj'))}</span><span class="sent">${esc(t('p_adj'))} <input class="in num" type="number" id="pdMin" value="${r.monDaysMin ?? ''}" placeholder="${esc(t('lowest'))}"> ${esc(t('to'))} <input class="in num" type="number" id="pdMax" value="${r.monDaysMax ?? ''}" placeholder="${esc(t('highest'))}"> ${esc(t('dayUnit'))} <span class="soft">${esc(t('r_blankFixed'))}</span></span></div></div>`;
     // 編輯：每個觀察項目一張卡片，條件寫成一句話（12/13 改版，原本表格太擠看不懂）
     const nIn = (k, v, ph) => `<input class="in num" type="number" data-k="${k}" value="${v ?? ''}" placeholder="${esc(ph || '')}">`;
     const dirSel = (it) => `<select class="in dir" data-k="dir"><option value="ge" ${it.dir !== 'le' ? 'selected' : ''}>${esc(t('opGe'))}</option><option value="le" ${it.dir === 'le' ? 'selected' : ''}>${esc(t('opLe'))}</option></select>`;
@@ -2355,150 +2044,76 @@
         <div class="mirow"><span class="lab">${esc(t('itemType'))}</span><select class="in" data-k="type" style="width:auto">${typeOpts(it.type)}</select><span class="sub" style="margin:0">${esc(t('th_' + it.type))}</span></div>
         <div class="mirow"><span class="lab">${esc(t('r_rule'))}</span><span class="sent">${ruleLine(it)}</span></div>
         <div class="mirow"><span class="lab">${esc(t('r_adj'))}</span><span class="sent">${adjLine(it)}</span></div></div>`).join('');
-    // 觀察項目屬於動作是「追蹤」的那一步（12/15）：沒有追蹤步驟就不顯示
-    const monIdxR = (r.steps || []).findIndex((s) => s.action === 'monitor');
-    const monHead = monIdxR < 0 ? '' : `${esc(t('monitorTitle'))} <span class="h-sub">${esc(t('monOfStep', { n: monIdxR + 1, name: L(r.steps[monIdxR].name) || '—' }))}</span>`;
-    const monitor = editing ? `<section class="box"><h2>${monHead}</h2>${periodRow}
-      ${miCards || `<div class="soft small">${esc(t('noItems'))}</div>`}
+    return `${periodRow}${miCards || `<div class="soft small">${esc(t('noItems'))}</div>`}
       <div class="row"><button class="btn sm" type="button" id="addItem">${esc(t('addItem'))}</button></div>
-      <div class="explain"><div>${esc(t('typeGuide'))}</div><div>${esc(t('adjExplain2'))}</div></div></section>`
-      : `<section class="box"><h2>${monHead}</h2>${periodRow}
-      <div class="tbox"><table class="t" style="min-width:0"><thead><tr><th style="width:12%">${esc(t('itemCode'))}</th><th style="width:22%">${esc(t('itemName'))}</th><th style="width:14%">${esc(t('itemType'))}</th><th style="width:10%">${esc(t('target'))}</th><th style="width:16%">${esc(t('adjRange'))}</th><th style="width:14%">${esc(t('itemExtra'))}</th><th>${esc(t('mustCol'))}</th>${editing ? '<th></th>' : ''}</tr></thead><tbody>
-      ${mItems.map((it, i) => editing ? `<tr data-mi2="${i}"><td><input class="in" data-k="id" value="${esc(it.id)}"></td><td><input class="in" data-k="zh" value="${esc(it.name.zh)}" placeholder="中文"><input class="in" data-k="en" value="${esc(it.name.en)}" placeholder="English"></td>
-          <td><select class="in" data-k="type">${typeOpts(it.type)}</select><div class="sub">${esc(t('th_' + it.type))}</div></td>
-          <td>${['daily', 'rate'].includes(it.type) ? `<select class="in" data-k="dir" style="margin-bottom:6px"><option value="ge" ${it.dir !== 'le' ? 'selected' : ''}>${esc(t('dirGe'))}</option><option value="le" ${it.dir === 'le' ? 'selected' : ''}>${esc(t('dirLe'))}</option></select>` : ''}${it.type === 'evidence' ? '<span class="soft">—</span>' : `<input class="in num" type="number" data-k="target" value="${it.target}">`}</td>
-          <td class="nowrap">${it.type === 'evidence' ? '<span class="soft">—</span>' : `<input class="in num" type="number" data-k="min" value="${it.min ?? ''}" placeholder="${esc(t('lowest'))}"> – <input class="in num" type="number" data-k="max" value="${it.max ?? ''}" placeholder="${esc(t('highest'))}">`}</td>
-          <td>${['daily', 'rate'].includes(it.type) ? `<label class="xl">${esc(t(it.type === 'daily' ? 'xDaily' : 'xRate'))}<input class="in num" type="number" min="0" data-k="extra" value="${it.type === 'daily' ? it.minDays || 1 : it.minSample || 0}"></label>
-              <label class="xl">${esc(t('xRange'))}<span class="nowrap"><input class="in num" type="number" data-k="exMin" value="${it.extraMin ?? ''}" placeholder="${esc(t('lowest'))}"> – <input class="in num" type="number" data-k="exMax" value="${it.extraMax ?? ''}" placeholder="${esc(t('highest'))}"></span></label>` : '<span class="soft">—</span>'}</td>
-          <td><label class="ck"><input type="checkbox" data-k="req" ${it.required !== false ? 'checked' : ''}> ${esc(t('yes'))}</label></td><td><button class="btn sm ghost danger" type="button" data-mdel>${esc(t('remove'))}</button></td></tr>`
-        : `<tr><td class="mono">${esc(it.id)}</td><td>${esc(L(it.name))}</td><td>${esc(L(MT()[it.type]))}</td><td>${it.type === 'evidence' ? '—' : `${['daily', 'rate'].includes(it.type) ? (it.dir === 'le' ? '≤ ' : '≥ ') : ''}${it.target}${esc(L(MT()[it.type].unit))}`}</td><td>${it.min == null ? `<span class="soft">${esc(t('fixed'))}</span>` : `${it.min} – ${it.max}`}</td><td>${esc(extra(it)) || '—'}</td><td>${it.required !== false ? esc(t('mustShort')) : `<span class="soft">${esc(t('optShort'))}</span>`}</td></tr>`).join('') || `<tr><td colspan="8" class="soft">${esc(t('noItems'))}</td></tr>`}
-      </tbody></table></div>${editing ? `<div class="row"><button class="btn sm" type="button" id="addItem">${esc(t('addItem'))}</button></div>
-      <div class="explain"><div>${esc(t('typeGuide'))}</div><div><b>${esc(t('adjRange'))}</b>${COL()}${esc(t('adjExplain'))}</div><div><b>${esc(t('itemExtra'))}</b>${COL()}${esc(t('extraExplain'))}</div></div>` : ''}<p class="note2">${esc(t('monItemsNote'))}</p></section>`;
-    const bar = me.isAdmin ? (editing ? `<div class="row"><button class="btn sm" type="button" id="addStep">${esc(t('addStep'))}</button><span class="spacer"></span><span id="rerr" class="small err-text"></span><button class="btn" type="button" id="rCancel">${esc(t('cancel'))}</button><button class="btn primary" type="button" id="rSave">${esc(t('saveRoute'))}</button></div>`
-      : `<div class="row"><span id="tplBox" class="row"></span><span class="spacer"></span><button class="btn danger" type="button" id="rDel">${esc(t('delRoute'))}</button><button class="btn" type="button" id="rNew">${esc(t('newRoute'))}</button><button class="btn primary" type="button" id="rEdit">${esc(t('editRoute'))}</button></div>`) : '';
-    body.innerHTML = `${editing ? '' : `<section class="box" id="typesBox">${typesHtml(null)}</section>`}<div class="rpills"><span class="sub" style="margin:0">${esc(t('typeRoute'))}</span>${pills}${isNew ? `<span class="rpill on">${esc(t('newRoute'))}</span>` : ''}</div>
-      ${meta}
-      ${flowBox(r)}
-      ${editing ? `<section class="box"><h2>${esc(t('ruleTitle'))}</h2><div class="row" style="gap:24px">
-          <label class="ck"><input type="checkbox" id="rNoD" ${r.noDispute ? 'checked' : ''}> ${esc(t('noDispute'))}</label>
-          <label class="ck"><input type="checkbox" id="rNoC" ${r.noCorrection ? 'checked' : ''}> ${esc(t('noCorrection'))}</label>
-          <span class="sub" style="margin:0">${esc(t('ruleMoved'))}</span></div>
-          <div class="row" style="gap:8px 14px;margin-top:8px"><label class="ck"><input type="checkbox" id="apOn" ${(r.appeal || {}).on ? 'checked' : ''}> ${esc(U('第 2 站開放平反（取代爭議）', 'Allow an appeal at step 2 (replaces disputes)'))}</label>
-            ${(r.appeal || {}).on ? `<label class="tg">${esc(U('審核', 'Review'))} <select class="in" id="apDec" style="width:auto">${ruleOptions(r.appeal.decider || '', true)}</select></label><label class="tg"><input class="in num" type="number" min="0" id="apDecD" value="${r.appeal.decideDays ?? 2}" style="width:64px"> ${esc(U('天', 'days'))}</label>
-            <label class="tg">${esc(U('改成績', 'Score fix'))} <select class="in" id="apCor" style="width:auto">${ruleOptions(r.appeal.correct || '', true)}</select></label><label class="tg"><input class="in num" type="number" min="0" id="apCorD" value="${r.appeal.correctDays ?? 2}" style="width:64px"> ${esc(U('天', 'days'))}</label>
-            <span class="sub" style="margin:0;flex-basis:100%">${esc(U('開了以後，這條路徑一位專員、一筆 RID 開一張單，也不問「是否同意 QA 判斷」。啟案人和專員的主管不能審核。', 'With this on, the route opens one case per agent and RID, and the "Agree with QA judgement" field is hidden. The initiator and the agent\'s supervisor cannot review.'))}</span>` : ''}</div></section>`
-        : `<div class="sub" style="margin:0">${esc(t('ruleTitle'))}${COL()}${esc(r.appeal && r.appeal.on ? U('第 2 站開放平反', 'Appeal at step 2') + '・' : r.noDispute ? t('disputeOff') + '・' : '')}${esc(r.noCorrection ? t('correctionOff') + '・' : '')}${esc(r.extendMax != null ? t('extendLim', { n: r.extendMax }) : t('extendNoLim'))}・${esc(r.postponeDays ? t('postponeOn', { n: r.postponeDays }) : t('postponeOff'))}</div>`}
-      ${editing ? stepEditor() : `<div class="tbox" id="stepTbl"><table class="t"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`}
-      ${bar}
-      ${editing ? `<p class="note2">${esc(t('routeEditNote'))}</p>` : ''}
-      ${monIdxR < 0 ? (editing ? `<section class="box"><h2>${esc(t('monitorTitle'))}</h2><div class="sub" style="margin:0">${esc(t('monNoStep'))}</div></section>` : '') : monitor}${disputes}
-      <p class="note2">${esc(t('actionsFixed'))}</p>`;
-    $$('[data-rk]', body).forEach((b) => b.addEventListener('click', () => { cfgRoute = b.dataset.rk; pvNo = 1; pvDemo = {}; pvMsg = ''; cfgRoutes(body, false); }));
-    bindFlow(body, r);
-    if (!editing) bindTypes($('#typesBox', body), () => cfgRoutes(body, false));
+      <div class="explain"><div>${esc(t('typeGuide'))}</div><div>${esc(t('adjExplain2'))}</div></div>`;
+  }
+  /** 把卡片上的值收回路徑 */
+  function readMonItems(body, r) {
+    if ($('#pdMin', body)) { r.monDaysMin = $('#pdMin', body).value; r.monDaysMax = $('#pdMax', body).value; }
+    r.monitorItems = $$('[data-mi2]', body).map((tr) => {
+      const g = (k) => $(`[data-k=${k}]`, tr); const type = g('type').value;
+      const x = { id: g('id').value.trim(), type, evidenceReq: g('evreq') ? g('evreq').checked : undefined, name: { zh: g('zh').value, en: g('en').value }, target: g('target') ? Number(g('target').value) || 0 : 1, dir: g('dir') ? g('dir').value : 'ge', min: !g('min') || g('min').value === '' ? null : Number(g('min').value), max: !g('max') || g('max').value === '' ? null : Number(g('max').value), required: g('req').checked };
+      if (type === 'daily') x.minDays = g('extra') ? Number(g('extra').value) || 1 : 1;
+      if (type === 'rate') x.minSample = g('extra') ? Number(g('extra').value) || 0 : 0;
+      if (type === 'score') { x.times = g('extra') ? Number(g('extra').value) || 1 : 1; x.judge = g('judge') ? g('judge').value : 'count'; if (g('n')) x.n = Number(g('n').value) || 3; else if (x.judge === 'avg') x.n = 3; x.auto = !!(g('auto') && g('auto').checked); }
+      if (g('exMin')) { x.extraMin = g('exMin').value === '' ? null : Number(g('exMin').value); x.extraMax = g('exMax').value === '' ? null : Number(g('exMax').value); }
+      return x;
+    });
+  }
+  const inLang = (l, fn) => { const o = lang; lang = l; try { return fn(); } finally { lang = o; } };
+  const withFields = (fields, opts, fn) => { const a = CF.fields, b = CF.opts, s = vSnap; CF.fields = fields; CF.opts = opts; vSnap = null; try { return fn(); } finally { CF.fields = a; CF.opts = b; vSnap = s; } };
+  /** 畫布要用的工具 */
+  const cvCtx = (key, route, x) => Object.assign({ DB, CF, api, esc, U, lang, key, route, inLang, withFields, btnBox, groupBlock, monItemsHtml, readMonItems }, x || {});
+  function cfgRoutes(body) {
+    const cf = CF.conf, keys = Object.keys(cf.routes);
+    if (!cfgRoute || !cf.routes[cfgRoute]) cfgRoute = keys[0] || '';
+    const r = cf.routes[cfgRoute], typeName = (x) => L(cf.caseTypes[x.type] && cf.caseTypes[x.type].name), full = (x) => `${typeName(x)} · ${L(x.name)}`;
+    body.innerHTML = `<section class="box" id="typesBox">${typesHtml(null)}</section>
+      <div class="rpills"><span class="sub" style="margin:0">${esc(t('typeRoute'))}</span>${keys.map((k) => { const x = cf.routes[k]; return `<button type="button" class="rpill ${k === cfgRoute ? 'on' : ''}" data-rk="${esc(k)}">${esc(full(x))} · v${x.version}${x.active ? '' : ` · ${esc(t('inactive'))}`}</button>`; }).join('')}</div>
+      ${me.isAdmin ? `<div class="row"><span id="tplBox" class="row"></span><span class="spacer"></span>${r ? `<button class="btn danger" type="button" id="rDel">${esc(t('delRoute'))}</button>` : ''}<button class="btn" type="button" id="rNew">${esc(U('新增路徑', 'New route'))}</button>${r ? `<button class="btn primary" type="button" id="rEdit">${esc(U('打開畫布編輯', 'Open canvas editor'))}</button>` : ''}</div>` : ''}
+      ${r ? '<div id="flowView"></div>' : `<div class="empty-state">${esc(U('還沒有路徑', 'No routes yet'))}</div>`}
+      <div id="newBox"></div>`;
+    bindTypes($('#typesBox', body), () => cfgRoutes(body));
+    if (r) window.RRACT_CANVAS.view($('#flowView', body), cvCtx(cfgRoute, r));
+    $$('[data-rk]', body).forEach((b) => b.addEventListener('click', () => { cfgRoute = b.dataset.rk; cfgRoutes(body); }));
     if (!me.isAdmin) return;
-    if (!editing) {
-      // 範本路徑（12/15）：正式設定還沒有的示範路徑，一鍵加入
-      api('cfg_templates').then((list) => {
-        if (!list.length || !$('#tplBox', body)) return;
-        $('#tplBox', body).innerHTML = `<select class="in" id="tplSel" style="width:auto">${list.map((x) => `<option value="${esc(x.key)}">${esc(L(x.typeName))} · ${esc(L(x.name))}</option>`).join('')}</select><button class="btn" type="button" id="tplAdd">${esc(t('tplAdd'))}</button>`;
-        $('#tplAdd', body).onclick = async () => {
-          $('#tplAdd', body).disabled = true;
-          try { const r2 = await api('cfg_seed_template', { key: $('#tplSel', body).value }); await reloadCfg(); cfgRoute = r2.key; toast(t('tplDone')); cfgRoutes(body, false); }
-          catch (e) { toast(e.message); $('#tplAdd', body).disabled = false; }
-        };
-      }).catch(() => {});
-      $('#rEdit', body).onclick = () => cfgRoutes(body, true);
-      $('#rDel', body).onclick = async () => {
-        if (!confirm(t('delRouteAsk', { n: `${typeName(cf.routes[cfgRoute])} · ${L(cf.routes[cfgRoute].name)}` }))) return;
-        try { await api('cfg_route_delete', { key: cfgRoute }); await reloadCfg(); cfgRoute = ''; toast(t('delRouteDone')); cfgRoutes(body, false); }
-        catch (e) { toast(e.message); }
+    const saved = async (res) => { await reloadCfg(); cfgRoute = res.key; toast(t('savedV', { v: res.version })); cfgRoutes(body); };
+    if (r) $('#rEdit', body).onclick = () => window.RRACT_CANVAS.edit(cvCtx(cfgRoute, r, { onSaved: saved }));
+    if (r) $('#rDel', body).onclick = async () => {
+      if (!confirm(t('delRouteAsk', { n: full(r) }))) return;
+      try { await api('cfg_route_delete', { key: cfgRoute }); await reloadCfg(); cfgRoute = ''; toast(t('delRouteDone')); cfgRoutes(body); }
+      catch (e) { toast(e.message); }
+    };
+    // 新路徑：取名、選類型、從空白或現有路徑開始，接著進畫布
+    $('#rNew', body).onclick = () => {
+      $('#newBox', body).innerHTML = `<section class="box"><h2>${esc(U('新增路徑', 'New route'))}</h2><div class="fgrid">
+          <label>${esc(t('routeName'))}（中文）<input class="in" id="nZh" placeholder="${esc(U('例如：WJ 複訓追蹤', 'e.g. WJ 複訓追蹤'))}"></label><label>${esc(t('routeName'))}（English）<input class="in" id="nEn" placeholder="e.g. WJ retraining"></label>
+          <label>${esc(t('type'))}<select class="in" id="nType">${Object.entries(cf.caseTypes).map(([k, x]) => `<option value="${esc(k)}" ${r && r.type === k ? 'selected' : ''}>${esc(L(x.name))}</option>`).join('')}</select></label>
+          <label>${esc(U('從哪裡開始', 'Start from'))}<select class="in" id="nSrc"><option value="">${esc(U('空白：只有「建立」一站', 'Blank: only the Create step'))}</option>${keys.map((k) => `<option value="${esc(k)}">${esc(U('複製：', 'Copy: ') + full(cf.routes[k]))}</option>`).join('')}</select></label></div>
+        <div class="row"><span id="nErr" class="small err-text"></span><span class="spacer"></span><button class="btn" type="button" id="nNo">${esc(t('cancel'))}</button><button class="btn primary" type="button" id="nGo">${esc(U('開始畫', 'Start drawing'))}</button></div></section>`;
+      $('#nZh', body).focus();
+      $('#nNo', body).onclick = () => { $('#newBox', body).innerHTML = ''; };
+      $('#nSrc', body).onchange = () => { const k = $('#nSrc', body).value; if (k) $('#nType', body).value = cf.routes[k].type; };
+      $('#nGo', body).onclick = () => {
+        const zh = $('#nZh', body).value.trim(), en = $('#nEn', body).value.trim(), type = $('#nType', body).value, src = $('#nSrc', body).value;
+        if (!zh || !en) { $('#nErr', body).textContent = U('請填中英文名稱', 'Enter both names'); return; }
+        const base = src ? JSON.parse(JSON.stringify(cf.routes[src])) : { monitorItems: [], ends: [], disputeDecider: '', appealArbiter: '', correctionOwner: '', noDispute: true,
+          steps: [{ no: 1, name: { zh: '建立', en: 'Create' }, action: 'create', assignee: 'initiator', groups: [], due: 0, sod: '', postpone: null, noFill: [], btns: [{ id: 'b1_1', kind: 'fwd', label: { zh: '送出', en: 'Submit' }, to: '' }] }] };
+        const key = `${type.slice(0, 18)}_${Date.now().toString(36).slice(-5)}`.toUpperCase();
+        window.RRACT_CANVAS.edit(cvCtx(key, Object.assign(base, { type, name: { zh, en }, version: 1, active: true }), { isNew: true, onSaved: saved }));
       };
-      $('#rNew', body).onclick = () => cfgRoutes(body, true, Object.assign(JSON.parse(JSON.stringify(cf.routes[cfgRoute])), { isNew: true, name: { zh: '', en: '' }, version: 1 }));
-      return;
-    }
-    // 編輯模式：先把畫面上的值收回 draft，再做增刪移動
-    const read = () => {
-      r.type = $('#rType', body).value; r.name = { zh: $('#rZh', body).value, en: $('#rEn', body).value }; r.active = $('#rAct', body).checked;
-      r.disputeDecider = $('#dDec', body).value; r.appealArbiter = $('#dArb', body).value; r.correctionOwner = $('#dCor', body).value;
-      { const on = $('#apOn', body).checked, a = r.appeal || {}; r.appeal = $('#apDec', body) ? { on, decider: $('#apDec', body).value, decideDays: $('#apDecD', body).value, correct: $('#apCor', body).value, correctDays: $('#apCorD', body).value } : on || a.decider ? Object.assign({ decideDays: 2, correctDays: 2 }, a, { on }) : undefined; }
-      r.noDispute = $('#rNoD', body).checked; r.noCorrection = $('#rNoC', body).checked;
-      // 這一站的面板 → draft（其他站沒打開，維持 draft 原樣）
-      const st = r.steps[selI], pn = $('.spanel', body);
-      if (st && pn) {
-        const P = (k) => $(`[data-p=${k}]`, pn);
-        const readOl = (key) => { const box = $(`[data-ol=${key}]`, pn); if (!box) return null;
-          return $$('[data-oi]', box).map((x) => { const off = $('[data-o=off]', x); return { k: $('[data-o=k]', x).value, zh: $('[data-o=zh]', x).value, en: $('[data-o=en]', x).value, off: off ? off.checked : false, old: !!$('[data-o=old]', x).value }; }); };
-        st.name = { zh: P('zh').value, en: P('en').value }; st.action = P('action').value; st.assignee = P('assignee').value; st.branch = P('branch').value;
-        st.due = Number(P('due').value) || 0; st.dueUnit = P('dueUnit').value;
-        st.groups = $$('[data-g]', pn).filter((x) => x.checked).map((x) => x.dataset.g);
-        if ($('[data-ret]', pn)) st.returnTo = $$('[data-ret]', pn).filter((x) => x.checked).map((x) => Number(x.dataset.ret));
-        const fw = readOl('fwd'); if (fw) st.fwdOpts = fw;
-        const rr = readOl('ret'); if (rr) st.retReasons = rr;
-        const nf = readOl('nf'); if (nf) st.noFill = nf;
-        if (P('autoClose')) st.autoClose = P('autoClose').checked;
-        if (P('ppOn')) {
-          if (!P('ppOn').checked) st.postpone = Object.assign({}, st.postpone || {}, { on: false });
-          else { const was = st.postpone && st.postpone.on;
-            st.postpone = Object.assign({ reasons: DB().PP_DEFAULT.map((o) => Object.assign({}, o)) }, st.postpone || {}, { on: true });
-            if (was && P('ppMax')) { st.postpone.max = Number(P('ppMax').value) || 1; st.postpone.days = Number(P('ppDays').value) || 1; st.postpone.noOnReturn = P('ppNoRet').checked; }
-            else { st.postpone.max = st.postpone.max || 2; st.postpone.days = st.postpone.days || 1; }
-            const pr = readOl('pp'); if (pr) st.postpone.reasons = pr; }
-        }
-        if ($('[data-co]', pn)) {
-          $$('[data-co]', pn).forEach((x) => { const k = x.dataset.co; st.closeOpts[k] = Object.assign({}, st.closeOpts[k], { on: $('[data-c=on]', x).checked, zh: $('[data-c=zh]', x).value, en: $('[data-c=en]', x).value }); });
-          const X = (k) => { const v = $(`[data-x=${k}]`, pn).value; return v === '' ? null : Number(v); };
-          st.closeOpts.extend.max = X('max'); st.closeOpts.extend.days = X('days'); st.closeOpts.extend.avgMin = X('avgMin'); st.closeOpts.extend.gainMin = X('gainMin'); st.closeOpts.extend.base = $('[data-x=base]', pn).value;
-        }
-        if (st.action === 'close' && !st.branch && !st.closeOpts) st.closeOpts = JSON.parse(JSON.stringify(DB().closeOptsOf(r, st)));
-      }
-      // 延長次數、延期改成每站設定：路徑層級的舊設定清掉，避免兩邊打架
-      const mc = r.steps.find((x) => x.action === 'close' && !x.branch && x.closeOpts);
-      r.extendMax = mc ? mc.closeOpts.extend.max : r.extendMax; r.postponeDays = 0;
-      if (isNew) r.newKey = $('#rKey', body).value;
-      if ($('#pdMin', body)) { r.monDaysMin = $('#pdMin', body).value; r.monDaysMax = $('#pdMax', body).value; }
-      if ($('#addItem', body)) r.monitorItems = $$('[data-mi2]', body).map((tr) => {
-        const g = (k) => $(`[data-k=${k}]`, tr); const type = g('type').value;
-        const x = { id: g('id').value.trim(), type, evidenceReq: g('evreq') ? g('evreq').checked : undefined, name: { zh: g('zh').value, en: g('en').value }, target: g('target') ? Number(g('target').value) || 0 : 1, dir: g('dir') ? g('dir').value : 'ge', min: !g('min') || g('min').value === '' ? null : Number(g('min').value), max: !g('max') || g('max').value === '' ? null : Number(g('max').value), required: g('req').checked };
-        if (type === 'daily') x.minDays = g('extra') ? Number(g('extra').value) || 1 : 1;
-        if (type === 'rate') x.minSample = g('extra') ? Number(g('extra').value) || 0 : 0;
-        if (type === 'score') { x.times = g('extra') ? Number(g('extra').value) || 1 : 1; x.judge = g('judge') ? g('judge').value : 'count'; if (g('n')) x.n = Number(g('n').value) || 3; else if (x.judge === 'avg') x.n = 3; x.auto = !!(g('auto') && g('auto').checked); }
-        if (g('exMin')) { x.extraMin = g('exMin').value === '' ? null : Number(g('exMin').value); x.extraMax = g('exMax').value === '' ? null : Number(g('exMax').value); }
-        return x;
-      });
-      return r;
     };
-    const redraw = () => cfgRoutes(body, true, Object.assign(r, { isNew, }));
-    const pn = $('.spanel', body);
-    $('#apOn', body).addEventListener('change', () => { read(); redraw(); });
-    $$('[data-sel]', body).forEach((b) => { b.onclick = () => { read(); r._sel = Number(b.dataset.sel); redraw(); }; });
-    if (pn) {
-      ['action', 'branch', 'ppOn'].forEach((k) => { const el = $(`[data-p=${k}]`, pn); if (el) el.addEventListener('change', () => { read(); redraw(); }); });
-      $$('[data-ret]', pn).forEach((el) => el.addEventListener('change', () => { read(); redraw(); }));
-      $$('[data-oladd]', pn).forEach((b) => { b.onclick = () => { read(); const st = r.steps[selI], key = b.dataset.oladd;
-        const o = { k: PFX[key] + Date.now().toString(36).slice(-5) + Math.random().toString(36).slice(2, 4), zh: '', en: '', off: false };
-        if (key === 'fwd') st.fwdOpts = (st.fwdOpts || []).concat([o]); else if (key === 'ret') st.retReasons = (st.retReasons || []).concat([o]); else if (key === 'nf') st.noFill = (st.noFill || []).concat([o]); else st.postpone.reasons = (st.postpone.reasons || []).concat([o]); redraw(); }; });
-      $$('[data-oldel]', pn).forEach((b) => { b.onclick = () => { read(); const st = r.steps[selI]; const [key, j] = b.dataset.oldel.split('|');
-        const l = key === 'fwd' ? st.fwdOpts : key === 'ret' ? st.retReasons : key === 'nf' ? st.noFill : st.postpone.reasons; l.splice(Number(j), 1); redraw(); }; });
-      $('[data-del]', pn).onclick = () => { read(); r.steps.splice(selI, 1); r._sel = Math.max(0, selI - 1); redraw(); };
-      $$('[data-mv]', pn).forEach((b) => { b.onclick = () => { read(); const j = selI + Number(b.dataset.mv); if (j < 0 || j >= r.steps.length) return; [r.steps[selI], r.steps[j]] = [r.steps[j], r.steps[selI]]; r._sel = j; redraw(); }; });
-    }
-    // 編輯時流程圖即時更新：只重畫圖，不重畫面板（避免游標跑掉）
-    const liveFlow = () => { read(); $('#flowBox', body).innerHTML = flowSvg(r); bindFlow(body, r); };   // 站別預覽也跟著更新（12/21）
-    ['input', 'change'].forEach((ev) => $('#stepTbl', body).addEventListener(ev, liveFlow));
-    if (isNew && r.newKey) $('#rKey', body).value = r.newKey;
-    $$('[data-mi2] [data-k=type], [data-mi2] [data-k=judge]', body).forEach((sel) => sel.addEventListener('change', () => { read(); redraw(); }));
-    $$('[data-mi2]', body).forEach((tr) => { $('[data-mdel]', tr).onclick = () => { read(); r.monitorItems.splice(Number(tr.dataset.mi2), 1); redraw(); }; });
-    if ($('#addItem', body)) $('#addItem', body).onclick = () => { read(); let n = r.monitorItems.length + 1; while (r.monitorItems.some((x) => x.id === 'item' + n)) n++; r.monitorItems.push({ id: 'item' + n, type: 'caselog', name: { zh: '', en: '' }, target: 10, min: null, max: null, required: true }); redraw(); };
-    $('#addStep', body).onclick = () => { read(); const at = Math.max(r.steps.length - 1, 0); r.steps.splice(at, 0, { name: { zh: '', en: '' }, action: 'reply', assignee: 'member_tl', groups: [], due: 3, returnTo: [], postpone: null }); r._sel = at; redraw(); };
-    $('#rCancel', body).onclick = () => cfgRoutes(body, false);
-    $('#rSave', body).onclick = async () => {
-      read(); $('#rSave', body).disabled = true; $('#rerr', body).textContent = '';
-      try {
-        const res = await api('cfg_route_save', { key: isNew ? r.newKey : cfgRoute, route: r });
-        await reloadCfg(); cfgRoute = res.key; toast(t('savedV', { v: res.version })); cfgRoutes(body, false);
-      } catch (e) { $('#rerr', body).textContent = e.message; $('#rSave', body).disabled = false; }
-    };
+    // 範本路徑（12/15）：正式設定還沒有的示範路徑，一鍵加入
+    api('cfg_templates').then((list) => {
+      if (!list.length || !$('#tplBox', body)) return;
+      $('#tplBox', body).innerHTML = `<select class="in" id="tplSel" style="width:auto">${list.map((x) => `<option value="${esc(x.key)}">${esc(L(x.typeName))} · ${esc(L(x.name))}</option>`).join('')}</select><button class="btn" type="button" id="tplAdd">${esc(t('tplAdd'))}</button>`;
+      $('#tplAdd', body).onclick = async () => {
+        $('#tplAdd', body).disabled = true;
+        try { const r2 = await api('cfg_seed_template', { key: $('#tplSel', body).value }); await reloadCfg(); cfgRoute = r2.key; toast(t('tplDone')); cfgRoutes(body); }
+        catch (e) { toast(e.message); $('#tplAdd', body).disabled = false; }
+      };
+    }).catch(() => {});
   }
 
   // 案件類型（12/13）：類別（錯誤改善／績效輔導）決定建立頁顯示哪些欄位
@@ -2636,7 +2251,7 @@
     const isNew = editKey === '+';
     const src = isNew ? { name: { zh: '', en: '' }, fields: [] } : CF.fields[editKey];
     const d = draftIn || { key: isNew ? '' : editKey, name: Object.assign({}, src.name), fields: src.fields.map((f) => ({
-      key: f.key, name: Object.assign({}, f.name), type: f.type, lv: f.lv, req: !!f.req, old: true,
+      key: f.key, name: Object.assign({}, f.name), type: f.type, lv: f.lv, req: !!f.req, old: true, w: f.w || '', off: !!f.off,
       min: f.min, max: f.max, units: (f.units || []).slice(), notMember: !!f.notMember, dMin: f.dMin || '', dMax: f.dMax || (f.noFuture ? 'today' : ''), planDue: !!f.planDue,
       opts: (f.opts || []).map((k) => ({ k, zh: (CF.opts[k] || {}).zh || k, en: (CF.opts[k] || {}).en || k, off: (f.optOff || []).includes(k), old: true })),
       showIf: f.showIf ? { g: f.showIf.g || '', key: f.showIf.key, in: f.showIf.in.slice() } : null })) };

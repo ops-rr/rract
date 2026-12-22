@@ -111,7 +111,7 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-22b';
+const VERSION = 'RRACT-dev-2026-12-22d';
 // 2026-12-21b：RRTP 按「確認立案」直接開單（RRTP db.js 照搬 c_create／in_create，這裡改要一起改）；QUIZ_STD 範本第 5、6、8 站改 TW BPO 管理
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
 // 2026-12-13q：案件類型分錯誤改善／績效輔導；觀察項目可取消、觀察期與額外條件可調；達標方向；爭議與上訴
@@ -206,6 +206,11 @@ Object.assign(FIELDS, {
     { key: 'ddue', lv: 'member', type: 'date', req: true, name: { zh: '完成期限', en: 'Due date' } },
     { key: 'exit', lv: 'member', type: 'text', req: true, name: { zh: '退出條件', en: 'Exit condition' } },
     { key: 'note', lv: 'member', type: 'text', req: false, name: { zh: '補充說明', en: 'Notes' } },
+  ] },
+  // 平反成立後改成績的紀錄（12/22 畫布版：平反是一般的站）
+  APFIX: { name: { zh: '改成績紀錄', en: 'Score fix record' }, fields: [
+    { key: 'what', lv: 'member', type: 'text', req: true, name: { zh: '改了什麼', en: 'What was changed' } },
+    { key: 'ann', lv: 'member', type: 'link', req: false, name: { zh: '公告連結（選填）', en: 'Announcement link (optional)' } },
   ] },
   DISP_DONE: { name: { zh: '處置完成', en: 'Disposition done' }, fields: [
     { key: 'evidence', lv: 'member', type: 'link', req: true, name: { zh: '處置證據（連結）', en: 'Evidence (link)' } },
@@ -406,7 +411,6 @@ function demoConfig() {
         ] },
       // 12/22 Chris：WJ 標準路線＋平反旁支（一張單一位專員、一筆 RID）
       WJ_APPEAL: { type: 'BPO_WJ', name: { zh: '標準（含平反）', en: 'Standard (with appeal)' }, version: 1, active: true,
-        appeal: { on: true, decider: 'unit:TWQA', decideDays: 2, correct: 'unit:TWQA', correctDays: 2 },
         disputeDecider: '', appealArbiter: '', correctionOwner: '', monDaysMin: 10, monDaysMax: 21, noDispute: true,
         monitorItems: [
           { id: 'cases', type: 'caselog', name: { zh: '案件監控', en: 'Case monitoring' }, target: 10, min: 8, max: 15, required: true },
@@ -415,7 +419,7 @@ function demoConfig() {
         ],
         steps: [
           st(1, '建立案件', 'Create', 'create', 'initiator'),
-          st(2, 'BPO TL 回覆 RCA', 'BPO TL RCA', 'reply', 'member_tl', ['RCA', 'ACTION'], 3),
+          Object.assign(st(2, 'BPO TL 回覆 RCA', 'BPO TL RCA', 'reply', 'member_tl', ['RCA', 'ACTION'], 3), { appeal: { on: true, decider: 'unit:TWQA', decideDays: 2, correct: 'unit:TWQA', correctDays: 2 } }),
           st(3, 'TW 管理單位審核', 'TW Review', 'review', 'unit:TWQA', [], 2, [2]),
           st(4, '持續追蹤', 'Monitor', 'monitor', 'unit:BPO_MGMT', [], 14),
           st(5, 'WJ 管理單位結案', 'WJ Close', 'close', 'initiator', [], 2),
@@ -675,7 +679,7 @@ function applyFieldConf(cf) {
   Object.assign(OPT_NAME, BASE_OPTS, (cf && cf.optNames) || {});
 }
 async function conf() {
-  if (!CONF) { CONF = (await S.get('config/main')) || fail('尚未設定 config/main / Config not found'); applyFieldConf(CONF); }
+  if (!CONF) { CONF = (await S.get('config/main')) || fail('尚未設定 config/main / Config not found'); applyFieldConf(CONF); Object.keys(CONF.routes || {}).forEach((k) => { CONF.routes[k] = toBtns(CONF.routes[k]); }); }
   return CONF;
 }
 async function users() { if (!USERS) USERS = ((await S.get('config/users')) || {}).items || {}; return USERS; }
@@ -719,11 +723,13 @@ function conflictSet(c, us) {
   const ms = activeMembers(c).map((m) => m.email);
   return uniq(ms.concat(ms.map((e) => (us[e] || {}).sup)));
 }
+const sodOf = (step) => (step.sod != null ? step.sod : ['check', 'close'].includes(step.action) ? 'member' : '');
 /** 回傳 [{ email, actingFor, mid }]；mid＝負責哪位成員（member、member_tl 才有） */
 function resolveStep(step, c, us, t) {
   const rule = String(step.assignee || '');
-  const sod = step.action === 'check' || step.action === 'close';   // 職責分離：複核、結案不能是成員或成員直屬主管
-  const avoid = sod ? conflictSet(c, us) : [];
+  // 職責分離：member＝不能是成員或成員的主管；init＝再加上啟案人；appeal＝再加上把單送來這站的人。舊格式看動作（複核、結案）
+  const sod = sodOf(step);
+  const avoid = sod ? conflictSet(c, us).concat(sod === 'member' ? [] : [c.initiator], sod === 'appeal' ? [c.from] : []).filter(Boolean) : [];
   let raw = [];
   if (rule === 'initiator') raw = [{ email: c.initiator }];
   else if (rule === 'initiator_sup') raw = [{ email: (us[c.initiator] || {}).sup }];
@@ -755,7 +761,7 @@ function resolveStep(step, c, us, t) {
       const code = rule.slice(5), un = ((CONF && CONF.units) || {})[code] || {};
       if (!raw.length) { why.push(`執行人是「${un.zh || code}」單位，但這個單位目前沒有在職的人`); whyEn.push(`unit "${un.en || code}" has no active people`); }
     }
-    if (!why.length && raw.length) { why.push('可以處理的人都是成員或成員的直屬主管（職責分離）'); whyEn.push('everyone eligible is a member or a member\'s supervisor (separation of duties)'); }
+    if (!why.length && raw.length) { why.push(sod === 'appeal' ? '可以處理的人都是啟案人、送單的人、成員或成員的直屬主管（職責分離）' : '可以處理的人都是成員或成員的直屬主管（職責分離）'); whyEn.push('everyone eligible is excluded by separation of duties'); }
     if (!why.length) { why.push('執行人沒有設定'); whyEn.push('no assignee rule'); }
     fail(`第 ${step.no} 站「${step.name.zh}」找不到處理的人：${why.join('；')} / Step ${step.no} "${step.name.en}": ${whyEn.join('; ')}`);
   }
@@ -765,23 +771,293 @@ const activeMembers = (c) => (c.members || []).filter((m) => m.status !== 'remov
 const stepOf = (c, no) => c.snap.steps.find((s) => s.no === no);
 
 // ───────── 平反（12/22）─────────
-// 路徑開了 appeal 才有：第 2 站的處理人可以改成「提出平反」，單子停在第 2 站，換成審核人處理
+// 每一站自己的設定（steps[].appeal）：哪個「回覆」站勾了，那一站的處理人就可以改成「提出平反」；單子停在那一站，換成審核人處理
+//   appeal = { on, decider, decideDays, correct, correctDays }；correct 空白＝不用改成績，成立就直接撤案
 //   c.ap = { st, reason, link, by, at, decNote, decBy, decAt, corNote, ann, corBy, corAt }
-//   st：open 審核中 → rejected 駁回（回第 2 站寫 RCA）／ fix 成立、待改成績 → done 改好、撤案。一張單只能提一次
-// 沒開 appeal 的路徑（例如測驗成績改善）完全不會走到這裡
-const AP_STEP = 2;
-const apOn = (c) => !!(c.snap && c.snap.appeal && c.snap.appeal.on);
+//   st：open 審核中 → rejected 駁回（回到那一站照常填寫）／ fix 成立、待改成績 → done 撤案。一張單只能提一次
+// 沒有任何一站開 appeal 的路徑（例如測驗成績改善）完全不會走到這裡
+/** 12-22b 把平反存在路徑上、固定第 2 站：讀進來時搬到第 2 站的設定 */
+function apNorm(r) {
+  if (!r || !r.appeal) return r;
+  const s = (r.steps || [])[1];
+  if (r.appeal.on && s && !r.steps.some((x) => x.appeal && x.appeal.on)) s.appeal = Object.assign({}, r.appeal);
+  delete r.appeal;
+  return r;
+}
+/** 這條路徑（或案件的路徑快照）開平反的那一站：{ no, decider, … }，沒開就是 null */
+function apCfg(r) {
+  const i = ((r && r.steps) || []).findIndex((s) => s.appeal && s.appeal.on && s.action === 'reply' && !s.branch);
+  return i < 0 ? null : Object.assign({}, r.steps[i].appeal, { no: i + 1 });
+}
+/** 路徑用到的執行者規則（步驟、爭議、平反），查單位有沒有被用到 */
+const routeRules = (r) => (r.steps || []).flatMap((s) => [s.assignee].concat(s.appeal && s.appeal.on ? [s.appeal.decider, s.appeal.correct] : []))
+  .concat([r.disputeDecider, r.appealArbiter, r.correctionOwner], r.appeal && r.appeal.on ? [r.appeal.decider, r.appeal.correct] : []).filter(Boolean);
 const apLive = (c) => c.status === 'open' && !!c.ap && ['open', 'fix'].includes(c.ap.st);
-/** 還能不能提平反：在第 2 站、沒提過、不是被第 3 站退回重寫（退回代表已經回覆過 RCA） */
-const apCan = (c) => apOn(c) && c.status === 'open' && c.step === AP_STEP && !c.ap && !(c.retN || {})[AP_STEP];
+/** 還能不能提平反：正在開平反的那一站、沒提過、這一站也還沒送出過（送出後又被退回重寫，代表已經回覆過） */
+const apCan = (c) => { const a = c.status === 'open' && !c.ap && !c.apPast ? apCfg(c.snap) : null; return !!a && c.step === a.no && !(c.retN || {})[a.no]; };
 const AP_NAME = { open: { zh: '平反審核', en: 'Appeal review' }, fix: { zh: '平反成立，待改成績', en: 'Appeal upheld, score to be fixed' } };
 /** 換成平反的處理人和期限 */
-function apAssign(c, rule, days, us, what) {
-  c.assignees = resolveRole(rule, c, us, what).map((e) => ({ email: e, actingFor: '', mid: '' }));
+function apAssign(c, rule, days, us, what, not) {
+  const list = resolveRole(rule, c, us, what).filter((e) => e !== not);   // 提出的人不能審自己的平反
+  if (!list.length) fail(`找不到可以${what}的人（不能是提出的人自己） / No eligible reviewer other than the person appealing`);
+  c.assignees = list.map((e) => ({ email: e, actingFor: '', mid: '' }));
   c.stepAt = now(); c.done = {}; c.due = days ? now() + days * DAY : 0;
 }
 /** 開了平反的路徑不問「是否同意 QA 判斷」：選回覆 RCA 就是接受 */
-const fieldOff = (snap, g, f) => !!(snap && snap.appeal && snap.appeal.on) && g === 'RCA' && f.key === 'agree';
+const fieldOff = (snap, g, f) => !!f.off || (g === 'RCA' && f.key === 'agree' && !!(snap && (snap.noAgree || apCfg(snap))));
+
+// ───────── 按鈕流程（12/22 畫布版）─────────
+// 每一站自己的按鈕（steps[].btns），按了就照按鈕的 to 走：
+//   btn = { id, kind: fwd 藍框送出／ret 紅框退回／oth 橘框其他, label, to（站號，或結束點代碼 e1、e2…）, remark: none／opt／req, opts（送出的結果選項）, reasons（原因選項）,
+//           max（一張單最多按幾次）, cond: allMet／extend／first, thr（extend 的門檻）, days（回到追蹤時延幾天）, link, auto（系統自動按）, noRewrite（不算退回重寫）, remarkLabel }
+//   route.ends = [{ id, out: improved／notimp／disp／cancel／withdraw, pos }]
+// 案件上：c.bN＝每顆按鈕按過幾次、c.sent＝哪幾站送出過、c.from＝把單送來這站的人、c.last＝上一個動作（案件頁顯示）、c.pend＝分開送出時第一位選的按鈕
+// 換版前開的單（snap 沒有 btns）照原本的程式走，不轉換
+const isBtn = (snap) => !!(snap && (snap.steps || []).some((s) => s.btns));
+const END_RESULT = { improved: 'improved', notimp: 'not_improved', disp: 'disposed', withdraw: 'withdrawn', cancel: '' };
+const endOf = (snap, to) => (snap.ends || []).find((e) => e.id === to);
+const isStep = (to) => typeof to === 'number';
+const fwdBtn = (s) => { const l = (s.btns || []).filter((b) => b.kind === 'fwd'); return l.find((b) => b.cond !== 'allMet' || !b.auto) || l[0]; };
+/** 主線：從開單沿著每站第一顆送出按鈕走，回傳站號 */
+function mainLine(snap, from) {
+  const out = [], st = snap.steps || [];
+  if (!isBtn(snap)) return st.filter((s) => !s.branch && s.no >= (from || 1)).map((s) => s.no);
+  let s = st.find((x) => x.no === (from || 1));
+  while (s && !out.includes(s.no)) { out.push(s.no); const b = fwdBtn(s); s = b && isStep(b.to) ? st.find((x) => x.no === b.to) : null; }
+  return out;
+}
+/** 舊格式路徑 → 按鈕。去向和限制跟原本的程式一樣（處置分支、結案選項、平反都變成按鈕和一般的站） */
+function toBtns(r0) {
+  if (!r0 || isBtn(r0)) return r0;
+  const r = apNorm(JSON.parse(JSON.stringify(r0))), old = r.steps || [], ap = apCfg(r), br = old.filter((s) => s.branch), ms = old.find((s) => s.action === 'monitor' && !s.branch);
+  const ends = [], E = (out) => { let e = ends.find((x) => x.out === out); if (!e) { e = { id: 'e' + (ends.length + 1), out }; ends.push(e); } return e.id; };
+  const T = (zh, en) => ({ zh, en });
+  const steps = old.map((s) => {
+    const L = old.filter((x) => !!x.branch === !!s.branch), nx = L[L.indexOf(s) + 1], btns = [];
+    const add = (kind, label, to, x) => btns.push(Object.assign({ id: `b${s.no}_${btns.length + 1}`, kind, label, to }, x || {}));
+    const opts = (s.fwdOpts || []).length ? { opts: s.fwdOpts } : {};
+    if (s.action === 'create') add('fwd', T('送出', 'Submit'), nx && nx.no);
+    if (s.action === 'reply') add('fwd', T('送出', 'Submit'), nx && nx.no, Object.assign({ remark: 'opt' }, opts));
+    if (['review', 'check'].includes(s.action)) add('fwd', T('通過', 'Approve'), nx && nx.no, Object.assign({ remark: 'opt' }, opts));
+    if (s.action === 'monitor') {
+      if (s.autoClose) add('fwd', T('達標結案', 'Close (target met)'), E('improved'), { cond: 'allMet', auto: true, remark: 'opt' });
+      add('fwd', T('送出', 'Submit'), nx && nx.no, Object.assign({ remark: 'opt' }, opts, (r.monitorItems || []).some((it) => it.auto) ? { auto: true } : {}));
+    }
+    if (s.action === 'close' && s.branch) add('fwd', T('處置完成，結案', 'Close (disposition done)'), E('disp'), { remark: 'opt' });
+    if (s.action === 'close' && !s.branch) {
+      const co = closeOptsOf(r, s), nm = (o) => T(o.zh, o.en);
+      if (co.improved.on) add('fwd', nm(co.improved), E('improved'), Object.assign({ remark: 'opt' }, br.length ? { cond: 'allMet' } : {}));
+      if (!br.length) add('oth', T('未改善', 'Not improved'), E('notimp'), { remark: 'opt' });
+      const x = co.extend, thr = x.avgMin != null || x.gainMin != null;
+      if (x.on && ms) add('oth', nm(x), ms.no, Object.assign({ remark: 'opt', max: x.max != null ? x.max : null, days: x.days || null }, thr ? { cond: 'extend', thr: { avgMin: x.avgMin ?? null, gainMin: x.gainMin ?? null, base: x.base || '' } } : {}));
+      if (co.dispose.on) add('oth', nm(co.dispose), br[0].no, { remark: 'opt' });
+      if (co.cancel.on) add('oth', nm(co.cancel), E('cancel'), { remark: 'req' });
+    }
+    (s.returnTo || []).forEach((n) => { const t2 = old.find((y) => y.no === n); add('ret', T(`退回：${t2 ? t2.name.zh : n}`, `Return: ${t2 ? t2.name.en : n}`), n, { remark: 'req', reasons: s.retReasons || [] }); });
+    if (ap && ap.no === s.no) add('oth', T('提出平反', 'Appeal'), old.length + 1, { max: 1, cond: 'first', remark: 'req', remarkLabel: T('平反理由', 'Reason for appeal'), link: true });
+    const pp = s.postpone || (s.action === 'reply' && r.postponeDays > 0 ? { on: true, max: r.postponeDays, days: 1, noOnReturn: false, reasons: PP_DEFAULT } : null);
+    return Object.assign({ no: s.no, name: s.name, action: s.action, assignee: s.assignee, groups: s.groups || [], due: s.due || 0, dueUnit: s.dueUnit || '', sod: ['check', 'close'].includes(s.action) ? 'member' : '',
+      postpone: pp, noFill: s.noFill || [], btns }, s.branch ? { tag: 'disp' } : {});
+  });
+  if (ap) {
+    const n = old.length, mk = (no, zh, en, action, assignee, groups, due, btns, sod) => steps.push({ no, name: T(zh, en), action, assignee, groups, due, dueUnit: '', sod, postpone: null, noFill: [], btns });
+    mk(n + 1, '審核平反', 'Appeal review', 'review', ap.decider, [], ap.decideDays || 0, [
+      { id: `b${n + 1}_1`, kind: 'fwd', label: T('平反成立', 'Uphold'), to: ap.correct ? n + 2 : E('withdraw'), remark: 'req' },
+      { id: `b${n + 1}_2`, kind: 'ret', label: T('駁回', 'Reject'), to: ap.no, remark: 'req', reasons: [], noRewrite: true }], 'appeal');
+    if (ap.correct) mk(n + 2, '平反成立，改成績', 'Upheld, fix the score', 'reply', ap.correct, ['APFIX'], ap.correctDays || 0, [{ id: `b${n + 2}_1`, kind: 'fwd', label: T('改好了，撤案', 'Done, withdraw'), to: E('withdraw'), remark: 'opt' }], 'init');
+  }
+  const out = Object.assign({}, r, { steps, ends, noAgree: !!ap, oneRid: !!ap });
+  if (ap) out.noDispute = true;
+  ['extendMax', 'postponeDays'].forEach((k) => delete out[k]);
+  return out;
+}
+/** 路徑設定有哪些問題（畫布即時提醒和存檔時共用）：[{ no, btn, zh, en }]；fields＝欄位組（畫布上可能還沒存） */
+function routeProblems(r, fields, cf) {
+  const out = [], st = r.steps || [], P = (s, zh, en, btn) => out.push({ no: s ? s.no : 0, btn: btn || '', zh: s ? `第 ${s.no} 站${s.name.zh ? `「${s.name.zh}」` : ''}：${zh}` : zh, en: s ? `Step ${s.no}: ${en}` : en });
+  const rules = ['initiator', 'initiator_sup', 'member', 'member_tl'].concat(Object.keys(cf.units).map((u) => 'unit:' + u));
+  const cr = st.filter((s) => s.action === 'create');
+  if (cr.length !== 1) P(null, '要有一站（只能一站）是「建立」，案件從那裡開始', 'Exactly one Create step is required');
+  if (st.filter((s) => s.action === 'monitor').length > 1) P(null, '一條路徑只能有一個「追蹤」站', 'Only one Monitor step per route');
+  if (!(r.ends || []).length) P(null, '還沒有結束點，單會結束不了', 'No end point');
+  const next = (no) => { const s = st.find((x) => x.no === no); return s ? (s.btns || []).map((b) => b.to) : []; };
+  const reach = (from) => { const seen = new Set([from]), q = [from]; while (q.length) next(q.shift()).forEach((t) => { if (t != null && t !== '' && !seen.has(t)) { seen.add(t); q.push(t); } }); return seen; };
+  const from1 = cr[0] ? reach(cr[0].no) : new Set();
+  st.forEach((s) => {
+    if (!s.name.zh || !s.name.en) P(s, '請填中英文站名', 'name (zh/en) required');
+    if (s.action !== 'create' && !rules.includes(s.assignee)) P(s, '請選處理人', 'choose who handles it');
+    if (['check', 'close'].includes(s.action) && ['member', 'member_tl'].includes(s.assignee)) P(s, '複核和結案判定不能交給成員本人或成員的 TL（職責分離）；組長看自己組員的回覆請用「審核」', 'Check and Close need someone independent of the members');
+    if (sodOf(s) !== '' && sodOf(s) !== 'member' && s.assignee === 'initiator') P(s, '職責分離設成啟案人不能處理，但處理人選了啟案人', 'the initiator is excluded by separation of duties');
+    const gs = (s.groups || []).filter((g) => fields[g]);
+    if (s.action === 'reply' && !gs.length) P(s, '回覆站要有欄位可以填', 'choose a field group');
+    gs.forEach((g) => { if (!fields[g].fields.some((f) => !f.off)) P(s, `欄位組「${fields[g].name.zh}」沒有欄位`, `field group "${fields[g].name.en}" is empty`); });
+    if (s.action === 'monitor' && !(r.monitorItems || []).length) P(s, '還沒有觀察項目', 'add monitor items');
+    const bs = s.btns || [];
+    if (!bs.length) P(s, '沒有按鈕，單會卡在這裡', 'no buttons');
+    if (s.action === 'create' && (bs.length !== 1 || bs[0].kind !== 'fwd' || typeof bs[0].to !== 'number')) P(s, '建立站只能有一顆送出按鈕，而且要連到一站', 'Create needs exactly one submit button leading to a step');
+    bs.forEach((b) => {
+      const nm = `按鈕「${b.label.zh || '沒有名稱'}」`, ne = `button "${b.label.en || '-'}"`;
+      if (!b.label.zh || !b.label.en) P(s, `${nm}請填中英文字`, `${ne}: label (zh/en) required`, b.id);
+      const ok = typeof b.to === 'number' ? st.some((x) => x.no === b.to) : !!b.to && (r.ends || []).some((e) => e.id === b.to);
+      if (!ok) P(s, `${nm}還沒連線`, `${ne} is not connected`, b.id);
+      else if (b.to === s.no) P(s, `${nm}連回自己這一站`, `${ne} leads back to the same step`, b.id);
+      else if (b.kind === 'ret' && typeof b.to !== 'number') P(s, `${nm}是退回，要連到一站`, `${ne}: a return button must lead to a step`, b.id);
+      if (b.cond === 'extend' && !(b.thr && (b.thr.avgMin != null || b.thr.gainMin != null))) P(s, `${nm}的條件還沒填門檻`, `${ne}: set the threshold`, b.id);
+      if (b.cond === 'extend' && b.thr && b.thr.gainMin != null && !b.thr.base) P(s, `${nm}要選「立案時的分數」是哪個欄位`, `${ne}: choose the baseline field`, b.id);
+      [['opts', '結果選項'], ['reasons', '原因選項']].forEach(([k, n]) => { if ((b[k] || []).some((o) => (o.zh || o.en) && !(o.zh && o.en))) P(s, `${nm}的${n}請填中英文字`, `${ne}: option names (zh/en) required`, b.id); });
+    });
+    if (cr[0] && !from1.has(s.no)) P(s, '沒有線連進來，單走不到這裡', 'cannot be reached');
+    else if (!(r.ends || []).some((e) => reach(s.no).has(e.id))) P(s, '之後走不到任何結束點', 'cannot reach an end point');
+  });
+  return out;
+}
+/** 站號照流向重排：主線在前，其他站照原本順序；按鈕的去向一起換 */
+function orderSteps(r) {
+  const st = r.steps || [], one = st.findIndex((s) => s.action === 'create');
+  if (one < 0) return r;
+  const line = mainLine(r, st[one].no), list = line.map((n) => st.find((s) => s.no === n)).concat(st.filter((s) => !line.includes(s.no)));
+  const map = new Map(list.map((s, i) => [s.no, i + 1]));
+  r.steps = list.map((s, i) => Object.assign({}, s, { no: i + 1, btns: (s.btns || []).map((b) => Object.assign({}, b, { to: typeof b.to === 'number' ? map.get(b.to) || '' : b.to })) }));
+  return r;
+}
+/** 這顆按鈕現在能不能按；可以就回傳 ''，不行回傳原因（案件頁和送出時共用同一套） */
+function btnWhy(c, step, b, ents, us) {
+  const nm = (m) => ((us || {})[m.email] || {}).name || m.email;
+  if (!b || (!isStep(b.to) && !endOf(c.snap, b.to))) return '這顆按鈕還沒設定去哪裡 / This button has no destination';
+  const n = (c.bN || {})[b.id] || 0;
+  if (b.max && n >= b.max) return `這張單已經按過 ${n} 次，最多 ${b.max} 次 / Used ${n} of ${b.max} time(s)`;
+  if (b.cond === 'first' && (c.sent || {})[c.step]) return '這一站已經送出過，被退回重寫時不能再按 / Not available after this step has been submitted';
+  if (b.kind === 'fwd' && c.pend && c.pend !== b.id && Object.keys(c.done || {}).length) { const p = (step.btns || []).find((x) => x.id === c.pend); if (p) return `已經有人選「${p.label.zh}」送出，要選同一個 / Someone already submitted with "${p.label.en}"`; }
+  const closing = !isStep(b.to) || (step.action === 'close' && b.kind !== 'ret' && (stepOf(c, b.to) || {}).action !== 'monitor');
+  if (closing && (c.disputes || []).some((d) => D_OPEN.includes(d.status))) return '還有爭議沒處理完 / Open disputes';
+  if (b.cond === 'allMet' && c.monitor) {
+    const short = activeMembers(c).filter((m) => !monStatus(c.monitor, ents, m.id).ok);
+    if (short.length) return `還有 ${short.length} 位成員沒達標 / ${short.length} member(s) not on target`;
+  }
+  const sit = b.cond === 'extend' && b.thr && c.monitor ? c.monitor.items.find((it) => it.type === 'score') : null;
+  if (sit) {
+    const [bg, bk] = String(b.thr.base || '').split('|');
+    for (const m of activeMembers(c)) {
+      const st = monItemStatus(Object.assign({}, sit, { judge: 'avg', n: sit.n || 3 }), ents.filter((e) => e.mid === m.id && e.item === sit.id), c.monitor, now());
+      if (b.thr.avgMin != null && !(st.avg >= b.thr.avgMin)) return `${nm(m)}：近 ${sit.n || 3} 次平均 ${st.avg ?? '—'}，沒到 ${b.thr.avgMin} / average below ${b.thr.avgMin}`;
+      if (b.thr.gainMin != null && bg && bk) {
+        const base = Number(String((((c.fields.m || {})[m.id] || {})[bg] || {})[bk] ?? '').replace(/[^\d.\-]/g, '') || NaN);
+        if (!Number.isFinite(base)) return `${nm(m)}：立案時分數不是數字，無法判斷 / baseline is not a number`;
+        if (!(st.avg - base >= b.thr.gainMin)) return `${nm(m)}：比立案時（${base}）只進步 ${st.avg == null ? '—' : Math.round((st.avg - base) * 10) / 10} 分，沒到 ${b.thr.gainMin} 分 / progress below ${b.thr.gainMin}`;
+      }
+    }
+  }
+  return '';
+}
+/** 是不是「延長觀察」：從橘框按鈕或結案站回到追蹤站。退回重寫後照順序再走到追蹤站不算 */
+const isExtend = (c, step, b) => isStep(b.to) && b.kind !== 'ret' && (b.kind === 'oth' || step.action === 'close') && (stepOf(c, b.to) || {}).action === 'monitor' && !!(c.monitor && c.monitor.startAt);
+/** 又回到追蹤站（延長觀察）：設定新的結束日，測驗成績重新看一輪 */
+function extendMon(c, days, add) {
+  c.extN = (c.extN || 0) + 1;
+  const end = new Date(dayKey(now() + days * DAY) + 'T00:00:00').getTime();
+  c.monitor.endAt = end + DAY - 1; c.monitor.small = false; c.monitor.ext = 0; delete c.monitor.noFill;
+  c.monitor.items.forEach((it) => {
+    if (it.type !== 'score') return;
+    const n = it.times || 1;
+    if (it.judge === 'avg') { it.from = n; it.times = n + Math.max(add, it.n || 3); return; }
+    if (it.judge === 'each') { const round = n - (it.from || 0); it.from = n; it.times = n + Math.max(add, round); return; }
+    if (it.need == null) it.need = n;
+    it.times = n + (add || it.need);   // 達標次數：多給一輪的格子
+  });
+  return dayKey(end);
+}
+/** 照按鈕走：進到下一站或結案 */
+function goTo(c, b, us, add) {
+  const from = c.step, e = isStep(b.to) ? null : endOf(c.snap, b.to);
+  c.bN = Object.assign({}, c.bN, { [b.id]: ((c.bN || {})[b.id] || 0) + 1 });
+  if (b.kind === 'fwd') c.sent = Object.assign({}, c.sent, { [from]: true });
+  c.from = ME.email; delete c.pend;
+  if (e) {
+    c.status = e.out === 'cancel' ? 'cancelled' : 'closed'; c.result = END_RESULT[e.out]; c.closedAt = now(); c.assignees = []; c.due = 0; delete c.retFlag;
+    return '';
+  }
+  if (b.kind === 'ret' && !b.noRewrite) c.retN = Object.assign({}, c.retN, { [b.to]: (((c.retN || {})[b.to]) || 0) + 1 });
+  if (b.to === 1) { delete c.retFlag; c.step = 1; c.stepAt = now(); c.done = {}; c.due = 0; c.returnedFrom = from; c.assignees = [{ email: c.initiator, actingFor: '', mid: '' }]; }
+  else {
+    const st = stepOf(c, b.to) || fail('路徑設定有問題：找不到要去的站 / Target step not found');
+    let till = '';
+    if (isExtend(c, stepOf(c, from), b)) till = extendMon(c, b.days || c.monitor.days || st.due || 7, add || 0);
+    enterStep(c, b.to, us);
+    if (till) return till;
+  }
+  if (b.kind === 'ret' && !b.noRewrite) c.retFlag = b.to;   // 清單上顯示「退回重寫」
+  return '';
+}
+/** 舊的動作名稱對應到按鈕（批次處理、示範資料用） */
+function actToBtn(c, step, b) {
+  const bs = step.btns || [], out = (x) => (endOf(c.snap, x.to) || {}).out, act = (x) => (isStep(x.to) ? (stepOf(c, x.to) || {}).action : '');
+  if (b.act === 'press') return bs.find((x) => x.id === b.btn);
+  if (['submit', 'ap_fix'].includes(b.act)) return ['reply', 'monitor'].includes(step.action) ? fwdBtn(step) : null;
+  if (['approve', 'ap_ok'].includes(b.act)) return ['review', 'check'].includes(step.action) ? fwdBtn(step) : null;
+  if (b.act === 'return') return bs.find((x) => x.kind === 'ret' && x.to === Number(b.to));
+  if (b.act === 'ap_no') return bs.find((x) => x.kind === 'ret');
+  if (b.act === 'ap_raise') return bs.find((x) => x.cond === 'first');
+  if (b.act === 'extend') return bs.find((x) => x.kind !== 'ret' && act(x) === 'monitor');
+  if (b.act === 'dispose') return bs.find((x) => x.kind === 'oth' && isStep(x.to) && act(x) !== 'monitor');
+  if (b.act === 'close') { const w = { improved: 'improved', not_improved: 'notimp', disposed: 'disp' }[b.result] || 'disp'; return bs.find((x) => out(x) === w) || bs.find((x) => out(x) === 'disp'); }
+  return null;
+}
+/** 按按鈕（取代送出、通過、退回、延長觀察、轉處置、結案、平反） */
+async function pressBtn(c, step, b0, us, cf) {
+  const b = actToBtn(c, step, b0) || fail('這一站沒有這個動作，請重新整理 / Not available at this step, please refresh');
+  const me = ME, note = String(b0.note || '').trim(), acting = (myAssign(c)[0] || {}).actingFor || '', from = c.step;
+  const ents = c.monitor ? await S.list(`cases/${c.id}/mon`) : [];
+  const why = btnWhy(c, step, b, ents, us);
+  if (why) fail(why);
+  const e = isStep(b.to) ? null : endOf(c.snap, b.to);
+  // 選項、Remark、連結
+  const isFwd = b.kind === 'fwd', live = (l) => (l || []).filter((o) => !o.off);
+  const list = isFwd ? live(b.opts) : live(b.reasons).length ? live(b.reasons) : e && e.out === 'cancel' ? live(termReasons(cf)) : [];
+  const pick = list.find((o) => o.k === (isFwd ? b0.outcome || b0.reason : b0.reason));
+  if (list.length && !pick) fail(isFwd ? '請選結果 / Choose an outcome' : '請選原因 / Choose a reason');
+  if (b.remark === 'req' && !note) fail(`請填${b.remarkLabel ? b.remarkLabel.zh : ' Remark'} / ${b.remarkLabel ? b.remarkLabel.en : 'Remark'} required`);
+  const link = b.link ? String(b0.link || '').trim() : '';
+  if (link && !/^https?:\/\//.test(link)) fail('連結要以 https:// 開頭 / The link must start with https://');
+  // 送出：欄位要填完；多位成員各自送出，全部送完才往下
+  let part = '', mids = activeMembers(c).map((m) => m.id);
+  const need = (miss) => { if (miss.length) fail(`還有 ${miss.length} 個必填欄位沒填 / ${miss.length} required field(s) missing`); };
+  const good = (ms) => { const bad = badOf(c, step, ms); if (bad.length) fail(`${bad.join('；')} / Please check the field values`); const fut = futureOf(c, step, ms); if (fut.length) fail(`${fut.join('、')}不能是未來的日期 / Dates cannot be in the future`); };
+  if (isFwd && step.action === 'monitor' && c.monitor) {
+    need(missingOf(c, step)); good(mids);
+    if (b.cond !== 'allMet') {
+      const blank = activeMembers(c).filter((m) => c.monitor.items.some((it) => it.type === 'score' && !monItemStatus(it, ents.filter((x) => x.mid === m.id && x.item === it.id), c.monitor, now()).met));
+      if (blank.length) fail(`還有 ${blank.length} 位成員的測驗成績沒填滿，不能送出 / ${blank.length} member(s) still have empty score slots`);
+      const short = activeMembers(c).filter((m) => !monStatus(c.monitor, ents, m.id).met);
+      if (short.length && now() < c.monitor.endAt) fail(`還有 ${short.length} 位成員未達標，期滿（${dayKey(c.monitor.endAt)}）前不能送出 / ${short.length} member(s) not on target yet`);
+      c.monitor.small = short.length > 0;
+    }
+  } else if (isFwd && step.action === 'reply') {
+    const mine = myAssign(c).map((a) => a.mid);
+    mids = mids.filter((mid) => me.isAdmin || mine.includes('') || mine.includes(mid));
+    const caseMine = me.isAdmin || mine.includes('') || activeMembers(c).every((m) => c.done[m.id] || mids.includes(m.id));   // 整張單共用的欄位由最後送出的人負責
+    need(mids.flatMap((mid) => missingOf(c, step, mid)).concat(hasCaseLevel(step) && caseMine ? missingOf(c, step, 'case') : []));
+    good(mids);
+    mids.forEach((mid) => { c.done[mid] = true; });
+    if (hasCaseLevel(step) && caseMine) c.done.case = true;
+    if (!(activeMembers(c).every((m) => c.done[m.id]) && (!hasCaseLevel(step) || c.done.case))) part = `（${mids.length} / ${activeMembers(c).length}）`;
+  } else if (isFwd) { need(missingOf(c, step)); good(mids); }
+  const toMon = isExtend(c, step, b);
+  const act = b.kind === 'ret' ? 'return' : e ? (e.out === 'cancel' ? 'cancel' : 'close') : toMon ? 'extend' : b.kind === 'oth' ? 'press' : step.action === 'reply' || step.action === 'monitor' ? 'submit' : 'approve';
+  const pk = pick ? { reason: pick.k, reasonName: { zh: pick.zh, en: pick.en } } : {};
+  const log = Object.assign({ act, step: from, actingFor: acting, note: note + (part ? (note ? ' ' : '') + part : ''), btn: b.id, label: b.label, to: b.to }, pk, link ? { link } : {}, b0._auto ? { auto: true } : {});
+  if (part) {
+    c.pend = b.id;
+    c.assignees = c.assignees.filter((x) => !x.mid || !c.done[x.mid]);
+    return commit(c, [log], us).then(() => ({ ok: true, advanced: false }));
+  }
+  const till = goTo(c, b, us, Math.max(0, Math.floor(Number(b0.addTimes) || 0)));
+  if (till) log.note = `→ ${till}${note ? '：' + note : ''}`;
+  if (act === 'return' && !b.noRewrite) log.n = c.retN[b.to];
+  if (act === 'submit' && c.monitor && c.monitor.small && step.action === 'monitor') log.note = '[Sample too small] ' + log.note;
+  if (act === 'cancel' && pick) c.termReason = { k: pick.k, zh: pick.zh, en: pick.en };
+  if (e) log.out = e.out;
+  c.last = Object.assign({ by: me.email, at: now(), step: from, kind: b.kind, label: b.label, note, link }, pk);
+  return commit(c, [log], us).then(() => ({ ok: true, advanced: true }));
+}
 
 // ───────── 爭議與上訴（Spec 4.7）─────────
 // 每筆爭議存在案件的 disputes 陣列：{ id, mid, rid（沒有 RID 時空白＝對整位成員）, level（1 爭議 / 2 上訴）, parent,
@@ -825,7 +1101,9 @@ function applyUpheld(c, d, us, logs) {
   // 剩下的成員都已送出，就往下一步
   const step = stepOf(c, c.step);
   if (step && ['reply', 'monitor'].includes(step.action) && !(step.action === 'monitor' && c.monitor)) {
-    if (activeMembers(c).every((x) => (c.done || {})[x.id]) && (!hasCaseLevel(step) || (c.done || {}).case)) enterStep(c, c.step + 1, us);
+    if (activeMembers(c).every((x) => (c.done || {})[x.id]) && (!hasCaseLevel(step) || (c.done || {}).case)) {
+      if (isBtn(c.snap)) goTo(c, (step.btns || []).find((x) => x.id === c.pend) || fwdBtn(step), us); else enterStep(c, c.step + 1, us);
+    }
   }
 }
 /** 誰可以提出爭議：成員本人、成員的直屬主管、BPO 管理層、目前這一步的處理人（啟案人除外）、管理員 */
@@ -863,13 +1141,14 @@ function estMonEnd(c) {
   if (!c.monitor) return 0;
   if (c.monitor.endAt) return c.monitor.endAt;
   const ms = c.snap.steps.find((x) => x.action === 'monitor'); if (!ms) return 0;
-  const gap = c.snap.steps.filter((x) => x.no > c.step && x.no < ms.no && !x.branch).reduce((a, x) => a + (x.due || 0), 0);
+  const way = isBtn(c.snap) ? mainLine(c.snap, c.step) : null;
+  const gap = c.snap.steps.filter((x) => (way ? way.indexOf(x.no) > 0 && way.indexOf(x.no) < way.indexOf(ms.no) : x.no > c.step && x.no < ms.no && !x.branch)).reduce((a, x) => a + (x.due || 0), 0);
   return now() + (gap + (c.monitor.days || ms.due || 7)) * DAY;
 }
 /** 欄位的格式和範圍（12/18）：日期最早最晚、整數範圍、選人不能是成員本人 */
 function badOf(c, step, mids) {
   const today = dayKey(now()), out = [], mEnd = estMonEnd(c);
-  (step.groups || []).forEach((g) => (FIELDS[g] ? FIELDS[g].fields : []).forEach((f) => {
+  (step.groups || []).forEach((g) => (FIELDS[g] ? FIELDS[g].fields : []).filter((f) => !f.off).forEach((f) => {
     const chk = (src, mid) => {
       if (!fieldOn(c, mid, g, f)) return;
       const v = ((src || {})[g] || {})[f.key];
@@ -891,7 +1170,7 @@ function badOf(c, step, mids) {
 /** 日期欄位設了 noFuture（例如完成日）不能填未來的日期（12/16） */
 function futureOf(c, step, mids) {
   const today = dayKey(now()), out = [];
-  (step.groups || []).forEach((g) => (FIELDS[g] ? FIELDS[g].fields : []).filter((f) => f.type === 'date' && f.noFuture && f.lv === 'member').forEach((f) => {
+  (step.groups || []).forEach((g) => (FIELDS[g] ? FIELDS[g].fields : []).filter((f) => !f.off && f.type === 'date' && f.noFuture && f.lv === 'member').forEach((f) => {
     mids.forEach((mid) => { const v = (((c.fields.m || {})[mid] || {})[g] || {})[f.key]; if (v && String(v) > today) out.push(f.name.zh); });
   }));
   return uniq(out);
@@ -919,7 +1198,64 @@ function missingOf(c, step, mid) {
   }));
   return out;
 }
-const hasCaseLevel = (step) => (step.groups || []).some((g) => FIELDS[g] && FIELDS[g].fields.some((f) => f.lv === 'case'));
+const hasCaseLevel = (step) => (step.groups || []).some((g) => FIELDS[g] && FIELDS[g].fields.some((f) => f.lv === 'case' && !f.off));
+
+// 比較設定有沒有變：不看 key 的順序、不看空值
+const canon = (x) => (Array.isArray(x) ? x.map(canon) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().filter((k) => x[k] != null && x[k] !== '' && !(Array.isArray(x[k]) && !x[k].length)).map((k) => [k, canon(x[k])])) : x);
+/** 檢查一組欄位，回傳要寫進 config/main 的內容；all＝同一次一起存的其他欄位組（條件可能指過去） */
+function fieldsData(cf, b, all) {
+  const key = String(b.key || '').trim().toUpperCase();
+  if (!/^[A-Z][A-Z0-9_]{1,20}$/.test(key)) fail('欄位組代碼只能用英文大寫、數字、底線，英文開頭 / Group code: A-Z, 0-9, _');
+  if (b.isNew && FIELDS[key]) fail('這個欄位組代碼已經有了 / Group code already exists');
+  if (!b.isNew && !FIELDS[key]) fail('找不到這個欄位組 / Group not found');
+  const x = b.group || {};
+  if (!filled((x.name || {}).zh) || !filled((x.name || {}).en)) fail('請填欄位組名稱（中英） / Group name (zh/en) required');
+  const TYPES = ['text', 'line', 'select', 'multi', 'date', 'link', 'int', 'person'];
+  const old = FIELDS[key] || { fields: [] };
+  const optNames = {};
+  const keys = new Set();
+  const fields = (x.fields || []).map((f, i) => {
+    const nm = `「${x.name.zh}」欄位 ${i + 1}`;
+    if (!/^[a-z][a-zA-Z0-9_]{0,30}$/.test(f.key || '')) fail(`${nm}：代碼不正確 / Bad field key`);
+    if (keys.has(f.key)) fail(`${nm}：代碼重複 / Duplicate field key`); keys.add(f.key);
+    if (!filled((f.name || {}).zh) || !filled((f.name || {}).en)) fail(`${nm}：請填名稱（中英） / Name (zh/en) required`);
+    if (!TYPES.includes(f.type)) fail(`${nm}：請選類型 / Choose a type`);
+    const prev = old.fields.find((y) => y.key === f.key) || {};
+    const out = Object.assign({}, prev, { key: f.key, lv: f.lv === 'case' ? 'case' : 'member', type: f.type, req: !!f.req, name: { zh: f.name.zh.trim(), en: f.name.en.trim() } });
+    delete out.opts; delete out.optOff; delete out.showIf;
+    ['min', 'max', 'units', 'notMember', 'dMin', 'dMax', 'planDue', 'noFuture'].forEach((k) => { delete out[k]; });
+    // 類型的設定（12/18）：整數的範圍、選人的單位、日期的最早最晚
+    const num = (v) => (v === '' || v == null || !Number.isFinite(Number(v)) ? null : Math.floor(Number(v)));
+    if (f.type === 'int') { out.min = num(f.min); out.max = num(f.max); if (out.min != null && out.max != null && out.min > out.max) fail(`${nm}：最小不能大於最大 / min > max`); }
+    if (f.type === 'person') { out.units = (f.units || []).filter((u) => cf.units[u]); if (!out.units.length) fail(`${nm}：選人要指定從哪些單位選 / Choose at least one unit`); out.notMember = !!f.notMember; }
+    if (f.type === 'date') { out.dMin = f.dMin === 'submit' ? 'submit' : ''; out.dMax = ['today', 'monEnd'].includes(f.dMax) ? f.dMax : ''; out.planDue = !!f.planDue; }
+    if (['select', 'multi'].includes(f.type)) {
+      const os = (f.opts || []).filter((o) => filled(o.zh) || filled(o.en));
+      if (!os.some((o) => !o.off)) fail(`${nm}：下拉選單至少要有一個啟用的選項 / Add at least one option`);
+      os.forEach((o, j) => {
+        if (!/^[a-z][a-zA-Z0-9_]{0,40}$/.test(o.k || '')) fail(`${nm} 選項 ${j + 1}：代碼不正確 / Bad option key`);
+        if (!filled(o.zh) || !filled(o.en)) fail(`${nm} 選項 ${j + 1}：請填中英名稱 / Option name (zh/en) required`);
+        optNames[o.k] = { zh: String(o.zh).trim(), en: String(o.en).trim() };
+      });
+      out.opts = os.map((o) => o.k);
+      const off = os.filter((o) => o.off).map((o) => o.k);
+      if (off.length) out.optOff = off;
+    }
+    if (f.showIf && f.showIf.key && !(f.showIf.in || []).length) fail(`${nm}：顯示條件請至少勾一個選項 / Tick at least one option for the condition`);
+    if (f.showIf && f.showIf.key && (f.showIf.in || []).length) out.showIf = Object.assign({ key: f.showIf.key, in: f.showIf.in.slice() }, f.showIf.g && f.showIf.g !== key ? { g: f.showIf.g } : {});
+    return out;
+  });
+  fields.forEach((f, i) => { const w = (x.fields[i] || {}); delete f.w; delete f.off; if (w.w === 'half') f.w = 'half'; if (w.off) f.off = true; });   // 半行、停用（12/22）
+  if (!fields.length) fail('至少要有一個欄位 / Add at least one field');
+  // 條件要指向存在的下拉欄位
+  fields.forEach((f, i) => { if (!f.showIf) return;
+    const src = f.showIf.g ? ((all || {})[f.showIf.g] || FIELDS[f.showIf.g] || { fields: [] }).fields : fields;
+    const t = src.find((y) => y.key === f.showIf.key && ['select', 'multi'].includes(y.type));
+    if (!t || t.key === f.key) fail(`欄位 ${i + 1}：條件要選一個下拉選單欄位 / Condition must point to a select field`); });
+  const data = { ['fields.' + key]: { name: { zh: x.name.zh.trim(), en: x.name.en.trim() }, fields } };
+  Object.entries(optNames).forEach(([k, v]) => { data['optNames.' + k] = v; });
+  return data;
+}
 
 // ───────── 摘要與寫入 ─────────
 function summaryOf(c, us) {
@@ -935,7 +1271,7 @@ function summaryOf(c, us) {
     viewers: c.viewers, createdAt: c.createdAt, updatedAt: c.updatedAt, closedAt: c.closedAt || 0, result: c.result || '',
     batch: c.batch || '', batchN: c.batchN || 0,
     // 狀態呈現（12/18）：退回重寫第幾次、延長觀察次數、是否在處置分支、終止原因
-    retN: c.status === 'open' && c.retFlag === c.step ? ((c.retN || {})[c.step] || 1) : 0, extN: c.extN || 0, inBr: !!step.branch, termReason: c.termReason || null,
+    retN: c.status === 'open' && c.retFlag === c.step ? ((c.retN || {})[c.step] || 1) : 0, extN: c.extN || 0, inBr: !!step.branch || step.tag === 'disp', termReason: c.termReason || null,
     ...(c.ap ? { ap: c.ap.st } : {}),
   };
 }
@@ -993,6 +1329,7 @@ function enterStep(c, no, us) {
   delete c.retFlag;   // 往下走或重新送出，就不再是「退回重寫」
   const step = stepOf(c, no);
   if (!step) { c.status = 'closed'; c.assignees = []; c.due = 0; return; }
+  { const a = apCfg(c.snap); if (a && no > a.no) c.apPast = true; }   // 已經過了可以平反的那一站
   c.step = no; c.stepAt = now(); c.done = {};
   c.assignees = resolveStep(step, c, us, now());
   c.due = step.due ? addDue(now(), step.due, step) : 0;
@@ -1014,13 +1351,14 @@ function canTerminate(c, me, cf) {
   if (w.initiator && c.initiator === me.email) return true;
   if ((w.units || []).includes(me.unit)) return true;
   const step = stepOf(c, c.step);
-  if (step && step.action === 'close' && !step.branch && closeOptsOf(c.snap, step).cancel.on && myAssign(c).length) return true;
+  if (step && !isBtn(c.snap) && step.action === 'close' && !step.branch && closeOptsOf(c.snap, step).cancel.on && myAssign(c).length) return true;
   return false;
 }
 function canAct(c) { return c.status === 'open' && (myAssign(c).length > 0 || ME.isAdmin); }
 async function loadCase(id) {
   const c = await S.get('cases/' + id);
   if (!c) fail('找不到案件 ' + id + ' / Case not found');
+  apNorm(c.snap);
   return c;
 }
 
@@ -1114,8 +1452,7 @@ const ACTIONS = {
     }
     // 每位成員各開一張單（12/15，案件類型設定 split）：一次選多位專員，送出後拆成多張，標題和說明共用，第 1 步的成員欄位各自帶入
     // 開了平反的路徑（12/22）：一位專員、一筆 RID 開一張單，貼多筆就拆成多張
-    const ap = r.appeal && r.appeal.on ? r.appeal : null;
-    const one = ap ? ms.flatMap((m) => { const l = (m.rids || []).map((x) => String(x).trim()).filter(Boolean); return l.length ? l.map((rid) => [Object.assign({}, m, { rids: [rid] })]) : [[m]]; }) : null;
+    const one = r.oneRid ? ms.flatMap((m) => { const l = (m.rids || []).map((x) => String(x).trim()).filter(Boolean); return l.length ? l.map((rid) => [Object.assign({}, m, { rids: [rid] })]) : [[m]]; }) : null;
     const split = one ? one.length > 1 : !!(cf.caseTypes[b.type] || {}).split && ms.length > 1;
     const groups = one || (split ? ms.map((m) => [m]) : [ms]);
     const yymm = new Date().toISOString().slice(2, 7).replace('-', '');
@@ -1142,7 +1479,11 @@ const ACTIONS = {
     }
     // 先把每一步都試算一次，有違反職責分離或找不到人就擋下
     r.steps.forEach((st) => resolveStep(st, c, us, now()));
-    if (ap) { resolveRole(ap.decider, c, us, '審核平反'); resolveRole(ap.correct, c, us, '改成績'); }
+    // 送單的人不能處理下一站（職責分離 appeal）：先確認換人後還找得到處理的人
+    r.steps.forEach((st) => (st.btns || []).forEach((bt) => {
+      const to = isStep(bt.to) ? stepOf(c, bt.to) : null;
+      if (to && sodOf(to) === 'appeal') resolveStep(st, c, us, now()).forEach((h) => resolveStep(to, Object.assign({}, c, { from: h.email }), us, now()));
+    }));
     return c;
     };
     // 全部先檢查過（必填、處理人），沒問題才開單，避免拆單開到一半失敗
@@ -1153,7 +1494,7 @@ const ACTIONS = {
       const id = `ACT-${yymm}-${String(first + k).padStart(3, '0')}`;
       const c = build(groups[k], id);
       if (split) { c.batch = `ACT-${yymm}-${String(first).padStart(3, '0')}`; c.batchN = groups.length; }   // 同批開的單：記第一張單號和張數（12/15）
-      enterStep(c, 2, us);
+      enterStep(c, fwdBtn(s1).to, us);
       await commit(c, [{ act: 'create', step: 1, note: split ? `批次建立（${groups.length} 張）` : '' }], us);
       ids.push(id);
     }
@@ -1210,7 +1551,7 @@ const ACTIONS = {
     const mon = c.monitor ? (await S.list(`cases/${b.id}/mon`)).sort((x, y) => x.at - y.at) : [];
     // 之後每一步預計的處理人（步驟列顯示用；找不到人就空白）
     const us = await users(), plan = {};
-    if (c.status === 'open') c.snap.steps.filter((s) => s.no > c.step).forEach((s) => { try { plan[s.no] = resolveStep(s, c, us, now()).map((a) => a.email); } catch (_) { plan[s.no] = []; } });
+    if (c.status === 'open') c.snap.steps.filter((s) => (isBtn(c.snap) ? s.no !== c.step && s.no !== 1 : s.no > c.step)).forEach((s) => { try { plan[s.no] = resolveStep(s, c, us, now()).map((a) => a.email); } catch (_) { plan[s.no] = []; } });
     return { c, log, mon, plan, mine: myAssign(c).map((a) => a.mid || '*'), canAct: canAct(c) };
   },
 
@@ -1283,6 +1624,8 @@ const ACTIONS = {
       }
     }
     await commit(c, logs, us);
+    const ab = isBtn(c.snap) ? step.btns.find((x) => x.auto && x.cond === 'allMet') : null;   // 達標自動按（畫布版）：沒達標就不動
+    if (ab && !btnWhy(c, step, ab, await S.list(`cases/${c.id}/mon`), us)) { await pressBtn(c, step, { act: 'press', btn: ab.id, note: '系統自動送出 / automatic', _auto: true }, us, await conf()); auto = true; }
     return { ok: true, n: ops.length, autoClosed: auto };
   },
 
@@ -1403,7 +1746,7 @@ const ACTIONS = {
       if (!me.isAdmin) fail('只有管理員可以改派 / Admins only');
       const to = String(b.to || '').toLowerCase();
       if (!us[to]) fail('不在使用者名單 / Not on user list');
-      if ((step.action === 'check' || step.action === 'close') && conflictSet(c, us).includes(to)) fail('職責分離：不能改派給成員或成員的直屬主管 / Separation of duties');
+      if (sodOf(step) && conflictSet(c, us).includes(to)) fail('職責分離：不能改派給成員或成員的直屬主管 / Separation of duties');
       const from = (c.assignees || []).map((a) => a.email).join(', ');
       c.assignees = [{ email: to, actingFor: '', mid: '' }];
       return commit(c, [log({ act: 'reassign', note: `${from} → ${to}${note ? '：' + note : ''}` })], us).then(() => ({ ok: true }));
@@ -1415,6 +1758,10 @@ const ACTIONS = {
     }
     if (!canAct(c)) fail('現在不是你處理的步驟 / Not your step');
 
+    // 畫布版的單：除了下面幾個固定動作，都是按按鈕
+    if (isBtn(c.snap) && !['correction', 'resubmit', 'nofill', 'postpone'].includes(b.act)) return pressBtn(c, step, b, us, await conf());
+
+    // 以下是換版前開的單（路徑快照沒有按鈕）
     // 平反（12/22）：提出 → 審核（成立、駁回）→ 改成績 → 撤案
     if (b.act === 'ap_raise') {
       if (!apCan(c)) fail(c.ap ? '這張單已經提過平反，只能提一次 / Already appealed once' : '現在不能提平反 / Appeal is not available now');
@@ -1422,16 +1769,19 @@ const ACTIONS = {
       const link = String(b.link || '').trim();
       if (link && !/^https?:\/\//.test(link)) fail('證據連結要以 https:// 開頭 / The link must start with https://');
       c.ap = { st: 'open', reason: note, link, by: me.email, at: now() };
-      apAssign(c, c.snap.appeal.decider, c.snap.appeal.decideDays, us, '審核平反');
+      const ac = apCfg(c.snap);
+      apAssign(c, ac.decider, ac.decideDays, us, '審核平反', me.email);
       return commit(c, [log({ act: 'ap_raise' })], us).then(() => ({ ok: true }));
     }
     if (b.act === 'ap_ok' || b.act === 'ap_no') {
       if (!apLive(c) || c.ap.st !== 'open') fail('這張單沒有待審核的平反 / No appeal to review');
       if (!note) fail('請填審核說明 / Note required');
       Object.assign(c.ap, { decNote: note, decBy: me.email, decAt: now() });
-      if (b.act === 'ap_no') { c.ap.st = 'rejected'; enterStep(c, AP_STEP, us); }   // 回第 2 站寫 RCA，期限重新計算
-      else { c.ap.st = 'fix'; apAssign(c, c.snap.appeal.correct, c.snap.appeal.correctDays, us, '改成績'); }
-      return commit(c, [log({ act: b.act, step: AP_STEP })], us).then(() => ({ ok: true }));
+      const ac = apCfg(c.snap), at = c.step;
+      if (b.act === 'ap_no') { c.ap.st = 'rejected'; enterStep(c, at, us); }   // 回到提出的那一站，期限重新計算
+      else if (ac.correct) { c.ap.st = 'fix'; apAssign(c, ac.correct, ac.correctDays, us, '改成績'); }
+      else { c.ap.st = 'done'; c.status = 'closed'; c.result = 'withdrawn'; c.closedAt = now(); c.assignees = []; c.due = 0; }   // 這條路徑不用改成績
+      return commit(c, [log({ act: b.act, step: at })], us).then(() => ({ ok: true }));
     }
     if (b.act === 'ap_fix') {
       if (!apLive(c) || c.ap.st !== 'fix') fail('這張單沒有待改的成績 / No score to fix');
@@ -1457,7 +1807,7 @@ const ACTIONS = {
       if (c.step !== 1) fail('不是啟案人修正的步驟 / Not at the initiator step');
       const miss1 = missingOf(c, stepOf(c, 1));
       if (miss1.length) fail(`還有 ${miss1.length} 個必填欄位沒填 / ${miss1.length} required field(s) missing`);
-      const back = c.returnedFrom || 2;
+      const back = c.returnedFrom || (isBtn(c.snap) ? fwdBtn(stepOf(c, 1)).to : 2);
       ['title', 'scenario', 'sopNode', 'severity', 'source'].forEach((k) => { if (b.patch && filled(b.patch[k])) c[k] = String(b.patch[k]).trim(); });
       if (b.patch && Array.isArray(b.patch.l2)) c.l2 = b.patch.l2;
       delete c.returnedFrom;
@@ -1500,7 +1850,7 @@ const ACTIONS = {
       if (!note) fail('請在 Remark 說明 / Remark required');
       c.monitor.small = true; c.monitor.noFill = { k: r.k, zh: r.zh, en: r.en };
       const from = c.step;
-      enterStep(c, c.step + 1, us);
+      if (isBtn(c.snap)) goTo(c, fwdBtn(step), us); else enterStep(c, c.step + 1, us);
       return commit(c, [log({ act: 'nofill', step: from, reason: r.k, reasonName: { zh: r.zh, en: r.en } })], us).then(() => ({ ok: true }));
     }
     if (b.act === 'submit' && step.action === 'monitor' && c.monitor) {
@@ -1673,104 +2023,55 @@ const ACTIONS = {
   // ───────── 設定（12/13 改：路徑、L1/L2 在系統裡直接改，不用 Config Sheet）─────────
   /** 儲存一條路徑：檢查步驟、執行者、職責分離；步驟有變就升版（已開的單用快照，不受影響） */
   cfg_route_save: async (b) => {
-    // 每站的選項清單（往下走、延期原因）：代碼建立後不改，用過的只停用
-    const optListOf = (list, prefix, label) => {
-      const seen = new Set();
-      return (list || []).filter((o) => filled(o.zh) || filled(o.en)).map((o, j) => {
-        if (!filled(o.zh) || !filled(o.en)) fail(`${label} ${j + 1}：請填中英名稱 / name (zh/en) required`);
-        const k = String(o.k || '');
-        if (!new RegExp(`^${prefix}[a-z0-9]{2,20}$`).test(k) || seen.has(k)) fail(`${label} ${j + 1}：代碼不正確 / bad code`); seen.add(k);
-        return Object.assign({ k, zh: String(o.zh).trim(), en: String(o.en).trim() }, o.off ? { off: true } : {});
-      });
-    };
-    const closeOptsSan = (o, i) => {
-      const out = {};
-      ['improved', 'extend', 'dispose', 'cancel'].forEach((k) => {
-        const x = o[k] || {};
-        if (x.on && (!filled(x.zh) || !filled(x.en))) fail(`步驟 ${i + 1} 結案選項：請填中英文字 / Step ${i + 1} close option name required`);
-        out[k] = { on: !!x.on, zh: String(x.zh || '').trim(), en: String(x.en || '').trim() };
-      });
-      const e = o.extend || {}, num = (v) => (v === '' || v == null || !Number.isFinite(Number(v)) ? null : Number(v));
-      Object.assign(out.extend, { max: num(e.max), days: num(e.days), avgMin: num(e.avgMin), gainMin: num(e.gainMin), base: String(e.base || '') });
-      if (!out.improved.on && !out.extend.on && !out.dispose.on && !out.cancel.on) fail(`步驟 ${i + 1}：結案選項至少開一個 / Step ${i + 1}: enable at least one close option`);
-      return out;
-    };
-    // 退回原因選項（12/18）：有可退回步驟才留；代碼建立後不改，用過的只停用
-    const retReasonsOf = (st, i) => {
-      if (!(st.returnTo || []).filter((n) => Number(n) >= 1 && Number(n) <= i).length) return [];
-      const seen = new Set();
-      return (st.retReasons || []).filter((o) => filled(o.zh) || filled(o.en)).map((o, j) => {
-        const nm = `步驟 ${i + 1} 退回原因 ${j + 1} / Step ${i + 1} return reason ${j + 1}`;
-        if (!filled(o.zh) || !filled(o.en)) fail(`${nm}：請填中英名稱 / name (zh/en) required`);
-        const k = String(o.k || '');
-        if (!/^r_[a-z0-9]{2,20}$/.test(k) || seen.has(k)) fail(`${nm}：代碼不正確 / bad code`); seen.add(k);
-        return Object.assign({ k, zh: String(o.zh).trim(), en: String(o.en).trim() }, o.off ? { off: true } : {});
-      });
-    };
+    // 12/22 畫布版：每站存自己的按鈕（btns）和結束點（ends）；b.fields＝這次一起改的欄位組。傳舊格式進來會先轉成按鈕
     const me = await whoAmI();
     if (!me.isAdmin) fail('只有管理員可以修改設定 / Admins only');
     const cf = JSON.parse(JSON.stringify(await conf()));
     const key = String(b.key || '').trim().toUpperCase();
     if (!/^[A-Z0-9_]{2,30}$/.test(key)) fail('路徑代碼只能用英文大寫、數字、底線 / Route code: A-Z, 0-9, _');
-    const r = b.route || {};
+    if (b.isNew && cf.routes[key]) fail('這個路徑代碼已經有了 / Route code already exists');
+    const r = orderSteps(toBtns(JSON.parse(JSON.stringify(b.route || {}))));
     if (!cf.caseTypes[r.type]) fail('請選擇案件類型 / Choose a case type');
     if (!filled(r.name && r.name.zh) || !filled(r.name && r.name.en)) fail('請填路徑名稱（中英） / Route name (zh/en) required');
-    const steps = (r.steps || []).map((s, i) => ({
-      no: i + 1, name: { zh: String(s.name.zh || '').trim(), en: String(s.name.en || '').trim() }, action: s.action, assignee: s.assignee,
-      groups: (s.groups || []).filter((g) => FIELDS[g]), due: Math.max(0, Number(s.due) || 0), returnTo: (s.returnTo || []).map(Number).filter((n) => n >= 1 && n <= i),
-      branch: s.branch === 'disp' ? 'disp' : '',
-      retReasons: retReasonsOf(s, i),
-      dueUnit: s.dueUnit === 'work' ? 'work' : '',
-      fwdOpts: ['reply', 'review', 'check', 'monitor'].includes(s.action) ? optListOf(s.fwdOpts, 'f_', `步驟 ${i + 1} 往下走選項 / Step ${i + 1} outcome`) : [],
-      postpone: s.action === 'reply' && s.postpone && s.postpone.on ? {
-        on: true, max: Math.max(1, Math.floor(Number(s.postpone.max) || 1)), days: Math.max(1, Math.floor(Number(s.postpone.days) || 1)), noOnReturn: !!s.postpone.noOnReturn,
-        reasons: optListOf(s.postpone.reasons, 'p_', `步驟 ${i + 1} 延期原因 / Step ${i + 1} postpone reason`),
-      } : null,
-      closeOpts: s.action === 'close' && s.branch !== 'disp' && s.closeOpts ? closeOptsSan(s.closeOpts, i) : null,
-      autoClose: s.action === 'monitor' && !!s.autoClose,
-      noFill: s.action === 'monitor' ? optListOf(s.noFill, 'n_', `步驟 ${i + 1} 無法補齊原因 / Step ${i + 1} cannot-complete reason`) : [],
-    }));
-    // 處置分支（12/15）：接在主線「結案」後面，只有結案時選「轉處置」才會進來；最後一步也要是「結案」
-    const bk = steps.findIndex((s) => s.branch);
-    if (bk >= 0) {
-      if (!steps.slice(bk).every((s) => s.branch)) fail('處置分支的步驟要全部放在最後 / Disposition steps must all be at the end');
-      if (bk < 2 || steps[bk - 1].action !== 'close') fail('處置分支要接在主線的「結案」後面 / Disposition steps must follow the main Close step');
-      if (bk === steps.length - 1 && steps[bk].action === 'close') fail('處置分支至少要有一步處理，再接「結案」 / Add at least one disposition step before its Close');
-      steps.slice(bk).forEach((s) => { if ((s.returnTo || []).some((n) => n <= bk)) fail(`步驟 ${s.no}：處置分支只能退回分支裡的步驟 / Disposition steps can only return within the branch`); });
-    }
-    if (steps.filter((s) => s.action === 'monitor').length > 1) fail('一條路徑只能有一個「追蹤」步驟 / Only one Monitor step per route');
-    const closeOk = (s) => s.no === steps.length || (bk >= 0 && s.no === bk);   // 結案只能在主線最後一步、分支最後一步
-    const ACTS = ['create', 'review', 'reply', 'check', 'monitor', 'close'];
-    if (steps.length < 2) fail('至少要有建立和結案兩步 / At least Create and Close');
-    if (steps[0].action !== 'create' || steps[0].assignee !== 'initiator') fail('第 1 步必須是「建立」，由啟案人執行 / Step 1 must be Create by the initiator');
-    if (steps.at(-1).action !== 'close') fail('最後一步必須是「結案」 / The last step must be Close');
-    const rules = ['initiator', 'initiator_sup', 'member', 'member_tl'].concat(Object.keys(cf.units).map((u) => 'unit:' + u));
-    steps.forEach((s) => {
-      const nm = `步驟 ${s.no} / Step ${s.no}`;
-      if (!s.name.zh || !s.name.en) fail(`${nm}：請填中英名稱 / name required`);
-      if (!ACTS.includes(s.action)) fail(`${nm}：動作不正確 / invalid action`);
-      if (s.no > 1 && s.action === 'create') fail(`${nm}：「建立」只能在第 1 步 / Create only at step 1`);
-      if (s.action === 'close' && !closeOk(s)) fail(`${nm}：「結案」只能在最後一步（有處置分支時，主線最後一步和分支最後一步） / Close only at the last step`);
-      if (!rules.includes(s.assignee)) fail(`${nm}：執行者不正確 / invalid assignee`);
-      // 職責分離：複核、結案不能交給成員本人或成員的 TL（Spec 4.4）
-      if (['check', 'close'].includes(s.action) && ['member', 'member_tl'].includes(s.assignee)) fail(`${nm}：「複核」和「結案」要由跟成員無關的人執行（職責分離），不能選「成員本人」或「成員的 TL」。如果這一步是組長看自己組員的回覆，動作請改成「審核」 / Check and Close need someone independent of the members. If a TL reviews their own agent's reply, use Review instead`);
-      if (s.action === 'reply' && !s.groups.length) fail(`${nm}：回覆要選至少一個欄位組 / choose a field group`);
-      if (s.action === 'monitor' && !s.groups.length && !(r.monitorItems || []).length) fail(`${nm}：追蹤步驟要設定觀察項目 / add monitor items`);
+    // 欄位組先檢查，跟路徑同一次寫入
+    const data = {}, fs = Object.assign({}, FIELDS);
+    Object.entries(b.fields || {}).forEach(([g, x]) => { fs[g] = x; });
+    Object.entries(b.fields || {}).forEach(([g, x]) => Object.assign(data, fieldsData(cf, { key: g, group: x, isNew: !FIELDS[g] }, b.fields)));
+    const int = (v, min) => (v === '' || v == null || !Number.isFinite(Number(v)) ? null : Math.max(min, Math.floor(Number(v)))), num = (v) => (v === '' || v == null || !Number.isFinite(Number(v)) ? null : Number(v));
+    const str = (o) => ({ zh: String((o || {}).zh || '').trim(), en: String((o || {}).en || '').trim() });
+    // 選項清單（結果、退回原因、延期原因、無法補齊）：代碼建立後不改，用過的只停用
+    const optList = (list, label) => { const seen = new Set(); return (list || []).filter((o) => filled(o.zh) || filled(o.en)).map((o) => {
+      const k = String(o.k || ''); if (!/^[a-z][a-z0-9_]{1,30}$/.test(k) || seen.has(k)) fail(`${label}：選項代碼不正確 / bad option code`); seen.add(k);
+      if (!filled(o.zh) || !filled(o.en)) fail(`${label}：請填中英名稱 / option name (zh/en) required`);
+      return Object.assign({ k }, str(o), o.off ? { off: true } : {}); }); };
+    const steps = (r.steps || []).map((s) => {
+      const nm = `第 ${s.no} 站 / Step ${s.no}`, pp = s.postpone;
+      const x = { no: s.no, name: str(s.name), action: s.action, assignee: s.action === 'create' ? 'initiator' : s.assignee, groups: (s.groups || []).filter((g) => fs[g]), due: Math.max(0, Number(s.due) || 0), dueUnit: s.dueUnit === 'work' ? 'work' : '',
+        sod: ['check', 'close'].includes(s.action) && !s.sod ? 'member' : ['member', 'init', 'appeal'].includes(s.sod) ? s.sod : '',
+        postpone: pp && pp.on && !['create', 'monitor'].includes(s.action) ? { on: true, max: int(pp.max, 1) || 1, days: int(pp.days, 1) || 1, noOnReturn: !!pp.noOnReturn, reasons: optList(pp.reasons, nm) } : null,
+        noFill: s.action === 'monitor' ? optList(s.noFill, nm) : [],
+        btns: (s.btns || []).map((bt) => {
+          const o = { id: String(bt.id), kind: ['fwd', 'ret', 'oth'].includes(bt.kind) ? bt.kind : 'fwd', label: str(bt.label), to: bt.to, remark: ['opt', 'req'].includes(bt.remark) ? bt.remark : 'none' };
+          if (bt.kind === 'fwd') { const l = optList(bt.opts, nm); if (l.length) o.opts = l; } else o.reasons = optList(bt.reasons, nm);
+          const mx = int(bt.max, 1), dy = int(bt.days, 1);
+          if (mx) o.max = mx; if (dy) o.days = dy;
+          if (['allMet', 'extend', 'first'].includes(bt.cond)) o.cond = bt.cond;
+          if (bt.cond === 'extend') o.thr = { avgMin: num((bt.thr || {}).avgMin), gainMin: num((bt.thr || {}).gainMin), base: String((bt.thr || {}).base || '') };
+          if (bt.link) o.link = true;
+          if (bt.auto && s.action === 'monitor' && bt.kind === 'fwd') o.auto = true;
+          if (bt.noRewrite && bt.kind === 'ret') o.noRewrite = true;
+          if (bt.remarkLabel && filled(bt.remarkLabel.zh)) o.remarkLabel = str(bt.remarkLabel);
+          return o;
+        }) };
+      if (s.tag === 'disp') x.tag = 'disp';
+      if (s.pos) x.pos = { x: Math.round(Number(s.pos.x) || 0), y: Math.round(Number(s.pos.y) || 0) };
+      return x;
     });
-    const old = cf.routes[key];
-    const sig = (x) => JSON.stringify(((x && x.steps) || []).map((st) => Object.assign({}, st, { branch: st.branch || '' })));   // 舊資料沒有 branch，當主線比較，避免只改名稱也升版
-    const okRule = (v) => !v || rules.includes(v);
-    ['disputeDecider', 'appealArbiter', 'correctionOwner'].forEach((k) => { if (!okRule(r[k])) fail('爭議設定的執行者不正確 / invalid dispute setting'); });
+    const ends = (r.ends || []).filter((e) => e.id in Object.fromEntries((r.ends || []).map((y) => [y.id, 1])) && e.out in END_RESULT).map((e) => Object.assign({ id: String(e.id), out: e.out }, e.pos ? { pos: { x: Math.round(Number(e.pos.x) || 0), y: Math.round(Number(e.pos.y) || 0) } } : {}));
+    if (new Set(steps.flatMap((s) => s.btns.map((x) => x.id))).size !== steps.reduce((a, s) => a + s.btns.length, 0)) fail('按鈕代碼重複，請重新整理 / Duplicate button id');
+    const rules = ['initiator', 'initiator_sup', 'member', 'member_tl'].concat(Object.keys(cf.units).map((u) => 'unit:' + u));
+    ['disputeDecider', 'appealArbiter', 'correctionOwner'].forEach((k) => { if (r[k] && !rules.includes(r[k])) fail('爭議設定的執行者不正確 / invalid dispute setting'); });
     if (['member', 'member_tl'].includes(r.disputeDecider)) fail('爭議裁決不能由成員或成員的 TL 決定 / Separation of duties');
-    // 平反（12/22）：開了就取代爭議
-    let appeal = null;
-    if (r.appeal && r.appeal.on) {
-      const a = r.appeal, day = (v) => Math.max(0, Math.floor(Number(v) || 0));
-      if (!steps[1] || steps[1].action !== 'reply' || steps[1].branch) fail('開放平反時，第 2 站的動作要是「回覆」 / With appeals on, step 2 must be a Reply step');
-      [[a.decider, '平反審核'], [a.correct, '改成績']].forEach(([v, n]) => { if (!v || !rules.includes(v) || ['member', 'member_tl', 'initiator'].includes(v)) fail(`平反設定：請選「${n}」的處理人，不能是啟案人、成員本人或成員的 TL / Appeal: choose who handles it`); });
-      appeal = { on: true, decider: a.decider, decideDays: day(a.decideDays), correct: a.correct, correctDays: day(a.correctDays) };
-    }
-    const apSig = (a) => (a && a.on ? [a.decider, a.decideDays, a.correct, a.correctDays].join('|') : '');
     // 觀察項目：類型固定在程式裡，這裡只設定名稱、目標、起案人可調整的範圍
     const ids = new Set();
     const monitorItems = (r.monitorItems || []).map((it) => {
@@ -1798,14 +2099,17 @@ const ACTIONS = {
     const dMin = r.monDaysMin === '' || r.monDaysMin == null ? null : Number(r.monDaysMin), dMax = r.monDaysMax === '' || r.monDaysMax == null ? null : Number(r.monDaysMax);
     if (monStep && ((dMin == null) !== (dMax == null) || (dMin != null && !(dMin <= monStep.due && monStep.due <= dMax)))) fail('觀察期的可調整範圍要包含 Monitor 步驟的期限 / period range must include the monitor step due days');
     monitorItems.filter((x) => x.type === 'daily').forEach((x) => { const top = dMax != null ? dMax : (monStep ? monStep.due : 0); if ((x.extraMax != null ? x.extraMax : x.minDays) > top && monStep) fail(`觀察項目 ${x.id}：至少達標天數不能超過觀察期 / days to meet exceed the period`); });
-    // 步驟或觀察項目有改才升版；只改名稱、規則不升版（比較整理過的觀察項目，不比畫面送來的原始資料）
-    const version = old ? (sig(old) === JSON.stringify(steps) && JSON.stringify(old.monitorItems || []) === JSON.stringify(monitorItems) && apSig(old.appeal) === apSig(appeal) ? old.version : (old.version || 1) + 1) : 1;
-    const route = { type: r.type, name: { zh: r.name.zh.trim(), en: r.name.en.trim() }, version, active: r.active !== false, monitorItems, monDaysMin: dMin, monDaysMax: dMax,
-      disputeDecider: r.disputeDecider || '', appealArbiter: r.appealArbiter || '', correctionOwner: r.correctionOwner || '', steps,
-      // 路徑規則（12/15）：不開放爭議、延長觀察上限（空白＝不限）、回覆步驟可自行延期的天數（0＝不開放）
-      noDispute: !!r.noDispute || !!appeal, noCorrection: !!r.noCorrection, extendMax: r.extendMax === '' || r.extendMax == null ? null : Math.max(0, Number(r.extendMax) || 0), postponeDays: Math.max(0, Number(r.postponeDays) || 0) };
-    if (appeal) route.appeal = appeal;
-    await S.batch([{ op: 'update', path: 'config/main', data: { ['routes.' + key]: route } }]);
+    const bad = routeProblems({ steps, ends, monitorItems }, fs, cf);
+    if (bad.length) fail(`${bad.slice(0, 3).map((x) => x.zh).join('；')}${bad.length > 3 ? `，還有 ${bad.length - 3} 個` : ''} / ${bad.slice(0, 3).map((x) => x.en).join('; ')}`);
+    const old = cf.routes[key];
+    // 站別、按鈕或觀察項目有改才升版；只改名稱、規則、畫布位置不升版
+    const sig = (x) => JSON.stringify([((x && x.steps) || []).map((s) => { const o = Object.assign({}, s); delete o.pos; return canon(o); }), ((x && x.ends) || []).map((e) => [e.id, e.out]), canon((x && x.monitorItems) || [])]);
+    const version = old ? (sig(old) === sig({ steps, ends, monitorItems }) ? old.version || 1 : (old.version || 1) + 1) : 1;
+    const route = { type: r.type, name: str(r.name), version, active: r.active !== false, monitorItems, monDaysMin: dMin, monDaysMax: dMax,
+      disputeDecider: r.disputeDecider || '', appealArbiter: r.appealArbiter || '', correctionOwner: r.correctionOwner || '', steps, ends,
+      noDispute: !!r.noDispute, noCorrection: !!r.noCorrection, noAgree: !!r.noAgree, oneRid: !!r.oneRid };
+    data['routes.' + key] = route;
+    await S.batch([{ op: 'update', path: 'config/main', data }]);
     CONF = null;
     return { key, version };
   },
@@ -1867,59 +2171,9 @@ const ACTIONS = {
   cfg_fields_save: async (b) => {
     const me = await whoAmI();
     if (!me.isAdmin) fail('只有管理員可以修改設定 / Admins only');
-    const cf = await conf();
-    const key = String(b.key || '').trim().toUpperCase();
-    if (!/^[A-Z][A-Z0-9_]{1,20}$/.test(key)) fail('欄位組代碼只能用英文大寫、數字、底線，英文開頭 / Group code: A-Z, 0-9, _');
-    if (b.isNew && FIELDS[key]) fail('這個欄位組代碼已經有了 / Group code already exists');
-    if (!b.isNew && !FIELDS[key]) fail('找不到這個欄位組 / Group not found');
-    const x = b.group || {};
-    if (!filled((x.name || {}).zh) || !filled((x.name || {}).en)) fail('請填欄位組名稱（中英） / Group name (zh/en) required');
-    const TYPES = ['text', 'line', 'select', 'multi', 'date', 'link', 'int', 'person'];
-    const old = FIELDS[key] || { fields: [] };
-    const optNames = {};
-    const keys = new Set();
-    const fields = (x.fields || []).map((f, i) => {
-      const nm = `欄位 ${i + 1}`;
-      if (!/^[a-z][a-zA-Z0-9_]{0,30}$/.test(f.key || '')) fail(`${nm}：代碼不正確 / Bad field key`);
-      if (keys.has(f.key)) fail(`${nm}：代碼重複 / Duplicate field key`); keys.add(f.key);
-      if (!filled((f.name || {}).zh) || !filled((f.name || {}).en)) fail(`${nm}：請填名稱（中英） / Name (zh/en) required`);
-      if (!TYPES.includes(f.type)) fail(`${nm}：請選類型 / Choose a type`);
-      const prev = old.fields.find((y) => y.key === f.key) || {};
-      const out = Object.assign({}, prev, { key: f.key, lv: f.lv === 'case' ? 'case' : 'member', type: f.type, req: !!f.req, name: { zh: f.name.zh.trim(), en: f.name.en.trim() } });
-      delete out.opts; delete out.optOff; delete out.showIf;
-      ['min', 'max', 'units', 'notMember', 'dMin', 'dMax', 'planDue', 'noFuture'].forEach((k) => { delete out[k]; });
-      // 類型的設定（12/18）：整數的範圍、選人的單位、日期的最早最晚
-      const num = (v) => (v === '' || v == null || !Number.isFinite(Number(v)) ? null : Math.floor(Number(v)));
-      if (f.type === 'int') { out.min = num(f.min); out.max = num(f.max); if (out.min != null && out.max != null && out.min > out.max) fail(`${nm}：最小不能大於最大 / min > max`); }
-      if (f.type === 'person') { out.units = (f.units || []).filter((u) => cf.units[u]); if (!out.units.length) fail(`${nm}：選人要指定從哪些單位選 / Choose at least one unit`); out.notMember = !!f.notMember; }
-      if (f.type === 'date') { out.dMin = f.dMin === 'submit' ? 'submit' : ''; out.dMax = ['today', 'monEnd'].includes(f.dMax) ? f.dMax : ''; out.planDue = !!f.planDue; }
-      if (['select', 'multi'].includes(f.type)) {
-        const os = (f.opts || []).filter((o) => filled(o.zh) || filled(o.en));
-        if (!os.some((o) => !o.off)) fail(`${nm}：下拉選單至少要有一個啟用的選項 / Add at least one option`);
-        os.forEach((o, j) => {
-          if (!/^[a-z][a-zA-Z0-9_]{0,40}$/.test(o.k || '')) fail(`${nm} 選項 ${j + 1}：代碼不正確 / Bad option key`);
-          if (!filled(o.zh) || !filled(o.en)) fail(`${nm} 選項 ${j + 1}：請填中英名稱 / Option name (zh/en) required`);
-          optNames[o.k] = { zh: String(o.zh).trim(), en: String(o.en).trim() };
-        });
-        out.opts = os.map((o) => o.k);
-        const off = os.filter((o) => o.off).map((o) => o.k);
-        if (off.length) out.optOff = off;
-      }
-      if (f.showIf && f.showIf.key && !(f.showIf.in || []).length) fail(`${nm}：顯示條件請至少勾一個選項 / Tick at least one option for the condition`);
-      if (f.showIf && f.showIf.key && (f.showIf.in || []).length) out.showIf = Object.assign({ key: f.showIf.key, in: f.showIf.in.slice() }, f.showIf.g && f.showIf.g !== key ? { g: f.showIf.g } : {});
-      return out;
-    });
-    if (!fields.length) fail('至少要有一個欄位 / Add at least one field');
-    // 條件要指向存在的下拉欄位
-    fields.forEach((f, i) => { if (!f.showIf) return;
-      const src = f.showIf.g ? (FIELDS[f.showIf.g] || { fields: [] }).fields : fields;
-      const t = src.find((y) => y.key === f.showIf.key && ['select', 'multi'].includes(y.type));
-      if (!t || t.key === f.key) fail(`欄位 ${i + 1}：條件要選一個下拉選單欄位 / Condition must point to a select field`); });
-    const data = { ['fields.' + key]: { name: { zh: x.name.zh.trim(), en: x.name.en.trim() }, fields } };
-    Object.entries(optNames).forEach(([k, v]) => { data['optNames.' + k] = v; });
-    await S.batch([{ op: 'update', path: 'config/main', data }]);
+    await S.batch([{ op: 'update', path: 'config/main', data: fieldsData(await conf(), b) }]);
     CONF = null;
-    return { key };
+    return { key: String(b.key || '').trim().toUpperCase() };
   },
   /** 程式內建的欄位組：還原成預設；自己新增的：刪除（路徑還在用就不能刪） */
   cfg_fields_reset: async (b) => {
@@ -1947,12 +2201,12 @@ const ACTIONS = {
     if (!me.isAdmin) fail('只有管理員可以修改設定 / Admins only');
     const cf = await conf(), demo = demoConfig();
     const key = String(b.key || '');
-    const r = demo.routes[key] || fail('找不到這個範本 / Template not found');
+    const r = toBtns(demo.routes[key]) || fail('找不到這個範本 / Template not found');
     if (cf.routes[key]) fail('這條路徑已經存在 / Route already exists');
     const data = { ['routes.' + key]: Object.assign({}, r, { version: 1 }) };
     if (!cf.caseTypes[r.type]) data['caseTypes.' + r.type] = demo.caseTypes[r.type];
     // 執行者用到的單位，正式設定沒有就一起加
-    r.steps.map((s) => s.assignee).concat([r.disputeDecider, r.appealArbiter, r.correctionOwner, (r.appeal || {}).decider, (r.appeal || {}).correct]).filter((x) => String(x || '').startsWith('unit:')).forEach((x) => {
+    routeRules(r).filter((x) => String(x || '').startsWith('unit:')).forEach((x) => {
       const u = x.slice(5); if (!cf.units[u] && demo.units[u]) data['units.' + u] = demo.units[u];
     });
     await S.batch([{ op: 'update', path: 'config/main', data }]);
@@ -2060,7 +2314,7 @@ const ACTIONS = {
     const n = Object.values(us).filter((u) => u.unit === key).length;
     if (n) fail(`還有 ${n} 位使用者在這個單位，不能刪除 / ${n} user(s) still in this unit`);
     const rule = 'unit:' + key;
-    const rs = Object.entries(cf.routes).filter(([, r]) => (r.steps || []).some((s) => s.assignee === rule) || [r.disputeDecider, r.appealArbiter, r.correctionOwner, (r.appeal || {}).decider, (r.appeal || {}).correct].includes(rule)).map(([k]) => k);
+    const rs = Object.entries(cf.routes).filter(([, r]) => routeRules(r).includes(rule)).map(([k]) => k);
     if (rs.length) fail(`路徑 ${rs.join('、')} 還用到這個單位，不能刪除 / Used by route(s) ${rs.join(', ')}`);
     await S.batch([{ op: 'update', path: 'config/main', data: { ['units.' + key]: S.deleteField() } }]);
     CONF = null;
@@ -2263,7 +2517,7 @@ const ACTIONS = {
     CONF = null; ME = null;
     // 示範使用者沒有的單位，列出來提醒（那些步驟會找不到處理人）
     const us = await users();
-    const used = new Set(Object.values(x.routes).flatMap((r) => (r.steps || []).map((st) => st.assignee).concat([r.disputeDecider, r.appealArbiter, r.correctionOwner, (r.appeal || {}).decider, (r.appeal || {}).correct])).filter((v) => String(v || '').startsWith('unit:')).map((v) => v.slice(5)));
+    const used = new Set(Object.values(x.routes).flatMap(routeRules).filter((v) => String(v || '').startsWith('unit:')).map((v) => v.slice(5)));
     const missing = [...used].filter((u) => !Object.values(us).some((p) => p.unit === u && p.active !== false));
     return { routes: Object.keys(x.routes).length, missing };
   },
@@ -2292,7 +2546,7 @@ async function api(action, payload) {
     preview: PREVIEW,
     pv2: PV2,
     api,
-    FIELDS, OPT_NAME, MON_TYPES, monStatus, monWait, monAuto, monNotes, apOn, apLive, apCan, fieldOff, mdOf, labelsOf, termReasons, termWhoOf, closeOptsOf, PP_DEFAULT, NOFILL_DEFAULT, addDue, missingOf, badOf, roleOf, unitExt, dayKey, typeShow, KIND_DEFAULT,
+    FIELDS, OPT_NAME, MON_TYPES, monStatus, monWait, monAuto, monNotes, isBtn, toBtns, mainLine, orderSteps, routeProblems, endOf, fwdBtn, btnWhy, sodOf, apCfg, apLive, apCan, fieldOff, mdOf, labelsOf, termReasons, termWhoOf, closeOptsOf, PP_DEFAULT, NOFILL_DEFAULT, addDue, missingOf, badOf, roleOf, unitExt, dayKey, typeShow, KIND_DEFAULT,
     signIn: async (email) => { try { await S.auth.signIn(email); } catch (e) { throw new Error(friendly(e)); } },
     signOut: () => { ME = null; currentEmail = null; return S.auth.signOut(); },
     onAuth: (cb) => S.auth.onAuth((u) => { ME = null; currentEmail = u ? u.email : null; cb(u); }),

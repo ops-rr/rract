@@ -119,7 +119,7 @@ main { padding: 32px; gap: 24px; }
 .fg-h { font-weight: 600; font-size: 13px; color: var(--ink); margin: 6px 0 4px; }
 .fg-r { display: grid; grid-template-columns: 200px 1fr; gap: 6px 14px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
 .fg-k { color: var(--muted); font-size: 13px; }
-.fg-v input[type=text], .fg-v input[type=date], .fg-v select { height: 38px; border: 1px solid var(--line2); border-radius: 8px; padding: 0 10px; background: #fff; width: min(440px, 100%); }
+.fg-v input[type=text], .fg-v input[type=number], .fg-v input[type=date], .fg-v select { height: 38px; border: 1px solid var(--line2); border-radius: 8px; padding: 0 10px; background: #fff; width: min(440px, 100%); }
 .req { color: var(--err); }
 .yourstep { border: 2px solid var(--brand); }
 .yourstep select, .sidecol select { height: 38px; border: 1px solid var(--line2); border-radius: 8px; padding: 0 8px; background: #fff; }
@@ -451,3 +451,20 @@ details.pp .row { margin-top: 8px; }
 .in-row:first-of-type { border-top: 0; }
 .in-k { color: var(--muted); }
 .in-v a { white-space: nowrap; }
+
+/* 畫布版的處理區（12/22）：一顆按鈕一個框 */
+.apwrap.flow { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); align-items: stretch; }
+.apwrap.flow .ap > .row:last-child { margin-top: auto; }
+.ap.off { border: 1px solid var(--line2); background: #FAFBFC; }
+.ap.off .ap-h { color: var(--muted); }
+.ap .why { font-size: 13px; color: var(--late-ink); background: #FDEBDD; border-radius: 6px; padding: 6px 10px; }
+.ap .fl2 select.in { min-width: 0; width: 100%; }
+.btn.oth-btn { background: #B4410A; border-color: #B4410A; color: #fff; font-weight: 600; }
+.btn.oth-btn:hover { background: #983608; border-color: #983608; }
+.btn.back-btn:disabled, .btn.oth-btn:disabled { background: #fff; border-color: var(--line2); color: var(--muted); }
+/* 欄位半行（12/22） */
+.fg:has(.half) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
+.fg:has(.half) > * { grid-column: 1 / -1; }
+.fg:has(.half) > .fg-r.half { grid-column: auto; grid-template-columns: 1fr; align-content: start; }
+.fg-r[hidden] { display: none; }
+@media (max-width: 720px) { .fg:has(.half) > .fg-r.half { grid-column: 1 / -1; } }
