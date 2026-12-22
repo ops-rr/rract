@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RRACT Upload Test</title>
+<!-- RRACT 上傳測試（12/15）：BPO 外部帳號能不能用 drive.file 把照片／PDF 傳到共用雲端硬碟的資料夾
+     放到 GitHub Pages（ops-rr.github.io/rract/upload_test.html），網址加 ?folder=資料夾ID 給測試的人 -->
+<style>
+  body { margin: 0; font-family: system-ui, sans-serif; background: #F4F5F7; color: #16191D; }
+  main { max-width: 900px; margin: 0 auto; padding: 32px 20px; display: flex; flex-direction: column; gap: 20px; }
+  section { background: #fff; border: 1px solid #E3E6EB; border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+  h1 { margin: 0; font-size: 22px; }
+  h2 { margin: 0; font-size: 16px; }
+  p { margin: 0; font-size: 14px; line-height: 1.6; color: #3B424C; }
+  button { font: inherit; font-size: 14px; font-weight: 600; padding: 10px 16px; border-radius: 8px; border: none; background: #000184; color: #fff; cursor: pointer; align-self: flex-start; }
+  button.secondary { background: #fff; color: #16191D; border: 1px solid #CDD2D9; }
+  button:disabled { opacity: .5; cursor: default; }
+  input { font: inherit; font-size: 14px; padding: 9px 12px; border: 1px solid #CDD2D9; border-radius: 8px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .result { font-size: 14px; font-weight: 600; }
+  .pass { color: #14632F; }
+  .fail { color: #A11D1D; }
+  .muted { color: #5A6270; font-weight: 400; }
+  .hint { font-size: 13px; color: #5A6270; background: #F6F7F9; border-radius: 8px; padding: 10px 12px; line-height: 1.6; }
+  pre { background: #F6F7F9; border-radius: 8px; padding: 12px; font-size: 12px; white-space: pre-wrap; margin: 0; }
+  iframe { width: 100%; height: 480px; border: 1px solid #E3E6EB; border-radius: 6px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>RRACT Upload Test</h1>
+  <p>This checks whether you can upload a photo or PDF from RRACT to our shared Google Drive folder. Please do the tests in order, then click "Copy results" and send the text back to us.</p>
+
+  <section>
+    <h2>Test 1 · Sign in and allow Drive access</h2>
+    <p>Sign in with your work Google account. Google will ask to let RRACT "see, edit, create and delete only the specific Google Drive files you use with this app". Please click Allow. RRACT cannot see your other Drive files.</p>
+    <div class="row">
+      <button id="btnLogin">Sign in with Google</button>
+      <button id="btnLogout" class="secondary">Sign out</button>
+    </div>
+    <div id="loginResult" class="result muted">Not tested yet</div>
+  </section>
+
+  <section>
+    <h2>Test 2 · Upload a file</h2>
+    <p>Choose any photo or PDF (please do not use real customer data). It will be uploaded to the test folder.</p>
+    <div class="row">
+      <input id="folderId" size="44" placeholder="Folder ID">
+    </div>
+    <div class="row">
+      <input id="file" type="file" accept="image/*,application/pdf">
+      <button id="btnUpload" disabled>Upload</button>
+    </div>
+    <div id="upResult" class="result muted">Not tested yet</div>
+  </section>
+
+  <section>
+    <h2>Test 3 · Open the uploaded file</h2>
+    <p>After Test 2 passes, the file should appear below. Tell us whether you can see it.</p>
+    <div class="row">
+      <button id="btnSeeYes" class="secondary" disabled>I can see it</button>
+      <button id="btnSeeNo" class="secondary" disabled>I cannot see it</button>
+      <a id="openLink" href="#" target="_blank" rel="noopener" hidden>Open in Google Drive</a>
+    </div>
+    <div id="seeResult" class="result muted">Not tested yet</div>
+    <iframe id="preview" title="Uploaded file preview" hidden></iframe>
+  </section>
+
+  <section>
+    <h2>Test 4 · Remove the test file</h2>
+    <p>This moves the test file to the trash. It may fail; that is fine, we only want to know.</p>
+    <button id="btnTrash" class="secondary" disabled>Remove test file</button>
+    <div id="trashResult" class="result muted">Not tested yet</div>
+  </section>
+
+  <section>
+    <h2>Results</h2>
+    <pre id="summary"></pre>
+    <button id="btnCopy">Copy results</button>
+  </section>
+</main>
+
+<script type="module">
+  import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+  import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+
+  // 和 dev/config.js 相同（公開設定，不是機密）
+  const app = initializeApp({
+    apiKey: 'AIzaSyD-5sR2q5W7aR5G2Sfl3XQNFFNaCsgzdmU',
+    authDomain: 'rract-71114.firebaseapp.com',
+    projectId: 'rract-71114',
+    storageBucket: 'rract-71114.firebasestorage.app',
+    messagingSenderId: '861387281148',
+    appId: '1:861387281148:web:a7b379cd012763cfc5fd79',
+  });
+  const auth = getAuth(app);
+  const SCOPE = 'https://www.googleapis.com/auth/drive.file';
+  const $ = (id) => document.getElementById(id);
+  const R = { browser: navigator.userAgent, email: '', login: 'not tested', scope: '', upload: 'not tested', size: '', see: 'not tested', trash: 'not tested', errors: [] };
+  let token = '', fileId = '';
+
+  const qs = new URLSearchParams(location.search);
+  if (qs.get('folder')) $('folderId').value = qs.get('folder');
+
+  function show(id, ok, text) { const el = $(id); el.className = 'result ' + (ok === null ? 'muted' : ok ? 'pass' : 'fail'); el.textContent = text; draw(); }
+  function draw() {
+    $('summary').textContent = [
+      'RRACT Upload Test', 'Time: ' + new Date().toLocaleString(), 'Account: ' + (R.email || '-'), 'Browser: ' + R.browser,
+      'Test 1 sign in + Drive access: ' + R.login + (R.scope ? ' (' + R.scope + ')' : ''),
+      'Test 2 upload: ' + R.upload + (R.size ? ' (' + R.size + ')' : ''),
+      'Test 3 can see file: ' + R.see,
+      'Test 4 remove file: ' + R.trash,
+      R.errors.length ? 'Errors:\n' + R.errors.join('\n') : '',
+    ].filter(Boolean).join('\n');
+  }
+
+  // Drive API 錯誤翻成看得懂的說明（給 Chris 判斷是哪一關沒過）
+  function explain(status, body) {
+    const e = (body && body.error) || {}, reason = ((e.errors || [])[0] || {}).reason || e.status || '';
+    if (status === 401) return 'Drive access was not granted or has expired. Sign in again and click Allow. [401]';
+    if (reason === 'accessNotConfigured' || /has not been used|is disabled/i.test(e.message || '')) return 'Google Drive API is not enabled in the RRACT project. (Admin: enable Google Drive API for rract-71114) [' + status + ']';
+    if (status === 404) return 'The folder was not found for this account. Most likely this account is not a member of the shared drive folder, or the folder ID is wrong. [404]';
+    if (status === 403) return 'This account is not allowed to add files to the folder (' + (reason || 'forbidden') + '). [403]';
+    return (e.message || 'Unknown error') + ' [' + status + ']';
+  }
+  async function api(url, opt) {
+    const res = await fetch(url, Object.assign({}, opt, { headers: Object.assign({ Authorization: 'Bearer ' + token }, (opt || {}).headers) }));
+    let body = null; try { body = await res.json(); } catch (_) { /* 沒有內容 */ }
+    if (!res.ok) { const msg = explain(res.status, body); R.errors.push(msg + ' ' + JSON.stringify(body && body.error ? body.error : body)); throw new Error(msg); }
+    return body;
+  }
+
+  onAuthStateChanged(auth, (u) => { if (!u) { token = ''; $('btnUpload').disabled = true; } });
+
+  // Test 1：Firebase 登入時順便要 drive.file，拿到的 accessToken 直接呼叫 Drive API（不另外設定 OAuth 用戶端）
+  $('btnLogin').onclick = async () => {
+    show('loginResult', null, 'Signing in...');
+    try {
+      const provider = new GoogleAuthProvider();
+      provider.addScope(SCOPE);
+      provider.setCustomParameters({ prompt: 'consent' });
+      const res = await signInWithPopup(auth, provider);
+      R.email = res.user.email;
+      token = (GoogleAuthProvider.credentialFromResult(res) || {}).accessToken || '';
+      if (!token) throw new Error('Signed in, but Google did not return Drive access.');
+      const info = await (await fetch('https://oauth2.googleapis.com/tokeninfo?access_token=' + token)).json();
+      const ok = String(info.scope || '').split(' ').includes(SCOPE);
+      R.scope = ok ? 'drive.file granted' : 'drive.file NOT granted';
+      R.login = ok ? 'PASS' : 'FAIL';
+      show('loginResult', ok, ok ? 'Pass: signed in as ' + R.email + ', Drive access granted' : 'Fail: signed in as ' + R.email + ', but Drive access was not granted. Sign in again and tick the Drive permission.');
+      $('btnUpload').disabled = !ok;
+    } catch (e) {
+      R.login = 'FAIL'; R.errors.push('login: ' + (e.code || '') + ' ' + e.message);
+      const blocked = /org_internal|admin_policy|access_denied|restricted/i.test(e.message || '');
+      show('loginResult', false, 'Fail: ' + (blocked ? 'Google blocked this app for your account (the app may be limited to internal users).' : e.message));
+    }
+  };
+  $('btnLogout').onclick = async () => { await signOut(auth); token = ''; R.email = ''; R.login = 'not tested'; R.scope = ''; show('loginResult', null, 'Signed out'); };
+
+  // Test 2：上傳。先試 resumable（大檔也可以），讀不到上傳網址時改用 multipart
+  $('btnUpload').onclick = async () => {
+    const f = $('file').files[0], folder = $('folderId').value.trim();
+    if (!f) { show('upResult', false, 'Choose a file first'); return; }
+    if (!folder) { show('upResult', false, 'Folder ID is missing'); return; }
+    $('btnUpload').disabled = true;
+    R.size = (f.size / 1048576).toFixed(1) + ' MB, ' + (f.type || 'unknown type');
+    show('upResult', null, 'Uploading ' + f.name + ' (' + R.size + ')...');
+    const meta = { name: 'RRACT-TEST_' + (R.email || 'user') + '_' + Date.now() + '_' + f.name, parents: [folder] };
+    const fields = 'id,name,mimeType,size,webViewLink';
+    try {
+      let out = null;
+      const start = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&supportsAllDrives=true&fields=' + fields, {
+        method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': f.type || 'application/octet-stream' }, body: JSON.stringify(meta) });
+      if (!start.ok) { let body = null; try { body = await start.json(); } catch (_) { /* */ } const msg = explain(start.status, body); R.errors.push(msg + ' ' + JSON.stringify(body)); throw new Error(msg); }
+      const loc = start.headers.get('Location');
+      if (loc) {
+        const put = await fetch(loc, { method: 'PUT', body: f });
+        out = await put.json();
+        if (!put.ok) throw new Error(explain(put.status, out));
+      } else {
+        const fd = new FormData();
+        fd.append('metadata', new Blob([JSON.stringify(meta)], { type: 'application/json' }));
+        fd.append('file', f);
+        out = await api('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&supportsAllDrives=true&fields=' + fields, { method: 'POST', body: fd });
+      }
+      fileId = out.id; R.upload = 'PASS';
+      show('upResult', true, 'Pass: uploaded as ' + out.name);
+      $('preview').src = 'https://drive.google.com/file/d/' + fileId + '/preview?authuser=' + encodeURIComponent(R.email);
+      $('preview').hidden = false;
+      $('openLink').href = out.webViewLink || ('https://drive.google.com/file/d/' + fileId + '/view'); $('openLink').hidden = false;
+      $('btnSeeYes').disabled = false; $('btnSeeNo').disabled = false; $('btnTrash').disabled = false;
+    } catch (e) {
+      R.upload = 'FAIL'; show('upResult', false, 'Fail: ' + e.message);
+    } finally { $('btnUpload').disabled = !token; }
+  };
+
+  $('btnSeeYes').onclick = () => { R.see = 'YES'; show('seeResult', true, 'Thanks: you can see the file'); };
+  $('btnSeeNo').onclick = () => { R.see = 'NO'; show('seeResult', false, 'Noted: you cannot see the file'); };
+
+  // Test 4：移到垃圾桶（共用雲端硬碟的「參與者」通常不能刪除，失敗也是有用的資訊）
+  $('btnTrash').onclick = async () => {
+    try {
+      await api('https://www.googleapis.com/drive/v3/files/' + fileId + '?supportsAllDrives=true', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ trashed: true }) });
+      R.trash = 'PASS'; show('trashResult', true, 'Pass: test file moved to trash');
+    } catch (e) { R.trash = 'FAIL'; show('trashResult', false, 'Fail: ' + e.message); }
+  };
+
+  $('btnCopy').onclick = async () => { draw(); try { await navigator.clipboard.writeText($('summary').textContent); $('btnCopy').textContent = 'Copied'; } catch (_) { $('btnCopy').textContent = 'Select the text above and copy it'; } };
+  draw();
+</script>
+</body>
+</html>
