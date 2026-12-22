@@ -368,6 +368,16 @@ details.pp .row { margin-top: 8px; }
 .rchip { font-size: 13px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); background: #fff; }
 .rchip.pass { border-color: var(--ok); color: var(--ok); }
 .rchip.fail { border-color: var(--late-ink); color: var(--late-ink); }
+/* 錯誤註記（12/22）：每次考試下面一列一題 */
+.rosc-m { display: flex; flex-direction: column; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
+.slot-a { margin-left: auto; font-size: 13px; }
+.enotes { flex: 1 0 100%; border-top: 1px solid var(--line); padding-top: 4px; font-size: 13px; }
+.enotes > .soft { padding: 4px 0; }
+.enote { display: grid; grid-template-columns: minmax(0, 240px) minmax(0, 140px) minmax(0, 1fr); gap: 4px 12px; padding: 6px 0; }
+.enote + .enote { border-top: 1px solid var(--line); }
+.enote b { color: var(--late); font-weight: 600; }
+.enote-t { color: var(--muted); overflow-wrap: anywhere; }
+@media (max-width: 700px) { .enote { grid-template-columns: minmax(0, 1fr); } }
 /* 12/16：動作區外框和其他區塊一致；兩個或三個框並排 */
 #actBox.yourstep { border: 1px solid var(--line); }
 .apwrap.n1 { grid-template-columns: 1fr; }

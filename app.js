@@ -39,7 +39,7 @@
       addStep: '＋ 步驟', saveRoute: '儲存路徑', newRoute: '複製成新路徑', editRoute: '編輯這條路徑', savedV: '已儲存（v{v}）',
       xScore: '測驗次數', r_times: '次，每次照實填分數', r_adjTimes: '次數', slotN: '第 {n} 次', slotPass: '達標', slotFail: '未達標', slotAbs: '缺考', scoreFill: '已填 {a} / {b} · 達標 {p} / {n}', scoreAvg: '已填 {a} / {b} · 近 {n} 次平均 {avg}（{k} 次）', scorePh: '分數', scoreFix: '修改分數',
       waitTest: '等待測驗', extN: '已自動展延 {n} 天', skipH: '觀察期已過，測驗成績還沒填滿。每一天填上那天的分數，或勾選沒考試的原因，就會自動展延 1 天；有一天沒處理，隔天起算逾期。', skipNone: '有考試請填上面的分數', skip_leave: '休假', skip_off: '沒排班', todayL: '今天',
-      autoNote: '分數和缺考由系統每小時從 RRTP 帶入，這裡不用填。', autoWait: '觀察期已過，還在等 RRTP 帶入這幾天的成績：{d}。講師還沒標缺考原因的那天會停在這裡。', autoL: '分數由系統從 RRTP 帶入（人不能填）', noFillBanner: '追蹤沒有考完就送出：{r}',
+      autoNote: '分數、缺考和錯誤註記由系統每小時從 RRTP 帶入，這裡不用填。', errSum: '錯誤主因（{n} 題）', errNone: '還沒有錯誤註記', errQ: '案件 {c} · Q{q}', ansLink: '作答明細', autoWait: '觀察期已過，還在等 RRTP 帶入這幾天的成績：{d}。講師還沒標缺考原因的那天會停在這裡。', autoL: '分數由系統從 RRTP 帶入（人不能填）', noFillBanner: '追蹤沒有考完就送出：{r}',
       scoreBlank: '測驗成績要填滿才能送出，還差：', addTimes: '追加測驗', addTimesU: '次',
       fl_dispGo: '未達標，轉處置', fl_dispTag: '處置', fl_dispL: '處置分支', fl_doneOk: '已改善', fl_doneDisp: '轉處置', br_main: '主線', br_disp: '處置分支', disposeBtn: '未達標，轉處置', disposeAsk: '確定轉處置？案件會交給處置分支的第一步。', act_dispose: '轉處置', res_disposed: '已處置', closeDisp: '確認處置完成並結案',
       ruleTitle: '路徑規則', noDispute: '不開放爭議（例如測驗類，分數客觀）', extendMax: '延長觀察最多', extendMaxU: '次（空白＝不限）', postponeDays: '回覆步驟可自行延期，每步最多', postponeDaysU: '天（0＝不開放）', disputeOff: '不開放爭議', extendLim: '延長觀察 {n} 次為限', extendNoLim: '延長觀察不限次數', postponeOn: '回覆可自行延期 {n} 天', postponeOff: '回覆不能自行延期',
@@ -182,7 +182,7 @@
       addStep: '+ Step', saveRoute: 'Save route', newRoute: 'Copy as new route', editRoute: 'Edit this route', savedV: 'Saved (v{v})',
       xScore: 'Tests', r_times: ' tests, enter every score as taken', r_adjTimes: 'Tests', slotN: 'Test {n}', slotPass: 'Pass', slotFail: 'Below', slotAbs: 'Absent', scoreFill: '{a} / {b} entered · {p} / {n} passed', scoreAvg: '{a} / {b} entered · last {n} avg {avg} ({k} taken)', scorePh: 'Score', scoreFix: 'Correct score',
       waitTest: 'Waiting for tests', extN: 'auto-extended {n} day(s)', skipH: 'The period has ended but score slots are not full. For each day, enter that day\'s score or choose why there was no test, and the deadline moves 1 day. A day left blank becomes overdue the next day.', skipNone: 'Took a test: enter the score above', skip_leave: 'On leave', skip_off: 'Not scheduled', todayL: 'today',
-      autoNote: 'Scores and absences come from RRTP every hour. Nothing to enter here.', autoWait: 'The period has ended. Still waiting for RRTP scores for: {d}. A day stays here until the trainer marks the absence reason.', autoL: 'Scores come from RRTP (no manual entry)', noFillBanner: 'Sent before all tests were taken: {r}',
+      autoNote: 'Scores, absences and error notes come from RRTP every hour. Nothing to enter here.', errSum: 'Error causes ({n})', errNone: 'No error notes yet', errQ: 'Case {c} · Q{q}', ansLink: 'Answers', autoWait: 'The period has ended. Still waiting for RRTP scores for: {d}. A day stays here until the trainer marks the absence reason.', autoL: 'Scores come from RRTP (no manual entry)', noFillBanner: 'Sent before all tests were taken: {r}',
       scoreBlank: 'All score slots must be filled before sending. Still needed: ', addTimes: 'Add tests', addTimesU: '',
       fl_dispGo: 'Not met → dispose', fl_dispTag: 'Disp.', fl_dispL: 'Disposition', fl_doneOk: 'Improved', fl_doneDisp: 'Referred', br_main: 'Main', br_disp: 'Disposition', disposeBtn: 'Not met, dispose', disposeAsk: 'Send this case to the disposition steps?', act_dispose: 'Sent to disposition', res_disposed: 'Disposed', closeDisp: 'Confirm and close',
       ruleTitle: 'Route rules', noDispute: 'No disputes (e.g. quizzes with objective scores)', extendMax: 'Extend monitoring at most', extendMaxU: 'times (empty = no limit)', postponeDays: 'Reply steps can be postponed by up to', postponeDaysU: 'days per step (0 = off)', disputeOff: 'No disputes', extendLim: 'Extend up to {n} time(s)', extendNoLim: 'No extension limit', postponeOn: 'Replies can be postponed up to {n} days', postponeOff: 'No postponing',
@@ -971,6 +971,33 @@
     const green = it.type === 'score' ? st.ok : st.met;   // 測驗成績：填滿不等於達標，達標次數夠才標綠
     return `<div class="tile ${green ? 'met' : ''}"><div class="k">${esc(L(it.name))}</div><div class="v">${esc(v)}</div>${pct != null ? `<div class="bar"><i style="width:${pct}%"></i></div>` : ''}<div class="s">${sub}</div></div>`;
   }
+  // ───────── 錯誤註記（12/22）：RRTP 講師註記的錯誤主因，排程帶進來，畫面只顯示 ─────────
+  /** 這場考試的作答明細連結：用 RRTP 開單時帶來的網址換場次；不是 RRTP 開的單就沒有 */
+  function ansUrl(c, sid, email) {
+    const u = sid && (((c.src || {}).links) || []).map((x) => String(x.url || '')).find((x) => /^https:\/\//.test(x));
+    return u ? `${u.split('#')[0]}#/xsession/${encodeURIComponent(sid)}?view=grade&by=a&agent=${encodeURIComponent(email)}` : '';
+  }
+  /** 一次考試下面的註記列；滿分、缺考、手動填的不顯示 */
+  function noteRows(d, mid, e) {
+    if (!e || !e.sid || e.absent) return '';
+    const ns = DB().monNotes(d.mon, mid, e.sid) || [];
+    if (!ns.length) return Number(e.value) < 100 ? `<div class="enotes"><div class="soft">${esc(t('errNone'))}</div></div>` : '';
+    return `<div class="enotes">${ns.map((n) => `<div class="enote"><span>${esc(t('errQ', { c: n.c, q: n.q }))}${n.qn ? ` ${esc(n.qn)}` : ''}</span><b>${esc(L(n))}</b><span class="enote-t">${esc(n.t || '')}</span></div>`).join('')}</div>`;
+  }
+  /** 各主因合計：只算格子裡的考試 */
+  function errTile(d, mid, slots) {
+    const by = {};
+    slots.filter((e) => e && e.sid).forEach((e) => (DB().monNotes(d.mon, mid, e.sid) || []).forEach((n) => { (by[n.r] = by[n.r] || { n, c: 0 }).c++; }));
+    const all = Object.values(by).sort((a, b) => b.c - a.c);
+    return all.length ? `<div class="tile"><div class="k">${esc(t('errSum', { n: all.reduce((a, x) => a + x.c, 0) }))}</div><div class="pills">${all.map((x) => `<span class="pill late">${esc(L(x.n))} ${x.c}</span>`).join('')}</div></div>` : '';
+  }
+  /** 一格考試（唯讀）：分數、達標、作答明細、註記 */
+  function slotRO(c, d, m, it, e, i) {
+    const ok = e && Number(e.value) >= it.target, u = e ? ansUrl(c, e.sid, m.email) : '';
+    return `<div class="slot ${e ? (ok ? 'pass' : 'fail') : ''}"><span class="sn">${esc(t('slotN', { n: i + 1 }))}</span>
+      ${e ? `<span class="sv">${esc(e.date.slice(5).replace('-', '/'))} · ${e.absent ? esc(t('slotAbs')) : `${esc(e.value)}%`}</span><span class="pill ${ok ? 'done' : 'late'}">${esc(t(ok ? 'slotPass' : e.absent ? 'slotAbs' : 'slotFail'))}</span>` : '<span class="sv">—</span>'}
+      ${u ? `<a class="slot-a" href="${esc(u)}" target="_blank" rel="noopener">${esc(t('ansLink'))}</a>` : ''}${noteRows(d, m.id, e)}</div>`;
+  }
   /** 可以填的成員區塊（輪到我、Monitor 步驟） */
   function monEditCard(c, d, m) {
     const u = CF.users[m.email] || {};
@@ -994,9 +1021,10 @@
         const ro = it.auto && !DB().preview;   // 12/21：系統從 RRTP 帶入，不給輸入框（預覽可以填，模擬排程）
         return `<div class="mblk"><div class="fl">${esc(L(it.name))} <span class="h-sub">${esc(t('passAt', { op: '≥', n: it.target }))}</span></div>
           <div class="slots">${Array.from({ length: it.times || 1 }, (_, i) => { const e = s2.slots[i]; const ok = e && Number(e.value) >= it.target;
+            if (ro) return slotRO(c, d, m, it, e, i);
             return `<div class="slot ${e ? (ok ? 'pass' : 'fail') : ''}"><span class="sn">${esc(t('slotN', { n: i + 1 }))}</span>
               ${e ? `<span class="sv">${esc(e.date.slice(5).replace('-', '/'))} · ${e.absent ? esc(t('slotAbs')) : `${esc(e.value)}%`}</span><span class="pill ${ok ? 'done' : 'late'}">${esc(t(ok ? 'slotPass' : e.absent ? 'slotAbs' : 'slotFail'))}</span>` : ''}
-              ${ro ? '' : `<input class="in" type="date" data-mv="${k}|${i + 1}" data-f="date" value="${e ? e.date : today}" style="max-width:170px"><input class="in num" type="number" min="0" max="100" data-mv="${k}|${i + 1}" data-f="value" placeholder="${esc(e ? t('scoreFix') : t('scorePh'))}" style="width:110px">`}</div>`; }).join('')}</div>${ro ? `<div class="sub">${esc(t('autoNote'))}</div>` : ''}</div>`;
+              ${ro ? '' : `<input class="in" type="date" data-mv="${k}|${i + 1}" data-f="date" value="${e ? e.date : today}" style="max-width:170px"><input class="in num" type="number" min="0" max="100" data-mv="${k}|${i + 1}" data-f="value" placeholder="${esc(e ? t('scoreFix') : t('scorePh'))}" style="width:110px">`}${noteRows(d, m.id, e)}</div>`; }).join('')}</div>${ro ? `<div class="sub">${esc(t('autoNote'))}</div>` : ''}</div>`;
       }
       if (it.type === 'rate') return `<div class="mblk"><div class="fl">${esc(L(it.name))} <span class="h-sub">${esc(t('passAt', { op: it.dir === 'le' ? '≤' : '≥', n: it.target }))}${it.minSample ? ` · n ≥ ${it.minSample}` : ''}</span></div><div class="row"><input class="in" type="number" data-mv="${k}" data-f="value" style="max-width:140px" placeholder="%"><input class="in" type="number" data-mv="${k}" data-f="sample" style="max-width:140px" placeholder="${esc(t('sampleN'))}"></div></div>`;
       if (it.type === 'evidence') return `<div class="mblk"><div class="fl">${esc(L(it.name))}${st.items.find((x) => x.it.id === it.id).st.met ? ` <span class="pill done">${esc(t('done'))}</span>` : ''}</div><div class="row"><input class="in" data-mv="${k}" data-f="link" placeholder="https://" style="flex:1 1 300px"><input class="in" data-mv="${k}" data-f="note" placeholder="${esc(t('note'))}" style="flex:1 1 200px"></div></div>`;
@@ -1009,7 +1037,7 @@
     }).join('');
     return `<section class="box mcard2" data-mon="${m.id}"><div class="mhead"><div><span class="mname">${esc(u.name || m.email)}</span><span class="sub"> · ${esc(t('sup'))} ${esc(uName(u.sup))}</span></div>
         <span class="pill ${st.ok ? 'done' : ''}">${esc(t('metOf', { a: st.okN, b: st.total }))}</span></div>
-      <div class="tiles">${st.items.map((x) => tile(x.it, x.st)).join('')}</div>${blocks}${skipBlock(c, d, m)}</section>`;
+      <div class="tiles">${st.items.map((x) => tile(x.it, x.st)).join('')}${st.items.filter((x) => x.it.type === 'score').map((x) => errTile(d, m.id, x.st.slots)).join('')}</div>${blocks}${skipBlock(c, d, m)}</section>`;
   }
   /** 自動展延：觀察期過了還有空格，每一天要填分數或勾原因（12/15） */
   function skipBlock(c, d, m) {
@@ -1024,7 +1052,7 @@
   /** TW 唯讀總覽（原型 MonitorTW） */
   function monTable(c, d) {
     const ms = c.members.filter((m) => m.status !== 'removed');
-    const lastBy = (mid) => { const e = d.mon.filter((x) => x.mid === mid).at(-1); return e ? e.at : 0; };
+    const lastBy = (mid) => { const e = d.mon.filter((x) => x.mid === mid && x.item !== '_note').at(-1); return e ? e.at : 0; };
     const stale = (CF.conf.settings && CF.conf.settings.monitorStaleDays) || 3;
     // 計畫完成狀態（12/18）：追蹤站的欄位組（完成證據）填完＝已完成；達標結案但沒填完＝提前達標免執行；過了計畫完成日還沒填完＝未完成
     const monStep = c.snap.steps.find((x) => x.action === 'monitor');
@@ -1054,6 +1082,8 @@
     const ms = c.members.filter((m) => m.status !== 'removed');
     return its.map((it) => `<div class="rosc"><div class="fl">${esc(L(it.name))} <span class="h-sub">${esc(t('passAt', { op: '≥', n: it.target }))}</span></div>
       ${ms.map((m) => { const st = monSt(c, d.mon, m.id).items.find((x) => x.it.id === it.id).st;
+        // 12/22：從 RRTP 帶入的成績一次一列，下面列錯誤註記；手動填的照舊用小標籤
+        if (st.slots.some((e) => e && e.sid)) return `<div class="rosc-m"><div class="rosc-h"><b>${esc(uName(m.email))}</b></div>${errTile(d, m.id, st.slots)}<div class="slots">${Array.from({ length: it.times || 1 }, (_, i) => slotRO(c, d, m, it, st.slots[i], i)).join('')}</div></div>`;
         return `<div class="rosc-row"><b>${esc(uName(m.email))}</b>${Array.from({ length: it.times || 1 }, (_, i) => { const e = st.slots[i]; const ok = e && Number(e.value) >= it.target;
           return `<span class="rchip ${e ? (ok ? 'pass' : 'fail') : ''}">${esc(t('slotN', { n: i + 1 }))}${e ? ` · ${esc(e.date.slice(5).replace('-', '/'))} · ${e.absent ? esc(t('slotAbs')) : `${esc(e.value)}%`}` : ' · —'}</span>`; }).join('')}</div>`; }).join('')}</div>`).join('');
   }

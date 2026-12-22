@@ -111,7 +111,7 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-21b';
+const VERSION = 'RRACT-dev-2026-12-22a';
 // 2026-12-21b：RRTP 按「確認立案」直接開單（RRTP db.js 照搬 c_create／in_create，這裡改要一起改）；QUIZ_STD 範本第 5、6、8 站改 TW BPO 管理
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
 // 2026-12-13q：案件類型分錯誤改善／績效輔導；觀察項目可取消、觀察期與額外條件可調；達標方向；爭議與上訴
@@ -320,6 +320,8 @@ function monWait(mon, entries, mid, t0) {
 }
 /** 測驗成績全部由系統從 RRTP 帶入（12/21，觀察項目勾「系統帶入」）：人不能填分數、不用勾休假、沒有「無法補齊」按鈕 */
 const monAuto = (mon) => { const sc = ((mon && mon.items) || []).filter((it) => it.type === 'score'); return sc.length > 0 && sc.every((it) => it.auto); };
+/** 錯誤註記（12/22）：排程從 RRTP 帶入，存在 mon 的 item '_note'；同一場（sid）以最後一筆為準。回傳 null＝還沒帶過 */
+const monNotes = (entries, mid, sid) => { const e = sid ? entries.filter((x) => x.item === '_note' && x.mid === mid && x.sid === sid).at(-1) : null; return e ? e.notes || [] : null; };
 /** 整張單的期限：等待測驗的成員裡最早的那一天 */
 function monCaseDue(c, entries, t0) {
   const ws = activeMembers(c).map((m) => monWait(c.monitor, entries, m.id, t0)).filter((w) => w.wait);
@@ -472,6 +474,7 @@ function demoUsers() {
     'qa.lead@shopee.com': u('QA Lead', 'TWQA', 'staff', '', 'zh'),
     'sop.ivy@shopee.com': u('Ivy（SOP）', 'SOP', 'staff', '', 'zh'),
     'tw.bpo@shopee.com': u('Tina（TW BPO 管理）', 'TWBPO', 'staff', '', 'zh'),
+    'tw.agent@shopee.com': u('Wei（TW 專員）', 'TWOPS', 'agent', 'qa.lead@shopee.com', 'zh'),
     'rommel.tl@shopeemobile-external.com': u('Rommel（BPO TL）', 'BPO', 'staff', 'bpo.mgr@shopeemobile-external.com', 'en'),
     'jane.tl@shopeemobile-external.com': u('Jane（BPO TL）', 'BPO', 'staff', 'bpo.mgr@shopeemobile-external.com', 'en'),
     'bpo.mgr@shopeemobile-external.com': u('Mark（BPO Mgmt）', 'BPO_MGMT', 'staff', '', 'en'),
@@ -562,6 +565,17 @@ async function seedStations() {
     await ACTIONS.c_mon_save({ id, entries: vs.map((v, i) => ({ mid: m, item: 'quiz', slot: i + 1, value: v })) });
     await ACTIONS.c_act({ id, act: 'submit', note: '' });
   };
+  // 12/22：模擬排程帶入——補上場次代碼和錯誤註記（nts＝每次的註記，null＝講師還沒註記）
+  const marks = async (id, vs, nts) => {
+    const m = await mid(id), R = { miss: ['漏看案件資訊', 'Missed case info'], logic: ['判斷邏輯錯誤', 'Wrong judgment'], rule: ['SOP 規則不熟', 'Unfamiliar with SOP'] }, QN = ['真實退貨原因判斷', '協議判斷'];
+    const base = { mid: m, date: today, by: 'rr-scheduler', src: 'rrtp' }, ops = [];
+    vs.forEach((v, i) => {
+      const sid = 'X90' + (i + 1);
+      ops.push({ op: 'set', path: `cases/${id}/mon/${logId()}`, data: Object.assign({ item: 'quiz', slot: i + 1, value: v, sid, at: now() }, base) });
+      if (nts[i]) ops.push({ op: 'set', path: `cases/${id}/mon/${logId()}`, data: Object.assign({ item: '_note', sid, at: now(), notesAt: now(), notes: nts[i].map(([c, q, r, tx]) => ({ c, q, qn: QN[q - 1], r, zh: R[r][0], en: R[r][1], t: tx })) }, base) });
+    });
+    await S.batch(ops);
+  };
   // 第 2 站：BPO TL 回覆（Rommel 2 張同批、Jane 1 張）
   await create('【第 2 站】請回覆 RCA 與訪談複習紀錄', [AA, AB], ['72%', '68%']);
   await create('【第 2 站】請回覆 RCA 與訪談複習紀錄', [AC], ['65%']);
@@ -570,9 +584,11 @@ async function seedStations() {
   const [s3b] = await create('【第 3 站】請審核 BPO 回覆（講義問題）', [AB], ['66%']); await reply(s3b, ROM, 'rq_handout');
   // 第 4 站：追蹤成績（還沒填）
   const [s4] = await create('【第 4 站】請填追蹤期間的測驗成績', [AA], ['74%']); await reply(s4, ROM, 'rq_careless'); await approve(s4);
+  await marks(s4, [50], [[[1, 2, 'rule', '（示範）不熟協議成立的條件'], [2, 1, 'miss', '']]]);
   // 第 5 站：結案（一張全部達標、一張沒達標可延長觀察或轉處置）
   const [s5a] = await create('【第 5 站】請結案（已達標）', [AB], ['69%']); await reply(s5a, ROM, 'rq_careless'); await approve(s5a); await scores(s5a, [90, 88, 92]);
-  const [s5b] = await create('【第 5 站】請結案（未達標）', [AC], ['63%']); await reply(s5b, JANE, 'rq_careless'); await approve(s5b); await scores(s5b, [60, 90, 70]);
+  const [s5b] = await create('【第 5 站】請結案（未達標）', [AC], ['63%']); await reply(s5b, JANE, 'rq_careless'); await approve(s5b); await scores(s5b, [50, 75, 50]);
+  await marks(s5b, [50, 75, 50], [[[1, 2, 'logic', '（示範）買家只說再看看，不算同意賣家方案'], [2, 1, 'miss', '（示範）沒看到第二張照片的外箱破損']], [[1, 2, 'logic', '（示範）金額還沒談定就判成達成協議']], null]);
   // 處置分支：第 5、6 站交給 TW BPO 管理（Tina）、第 7 站交給 Jane
   const [s6] = await create('【第 6 站】請填專員處置', [AC], ['60%']); await reply(s6, JANE, 'rq_careless'); await approve(s6); await scores(s6, [62, 70, 75]);
   as(TWB); await ACTIONS.c_act({ id: s6, act: 'dispose', note: '' });
@@ -662,7 +678,8 @@ async function whoAmI() {
   const x = u || { name: email, unit: '', role: 'admin', lang: 'zh' };
   const role = isOwner ? 'admin' : roleOf(x.role);
   // 內部＝TW 各單位（看得到全部案件清單）；BPO 只看得到跟自己有關的。users/{email} 的 ext 由管理員存檔時依單位設定寫入（安全規則也看這個）
-  const internal = role === 'admin' || !(x.ext != null ? x.ext : /^BPO/.test(x.unit || ''));
+  // 12/22：專員不管在哪個單位都不算內部，只看得到輪到自己處理的單（安全規則 internal() 也一樣）
+  const internal = role === 'admin' || (role !== 'agent' && !(x.ext != null ? x.ext : /^BPO/.test(x.unit || '')));
   ME = { email, isOwner, name: x.name || email, unit: x.unit || '', role, lang: x.lang || 'zh', isAdmin: role === 'admin', internal, version: VERSION };
   return ME;
 }
@@ -896,7 +913,7 @@ function intakeStd(x, r) {
 function intakeQinfo(x, r) {
   const sc = (x.scores || []).map((s) => `${mdOf(s.at)} ${s.v}`).join('、');
   const q = x.qavg || [];
-  const o = { trigger: `近 ${x.n} 次${x.catName || '晨練'}有效平均 ${x.avg}（${sc}），低於 ${x.target}`, recent: String(x.avg), std: intakeStd(x, r) };
+  const o = { trigger: `連續 ${x.n} 次${x.catName || '晨練'}未達標（${sc}），門檻 ${x.target}，平均 ${x.avg}`, recent: String(x.avg), std: intakeStd(x, r) };
   if (q[0] != null) o.q1 = q[0] + '%';
   if (q[1] != null) o.q2 = q[1] + '%';
   return o;
@@ -909,9 +926,10 @@ async function openQuizCase(email) {
   const o = rows.find((r) => r.type === 'QUIZ' && r.status === 'open' && (r.members || []).includes(email));
   return o ? o.id : '';
 }
+/** 看得到這張單的人。12/22：成員本人不直接放進來，輪到他處理（assignees）才看得到，處理過的留在 c.viewers；BPO 的單到 TL 為止，專員看不到 */
 function viewersOf(c, us) {
   const ms = activeMembers(c).map((m) => m.email);
-  return uniq([c.initiator].concat(ms, ms.map((e) => (us[e] || {}).sup), (c.assignees || []).map((a) => a.email), (c.disputes || []).flatMap((d) => (d.who || []).concat([d.by])), c.viewers || []));
+  return uniq([c.initiator].concat(ms.map((e) => (us[e] || {}).sup), (c.assignees || []).map((a) => a.email), (c.disputes || []).flatMap((d) => (d.who || []).concat([d.by])), c.viewers || []));
 }
 /** 一次寫入案件、摘要、紀錄 */
 async function commit(c, logs, us) {
@@ -2188,7 +2206,7 @@ async function api(action, payload) {
     preview: PREVIEW,
     pv2: PV2,
     api,
-    FIELDS, OPT_NAME, MON_TYPES, monStatus, monWait, monAuto, mdOf, labelsOf, termReasons, termWhoOf, closeOptsOf, PP_DEFAULT, NOFILL_DEFAULT, addDue, missingOf, badOf, roleOf, unitExt, dayKey, typeShow, KIND_DEFAULT,
+    FIELDS, OPT_NAME, MON_TYPES, monStatus, monWait, monAuto, monNotes, mdOf, labelsOf, termReasons, termWhoOf, closeOptsOf, PP_DEFAULT, NOFILL_DEFAULT, addDue, missingOf, badOf, roleOf, unitExt, dayKey, typeShow, KIND_DEFAULT,
     signIn: async (email) => { try { await S.auth.signIn(email); } catch (e) { throw new Error(friendly(e)); } },
     signOut: () => { ME = null; currentEmail = null; return S.auth.signOut(); },
     onAuth: (cb) => S.auth.onAuth((u) => { ME = null; currentEmail = u ? u.email : null; cb(u); }),
