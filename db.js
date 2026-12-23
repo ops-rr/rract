@@ -129,7 +129,7 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-23e';
+const VERSION = 'RRACT-dev-2026-12-23f';
 // 2026-12-21b：RRTP 按「確認立案」直接開單（RRTP db.js 照搬 c_create／in_create，這裡改要一起改）；QUIZ_STD 範本第 5、6、8 站改 TW BPO 管理
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
 // 2026-12-13q：案件類型分錯誤改善／績效輔導；觀察項目可取消、觀察期與額外條件可調；達標方向；爭議與上訴
@@ -2558,6 +2558,64 @@ const ACTIONS = {
     ]);
     USERS = null; ME = null;
     return { ok: true };
+  },
+
+  /** 匯入使用者名單（12/23）：rows＝[{ email, name, unit, role, sup, d1, d2, d3, lang, active }]，都是文字
+   *  已有的人：空白＝不改，「-」＝清空；名單上沒有的人不會動。dry＝只檢查，回傳每一列會怎麼變；有任何一列有錯就整批不寫 */
+  user_import: async (b) => {
+    const me = await whoAmI();
+    if (!me.isAdmin) fail('只有管理員可以修改使用者 / Admins only');
+    USERS = null;   // 重新讀最新名單，不要蓋掉別人剛改的
+    const cf = await conf(), us = await users(), S1 = (v) => String(v == null ? '' : v).trim(), low = (v) => S1(v).toLowerCase();
+    const rows = (b.rows || []).slice(0, 1000).map((r) => Object.assign({}, r, { email: low(r.email) }));
+    if (!rows.length) fail('名單是空的 / The list is empty');
+    const count = {}; rows.forEach((r) => { count[r.email] = (count[r.email] || 0) + 1; });
+    const names = {}; Object.entries(us).forEach(([e, u]) => { names[e] = u.name; }); rows.forEach((r) => { if (S1(r.name)) names[r.email] = S1(r.name); else if (!(r.email in names)) names[r.email] = ''; });
+    const unitOf = (v) => Object.keys(cf.units).find((k) => [k, cf.units[k].zh, cf.units[k].en].some((x) => low(x) === low(v)));
+    const pickOf = (v, words) => (Object.entries(words).find(([, l]) => l.includes(low(v))) || [])[0];
+    const ROLE = { agent: ['agent', '專員'], staff: ['staff', 'non-agent', 'non agent', '非專員'], admin: ['admin', '管理員'] }, LANG = { zh: ['zh', '中文', 'chinese'], en: ['en', 'english', '英文'] };
+    const ACT = { y: ['y', 'yes', 'true', '1', '是', '在職', 'active'], n: ['n', 'no', 'false', '0', '否', '離職', '停用', 'inactive'] };
+    const plan = rows.map((r) => {
+      const err = [], warn = [], E = (zh, en) => err.push(`${zh} / ${en}`), old = us[r.email] || null, synced = !!(old && old.src && old.src !== 'manual');
+      // 主管、代理人可以填 Email 或姓名；姓名要剛好對到一個人
+      const who = (v, zh, en) => {
+        const e = low(v); if (e in names) return e;
+        const hit = e.includes('@') ? [] : Object.keys(names).filter((k) => low(names[k]) === e);
+        if (hit.length === 1) return hit[0];
+        E(hit.length ? `${zh}「${S1(v)}」有 ${hit.length} 個同名的人，請改填 Email` : `${zh}「${S1(v)}」不在名單上`, hit.length ? `${en} "${S1(v)}" matches ${hit.length} people, use the email` : `${en} "${S1(v)}" is not on the list`); return '';
+      };
+      if (!/^[^@\s]+@(shopee\.com|shopeemobile-external\.com|sea\.com)$/.test(r.email)) E(r.email ? 'Email 只能是公司或 BPO 網域' : '沒有填 Email', r.email ? 'company or BPO email only' : 'email is missing');
+      if (r.email && count[r.email] > 1) E('這個 Email 在名單裡重複', 'duplicate email in the list');
+      const u = old ? Object.assign({}, old) : { name: '', unit: '', sup: '', active: true, src: 'manual', role: '', delegates: [], leave: null, lang: '' };
+      if (!synced) {
+        if (S1(r.name)) u.name = S1(r.name);
+        if (S1(r.unit)) { const k = unitOf(r.unit); if (k) u.unit = k; else E(`沒有「${S1(r.unit)}」這個單位`, `unknown unit "${S1(r.unit)}"`); }
+        if (S1(r.sup)) u.sup = S1(r.sup) === '-' ? '' : who(r.sup, '主管', 'supervisor');
+        if (S1(r.active)) { const a = pickOf(r.active, ACT); if (a) u.active = a === 'y'; else E(`在職「${S1(r.active)}」看不懂，請填 是 或 否`, `active must be Y or N`); }
+      }
+      if (S1(r.role)) { const k = pickOf(r.role, ROLE); if (k) u.role = k; else E(`角色「${S1(r.role)}」看不懂，請填 專員、非專員 或 管理員`, `role must be Agent, Non-agent or Admin`); }
+      if (S1(r.lang)) { const k = pickOf(r.lang, LANG); if (k) u.lang = k; else E(`語言「${S1(r.lang)}」看不懂，請填 中文 或 English`, `language must be Chinese or English`); }
+      const ds = [r.d1, r.d2, r.d3].map(S1).filter(Boolean);
+      if (ds.length) u.delegates = uniq(ds.filter((x) => x !== '-').map((x) => who(x, '代理人', 'delegate')).filter(Boolean));
+      if (!u.name) E('沒有填姓名', 'name is missing');
+      if (!u.unit && !S1(r.unit)) E('沒有填單位', 'unit is missing');
+      if (!u.role && !S1(r.role)) E('沒有填角色', 'role is missing');
+      if (u.sup && u.sup === r.email) E('主管不能是自己', 'cannot be their own supervisor');
+      if (u.delegates.includes(r.email)) E('不能代理自己', 'cannot delegate to themselves');
+      if (r.email === me.email && (roleOf(u.role) !== 'admin' || !u.active)) E('不能把自己的管理員權限拿掉', 'you cannot remove your own admin access');
+      if (synced && [r.name, r.unit, r.sup, r.active].some((v, i) => { const x = low(v), now1 = [old.name, old.unit, old.sup, old.active === false ? '否' : '是'][i]; return x && x !== low(now1) && !(i === 1 && unitOf(v) === old.unit) && !(i === 2 && x === low(names[old.sup])) && !(i === 3 && (pickOf(v, ACT) === 'y') === (old.active !== false)); })) warn.push('姓名、單位、主管、在職由名單同步，這裡不會改 / Name, unit, supervisor and status come from the roster and are not changed here');
+      if (u.unit) { u.ext = unitExt(cf, u.unit); if (!u.lang) u.lang = u.ext ? 'en' : 'zh'; }
+      if (/external/.test(r.email) && u.unit && !u.ext) warn.push('外部帳號放在內部單位，會看得到所有案件 / External account in an internal unit can see all cases');
+      const diff = old ? ['name', 'unit', 'role', 'sup', 'delegates', 'lang', 'active'].filter((k) => (k === 'role' ? roleOf(old.role) !== roleOf(u.role) : JSON.stringify(old[k] == null ? '' : old[k]) !== JSON.stringify(u[k] == null ? '' : u[k])) && !(k === 'delegates' && !(old.delegates || []).length && !u.delegates.length)).map((k) => ({ k, from: old[k] == null ? '' : old[k], to: u[k] })) : [];
+      if (diff.some((d) => d.k === 'role') === false && old) u.role = old.role;   // 舊的角色代碼（lead、tl…）沒改就留著
+      return { email: r.email, line: r.line, state: err.length ? 'err' : !old ? 'new' : diff.length ? 'upd' : 'same', err, warn, diff, u };
+    });
+    if (b.dry) return { plan };
+    if (plan.some((p) => p.state === 'err')) fail('名單有錯誤，沒有匯入，請重新檢查 / The list has errors, nothing was imported');
+    const go = plan.filter((p) => p.state !== 'same');
+    if (go.length) await S.batch([{ op: 'set', path: 'config/users', data: { items: Object.fromEntries(go.map((p) => [p.email, p.u])) }, merge: true }].concat(go.map((p) => ({ op: 'set', path: 'users/' + p.email, data: p.u }))));
+    USERS = null; ME = null;
+    return { added: go.filter((p) => p.state === 'new').length, updated: go.filter((p) => p.state === 'upd').length };
   },
 
   // ───────── 公告（Spec 5）─────────

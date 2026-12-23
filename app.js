@@ -2549,7 +2549,7 @@
     const list = Object.entries(CF.users).sort((a, b) => (a[1].unit + a[1].name).localeCompare(b[1].unit + b[1].name));
     const fmtLeave = (lv) => (lv && lv.from ? `${fmtD(lv.from)}–${fmtD(lv.to)}` : '—');
     body.innerHTML = `<p class="note2">${esc(t('usersNote'))}</p>
-      <div class="row"><input type="search" id="uq" class="in" style="width:280px" placeholder="${esc(t('searchUser'))}"><span class="spacer"></span>${me.isAdmin ? `<button class="btn" type="button" id="uNew">${esc(t('addUser'))}</button>` : ''}</div>
+      <div class="row"><input type="search" id="uq" class="in" style="width:280px" placeholder="${esc(t('searchUser'))}"><span class="spacer"></span>${me.isAdmin ? `<button class="btn" type="button" id="uImp">${esc(U('匯入名單', 'Import list'))}</button><button class="btn" type="button" id="uNew">${esc(t('addUser'))}</button>` : ''}</div>
       <div id="uEdit"></div>
       <div class="tbox"><table class="t"><thead><tr><th style="width:24%">${esc(t('users'))}</th><th style="width:12%">${esc(t('unit'))}</th><th style="width:10%">${esc(t('role'))}</th><th style="width:15%">${esc(t('sup'))}</th><th style="width:19%">${esc(t('delegates'))}</th><th style="width:10%">${esc(t('leave'))}</th><th>${esc(t('source'))}</th></tr></thead><tbody id="ub"></tbody></table></div>`;
     const draw = () => {
@@ -2563,7 +2563,75 @@
     };
     $('#uq', body).addEventListener('input', draw);
     if ($('#uNew', body)) $('#uNew', body).onclick = () => editUser('');
+    if ($('#uImp', body)) $('#uImp', body).onclick = () => importUsers();
     draw();
+
+    /** 匯入名單（12/23）：從試算表貼上或選 CSV → 檢查 → 確認後一次寫入 */
+    function importUsers() {
+      const COLS = [['email', 'Email', ['email', 'e-mail', '信箱', 'mail']], ['name', '姓名', ['姓名', 'name', '名字']], ['unit', '單位', ['單位', 'unit', '部門', 'team']], ['role', '角色', ['角色', 'role']], ['sup', '主管', ['主管', '直屬主管', 'supervisor', 'tl', '主管email']],
+        ['d1', '代理人1', ['代理人1', 'delegate1', '代理人', 'delegate']], ['d2', '代理人2', ['代理人2', 'delegate2']], ['d3', '代理人3', ['代理人3', 'delegate3']], ['lang', '語言', ['語言', 'language', 'lang']], ['active', '在職', ['在職', 'active', '狀態', 'status']]];
+      const box = $('#uEdit', body), head = COLS.map((c) => c[1]).join('\t');
+      const nm = (k, v, names) => (k === 'unit' ? L(cf.units[v]) || v : k === 'role' ? (v ? t('role_' + DB().roleOf(v)) : '') : k === 'sup' ? (names[v] || v) : k === 'delegates' ? (v || []).map((x) => names[x] || x).join('、') : k === 'lang' ? (v === 'en' ? 'English' : '中文') : k === 'active' ? (v === false ? U('否', 'No') : U('是', 'Yes')) : v) || '—';
+      const KN = { name: t('name'), unit: t('unit'), role: t('role'), sup: t('sup'), delegates: t('delegates'), lang: t('langL'), active: U('在職', 'Active') };
+      box.innerHTML = `<section class="box uedit"><h2>${esc(U('匯入名單', 'Import list'))}</h2>
+        <div class="sub" style="margin:0">${esc(U('在試算表整理好，連同欄位名稱一起複製，貼到下面。按「檢查」會先列出每個人會怎麼變，確認後才寫入。', 'Prepare the list in a spreadsheet, copy it with the header row and paste below. Check shows every change before anything is saved.'))}</div>
+        <div class="imphelp">${[[U('新的人一定要填', 'Required for new people'), U('Email、姓名、單位、角色', 'Email, name, unit, role')], [U('單位', 'Unit'), Object.entries(cf.units).map(([k, x]) => `${L(x)}（${k}）`).join('、')], [U('角色', 'Role'), U('專員、非專員、管理員', 'Agent, Non-agent, Admin')], [U('主管、代理人', 'Supervisor, delegates'), U('填 Email 或姓名，可以是同一份名單裡的人', 'Email or name; can be someone in the same list')], [U('語言、在職', 'Language, active'), U('可以不填。語言：中文、English；在職：是、否', 'Optional. Chinese or English; Y or N')], [U('已經在系統裡的人', 'People already in RRACT'), U('空白＝不改，填 - ＝清空。名單上沒列到的人不會動', 'Blank = keep, - = clear. People not listed are not touched')]].map(([a, x]) => `<b>${esc(a)}</b><span>${esc(x)}</span>`).join('')}</div>
+        <div class="row"><button class="btn sm" type="button" id="imHead">${esc(U('複製欄位名稱', 'Copy header row'))}</button><button class="btn sm" type="button" id="imCur">${esc(U('複製目前名單', 'Copy current list'))}</button><button class="btn sm" type="button" id="imFile">${esc(U('選 CSV 檔', 'Choose CSV'))}</button><input type="file" accept=".csv,.tsv,.txt,text/csv" hidden></div>
+        <textarea class="in" id="imTxt" rows="8" spellcheck="false" style="white-space:pre;overflow:auto;font-size:13px" placeholder="${esc(head)}"></textarea>
+        <div id="imPlan"></div>
+        <div class="row"><span class="spacer"></span><span id="imErr" class="small err-text" role="alert"></span><button class="btn" type="button" id="imNo">${esc(t('cancel'))}</button><button class="btn" type="button" id="imChk">${esc(U('檢查', 'Check'))}</button><button class="btn primary" type="button" id="imGo" disabled>${esc(U('匯入', 'Import'))}</button></div></section>`;
+      box.scrollIntoView({ block: 'nearest' });
+      const txt = $('#imTxt', box), errB = $('#imErr', box), go = $('#imGo', box);
+      let rows = null;
+      const reset = () => { rows = null; go.disabled = true; go.textContent = U('匯入', 'Import'); $('#imPlan', box).innerHTML = ''; errB.textContent = ''; };
+      const copy = async (s, msg) => { try { await navigator.clipboard.writeText(s); toast(msg); } catch (_) { txt.value = s; reset(); txt.select(); toast(U('瀏覽器不給複製，已放到下面的格子，請按 Ctrl+C', 'Copy was blocked; press Ctrl+C in the box below')); } };
+      const cell = (v) => String(v == null ? '' : v).replace(/[\t\r\n]+/g, ' ');
+      $('#imHead', box).onclick = () => copy(head, U('已複製，貼到試算表第一列', 'Copied. Paste into row 1 of your sheet'));
+      $('#imCur', box).onclick = () => copy([head].concat(list.map(([e, u]) => { const d = u.delegates || []; return [e, u.name, u.unit, { agent: '專員', staff: '非專員', admin: '管理員' }[DB().roleOf(u.role)], u.sup, d[0], d[1], d[2], u.lang === 'en' ? 'English' : '中文', u.active ? '是' : '否'].map(cell).join('\t'); })).join('\n'), U(`已複製 ${list.length} 人，貼到試算表修改後再匯入`, `${list.length} people copied`));
+      $('#imNo', box).onclick = () => { box.innerHTML = ''; };
+      $('#imFile', box).onclick = () => $('input[type=file]', box).click();
+      $('input[type=file]', box).onchange = async (e) => { const f = e.target.files[0]; if (!f) return; txt.value = (await f.text()).replace(/^\uFEFF/, ''); e.target.value = ''; reset(); $('#imChk', box).click(); };
+      txt.addEventListener('input', reset);
+      /** 試算表貼上是 Tab 分隔，CSV 是逗號；支援雙引號包住的格子 */
+      const parse = (s) => {
+        const sep = s.split('\n')[0].includes('\t') ? '\t' : ',', out = [[]]; let c = '', q = false;
+        for (let i = 0; i < s.length; i++) {
+          const x = s[i];
+          if (q) { if (x === '"' && s[i + 1] === '"') { c += '"'; i++; } else if (x === '"') q = false; else c += x; }
+          else if (x === '"' && !c) q = true;
+          else if (x === sep || x === '\n') { out.at(-1).push(c.trim()); c = ''; if (x === '\n') out.push([]); }
+          else if (x !== '\r') c += x;
+        }
+        out.at(-1).push(c.trim());
+        const all = out.map((r, i) => ({ r, line: i + 1 })).filter((x) => x.r.some(Boolean));
+        if (!all.length) throw new Error(U('請先貼上名單', 'Paste the list first'));
+        const norm = (v) => v.toLowerCase().replace(/[\s_*＊:：]/g, ''), h = all[0].r.map((v) => (COLS.find((k) => k[2].includes(norm(v))) || [''])[0]);
+        let cols = h;
+        if (all[0].r.some((v) => /@/.test(v))) cols = COLS.map((k) => k[0]);          // 沒貼欄位名稱：照預設順序
+        else { all.shift(); if (!h.includes('email')) throw new Error(U('找不到 Email 欄位，第一列要是欄位名稱', 'No Email column; the first row must be the header')); }
+        const dup = cols.find((k, i) => k && cols.indexOf(k) !== i); if (dup) throw new Error(U(`欄位「${COLS.find((k) => k[0] === dup)[1]}」重複`, `Duplicate column "${dup}"`));
+        const bad = cols === h ? out.find((r) => r.some(Boolean)).filter((v, i) => v && !h[i]) : [];
+        if (!all.length) throw new Error(U('只有欄位名稱，沒有人員資料', 'Only a header row was pasted'));
+        if (all.length > 1000) throw new Error(U('一次最多 1000 人', 'Up to 1000 people at a time'));
+        return { rows: all.map((x) => Object.assign({ line: x.line }, Object.fromEntries(cols.map((k, i) => [k, x.r[i] || '']).filter(([k]) => k)))), bad };
+      };
+      $('#imChk', box).onclick = async () => {
+        reset();
+        try {
+          const p = parse(txt.value), plan = (await api('user_import', { rows: p.rows, dry: true })).plan, names = Object.fromEntries(Object.entries(CF.users).map(([e, u]) => [e, u.name]).concat(plan.map((x) => [x.email, x.u.name || x.email])));
+          const n = (k) => plan.filter((x) => x.state === k).length, ST = { err: U('有錯', 'Error'), new: U('新增', 'New'), upd: U('修改', 'Changed'), same: U('沒有變', 'Unchanged') }, OR = { err: 0, new: 1, upd: 2, same: 3 };
+          const what = (x) => (x.state === 'err' ? `<div class="err-text">${x.err.map((m) => esc(half2(m))).join('<br>')}</div>` : x.state === 'new' ? ['unit', 'role', 'sup', 'delegates', 'lang'].filter((k) => !['sup', 'delegates'].includes(k) || (x.u[k] || []).length).map((k) => `${esc(KN[k])}${COL()}${esc(nm(k, x.u[k], names))}`).join('　') + (x.u.active === false ? '　' + esc(U('不在職', 'Inactive')) : '') : x.diff.map((d) => `<div>${esc(KN[d.k])}${COL()}${esc(nm(d.k, d.from, names))} → <b>${esc(nm(d.k, d.to, names))}</b></div>`).join('')) + x.warn.map((m) => `<div class="err-text small">${esc(half2(m))}</div>`).join('');
+          $('#imPlan', box).innerHTML = `<div><b>${esc(U(`新增 ${n('new')} 人、修改 ${n('upd')} 人、沒有變 ${n('same')} 人${n('err') ? `、有錯 ${n('err')} 人` : ''}`, `${n('new')} new, ${n('upd')} changed, ${n('same')} unchanged${n('err') ? `, ${n('err')} with errors` : ''}`))}</b>${p.bad.length ? `<div class="sub" style="margin:0">${esc(U('這些欄位用不到，已略過：', 'Ignored columns: ') + p.bad.join('、'))}</div>` : ''}</div>
+            ${plan.some((x) => x.state !== 'same' || x.warn.length) ? `<div class="tbox" style="max-height:420px;overflow:auto"><table class="t" style="min-width:0"><thead><tr><th style="width:60px">${esc(U('第幾列', 'Row'))}</th><th style="width:70px">${esc(U('結果', 'Result'))}</th><th style="width:34%">${esc(t('users'))}</th><th>${esc(U('內容', 'Details'))}</th></tr></thead><tbody>${plan.filter((x) => x.state !== 'same' || x.warn.length).sort((a, b2) => OR[a.state] - OR[b2.state]).map((x) => `<tr><td>${x.line}</td><td class="${x.state === 'err' ? 'err-text' : ''}">${ST[x.state]}</td><td><div>${esc(x.u.name || '—')}</div><div class="sub">${esc(x.email)}</div></td><td>${what(x)}</td></tr>`).join('')}</tbody></table></div>` : ''}`;
+          if (n('err')) errB.textContent = U('修正有錯的列，再貼一次', 'Fix the rows with errors and paste again');
+          else if (n('new') + n('upd')) { rows = p.rows; go.disabled = false; go.textContent = U(`匯入 ${n('new') + n('upd')} 人`, `Import ${n('new') + n('upd')}`); }
+        } catch (e) { errB.textContent = half2(e.message); }
+      };
+      go.onclick = async () => {
+        if (!rows) return; go.disabled = true;
+        try { const r = await api('user_import', { rows }); await reloadCfg(); toast(U(`已新增 ${r.added} 人、修改 ${r.updated} 人`, `${r.added} added, ${r.updated} updated`)); cfgUsers(body); } catch (e) { errB.textContent = half2(e.message); go.disabled = false; }
+      };
+    }
 
     function editUser(email) {
       const u = email ? CF.users[email] : { name: '', unit: Object.keys(cf.units)[0], role: 'agent', sup: '', active: true, src: 'manual', delegates: [], leave: null, lang: 'en' };
