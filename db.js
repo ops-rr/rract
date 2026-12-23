@@ -129,7 +129,7 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-23k';
+const VERSION = 'RRACT-dev-2026-12-24a';
 // 2026-12-21b：RRTP 按「確認立案」直接開單（RRTP db.js 照搬 c_create／in_create，這裡改要一起改）；QUIZ_STD 範本第 5、6、8 站改 TW BPO 管理
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
 // 2026-12-13q：案件類型分錯誤改善／績效輔導；觀察項目可取消、觀察期與額外條件可調；達標方向；爭議與上訴
@@ -246,9 +246,11 @@ const OPT_NAME = {
 };
 
 // ───────── 案件類型：決定建立頁要顯示哪些欄位（12/13）─────────
+// kind：item＝事項（12/24）：單子講的是一份文件或一件事（例如 SOP 講義），沒有要改善的專員，由 PIC 負責處理
 // kind：error＝錯誤改善（有來源、SOP 節點、L2、RID）；perf＝績效輔導（WJ 過高、產能太低等，沒有特定的錯誤案件）
 // show：各欄位是否顯示，可在設定頁調整
-const KIND_DEFAULT = { error: { source: true, sopNode: true, l2: true, rids: true }, perf: { source: false, sopNode: false, l2: false, rids: false } };
+const KIND_DEFAULT = { error: { source: true, sopNode: true, l2: true, rids: true }, perf: { source: false, sopNode: false, l2: false, rids: false }, item: { source: false, sopNode: false, l2: false, rids: false } };
+const isItem = (c) => (c || {}).kind === 'item';
 const typeShow = (ct) => Object.assign({}, KIND_DEFAULT[(ct && ct.kind) || 'error'], (ct && ct.show) || {});
 
 // ───────── Monitor 觀察項目（Spec 4.6）─────────
@@ -611,7 +613,24 @@ async function seedPreview() {
         { text: 'When do you need to do this check?', opts: ['Only for partial refunds over NT$1,000.', 'Before every judgement that changes the refund amount.', 'Only when QA asks for it.', 'Once at the start of each shift.'], ans: 1 }],
     } } });
   await ACTIONS.a_publish({ id: an.id, groups: ['BPO_ALL'] });
+  await seedItem();
   currentEmail = null; ME = null;
+}
+
+// 預覽用：事項類型的示範路徑（12/24，SOP 講義調整）。正式站不會自動建立
+async function seedItem() {
+  currentEmail = 'rr.admin@shopee.com'; ME = null;
+  const T = (zh, en) => ({ zh, en }), step = (no, zh, en, action, assignee, groups, due, btns, x) => Object.assign({ no, name: T(zh, en), action, assignee, groups, due, dueUnit: due ? 'work' : '', btns, pos: { x: 40 + (no - 1) * 290, y: 160 } }, x || {});
+  const btn = (id, kind, zh, en, to, remark) => ({ id, kind, label: T(zh, en), to, remark: remark || 'none' });
+  const od = (key, zh, en) => ({ key, lv: 'case', type: 'select', req: true, name: T(zh, en), opts: [{ k: 'it_done', zh: '完成', en: 'Done' }, { k: 'it_na', zh: '不需要', en: 'Not needed' }] });
+  await ACTIONS.cfg_type_save({ key: 'SOP', type: { name: T('SOP 講義調整', 'SOP handout change'), active: true, kind: 'item' } });
+  await ACTIONS.cfg_route_save({ key: 'SOP_STD', isNew: true, fields: { SOPDO: { name: T('處理進度', 'Progress'), fields: [od('doc', '講義', 'Handout'), od('tool', 'SOP Tool', 'SOP Tool'), od('ann', '公告專員', 'Announcement'),
+    { key: 'what', lv: 'case', type: 'text', req: true, name: T('改了什麼', 'What was changed') }] } },
+    route: { type: 'SOP', name: T('SOP 講義調整', 'SOP handout change'), active: true, noDispute: true, ends: [{ id: 'e1', out: 'improved', pos: { x: 1220, y: 230 } }, { id: 'e2', out: 'disp', pos: { x: 640, y: 420 } }], monitorItems: [], steps: [
+      step(1, '提出問題', 'Submit', 'create', 'initiator', [], 0, [btn('b1', 'fwd', '送出', 'Submit', 2)]),
+      step(2, 'PIC 確認', 'PIC confirms', 'review', 'pic', [], 2, [btn('b2', 'fwd', '接手處理', 'Take it', 3), btn('b3', 'oth', '不需要改', 'No change needed', 'e2', 'req')]),
+      step(3, 'PIC 處理', 'PIC works on it', 'reply', 'pic', ['SOPDO'], 5, [btn('b4', 'fwd', '處理完成', 'Done', 4)]),
+      step(4, '另一人審核', 'Second review', 'check', 'unit:SOP', [], 2, [btn('b5', 'fwd', '審核通過', 'Approve', 'e1'), btn('b6', 'ret', '退回 PIC', 'Return to PIC', 3, 'req')])] } });
 }
 
 // 站別測試（preview=2）的示範案件：每一站都有等著處理的單，各站的人登入後待辦裡就有東西可以測
@@ -803,6 +822,7 @@ function deputiesOf(c, us) {
   return out;
 }
 function conflictSet(c, us) {
+  if (isItem(c)) return c.pic ? [c.pic] : [];   // 事項的單：PIC 不能審自己改的東西
   const ms = activeMembers(c).map((m) => m.email);
   return uniq(ms.concat(ms.map((e) => (us[e] || {}).sup)));
 }
@@ -813,6 +833,7 @@ function ruleRaw(rule, c, us) {
   rule = String(rule || '');
   if (rule === 'initiator') return [{ email: c.initiator }];
   if (rule === 'initiator_sup') return [{ email: (us[c.initiator] || {}).sup }];
+  if (rule === 'pic') return [{ email: c.pic }];
   if (rule === 'member') return activeMembers(c).map((m) => ({ email: m.email, mid: m.id }));
   if (rule === 'member_tl') return activeMembers(c).map((m) => ({ email: (us[m.email] || {}).sup, mid: m.id }));
   if (rule === 'tl_sup') return activeMembers(c).map((m) => ({ email: (us[(us[m.email] || {}).sup] || {}).sup, mid: m.id }));   // 只給關注人用
@@ -848,11 +869,12 @@ function resolveStep(step, c, us, t) {
         if (!sup) { why.push(`${nm(m.email)} 沒有設定直屬主管`); whyEn.push(`${nm(m.email)} has no supervisor`); }
         else if (!us[sup] || us[sup].active === false) { why.push(`${nm(m.email)} 的直屬主管 ${sup} 不在名單或已停用`); whyEn.push(`supervisor ${sup} of ${nm(m.email)} is not in the list or inactive`); }
       });
+    } else if (rule === 'pic' && !c.pic) { why.push('還沒有指定 PIC'); whyEn.push('no PIC chosen');
     } else if (rule.startsWith('unit:')) {
       const code = rule.slice(5), un = ((CONF && CONF.units) || {})[code] || {};
       if (!raw.length) { why.push(`執行人是「${un.zh || code}」單位，但這個單位目前沒有在職的人`); whyEn.push(`unit "${un.en || code}" has no active people`); }
     }
-    if (!why.length && raw.length) { why.push(sod === 'appeal' ? '可以處理的人都是啟案人、送單的人、成員或成員的直屬主管（職責分離）' : '可以處理的人都是成員或成員的直屬主管（職責分離）'); whyEn.push('everyone eligible is excluded by separation of duties'); }
+    if (!why.length && raw.length) { why.push(isItem(c) ? '可以處理的人只有 PIC 自己，要由另一個人審核（職責分離）' : sod === 'appeal' ? '可以處理的人都是啟案人、送單的人、成員或成員的直屬主管（職責分離）' : '可以處理的人都是成員或成員的直屬主管（職責分離）'); whyEn.push('everyone eligible is excluded by separation of duties'); }
     if (!why.length) { why.push('執行人沒有設定'); whyEn.push('no assignee rule'); }
     fail(`第 ${step.no} 站「${step.name.zh}」找不到處理的人：${why.join('；')} / Step ${step.no} "${step.name.en}": ${whyEn.join('; ')}`);
   }
@@ -977,7 +999,8 @@ function depProblems(items) {
 /** 路徑設定有哪些問題（畫布即時提醒和存檔時共用）：[{ no, btn, zh, en }]；fields＝欄位組（畫布上可能還沒存） */
 function routeProblems(r, fields, cf) {
   const out = [], st = r.steps || [], P = (s, zh, en, btn) => out.push({ no: s ? s.no : 0, btn: btn || '', zh: s ? `第 ${s.no} 站${s.name.zh ? `「${s.name.zh}」` : ''}：${zh}` : zh, en: s ? `Step ${s.no}: ${en}` : en });
-  const rules = ['initiator', 'initiator_sup', 'member', 'member_tl'].concat(Object.keys(cf.units).map((u) => 'unit:' + u));
+  const item = ((cf.caseTypes || {})[r.type] || {}).kind === 'item';
+  const rules = ['initiator', 'initiator_sup'].concat(item ? ['pic'] : ['member', 'member_tl'], Object.keys(cf.units).map((u) => 'unit:' + u));
   const cr = st.filter((s) => s.action === 'create');
   if (cr.length !== 1) P(null, '要有一站（只能一站）是「建立」，案件從那裡開始', 'Exactly one Create step is required');
   if (st.filter((s) => s.action === 'monitor').length > 1) P(null, '一條路徑只能有一個「追蹤」站', 'Only one Monitor step per route');
@@ -988,6 +1011,9 @@ function routeProblems(r, fields, cf) {
   st.forEach((s) => {
     if (!s.name.zh || !s.name.en) P(s, '請填中英文站名', 'name (zh/en) required');
     if (s.action !== 'create' && !rules.includes(s.assignee)) P(s, '請選處理人', 'choose who handles it');
+    if (item && s.action === 'monitor') P(s, '這個案件類型沒有要追蹤的專員，不能用「追蹤」站', 'this case type has no agents to monitor');
+    if (item && sodOf(s) && s.assignee === 'pic') P(s, '這一站要由 PIC 以外的人處理，請改選單位或其他人', 'choose someone other than the PIC');
+    if (item) (s.groups || []).filter((g) => fields[g] && fields[g].fields.some((f) => !f.off && f.lv !== 'case')).forEach((g) => P(s, `欄位組「${fields[g].name.zh}」有「每位成員各填一次」的欄位，這個案件類型沒有成員，請改成「整張單填一次」`, `field group "${fields[g].name.en}" has per-member fields; set them to once per case`));
     if (['check', 'close'].includes(s.action) && ['member', 'member_tl'].includes(s.assignee)) P(s, '複核和結案判定不能交給成員本人或成員的 TL（職責分離）；組長看自己組員的回覆請用「審核」', 'Check and Close need someone independent of the members');
     if (sodOf(s) !== '' && sodOf(s) !== 'member' && s.assignee === 'initiator') P(s, '職責分離設成啟案人不能處理，但處理人選了啟案人', 'the initiator is excluded by separation of duties');
     const gs = (s.groups || []).filter((g) => fields[g]);
@@ -1441,6 +1467,7 @@ function summaryOf(c, us) {
     // 狀態呈現（12/18）：退回重寫第幾次、延長觀察次數、是否在處置分支、終止原因
     retN: c.status === 'open' && c.retFlag === c.step ? ((c.retN || {})[c.step] || 1) : 0, extN: c.extN || 0, inBr: !!step.branch || step.tag === 'disp', termReason: c.termReason || null,
     ...(c.ap ? { ap: c.ap.st } : {}),
+    ...(isItem(c) ? { kind: 'item', subj: c.subj || {}, pic: c.pic || '', picName: (us[c.pic] || {}).name || c.pic || '' } : {}),
   };
 }
 // RRTP 立案申請（12/18）：路線＝第一條啟用中的測驗成績改善路線；欄位內容由申請算出（RRTP 已算好的近 N 次平均、各題正確率）
@@ -1487,7 +1514,7 @@ function viewersOf(c, us) {
   const ms = activeMembers(c).map((m) => m.email);
   c.dlg = deputiesOf(c, us);
   const watch = ((c.snap || {}).watch || []).flatMap((r) => ruleRaw(r, c, us)).map((x) => x.email).filter((e) => e && us[e] && us[e].active !== false && !ms.includes(e));
-  return uniq([c.initiator].concat(watch, c.dlg.map((a) => a.email), ms.map((e) => (us[e] || {}).sup), (c.assignees || []).map((a) => a.email), (c.disputes || []).flatMap((d) => (d.who || []).concat([d.by])), c.viewers || []));
+  return uniq([c.initiator].concat(isItem(c) && c.pic ? [c.pic] : [], watch, c.dlg.map((a) => a.email), ms.map((e) => (us[e] || {}).sup), (c.assignees || []).map((a) => a.email), (c.disputes || []).flatMap((d) => (d.who || []).concat([d.by])), c.viewers || []));
 }
 // ───────── SeaTalk 通知（12/23）─────────
 // 每一站自己的通知：steps[].notify = [{ id, when, days（期限前幾天）, from（逾期第幾天開始）, repeat（逾期每天發）, time（每日彙總的時間 HH:MM）, title、text 自訂文字（{單號}、{欄位組.欄位}）, grp（SeaTalk 群組代碼）, who 處理人, sup 處理人的主管, dlg 處理人的代理人, ini 啟案人, mails, type: card／text }]
@@ -1496,7 +1523,7 @@ function viewersOf(c, us) {
 const NT_WHEN = { enter: ['進到這一站', 'Enters this step'], before: ['期限前', 'Before due'], overdue: ['逾期', 'Overdue'], return: ['被退回到這一站', 'Returned to this step'], close: ['從這一站結案', 'Closed from this step'],
   owe: ['有項目要補', 'Something to add'], daily: ['每日彙總', 'Daily summary'] };     // owe、daily 只有追蹤站能用；daily 由 Apps Script 每天整理一次，不排進 notifyQ
 // 自訂標題、內文可以插入的案件資料（12/23）：[中文, 英文]，兩種寫法都認得；實際代入在 RRACT_Notify.gs 的 fill
-const NT_TOKENS = [['單號', 'case'], ['標題', 'title'], ['專員', 'agent'], ['站名', 'step'], ['期限', 'due'], ['剩幾天', 'days left'], ['逾期幾天', 'days overdue'], ['退回原因', 'reason'], ['要補的項目', 'missing items'], ['退回說明', 'remark']];
+const NT_TOKENS = [['單號', 'case'], ['標題', 'title'], ['專員', 'agent'], ['站名', 'step'], ['期限', 'due'], ['剩幾天', 'days left'], ['逾期幾天', 'days overdue'], ['退回原因', 'reason'], ['要補的項目', 'missing items'], ['退回說明', 'remark'], ['對象', 'subject'], ['PIC', 'pic']];
 const NT_MON = ['owe', 'daily'];
 const ORIG = new WeakMap();   // 案件讀進來時的樣子，存檔時拿來比
 const ntSnap = (c) => ({ status: c.status, step: c.step, stepAt: c.stepAt || 0, due: c.due || 0, who: (c.assignees || []).map((a) => a.email), dl: (c.dlg || []).map((a) => a.email) });
@@ -1663,6 +1690,10 @@ function actedFor(c, l, who) {
   if (l.act === 'cancel' && c.initiator === ME.email) return false;
   return !(/^d_/.test(l.act) && (c.disputes || []).some((d) => (d.who || []).includes(ME.email)));
 }
+/** 換 PIC（12/24）：管理員（要開代為處理）、目前的 PIC 和他的主管、現在的處理人、啟案人 */
+const canSetPic = (c, me, us) => c.status === 'open' && isItem(c) && (adm() || [c.pic, c.initiator, ((us || {})[c.pic] || {}).sup].includes(me.email) || myAssign(c).length > 0);
+/** PIC 要是在職的 TW 人員或非專員 */
+function picOk(us, e) { const u = us[e]; if (!u || u.active === false) fail('PIC 不在使用者名單或已停用 / PIC is not an active user'); if (u.role === 'agent') fail('PIC 不能是專員 / An agent cannot be the PIC'); }
 function canAct(c) { return c.status === 'open' && (myAssign(c).length > 0 || adm()); }
 async function loadCase(id) {
   const c = await S.get('cases/' + id);
@@ -1725,10 +1756,11 @@ const ACTIONS = {
     await whoAmI();
     const [cf, us] = await Promise.all([conf(), users()]);
     const r = cf.routes[b.route] || fail('沒有這條路徑 / Route not found');
-    const c = { initiator: ME.email, members: (b.members || []).filter((m) => m.email).map((m, i) => ({ id: 'm' + (i + 1), email: m.email })), snap: r };
+    const c = { initiator: ME.email, members: (b.members || []).filter((m) => m.email).map((m, i) => ({ id: 'm' + (i + 1), email: m.email })), snap: r, kind: (cf.caseTypes[r.type] || {}).kind, pic: String(b.pic || '').toLowerCase() };
     const steps = r.steps.map((s) => {
       // 還沒加成員時，「成員本人」「成員的 TL」這類步驟先不判斷，避免一進頁面就顯示錯誤
       if (!c.members.length && ['member', 'member_tl'].includes(s.assignee)) return { no: s.no, ok: true, who: [], waitMembers: true };
+      if (s.assignee === 'pic' && !c.pic) return { no: s.no, ok: true, who: [], waitMembers: true };
       try { return { no: s.no, ok: true, who: resolveStep(s, c, us, now()).map((a) => ({ email: a.email, name: (us[a.email] || {}).name || a.email, actingFor: a.actingFor })) }; }
       catch (e) { return { no: s.no, ok: false, err: e.message }; }
     });
@@ -1750,7 +1782,15 @@ const ACTIONS = {
     if (!filled(b.scenario)) fail('請填內容說明 / Description is required');
     if (!show.rids) (b.members || []).forEach((m) => { m.rids = []; });
     const ms = (b.members || []).filter((m) => m.email);
-    if (!ms.length) fail('至少要有一位成員 / Add at least one member');
+    // 事項的單（12/24）：不選成員，填對象和 PIC
+    const item = cf.caseTypes[b.type].kind === 'item', sj = b.subj || {}, pic = String(b.pic || '').trim().toLowerCase();
+    if (item) {
+      ms.length = 0;
+      if (!filled(sj.name)) fail('請填對象，例如哪一份講義 / Subject is required');
+      if (filled(sj.url) && !/^https:\/\/\S+$/.test(String(sj.url).trim())) fail('對象的連結要以 https:// 開頭 / The subject link must start with https://');
+      if (r.steps.some((s) => s.assignee === 'pic') && !pic) fail('請選 PIC / Choose a PIC');
+      if (pic) picOk(us, pic);
+    } else if (!ms.length) fail('至少要有一位成員 / Add at least one member');
     const seen = new Set();
     ms.forEach((m) => { if (!us[m.email]) fail('成員不在使用者名單 / Member not on user list: ' + m.email); if (seen.has(m.email)) fail('成員重複 / Duplicate member: ' + m.email); seen.add(m.email); });
     // 同一筆 RID 不能同時出現在兩張還沒結案的單（Spec 4.5）：摘要裡有 RID，不用讀每張單
@@ -1764,7 +1804,7 @@ const ACTIONS = {
     }
     // 每位成員各開一張單（12/15，案件類型設定 split）：一次選多位專員，送出後拆成多張，標題和說明共用，第 1 步的成員欄位各自帶入
     // 開了平反的路徑（12/22）：一位專員、一筆 RID 開一張單，貼多筆就拆成多張
-    const one = r.oneRid ? ms.flatMap((m) => { const l = (m.rids || []).map((x) => String(x).trim()).filter(Boolean); return l.length ? l.map((rid) => [Object.assign({}, m, { rids: [rid] })]) : [[m]]; }) : null;
+    const one = r.oneRid && !item ? ms.flatMap((m) => { const l = (m.rids || []).map((x) => String(x).trim()).filter(Boolean); return l.length ? l.map((rid) => [Object.assign({}, m, { rids: [rid] })]) : [[m]]; }) : null;
     const split = one ? one.length > 1 : !!(cf.caseTypes[b.type] || {}).split && ms.length > 1;
     const groups = one || (split ? ms.map((m) => [m]) : [ms]);
     const yymm = new Date().toISOString().slice(2, 7).replace('-', '');
@@ -1777,6 +1817,7 @@ const ACTIONS = {
       members: gms.map((m, i) => ({ id: 'm' + (i + 1), email: m.email, tlAtCreate: (us[m.email] || {}).sup || '', status: 'active', rids: (m.rids || []).map((x) => String(x).trim()).filter(Boolean).map((rid) => ({ rid, dispute: '' })) })),
       fields: { case: {}, m: {} }, done: {}, viewers: [], monitor: monSnapshot(r, b.monTargets, b.monExtras, b.monDays, b.monOff),
     };
+    if (item) { c.subj = { name: String(sj.name).trim().slice(0, 120), url: String(sj.url || '').trim(), loc: String(sj.loc || '').trim().slice(0, 120) }; c.pic = pic; }
     if (b.src) c.src = b.src;   // 12/18：由 RRTP 立案申請建立（in_create 帶入；來源、申請編號、作答明細連結）
     // 第 1 步的欄位組建立時就要填（12/15）：整張單層級從 vals.case，成員層級從 vals.m[email]（例如每位專員各自的測驗未達標資料）
     (s1.groups || []).forEach((g) => { if (!FIELDS[g]) return;
@@ -2088,6 +2129,17 @@ const ACTIONS = {
       const from = (c.assignees || []).map((a) => a.email).join(', ');
       c.assignees = [{ email: to, actingFor: '', mid: '' }];
       return commit(c, [log({ act: 'reassign', note: `${from} → ${to}${note ? '：' + note : ''}` })], us).then(() => ({ ok: true }));
+    }
+    if (b.act === 'setpic') {   // 換 PIC（12/24）：輪到 PIC 的站，處理人一起換；期限不重算
+      if (!canSetPic(c, me, us)) fail('你不能更換這張單的 PIC / You cannot change the PIC');
+      const to = String(b.to || '').trim().toLowerCase(), old = c.pic;
+      picOk(us, to);
+      if (to === old) fail('已經是這位 PIC / Already the PIC');
+      if (!note) fail('請填原因 / Reason required');
+      c.pic = to;
+      c.snap.steps.filter((s) => s.action !== 'create').forEach((s) => resolveStep(s, c, us, now()));   // 換了以後每一站都要找得到人，審核的站不能只剩 PIC 自己
+      if (step.assignee === 'pic' || (sodOf(step) && (c.assignees || []).some((a) => a.email === to))) c.assignees = resolveStep(step, c, us, now());
+      return commit(c, [log({ act: 'setpic', note: `${(us[old] || {}).name || old || '—'} → ${(us[to] || {}).name || to}：${note}` })], us).then(() => ({ ok: true }));
     }
     if (b.act === 'comment') {
       // 留言不改變流程狀態（Spec 4.6：TW 在 Monitor 期間可以留言給負責的人）
@@ -2444,7 +2496,7 @@ const ACTIONS = {
     const dMin = r.monDaysMin === '' || r.monDaysMin == null ? null : Number(r.monDaysMin), dMax = r.monDaysMax === '' || r.monDaysMax == null ? null : Number(r.monDaysMax);
     if (monStep && ((dMin == null) !== (dMax == null) || (dMin != null && !(dMin <= monStep.due && monStep.due <= dMax)))) fail('觀察期的可調整範圍要包含 Monitor 步驟的期限 / period range must include the monitor step due days');
     monitorItems.filter((x) => x.type === 'daily').forEach((x) => { const top = dMax != null ? dMax : (monStep ? monStep.due : 0); if ((x.extraMax != null ? x.extraMax : x.minDays) > top && monStep) fail(`觀察項目 ${x.id}：至少達標天數不能超過觀察期 / days to meet exceed the period`); });
-    const bad = routeProblems({ steps, ends, monitorItems }, fs, cf);
+    const bad = routeProblems({ type: r.type, steps, ends, monitorItems }, fs, cf);
     if (bad.length) fail(`${bad.slice(0, 3).map((x) => x.zh).join('；')}${bad.length > 3 ? `，還有 ${bad.length - 3} 個` : ''} / ${bad.slice(0, 3).map((x) => x.en).join('; ')}`);
     const old = cf.routes[key];
     // 站別、按鈕或觀察項目有改才升版；只改名稱、規則、畫布位置不升版
@@ -2576,9 +2628,10 @@ const ACTIONS = {
     if (!/^[A-Z0-9_]{2,30}$/.test(key)) fail('類型代碼只能用英文大寫、數字、底線 / Type code: A-Z, 0-9, _');
     const x = b.type || {};
     if (!filled(x.name && x.name.zh) || !filled(x.name && x.name.en)) fail('請填類型名稱（中英） / Name (zh/en) required');
-    const kind = x.kind === 'perf' ? 'perf' : 'error';
-    const show = {}; ['source', 'sopNode', 'l2', 'rids'].forEach((k) => { show[k] = !!(x.show || {})[k]; });
-    await S.batch([{ op: 'update', path: 'config/main', data: { ['caseTypes.' + key]: { name: { zh: x.name.zh.trim(), en: x.name.en.trim() }, active: x.active !== false, kind, show, split: !!x.split } } }]);
+    const kind = ['perf', 'item'].includes(x.kind) ? x.kind : 'error';
+    { const was = ((await conf()).caseTypes[key] || {}).kind; if (was && (was === 'item') !== (kind === 'item') && Object.values((await conf()).routes).some((r) => r.type === key)) fail('這個類型已經有路徑，不能在「事項」和其他類別之間切換，請另外新增一個類型 / Routes already use this type; add a new type instead'); }
+    const show = {}; ['source', 'sopNode', 'l2', 'rids'].forEach((k) => { show[k] = kind !== 'item' && !!(x.show || {})[k]; });
+    await S.batch([{ op: 'update', path: 'config/main', data: { ['caseTypes.' + key]: { name: { zh: x.name.zh.trim(), en: x.name.en.trim() }, active: x.active !== false, kind, show, split: kind !== 'item' && !!x.split } } }]);
     CONF = null;
     return { key };
   },
@@ -2971,7 +3024,7 @@ async function api(action, payload) {
     preview: PREVIEW,
     pv2: PV2,
     api,
-    FIELDS, OPT_NAME, MON_TYPES, monStatus, NT_WHEN, NT_TOKENS, NT_MON, NT_REF, quizRoute, quizClash, ntDec, ntEnc, linkCfg, linksOf, driveUpload, monOwe, depOf, depWord, DEP_TYPES, monWait, monAuto, monNotes, isBtn, toBtns, mainLine, orderSteps, routeProblems, endOf, fwdBtn, btnWhy, sodOf, apCfg, apLive, apCan, fieldOff, mdOf, labelsOf, termReasons, termWhoOf, closeOptsOf, PP_DEFAULT, NOFILL_DEFAULT, addDue, missingOf, badOf, roleOf, unitExt, dayKey, typeShow, KIND_DEFAULT,
+    isItem, canSetPic, FIELDS, OPT_NAME, MON_TYPES, monStatus, NT_WHEN, NT_TOKENS, NT_MON, NT_REF, quizRoute, quizClash, ntDec, ntEnc, linkCfg, linksOf, driveUpload, monOwe, depOf, depWord, DEP_TYPES, monWait, monAuto, monNotes, isBtn, toBtns, mainLine, orderSteps, routeProblems, endOf, fwdBtn, btnWhy, sodOf, apCfg, apLive, apCan, fieldOff, mdOf, labelsOf, termReasons, termWhoOf, closeOptsOf, PP_DEFAULT, NOFILL_DEFAULT, addDue, missingOf, badOf, roleOf, unitExt, dayKey, typeShow, KIND_DEFAULT,
     signIn: async (email) => { try { await S.auth.signIn(email); } catch (e) { throw new Error(friendly(e)); } },
     override,
     signOut: () => { ME = null; ovrTill = 0; currentEmail = null; return S.auth.signOut(); },

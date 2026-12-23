@@ -27,7 +27,7 @@
       role_admin: '管理員', role_staff: '非專員', role_lead: '非專員', role_tl: '非專員', role_mgmt: '非專員', role_agent: '專員',
       replyDone: '已完成回覆', yourReply: '待你回覆', waiting: '等待回覆', opened: '{d} 由 {who} 建立', routeLocked: '路徑 v{v} 已鎖定',
       factsSub: '整張單共用', membersSub: '每位成員分開填寫', membersOnly: '成員', sbLater: '之後', sbDone: '完成', sbNow: '目前', sbNext: '下一步', dueOn: '期限 {d}', mDone: '{a} / {b} 位成員完成',
-      rule_initiator: '啟案人', rule_initiator_sup: '啟案人的主管', rule_member: '成員本人', rule_member_tl: '成員的 TL',
+      rule_initiator: '啟案人', rule_initiator_sup: '啟案人的主管', rule_member: '成員本人', rule_member_tl: '成員的 TL', rule_pic: '這張單的 PIC', kind_item: '事項（文件、工具等，沒有專員）', act_setpic: '更換 PIC', setpic: '更換 PIC', setpicHint: '改由其他人負責；期限不重算，要寫原因', setpicTo: '新的 PIC', subj: '對象', subjName: '名稱', subjNamePh: '例如 Flow B 講義', subjLoc: '位置', subjLocPh: '例如 第 12 頁', subjUrl: '連結', afterPic: '選 PIC 後顯示', secItem: '要處理的事', scenItem: '說明',
       saveDraft: '儲存草稿', replyHint: '可以先儲存草稿，之後再回來填；按送出後才算完成。', actions: '其他動作', cancelHint: '專員離職、異動或立案誤判時，整張單不再處理；要選原因',
       cfgLead: '路徑、L1/L2 由管理員維護；使用者基本資料來自 TW、BPO 名單同步。', cfgLeadAdmin: '路徑、L1/L2 可以直接修改，改了只影響新開的單；使用者基本資料來自 TW、BPO 名單同步，RRACT 角色、代理人、休假在這裡設定。',
       ct_routes: '路徑', ct_fields: '欄位組', ct_tags: 'L1 / L2', ct_users: '使用者與角色', ct_units: '單位', typeRoute: '案件類型與路徑', inactive: '停用', none: '無',
@@ -122,7 +122,7 @@
       reassignHint: '換人處理這一步（管理員）', confirmX: '確定{x}',
       submitBox: '填好了就送出',
       feLead: '欄位組是每一步要填的表單。程式內建的是預設值，在這裡改過會標「已調整」，可以隨時還原；也可以新增自己的欄位組，再到路徑的步驟裡勾選。', feAdd: '新增欄位組', feCode: '代碼', feName: '名稱', feFields: '欄位', feUsed: '使用中的路徑', feOwn: '自訂', feChanged: '已調整', feBase: '預設', feRestore: '還原預設', feRestoreAsk: '確定把「{n}」還原成程式預設？在這裡改過的都會清掉。', feDelAsk: '確定刪除欄位組「{n}」？', feCondShort: '有條件', reqShort: '必填', lvCase: '整張單', feEditT: '編輯欄位組：{n}', feEditNote: '欄位和選項的代碼建立後不會改，已填的資料靠它對應；用過的選項不能刪，只能停用（舊案件照樣顯示，新填的看不到）。', feFieldN: '欄位 {n}', feType: '類型', feOpts: '下拉選項', feOff: '停用', feAddOpt: '＋ 選項', feCond: '顯示條件', feAlways: '一律顯示', feCondOn: '依其他欄位的答案決定', feWhen: '當', feChose: '選了以下任一項時，才顯示這個欄位：', feCondHint: '沒勾到的情況下這個欄位會隱藏，也不用填；顯示時是否必填，依上面的「必填」。', feCondEmpty: '欄位 {n}：顯示條件請至少勾一個選項', feThisGroup: '本組', feAddField: '＋ 欄位', moveUp: '上移', moveDown: '下移',
-      fillBelow: '請在下方成員區填寫：{g}，填完在最下面按「{btn}」。', goFill: '前往填寫', actNotePh: 'Remark（選填，會記在處理紀錄）', retNotePh: 'Remark（退回必填：說明原因）', fwdTo: '送出到 → {to}', fwdApprove: '通過，送到 → {to}', fwdClose: '結案', backTo: '退回 → {to}', backTitle: '退回', backTitleClose: '未改善的處理', dispHint: '交給處置分支，處置完成才結案', extUntil: '觀察到', ppAsk: '需要延期？',
+      fillBelowI: '請在下方填寫：{g}，填完在最下面按「{btn}」。', fillBelow: '請在下方成員區填寫：{g}，填完在最下面按「{btn}」。', goFill: '前往填寫', actNotePh: 'Remark（選填，會記在處理紀錄）', retNotePh: 'Remark（退回必填：說明原因）', fwdTo: '送出到 → {to}', fwdApprove: '通過，送到 → {to}', fwdClose: '結案', backTo: '退回 → {to}', backTitle: '退回', backTitleClose: '未改善的處理', dispHint: '交給處置分支，處置完成才結案', extUntil: '觀察到', ppAsk: '需要延期？',
       batchOf: '同批 {n} 張', nCases: '{n} 張', batchGo: '批次處理', batchTitle: '批次處理', batchNone: '這一步已經沒有等你處理的單了', batchLeadReview: '勾選沒問題的單，一次通過；有問題的請點「單張處理」個別退回', batchLeadClose: '勾選已改善的單，一次結案；要延長觀察或轉處置的請點「單張處理」', batchNotAll: '還有項目沒達標，預設不勾', batchOne: '單張處理', batchDetail: '展開內容', batchHintReview: '通過後每張單照原本流程往下一步', batchHintClose: '結案結果都會記為「已改善」', batchApproveN: '通過選取的 {n} 張', batchCloseN: '選取的 {n} 張結案（已改善）', batchDone: '已處理 {n} 張', batchPart: '已處理 {a} / {b} 張，其餘請看錯誤訊息',
       splitCol: '開單方式', splitNo: '一張單多位成員',
       splitL: '每位成員各開一張單', splitNote: '這個案件類型每位專員各開一張單：送出後會建立 {n} 張，標題和輔導原因共用，下面各自的資料分別帶入。', createdN: '已建立 {n} 張：{ids}',
@@ -171,7 +171,7 @@
       role_admin: 'Admin', role_staff: 'Non-agent', role_lead: 'Non-agent', role_tl: 'Non-agent', role_mgmt: 'Non-agent', role_agent: 'Agent',
       replyDone: 'Reply complete', yourReply: 'Your reply', waiting: 'Waiting', opened: 'Opened {d} by {who}', routeLocked: 'Route v{v} locked',
       factsSub: 'filled once for the whole case', membersSub: 'each member is filled separately', membersOnly: 'Members', sbLater: 'LATER', sbDone: 'DONE', sbNow: 'NOW', sbNext: 'NEXT', dueOn: 'due {d}', mDone: '{a} of {b} members done',
-      rule_initiator: 'Initiator', rule_initiator_sup: "Initiator's supervisor", rule_member: 'Member', rule_member_tl: "Member's TL",
+      rule_initiator: 'Initiator', rule_initiator_sup: "Initiator's supervisor", rule_member: 'Member', rule_member_tl: "Member's TL", rule_pic: 'PIC of this case', kind_item: 'Item (document, tool; no agent)', act_setpic: 'PIC changed', setpic: 'Change PIC', setpicHint: 'Hand over to someone else. The due date stays; a reason is required', setpicTo: 'New PIC', subj: 'Subject', subjName: 'Name', subjNamePh: 'e.g. Flow B handout', subjLoc: 'Location', subjLocPh: 'e.g. slide 12', subjUrl: 'Link', afterPic: 'shown after choosing a PIC', secItem: 'What needs to be done', scenItem: 'Details',
       saveDraft: 'Save draft', replyHint: 'You can save a draft and come back later. It only counts once you submit.', actions: 'Actions', cancelHint: 'Stop the case when the agent left, moved or it was filed in error. Pick a reason',
       cfgLead: 'Routes and L1/L2 are maintained by admins; user basics are synced from the TW and BPO rosters.', cfgLeadAdmin: 'Edit routes and L1/L2 here; changes apply to new cases only. User basics are synced from the TW and BPO rosters; set RRACT roles, delegates and leave here.',
       ct_routes: 'Routes', ct_fields: 'Field groups', ct_tags: 'Tags (L1 / L2)', ct_users: 'Users and roles', ct_units: 'Units', typeRoute: 'Case type and route', inactive: 'inactive', none: 'None',
@@ -266,7 +266,7 @@
       reassignHint: 'Give this step to someone else (admin)', confirmX: 'Confirm: {x}',
       submitBox: 'Done? Submit',
       feLead: 'Field groups are the forms filled at each step. Built-in groups are defaults: changes made here show as Changed and can be restored. You can also add your own groups and tick them on a route step.', feAdd: 'Add field group', feCode: 'Code', feName: 'Name', feFields: 'Fields', feUsed: 'Used by routes', feOwn: 'Custom', feChanged: 'Changed', feBase: 'Default', feRestore: 'Restore default', feRestoreAsk: 'Restore "{n}" to the built-in default? Changes made here will be cleared.', feDelAsk: 'Delete field group "{n}"?', feCondShort: 'conditional', reqShort: 'Required', lvCase: 'Whole case', feEditT: 'Edit field group: {n}', feEditNote: 'Field and option codes never change once created, because saved answers rely on them. Used options cannot be deleted, only turned off (old cases still show them; new entries cannot pick them).', feFieldN: 'Field {n}', feType: 'Type', feOpts: 'Options', feOff: 'Off', feAddOpt: '+ Option', feCond: 'Show', feAlways: 'Always', feCondOn: 'Depending on another answer', feWhen: 'When', feChose: 'is one of these, show this field:', feCondHint: 'Otherwise the field is hidden and not needed. When shown, Required above applies.', feCondEmpty: 'Field {n}: tick at least one option for the condition', feThisGroup: 'This group', feAddField: '+ Field', moveUp: 'Up', moveDown: 'Down',
-      fillBelow: 'Fill in {g} for each member below, then click {btn} at the bottom.', goFill: 'Go to form', actNotePh: 'Remark (optional, saved in the log)', retNotePh: 'Remark (required to return: why)', fwdTo: 'Send to → {to}', fwdApprove: 'Approve, send to → {to}', fwdClose: 'Close', backTo: 'Return → {to}', backTitle: 'Return', backTitleClose: 'If not improved', dispHint: 'Goes to the disposition steps; closes when done', extUntil: 'until', ppAsk: 'Need more time?',
+      fillBelowI: 'Fill in below: {g}. Then press "{btn}" at the bottom.', fillBelow: 'Fill in {g} for each member below, then click {btn} at the bottom.', goFill: 'Go to form', actNotePh: 'Remark (optional, saved in the log)', retNotePh: 'Remark (required to return: why)', fwdTo: 'Send to → {to}', fwdApprove: 'Approve, send to → {to}', fwdClose: 'Close', backTo: 'Return → {to}', backTitle: 'Return', backTitleClose: 'If not improved', dispHint: 'Goes to the disposition steps; closes when done', extUntil: 'until', ppAsk: 'Need more time?',
       batchOf: 'Batch of {n}', nCases: '{n} cases', batchGo: 'Batch process', batchTitle: 'Batch processing', batchNone: 'No cases are waiting for you at this step', batchLeadReview: 'Tick the cases that are fine and approve them at once; open a case on its own to return it', batchLeadClose: 'Tick the improved cases and close them at once; open a case on its own to extend or dispose', batchNotAll: 'some items not met, unticked by default', batchOne: 'Open case', batchDetail: 'Details', batchHintReview: 'Each approved case moves to its next step', batchHintClose: 'All are closed as Improved', batchApproveN: 'Approve {n} selected', batchCloseN: 'Close {n} selected (Improved)', batchDone: '{n} cases done', batchPart: '{a} of {b} done; see errors for the rest',
       splitCol: 'Cases per member', splitNo: 'One case, many members',
       splitL: 'One case per member', splitNote: 'This case type opens one case per agent: {n} cases will be created with the same title and reason, each with its own details below.', createdN: '{n} cases created: {ids}',
@@ -374,7 +374,9 @@
   const LB = (k) => L(DB().labelsOf(CF.conf)[k]) || k;
   // 測驗成績的摘要文字（12/18）：平均模式顯示近 N 次平均
   const scoreText = (it, st) => (it.judge === 'avg' ? t('scoreAvg', { a: st.value || 0, b: it.times || 1, avg: st.avg == null ? '—' : st.avg, k: st.avgN || 0, n: it.n || 3 }) : t('scoreFill', { a: st.value || 0, b: it.times || 1, p: st.pass || 0, n: st.need || it.times || 1 }));
-  const resName = (s) => (s.status === 'cancelled' ? LB('res_cancelled') : s.result ? LB('res_' + s.result) : t('st_closed'));
+  /** 事項的單（12/24）：結果寫「已完成」「不處理」，不是已改善、已處置 */
+  const ITEM_RES = { improved: ['已完成', 'Completed'], disposed: ['不處理', 'No action'], not_improved: ['未完成', 'Not completed'] };
+  const resName = (s) => (s.kind === 'item' && s.status !== 'cancelled' && ITEM_RES[s.result] ? U(...ITEM_RES[s.result]) : s.status === 'cancelled' ? LB('res_cancelled') : s.result ? LB('res_' + s.result) : t('st_closed'));
   const U = (zh, en) => (lang === 'en' ? en : zh);
   /** 狀態標籤（照原型）：逾期、輪到我、進行中、已改善、轉處置、終止 */
   function statusPill(s) {
@@ -490,7 +492,7 @@
         <td><a href="#/case/${esc(s.id)}" class="cid">${esc(s.id)}</a></td>
         <td><div class="ttl">${esc(s.title)}</div><div class="sub">${(s.l2 || []).map((x) => esc(tagName(x))).join('、') || '—'}</div></td>
         <td>${esc(L(CF.conf.caseTypes[s.type] && CF.conf.caseTypes[s.type].name))}<div class="sub">${s.source ? esc(t('src_' + s.source)) + '・' : ''}${esc(t('sev_' + s.severity))}</div></td>
-        <td>${esc(t('nMembers', { a: s.members.length, r: (s.rids || []).length }))}<div class="sub">${s.memberNames.map(esc).join('、')}</div></td>
+        <td>${s.kind === 'item' ? `${esc(s.subj.name)}<div class="sub">${esc([s.subj.loc, s.picName ? 'PIC ' + s.picName : ''].filter(Boolean).join(' · '))}</div>` : `${esc(t('nMembers', { a: s.members.length, r: (s.rids || []).length }))}<div class="sub">${s.memberNames.map(esc).join('、')}</div>`}</td>
         <td>${s.status === 'open' ? `${s.step <= total ? esc(t('stepOf', { n: s.step, m: total })) + ' · ' : ''}${esc(L(s.stepName))}${stepTags(s)}` : '<span class="soft">—</span>'}</td>
         <td>${who}</td><td>${dueText(s)}</td><td>${statusPill(s)}</td></tr>`;
       }).join('')}</tbody></table>`;
@@ -579,7 +581,7 @@
       $('#tabs', main).innerHTML = ['mine'].concat(n('dep') || tab === 'dep' ? ['dep'] : [], 'open', 'done').map((k) => `<button type="button" data-tab="${k}" class="${tab === k ? 'on' : ''}">${esc(t('tab_' + k))}${k === 'done' ? '' : ` (${n(k)})`}</button>`).join('');
       $$('#tabs button', main).forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab; draw(); }));
       const list = rows.filter(TABS[tab]).filter((s) => (!ty || s.type === ty) && (!l2 || (s.l2 || []).includes(l2)) && (!src || s.source === src))
-        .filter((s) => !q || [s.id, s.title].concat(s.memberNames, s.members, s.rids || []).join(' ').toLowerCase().includes(q));
+        .filter((s) => !q || [s.id, s.title].concat(s.memberNames, s.members, s.rids || [], s.kind === 'item' ? [s.subj.name, s.subj.loc, s.picName] : []).join(' ').toLowerCase().includes(q));
       if (['mine', 'dep'].includes(tab)) list.sort((a, b) => (a.due || 9e15) - (b.due || 9e15));
       if (del) { drawDel(list); return; }
       $('#box', main).innerHTML = (tab === 'mine' ? batchBanner(rows.filter(isMine)) : '') + (tab === 'mine' && !list.length && !q ? `<div class="empty-state">${esc(t('todoEmpty'))}</div>` : caseRows(list));
@@ -670,6 +672,8 @@
     };
   }
 
+  /** 可以當 PIC 的人：在職、不是專員 */
+  const picOpts = (not) => Object.entries(CF.users).filter(([e, u]) => u.active && u.role !== 'agent' && e !== not).sort((a, b) => a[1].name.localeCompare(b[1].name)).map(([e, u]) => `<option value="${esc(e)}">${esc(u.name)}（${esc(L(CF.conf.units[u.unit]) || u.unit)}）</option>`).join('');
   async function viewNew() {
     const cf = CF.conf;
     const types = Object.entries(cf.caseTypes).filter(([, x]) => x.active);
@@ -694,7 +698,11 @@
               <label class="fl" data-show="sopNode">${esc(t('sopNode'))}<input class="in" id="nSop" maxlength="40"></label></div>
             <div class="fl" data-show="l2">${esc(t('l2'))} <span class="h-sub">${esc(t('l2Hint'))}</span>
               <div class="tagrow" id="tags"></div><div class="sub" id="l1line" style="margin:0"></div></div></section>
-          <section class="box"><div class="row"><h2 id="memH">${esc(t('members'))}</h2><span class="spacer"></span><span class="sub" id="mcount" style="margin:0"></span></div>
+          <section class="box" id="itemBox" hidden><h2>${esc(t('subj'))}</h2>
+            <div class="g2"><label class="fl"><span>${esc(t('subjName'))} <span class="req">*</span></span><input class="in" id="sjName" maxlength="120" placeholder="${esc(t('subjNamePh'))}"></label><label class="fl">${esc(t('subjLoc'))}<input class="in" id="sjLoc" maxlength="120" placeholder="${esc(t('subjLocPh'))}"></label></div>
+            <label class="fl">${esc(t('subjUrl'))}<input class="in" id="sjUrl" placeholder="https://"></label>
+            <label class="fl"><span>PIC <span class="req">*</span></span><select class="in" id="nPic" style="max-width:360px"><option value="">${esc(t('rrPick'))}</option>${picOpts('')}</select></label></section>
+          <section class="box" id="memBox"><div class="row"><h2 id="memH">${esc(t('members'))}</h2><span class="spacer"></span><span class="sub" id="mcount" style="margin:0"></span></div>
             <div id="mlist" class="mlist"></div>
             <div class="row"><input class="in" id="mAdd" list="agentList" placeholder="${esc(t('addMemberPh'))}" style="max-width:360px"><datalist id="agentList">${agents.map(([e, u]) => `<option value="${esc(e)}">${esc(u.name)}</option>`).join('')}</datalist><button class="btn" type="button" id="mAddBtn">${esc(t('addMember'))}</button><span id="merr" class="small err-text"></span></div></section>
           <div class="row"><span class="spacer"></span><span id="nerr" class="small err-text"></span><a class="btn" href="#/cases">${esc(t('cancel'))}</a><button class="btn primary" type="button" id="go">${esc(t('submitCase'))}</button></div>
@@ -705,12 +713,15 @@
       </div>`);
     const u = (e) => CF.users[e] || {};
     // 案件類型決定要顯示哪些欄位：錯誤改善有來源、SOP 節點、L2、RID；績效輔導沒有
+    const isItemNow = () => (cf.caseTypes[st.type] || {}).kind === 'item';
     const typeShowNow = () => DB().typeShow(cf.caseTypes[st.type]);
     const applyType = () => {
-      const sh = typeShowNow(), perf = (cf.caseTypes[st.type] || {}).kind === 'perf';
+      const sh = typeShowNow(), perf = (cf.caseTypes[st.type] || {}).kind === 'perf', item = isItemNow();
+      $('#itemBox', main).hidden = !item; $('#memBox', main).hidden = item; $('#histH', main).closest('.sidecol').hidden = item;
+      if (item) { st.members = []; st.l2 = []; }
       $$('[data-show]', main).forEach((el) => { el.hidden = !sh[el.dataset.show]; });
-      $('#secWhat', main).textContent = t(perf ? 'secWhy' : 'secWhat');
-      $('#scenL', main).textContent = t(perf ? 'scenPerf' : 'scenario');
+      $('#secWhat', main).textContent = t(item ? 'secItem' : perf ? 'secWhy' : 'secWhat');
+      $('#scenL', main).textContent = t(item ? 'scenItem' : perf ? 'scenPerf' : 'scenario');
       $('#nScen', main).placeholder = perf ? t('scenPerfPh') : '';
       $('#memH', main).textContent = t(sh.rids ? 'members' : 'membersOnly');
       $('#histH', main).textContent = t(sh.l2 ? 'tagHistory' : 'memberHistory');
@@ -765,7 +776,7 @@
       $('#chain', main).innerHTML = stepCards(r.steps.filter((s) => line.includes(s.no)), (s) => {
         if (s.no === 1) return { cls: 'now', k: t('sbCreateNow'), who: me.name || me.email };
         const p = (pv.route === st.route ? pv.steps : []).find((x) => x.no === s.no);
-        const who = !p ? '…' : p.waitMembers ? t('afterMembers') : p.ok ? [...new Set(p.who.map((w) => w.name + (w.actingFor ? `（${t('actingFor', { who: uName(w.actingFor) })}）` : '')))].join('、') : p.err;
+        const who = !p ? '…' : p.waitMembers ? t(isItemNow() ? 'afterPic' : 'afterMembers') : p.ok ? [...new Set(p.who.map((w) => w.name + (w.actingFor ? `（${t('actingFor', { who: uName(w.actingFor) })}）` : '')))].join('、') : p.err;
         return { cls: 'later', k: `${t('a_' + s.action)}${stepDays(s) ? ' · ' + stepDays(s) : ''}`, who, whoCls: p && !p.ok ? 'err-text' : p && p.waitMembers ? 'soft' : '' };
       }, t('sbBrL')) + (brN ? `<div class="sub" style="margin:10px 0 0">${esc(U(`另外有 ${brN} 站（例如平反、處置），走到時才會出現。`, `${brN} more step(s), such as appeals or disposition, appear only when needed.`))}</div>` : '');
     };
@@ -844,7 +855,7 @@
       const my = ++seq;
       if (!st.route) { drawChain(); return; }
       try {
-        pv = await api('c_preview', { route: st.route, members: st.members });
+        pv = await api('c_preview', { route: st.route, members: st.members, pic: isItemNow() ? $('#nPic', main).value : '' });
         if (my !== seq) return;
         const r = cf.routes[st.route];
         pv.route = st.route; drawChain();
@@ -853,6 +864,7 @@
     }
     $('#nType', main).onchange = (e) => { st.type = e.target.value; applyType(); fillRoutes(); };
     $('#nRoute', main).onchange = (e) => { st.route = e.target.value; drawChain(); drawMon(); refresh(); };
+    $('#nPic', main).onchange = refresh;
     $('#mAddBtn', main).onclick = addMember;
     $('#mAdd', main).addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addMember(); } });
     drawTags(); drawMembers(); applyType(); fillRoutes();
@@ -861,7 +873,7 @@
       $('#go', main).disabled = true; $('#nerr', main).textContent = '';
       try {
         const r = await api('c_create', { type: st.type, route: st.route, title: $('#nTitle', main).value, scenario: $('#nScen', main).value, l2: st.l2,
-          severity: $('#nSev', main).value, source: $('#nSrc', main).value, sopNode: $('#nSop', main).value, members: st.members, monTargets: st.monTargets, monExtras: st.monExtras, monDays: st.monDays, monOff: st.monOff, vals: (keepMvals(), { case: collectVals($('#s1f', main)).case, m: st.mvals }) });
+          severity: $('#nSev', main).value, source: $('#nSrc', main).value, sopNode: $('#nSop', main).value, members: st.members, ...(isItemNow() ? { subj: { name: $('#sjName', main).value, loc: $('#sjLoc', main).value, url: $('#sjUrl', main).value }, pic: $('#nPic', main).value } : {}), monTargets: st.monTargets, monExtras: st.monExtras, monDays: st.monDays, monOff: st.monOff, vals: (keepMvals(), { case: collectVals($('#s1f', main)).case, m: st.mvals }) });
         if ((r.ids || []).length > 1) { toast(t('createdN', { n: r.ids.length, ids: r.ids.join('、') })); location.hash = '#/cases'; }
         else { toast(t('created', { id: r.id })); location.hash = '#/case/' + r.id; }
       } catch (e) { $('#nerr', main).textContent = e.message; $('#go', main).disabled = false; }
@@ -875,7 +887,7 @@
   // ───────── 連結元件（12/23）：貼多個連結、上傳照片和 PDF；欄位、完成證據、按鈕共用 ─────────
   // 值放在隱藏欄位（JSON），畫面上的列都從它畫；上傳的檔案存進專員所屬單位的資料夾（設定 → 單位）
   let vUp = { id: '', dir: {} };   // 目前案件：單號、每位成員的上傳資料夾
-  const upDirs = (c) => { if (!CF) return {}; const ms = c.members.filter((m) => m.status !== 'removed'), of = (m) => { const u = CF.users[m.email] || {}; return { folder: (CF.conf.units[u.unit] || {}).folder || '', who: u.name || '' }; }; const d = Object.fromEntries(ms.map((m) => [m.id, of(m)])); d.case = ms[0] ? { folder: of(ms[0]).folder, who: '' } : null; return d; };
+  const upDirs = (c) => { if (!CF) return {}; const ms = c.members.filter((m) => m.status !== 'removed'), of = (m) => { const u = CF.users[m.email] || {}; return { folder: (CF.conf.units[u.unit] || {}).folder || '', who: u.name || '' }; }; const d = Object.fromEntries(ms.map((m) => [m.id, of(m)])); d.case = DB().isItem(c) ? { folder: (CF.conf.units[(CF.users[c.pic] || {}).unit] || {}).folder || '', who: '' } : ms[0] ? { folder: of(ms[0]).folder, who: '' } : null; return d; };
   function linkKind(u) {
     if (!u) return ''; if (!/^https:\/\/\S+$/.test(u)) return U('連結要以 https:// 開頭', 'The link must start with https://');
     const m = [[/drive\.google\.com\/.*folders/, 'Google Drive 資料夾', 'Google Drive folder'], [/drive\.google\.com/, 'Google Drive 檔案', 'Google Drive file'], [/docs\.google\.com\/document/, 'Google 文件', 'Google Docs'], [/docs\.google\.com\/spreadsheets/, 'Google 試算表', 'Google Sheets'], [/docs\.google\.com\/presentation/, 'Google 簡報', 'Google Slides']].find((x) => x[0].test(u));
@@ -1006,7 +1018,8 @@
     // 退回啟案人（第 1 步）時，第 1 步的欄位（例如測驗未達標資料）可以改（12/15）
     const fixing = myTurn && step.action === 'create';
     const editMid = (mid) => !apL && (fixing || (myTurn && (replyStep ? (mineAll || d.mine.includes(mid)) && !(c.done || {})[mid] : ['check', 'review'].concat(isB ? ['close'] : []).includes(step.action) && mineAll)));
-    const editCase = !apL && (fixing || (myTurn && replyStep && !(c.done || {}).case));   // 12/22：處理人是成員的 TL 時，整張單共用的欄位也由他填
+    const item = DB().isItem(c);
+    const editCase = !apL && (fixing || (myTurn && (replyStep || (item && (step.groups || []).length > 0)) && !(c.done || {}).case));   // 12/22：處理人是成員的 TL 時，整張單共用的欄位也由他填
     // 顯示到目前為止走過的步驟的欄位組
     // 平反處理中、平反成立撤案時，提出平反那一站還沒填，不列一排「未填」；前面幾站填過的照樣看得到（12/22）
     const been = new Set([1, c.step].concat(d.log.map((l) => l.step)));   // 走過的站
@@ -1045,14 +1058,15 @@
           ${apL && myTurn ? '' : fillHere ? guideBox(c, step, lastReturn) : myTurn && !(step.action === 'monitor' && c.monitor) ? yourStep(c, step, lastReturn, false, d) : open && !myTurn ? `<div class="waitbox"${tipAttr(nowWho(c))}>${esc(t('waitFor', { who: nowWho(c).txt }))}</div>` : ''}
           ${disputeSection(c)}
           ${monSection(c, d, step, myTurn)}
+          ${item ? `<section class="box"><h2>${esc(t('subj'))}</h2><div class="in-row"><div class="in-k">${esc(t('subjName'))}</div><div class="in-v">${/^https:\/\//.test(c.subj.url || '') ? `<a href="${esc(c.subj.url)}" target="_blank" rel="noopener">${esc(c.subj.name)}</a>` : esc(c.subj.name)}</div></div>${c.subj.loc ? `<div class="in-row"><div class="in-k">${esc(t('subjLoc'))}</div><div class="in-v">${esc(c.subj.loc)}</div></div>` : ''}<div class="in-row"><div class="in-k">PIC</div><div class="in-v">${esc(uName(c.pic) || '—')}</div></div></section>` : ''}
           <section class="box casebox"><h2>${esc(t('facts'))}</h2>
-            <div class="cb-part"><div class="cb-h">${esc(t(c.kind === 'perf' ? 'scenPerf' : 'scenario'))}</div>
+            <div class="cb-part"><div class="cb-h">${esc(t(item ? 'scenItem' : c.kind === 'perf' ? 'scenPerf' : 'scenario'))}</div>
               <p class="scen">${esc(c.scenario).replace(/\n/g, '<br>')}</p>
               <div class="pills">${tagPills}</div>
               ${c.sopNode ? `<div class="sub">${esc(t('sopNode'))}：${esc(c.sopNode)}</div>` : ''}
-              ${caseBlock ? `<div class="case-fields">${caseBlock}</div>` : ''}</div>
+              ${caseBlock ? `<div class="case-fields"${item ? ' id="ff"' : ''}>${caseBlock}</div>` : ''}</div>
             ${c.src && c.src.from === 'rrtp' ? `<div class="cb-part"><div class="cb-h">${esc(U('來自 RRTP 長期追蹤', 'From RRTP long-term tracking'))}</div><div class="sub" style="margin:0">${esc(U('作答明細：', 'Answer details: '))}${(c.src.links || []).map((l) => /^https?:\/\//.test(l.url) ? `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>` : esc(l.label)).join('　') || '—'}</div></div>` : ''}
-            <div class="cb-part"><div class="cb-h">${esc(t(c.kind === 'perf' ? 'membersOnly' : 'members'))}</div><form id="ff" class="msec">${memberCards}</form></div></section>
+            ${item ? '' : `<div class="cb-part"><div class="cb-h">${esc(t(c.kind === 'perf' ? 'membersOnly' : 'members'))}</div><form id="ff" class="msec">${memberCards}</form></div>`}</section>
           ${fillHere ? yourStep(c, step, lastReturn, true, d) : ''}
         </div>
         <aside class="sidecol">
@@ -1560,9 +1574,9 @@
     const rn = ((c.retN || {})[c.step]) || 0;
     return `<section class="box yourstep"><h2>${c.step}. ${esc(L(step.name))}${rn ? ` <span class="pill ${rn >= 2 ? 'late' : 'warn'}">${esc(t('retN', { n: rn }))}</span>` : ''}</h2>
       ${retBanner(c, lastReturn)}
-      <div class="row"><span><b>Action${COL()}</b>${esc(t('fillBelow', { g: gs.join('、'), btn: DB().isBtn(c.snap) ? L((DB().fwdBtn(step) || { label: '' }).label) : t(['review', 'check'].includes(step.action) ? 'approve' : 'submit') }))}</span><span class="spacer"></span><button class="btn primary" type="button" id="goFill">${esc(t('goFill'))}</button></div></section>`;
+      <div class="row"><span><b>Action${COL()}</b>${esc(t(DB().isItem(c) ? 'fillBelowI' : 'fillBelow', { g: gs.join('、'), btn: DB().isBtn(c.snap) ? L((DB().fwdBtn(step) || { label: '' }).label) : t(['review', 'check'].includes(step.action) ? 'approve' : 'submit') }))}</span><span class="spacer"></span><button class="btn primary" type="button" id="goFill">${esc(t('goFill'))}</button></div></section>`;
   }
-  const goName = (snap, to) => { const s = snap.steps.find((x) => x.no === to), e = s ? null : DB().endOf(snap, to); return s ? `${s.no}. ${L(s.name)}` : e ? U(`案件結束：${LB(END_LB[e.out])}`, `Case ends: ${LB(END_LB[e.out])}`) : '—'; };
+  const goName = (snap, to) => { const s = snap.steps.find((x) => x.no === to), e = s ? null : DB().endOf(snap, to); if (e && ((CF.conf.caseTypes[snap.type] || {}).kind === 'item')) { const o = ITEM_RES[{ improved: 'improved', notimp: 'not_improved', disp: 'disposed' }[e.out]]; if (o) return U(`案件結束：${o[0]}`, `Case ends: ${o[1]}`); } return s ? `${s.no}. ${L(s.name)}` : e ? U(`案件結束：${LB(END_LB[e.out])}`, `Case ends: ${LB(END_LB[e.out])}`) : '—'; };
   const END_LB = { improved: 'res_improved', notimp: 'res_not_improved', disp: 'res_disposed', cancel: 'res_cancelled', withdraw: 'res_withdrawn' };
   const half2 = (s) => { const i = String(s).indexOf(' / '); return i < 0 ? s : lang === 'en' ? s.slice(i + 3) : s.slice(0, i); };   // 「中文 / English」取目前語言那半
   /** 一顆按鈕＝一個框（12/22 畫布版）：藍框送出、紅框退回、橘框其他。設定頁的畫面預覽也用這個；why＝現在不能按的原因 */
@@ -1669,8 +1683,9 @@
   /** 右欄「其他動作」（12/15 改）：平常只列動作，點了哪一個才展開原因欄和確認按鈕 */
   function sideActions(c, step) {
     const acts = [];
-    if (c.step !== 1 && !c.snap.noCorrection && !DB().apLive(c) && (myAssigned(c) || adm())) acts.push(['correction', t('correction'), t('correctionHint'), '']);
+    if (c.step !== 1 && !c.snap.noCorrection && !DB().apLive(c) && (myAssigned(c) || adm())) acts.push(['correction', t('correction'), DB().isItem(c) ? U('單子內容寫錯了，退回啟案人修正', 'Send back to the initiator to fix the case content') : t('correctionHint'), '']);
     if (c.status === 'open' && adm()) acts.push(['reassign', t('reassign'), t('reassignHint'), '']);
+    if (DB().canSetPic(c, me, CF.users)) acts.push(['setpic', t('setpic'), t('setpicHint'), '']);
     const tw = DB().termWhoOf(CF.conf);
     if (c.status === 'open' && (adm() || (tw.initiator && c.initiator === me.email) || (tw.units || []).includes(me.unit))) acts.push(['cancel', t('cancelCase'), t('cancelHint'), 'danger']);
     if (!acts.length) return '';
@@ -1678,6 +1693,7 @@
     return `<section class="box"><h2>${esc(t('actions'))}</h2><div class="acts">${acts.map(([k, n, h, cls]) => `<button class="act ${cls}" type="button" data-side="${k}">${esc(n)}<div>${esc(h)}</div></button>`).join('')}</div>
       <div id="sideForm" class="sideform" hidden>
         <div class="row" data-sfor="reassign" hidden><label class="tg">${esc(t('reassignTo'))} <select id="rsTo">${people}</select></label></div>
+        <div class="row" data-sfor="setpic" hidden><label class="tg">${esc(t('setpicTo'))} <select id="picTo">${DB().isItem(c) ? picOpts(c.pic) : ''}</select></label></div>
         <div class="row" data-sfor="cancel" hidden><label class="fl2"><span>${esc(t('termReason'))} <b class="req">*</b></span><select id="termReason" class="in"><option value="">${esc(t('rrPick'))}</option>${DB().termReasons(CF.conf).filter((o) => !o.off).map((o) => `<option value="${esc(o.k)}">${esc(L(o))}</option>`).join('')}</select></label></div>
         <textarea id="sideNote" rows="2" placeholder="${esc(t('reasonReq'))}"></textarea>
         <div class="row"><button class="btn sm" type="button" id="sideCancel">${esc(t('cancel'))}</button><span class="spacer"></span>
@@ -1727,6 +1743,7 @@
         if (a === 'close' && $('#res', main)) p.result = $('#res', main).value;
         if (a === 'extend') { p.date = $('#extDate', main).value; if ($('#extAdd', main)) p.addTimes = Number($('#extAdd', main).value) || 0; }
         if (a === 'reassign') p.to = $('#rsTo', main).value;
+        if (a === 'setpic') p.to = $('#picTo', main).value;
         if (a === 'nofill') p.reason = $('#nfReason', main).value;
         if (a === 'cancel') { const tr = b.closest('.ap.other') ? $('#termReason2', main) : $('#termReason', main); if (tr) p.reason = tr.value; }
         if (['approve', 'submit'].includes(a) && $('#fwdOpt', main)) p.outcome = $('#fwdOpt', main).value;
@@ -2096,7 +2113,7 @@
   // 12/13：路徑、L1/L2 由管理員直接在這裡改；使用者基本資料來自名單同步，RRACT 欄位在這裡改
   let cfgTab = 'routes', cfgRoute = '';
   function ruleOptions(sel, allowEmpty) {
-    const opts = ['initiator', 'initiator_sup', 'member', 'member_tl'].map((r) => [r, t('rule_' + r)])
+    const opts = ['initiator', 'initiator_sup', 'member', 'member_tl', 'pic'].map((r) => [r, t('rule_' + r)])
       .concat(Object.entries(CF.conf.units).map(([k, u]) => ['unit:' + k, `${t('unit')}${COL()}${L(u)}`]));
     return (allowEmpty ? `<option value="">${esc(t('none'))}</option>` : '') + opts.map(([v, n]) => `<option value="${esc(v)}" ${sel === v ? 'selected' : ''}>${esc(n)}</option>`).join('');
   }
@@ -2319,7 +2336,7 @@
       ${rows.map(([k, x]) => { const sh = DB().typeShow(x); const ed = editKey === (k || '+');
         return ed ? `<tr data-tedit="${esc(k)}"><td>${k ? `<b class="mono">${esc(k)}</b>` : `<input class="in" data-tk="key" placeholder="PERF">`}</td>
           <td><input class="in" data-tk="zh" value="${esc(x.name.zh)}" placeholder="${esc(t('nameZh'))}"><input class="in" data-tk="en" value="${esc(x.name.en)}" placeholder="${esc(t('nameEn'))}"></td>
-          <td><select class="in" data-tk="kind"><option value="error" ${x.kind !== 'perf' ? 'selected' : ''}>${esc(t('kind_error'))}</option><option value="perf" ${x.kind === 'perf' ? 'selected' : ''}>${esc(t('kind_perf'))}</option></select></td>
+          <td><select class="in" data-tk="kind"><option value="error" ${!['perf', 'item'].includes(x.kind) ? 'selected' : ''}>${esc(t('kind_error'))}</option><option value="perf" ${x.kind === 'perf' ? 'selected' : ''}>${esc(t('kind_perf'))}</option><option value="item" ${x.kind === 'item' ? 'selected' : ''}>${esc(t('kind_item'))}</option></select></td>
           <td>${SHOWK.map((f) => `<label class="ck" style="display:inline-flex;margin-right:12px"><input type="checkbox" data-ts="${f}" ${sh[f] ? 'checked' : ''}> ${esc(t('sh_' + f))}</label>`).join('')}</td>
           <td><select class="in" data-tk="split"><option value="0" ${x.split ? '' : 'selected'}>${esc(t('splitNo'))}</option><option value="1" ${x.split ? 'selected' : ''}>${esc(t('splitL'))}</option></select></td>
           <td><label class="ck"><input type="checkbox" data-tk="active" ${x.active !== false ? 'checked' : ''}> ${esc(t('enabled'))}</label></td>

@@ -8,7 +8,10 @@ const ac = new AbortController(), $ = (id) => host.querySelector('#' + id);
 const { DB, CF, api, esc, U: TR } = X;
 const cf = CF.conf, D = { caseTypes: cf.caseTypes };
 const UNITS = Object.fromEntries(Object.entries(cf.units).map(([k, u]) => [k, [u.zh, u.en]]));
-const RULE = { initiator: ['啟案人', 'Initiator'], initiator_sup: ['啟案人的主管', "Initiator's supervisor"], member: ['成員本人', 'Member'], member_tl: ['成員的 TL', "Member's TL"] };
+const RULE = { initiator: ['啟案人', 'Initiator'], initiator_sup: ['啟案人的主管', "Initiator's supervisor"], member: ['成員本人', 'Member'], member_tl: ['成員的 TL', "Member's TL"], pic: ['這張單的 PIC', 'PIC of this case'] };
+const outOf = (k) => (itemR() && { improved: ['已完成', 'Completed', '#14632F'], notimp: ['未完成', 'Not completed', '#B42318'], disp: ['不處理', 'No action', '#5A6270'] }[k]) || OUT[k];   // 事項的單：結果名稱不同
+const itemR = (r) => ((D && D.caseTypes[(r || R()).type]) || {}).kind === 'item';   // 事項的單：沒有成員，有 PIC
+const RULE_NOW = () => Object.keys(RULE).filter((x) => (itemR() ? !['member', 'member_tl'].includes(x) : x !== 'pic'));
 const ACT = { create: ['建立', 'Create'], reply: ['回覆', 'Reply'], review: ['審核', 'Review'], check: ['複核', 'Check'], monitor: ['追蹤', 'Monitor'], close: ['結案判定', 'Decide'] };
 const FT = { line: '單行文字', text: '多行文字', select: '下拉選單', multi: '下拉複選', date: '日期', int: '整數', person: '人員', link: '連結' };
 const TAGC = { create: ['#F1F2F4', '#16191D'], reply: ['#E5E6F5', '#000184'], review: ['#E5E6F5', '#000184'], check: ['#E5E6F5', '#000184'], monitor: ['#E3F3E8', '#14632F'], close: ['#E3F3E8', '#14632F'] };
@@ -128,7 +131,7 @@ const routeTitle = (r) => `${(D.caseTypes[r.type] || {}).name ? D.caseTypes[r.ty
 const L = (o, li) => (o ? (li ? o.en || o.zh : o.zh) : '');
 function toName(to, li) {
   const s = sOf(to); if (s) return li ? `Step ${noOf(s)} ${L(s.name, 1)}` : `第 ${noOf(s)} 站「${s.name.zh}」`;
-  const e = eOf(to); if (e) return li ? `Case ends: ${OUT[e.out][1]}` : `案件結束：${OUT[e.out][0]}`;
+  const e = eOf(to); if (e) return li ? `Case ends: ${outOf(e.out)[1]}` : `案件結束：${outOf(e.out)[0]}`;
   return li ? 'Not connected' : '還沒連線';
 }
 function save() { dirty = true; }
@@ -155,7 +158,7 @@ function nodeHTML(r, s, i) {
     <div class="chs">${ch.map((c) => `<span>${esc(c)}</span>`).join('')}</div><div class="brows">${rows}</div><i class="port pin"></i></div>`;
 }
 function endHTML(e) {
-  const o = OUT[e.out] || OUT.improved, sel = U.sel && U.sel.t === 'end' && U.sel.id === e.id;
+  const o = outOf(e.out) || OUT.improved, sel = U.sel && U.sel.t === 'end' && U.sel.id === e.id;
   return `<div class="vn end ${sel ? 'sel' : ''}" data-end="${e.id}" tabindex="0" role="button" aria-label="${esc('結束點 ' + o[0])}" style="left:${e.pos.x}px;top:${e.pos.y}px;width:130px;height:48px;color:${o[2]}"><span>${TR('結束', 'End')}</span><span style="font-size:12px">${esc(TR(o[0], o[1]))}</span><i class="port pin"></i></div>`;
 }
 function edges(r) {
@@ -325,13 +328,13 @@ function screenHTML(r, s, o) {
   const body = s.action === 'monitor' ? slotsHTML(r, li) : (s.groups || []).map((g) => groupHTML(r, s, g, o)).join('');
   const addG = o.edit && s.action !== 'monitor' ? `<div class="row"><select class="in" id="gAdd" style="flex:1"><option value="">加入欄位組…</option>${Object.entries(S.fields).filter(([g]) => !(s.groups || []).includes(g)).map(([g, d]) => `<option value="${g}">${esc(d.name.zh)}（${d.fields.length} 欄）</option>`).join('')}<option value="__new">新建一組欄位</option></select></div>` : '';
   return `<div class="scr ${o.edit ? 'ed' : ''}">
-    <div class="chead"><div class="t">${esc(c[0])} · ${esc(li ? c[2] : c[1])}</div><div class="m"><span class="pill mine">${T('輪到你', 'Your turn')} · ${i + 1}. ${esc(L(s.name, li))}</span><span class="pill">${esc(ruleName(s.assignee, li))}</span>${s.due ? `<span class="pill late">${T(`期限 ${s.due} 天`, `Due in ${s.due} day(s)`)}</span>` : ''}<span class="pill">${T('成員', 'Member')}：Agent A（BPO）</span></div></div>
+    <div class="chead"><div class="t">${esc(c[0])} · ${esc(li ? c[2] : c[1])}</div><div class="m"><span class="pill mine">${T('輪到你', 'Your turn')} · ${i + 1}. ${esc(L(s.name, li))}</span><span class="pill">${esc(ruleName(s.assignee, li))}</span>${s.due ? `<span class="pill late">${T(`期限 ${s.due} 天`, `Due in ${s.due} day(s)`)}</span>` : ''}<span class="pill">${itemR(r) ? T('對象：（示範）講義第 12 頁', 'Subject: (sample) handout p.12') : T('成員', 'Member') + '：Agent A（BPO）'}</span></div></div>
     ${prevHTML}${body}${addG}${o.edit ? '' : U.pvMsg ? `<div class="pvmsg">${esc(U.pvMsg)}</div>` : ''}${actsHTML(r, s, li)}</div>`;
 }
 
 // ───── 面板 ─────
 const panel = $('panel');
-function ruleSel(k, v, empty, attr) { return `<select class="in" ${attr || 'data-sp'}="${k}">${empty ? `<option value="">${esc(empty)}</option>` : ''}${Object.keys(RULE).map((x) => [x, RULE[x][0]]).concat(Object.keys(UNITS).map((x) => ['unit:' + x, '單位：' + UNITS[x][0]])).map(([a, b2]) => `<option value="${a}" ${v === a ? 'selected' : ''}>${esc(b2)}</option>`).join('')}</select>`; }
+function ruleSel(k, v, empty, attr) { return `<select class="in" ${attr || 'data-sp'}="${k}">${empty ? `<option value="">${esc(empty)}</option>` : ''}${RULE_NOW().map((x) => [x, RULE[x][0]]).concat(Object.keys(UNITS).map((x) => ['unit:' + x, '單位：' + UNITS[x][0]])).map(([a, b2]) => `<option value="${a}" ${v === a ? 'selected' : ''}>${esc(b2)}</option>`).join('')}</select>`; }
 function optList(key, list, lead) {
   return `<div class="fl">${esc(lead)}<div class="ol">${(list || []).map((o, j) => `<div class="olr ${o.off ? 'off' : ''}"><input class="in" data-li="${key}|${j}|zh" value="${esc(o.zh)}" placeholder="中文"><input class="in" data-li="${key}|${j}|en" value="${esc(o.en)}" placeholder="English">${o.old ? `<label class="ck"><input type="checkbox" data-lo="${key}|${j}" ${o.off ? 'checked' : ''}> 停用</label>` : `<button class="btn sm ghost danger" type="button" data-ld="${key}|${j}">移除</button>`}</div>`).join('')}<div><button class="btn sm" type="button" data-la="${key}">新增選項</button></div></div></div>`;
 }
@@ -343,7 +346,7 @@ function listRef(s, key) {
 }
 function toOptions(r, s, v) {
   const st = r.steps.filter((x) => x !== s).map((x) => [x.id, `第 ${noOf(x)} 站「${x.name.zh}」`]);
-  const en = (r.ends || []).map((e) => [e.id, `結束：${OUT[e.out][0]}`]);
+  const en = (r.ends || []).map((e) => [e.id, `結束：${outOf(e.out)[0]}`]);
   return `<option value="">還沒連線</option><optgroup label="站別">${st.map(([a, n]) => `<option value="${a}" ${v === a ? 'selected' : ''}>${esc(n)}</option>`).join('')}</optgroup><optgroup label="結束點">${en.map(([a, n]) => `<option value="${a}" ${v === a ? 'selected' : ''}>${esc(n)}</option>`).join('')}<option value="__new">新增一個結束點…</option></optgroup>`;
 }
 /** 按鈕、通知的卡片平常收合，標題列看得到是哪一個、有沒有問題；點標題或「展開」才編輯 */
@@ -408,7 +411,7 @@ function ntPreview(r, s, n) {
   const rb = r.steps.flatMap((x) => x.btns || []).filter((b) => b.kind === 'ret' && b.to === s.id), rs = rb.flatMap((b) => (b.reasons || []).filter((o) => !o.off));     // 會退回到這一站的按鈕、它們的原因
   const at = [!end && n.who ? T('處理人', 'Assignee') : '', !end && n.sup ? T('處理人的主管', 'Supervisor') : '', !end && n.dlg ? T('處理人的代理人', 'Delegate') : '', n.ini ? T('啟案人', 'Initiator') : ''].concat(n.mails || []).filter(Boolean).map((x) => '@' + x).join(' ');
   const rows = [`ACT-2612-001 ${T('案件標題', 'Case title')}`, T(`第 ${i} 站 ${s.name.zh}`, `Step ${i} ${s.name.en || s.name.zh}`), n.when === 'return' && rs[0] ? T('退回原因：', 'Reason: ') + T(rs[0].zh, rs[0].en) : '', n.when === 'return' ? T('Remark：（退回的人寫的）', 'Remark: (written by the person who returned it)') : '', n.when === 'owe' ? T('要補：', 'To add: ') + eg0(T) : end ? T('結果：已改善', 'Result: Improved') : s.due || s.action === 'monitor' ? T('期限：2026/12/30', 'Due: 2026/12/30') : ''].filter(Boolean);
-  const eg = ['ACT-2612-001', T('案件標題', 'Case title'), 'Agent A', T(s.name.zh, s.name.en || s.name.zh), '2026/12/30', '3', '1', T('內容不完整', 'Incomplete'), eg0(T), T('請補上完整的證據', 'Please add the full evidence')];     // 順序和 NT_TOKENS 一樣
+  const eg = ['ACT-2612-001', T('案件標題', 'Case title'), 'Agent A', T(s.name.zh, s.name.en || s.name.zh), '2026/12/30', '3', '1', T('內容不完整', 'Incomplete'), eg0(T), T('請補上完整的證據', 'Please add the full evidence'), T('（示範）講義第 12 頁', '(sample) handout p.12'), 'Ivy'];     // 順序和 NT_TOKENS 一樣
   const fill = (x) => String(x).replace(/\{([^{}]*)\}/g, (m, k) => { if (DB().NT_REF.test(k)) return DB().ntDec(m, S.fields).replace('{', '〔').replace('}', '〕'); const j = DB().NT_TOKENS.findIndex((y) => y.includes(k.trim().toLowerCase())); return j < 0 ? m : eg[j]; });
   const tip = n.when === 'return' && rb.length && !rs.length ? '<div class="sub">退回到這一站的按鈕還沒設原因選項，訊息只會有 Remark。要顯示原因，到那顆按鈕的「退回原因」新增。</div>' : '';
   return `${tip}<div class="ntpv"><b>${esc((n.title || '').trim() ? fill(n.title) : T(...NTT[n.when] || ['', '']))}</b>${at ? `<div class="ntat">${esc(at)}</div>` : ''}${(n.text || '').trim() ? `<div style="white-space:pre-wrap">${esc(fill(n.text))}</div>` : rows.map((x) => `<div>${esc(x)}</div>`).join('')}${n.type === 'text' ? `<div class="ntat">https://…/#/case/ACT-2612-001</div>` : `<div class="ntbt">${esc(T('開啟案件', 'Open case'))}</div>`}</div>`;
@@ -488,7 +491,7 @@ function routeHTML(r) {
 function endPanel(r, e) {
   const src = r.steps.flatMap((s) => (s.btns || []).filter((b2) => b2.to === e.id).map((b2) => `第 ${noOf(s)} 站「${s.name.zh}」的「${b2.label.zh}」`));
   return `<div class="ph"><div class="t1"><h2>結束點</h2><span class="spacer"></span><button class="btn sm" type="button" data-close>收合</button></div><div class="sub" style="margin:4px 0 10px">案件走到這裡就結束，結果照這裡記錄。</div></div>
-  <div class="pb"><div class="blk"><h4>結果</h4><label class="fl">案件結果<select class="in" data-ep="out">${Object.entries(OUT).map(([k, v]) => `<option value="${k}" ${e.out === k ? 'selected' : ''}>${v[0]}</option>`).join('')}</select></label>
+  <div class="pb"><div class="blk"><h4>結果</h4><label class="fl">案件結果<select class="in" data-ep="out">${Object.keys(OUT).map((k) => [k, outOf(k)]).map(([k, v]) => `<option value="${k}" ${e.out === k ? 'selected' : ''}>${v[0]}</option>`).join('')}</select></label>
     <div class="sub">${src.length ? `連進來的按鈕：${esc(src.join('、'))}` : '還沒有按鈕連到這裡。'}</div><div><button class="btn sm danger" type="button" id="eDel">刪除這個結束點</button></div></div></div>`;
 }
 /** 重畫面板：同一站、同一頁就停在原來的位置，游標留在原來那一格；換頁、換站才回到最上面 */
@@ -612,7 +615,7 @@ addm.addEventListener('click', (ev) => {
   if (k.startsWith('end:')) { const e = addEnd(k.slice(4)); U.sel = { t: 'end', id: e.id }; changed(); toast('加了一個結束點。從按鈕右邊的圓點拉線過來。'); return; }
   if (k === 'monitor' && r.steps.some((s) => s.action === 'monitor')) { undo.pop(); toast('一條路徑只能有一個追蹤站。'); return; }
   const lbl = k === 'review' || k === 'check' ? { zh: '通過', en: 'Approve' } : k === 'monitor' ? { zh: '期滿送出', en: 'Submit when done' } : k === 'close' ? { zh: '已改善', en: 'Improved' } : { zh: '送出', en: 'Submit' };
-  const s = { id: nid('s'), name: { zh: '新的' + ACT[k][0] + '站', en: 'New step' }, action: k, assignee: k === 'reply' ? 'member_tl' : 'unit:TWQA', groups: [], due: k === 'monitor' ? 7 : 1, pos: centerPos(), btns: [{ id: nid('b'), kind: 'fwd', label: lbl, to: '', remark: 'opt' }] };
+  const s = { id: nid('s'), name: { zh: '新的' + ACT[k][0] + '站', en: 'New step' }, action: k, assignee: k === 'reply' ? (itemR() ? 'pic' : 'member_tl') : 'unit:TWQA', groups: [], due: k === 'monitor' ? 7 : 1, pos: centerPos(), btns: [{ id: nid('b'), kind: 'fwd', label: lbl, to: '', remark: 'opt' }] };
   if (k === 'monitor') s.noFill = [];
   r.steps.push(s); U.sel = { t: 'step', id: s.id }; U.hl = s.btns[0].id; U.tab = 'btns'; changed();
   toast(`加了第 ${noOf(s)} 站。先從別站拉一條線進來，再把它的「${lbl.zh}」拉到下一站。`);
@@ -756,7 +759,7 @@ panel.addEventListener('click', (ev) => {
     s.groups = s.groups.map((x) => (x === g ? code : x)); U.fsel = null; changed(); toast('複製好了，現在改這組只影響這一站。'); return;
   }
   if (el.dataset.fadd && s) {
-    push(); const [g, type] = el.dataset.fadd.split('|'), f = { key: nid('f'), lv: 'member', type, req: false, name: { zh: '新的' + FT[type] + '欄位', en: 'New field' } };
+    push(); const [g, type] = el.dataset.fadd.split('|'), f = { key: nid('f'), lv: itemR() ? 'case' : 'member', type, req: false, name: { zh: '新的' + FT[type] + '欄位', en: 'New field' } };
     if (['select', 'multi'].includes(type)) f.opts = [newOpt('選項一', 'Option 1'), newOpt('選項二', 'Option 2')];
     S.fields[g].fields.push(f); U.fsel = { g, k: f.key }; changed(); return;
   }
@@ -821,7 +824,7 @@ const score = () => (R().monitorItems || []).find((it) => it.type === 'score') |
 const demo = () => { const g = score().target; return { met: ['都達標', [g + 3, g + 7, g + 5]], prog: ['有進步，但沒達標', [g - 1, g - 1, g - 1]], bad: ['沒進步', [g - 17, g - 15, g - 16]] }; };
 const avgOf = (k) => { const x = demo()[k]; return x ? Math.round(x[1].reduce((a, b) => a + b, 0) / x[1].length * 10) / 10 : null; };
 const base0 = () => score().target - 18;   // 示範：立案時的分數
-const oneMember = (r) => ((D.caseTypes[r.type] || {}).split ? '這個類型一位成員一張單' : r.oneRid ? '這條路徑一位成員、一筆 RID 一張單' : '');
+const oneMember = (r) => (itemR(r) ? '這個類型沒有成員，由 PIC 處理' : (D.caseTypes[r.type] || {}).split ? '這個類型一位成員一張單' : r.oneRid ? '這條路徑一位成員、一筆 RID 一張單' : '');
 function runStart(n) {
   const r = R(), cr = r.steps.find((s) => s.action === 'create') || r.steps[0];
   T = { key: r.key, step: cr ? cr.id : '', n: oneMember(r) ? 1 : n || (T && T.key === r.key ? T.n : 1), me: 0, cnt: {}, left: {}, seen: [], trail: [], log: [], vals: { case: {}, 0: {}, 1: {} }, box: {}, done: {}, mon: '', it: {}, pp: {}, ret: '', back0: '', due: 0, end: '', err: '', back: [] };
@@ -956,7 +959,7 @@ function runPanel() {
         <label class="row sub" style="gap:6px">成員 <select class="in" id="rN" style="width:auto;min-height:28px;padding:2px 8px" ${one ? 'disabled' : ''}><option value="1">1 位</option><option value="2" ${T.n === 2 ? 'selected' : ''}>2 位</option></select></label>
         <span class="spacer"></span><span class="seg"><button type="button" data-rl="zh" class="${li ? '' : 'on'}">中文</button><button type="button" data-rl="en" class="${li ? 'on' : ''}">English</button></span></div>${one ? `<div class="sub">${esc(one)}</div>` : ''}</div>
     <div class="pb">${n ? `<div class="warnbox">這條路徑還有 ${n} 個提醒，走到沒接好的地方會停住。</div>` : ''}
-      ${T.end ? `<div class="done"><b>案件結束：${esc(OUT[eOf(T.end).out][0])}</b><div class="sub">一共按了 ${T.trail.length} 次按鈕。可以按「退一步」換一條路走，或重開一張。</div></div>` : `
+      ${T.end ? `<div class="done"><b>案件結束：${esc(outOf(eOf(T.end).out)[0])}</b><div class="sub">一共按了 ${T.trail.length} 次按鈕。可以按「退一步」換一條路走，或重開一張。</div></div>` : `
       <div class="scr">${from}${prevH}${mem}${s.action === 'monitor' ? monHTML(r, li) : ''}${hasF ? `<div class="row"><button class="btn sm" type="button" data-fill>填入示範內容</button></div>${s.groups.map((g) => groupHTML(r, s, g, { edit: false, run: true, lang: RL, vals: runVals() })).join('')}` : ''}
         ${T.err ? `<div class="err" role="alert">${esc(T.err)}</div>` : ''}${runActs(s, li)}${pp}</div>`}
       <div class="blk"><h4>處理紀錄</h4>${T.log.length ? `<ol class="log">${T.log.map((x) => `<li><b>${esc(x.b)}</b> · 第 ${x.from} 站 · ${esc(x.who)}<span class="sub">${esc(x.to)}${x.pick ? ` · ${esc(x.pick)}` : ''}${x.note ? ` · ${esc(x.note)}` : ''}</span></li>`).join('')}</ol>` : '<div class="sub">還沒有動作。</div>'}</div>
