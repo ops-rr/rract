@@ -382,7 +382,9 @@ function ntPreview(r, s, n) {
   const g = (cf.seatalkGroups || {})[n.grp], li = !!g && g.lang !== 'zh', T = (zh, en) => (li ? en : zh), i = noOf(s), end = n.when === 'close';
   const at = [!end && n.who ? T('處理人', 'Assignee') : '', !end && n.sup ? T('處理人的主管', 'Supervisor') : '', !end && n.dlg ? T('處理人的代理人', 'Delegate') : '', n.ini ? T('啟案人', 'Initiator') : ''].concat(n.mails || []).filter(Boolean).map((x) => '@' + x).join(' ');
   const rows = [`ACT-2612-001 ${T('案件標題', 'Case title')}`, T(`第 ${i} 站 ${s.name.zh}`, `Step ${i} ${s.name.en || s.name.zh}`), end ? T('結果：已改善', 'Result: Improved') : s.due || s.action === 'monitor' ? T('期限：2026/12/30', 'Due: 2026/12/30') : ''].filter(Boolean);
-  return `<div class="ntpv"><b>${esc(T(...NTT[n.when] || ['', '']))}</b>${at ? `<div class="ntat">${esc(at)}</div>` : ''}${rows.map((x) => `<div>${esc(x)}</div>`).join('')}${n.type === 'text' ? `<div class="ntat">https://…/#/case/ACT-2612-001</div>` : `<div class="ntbt">${esc(T('開啟案件', 'Open case'))}</div>`}</div>`;
+  const eg = ['ACT-2612-001', T('案件標題', 'Case title'), 'Agent A', T(s.name.zh, s.name.en || s.name.zh), '2026/12/30', '3', '1', T('內容不完整', 'Incomplete')];     // 順序和 NT_TOKENS 一樣
+  const fill = (x) => String(x).replace(/\{([^{}]*)\}/g, (m, k) => { const j = DB().NT_TOKENS.findIndex((y) => y.includes(k.trim().toLowerCase())); return j < 0 ? m : eg[j]; });
+  return `<div class="ntpv"><b>${esc((n.title || '').trim() ? fill(n.title) : T(...NTT[n.when] || ['', '']))}</b>${at ? `<div class="ntat">${esc(at)}</div>` : ''}${(n.text || '').trim() ? `<div style="white-space:pre-wrap">${esc(fill(n.text))}</div>` : rows.map((x) => `<div>${esc(x)}</div>`).join('')}${n.type === 'text' ? `<div class="ntat">https://…/#/case/ACT-2612-001</div>` : `<div class="ntbt">${esc(T('開啟案件', 'Open case'))}</div>`}</div>`;
 }
 function notifyHTML(r, s) {
   const gs = Object.entries(cf.seatalkGroups || {}), l = s.notify || [];
@@ -393,7 +395,11 @@ function notifyHTML(r, s) {
       <label>發到哪個群組<select class="in" data-nf="grp"><option value="">請選</option>${gs.map(([k, g]) => `<option value="${esc(k)}" ${n.grp === k ? 'selected' : ''}>${esc(g.zh)}</option>`).join('')}</select></label>
       <label>類型<select class="in" data-nf="type"><option value="card">卡片</option><option value="text" ${n.type === 'text' ? 'selected' : ''}>文字</option></select></label>
       <div class="fl wide">提醒誰（@）<div class="row" style="gap:6px 16px">${end ? '' : ck('who', '這一站的處理人') + ck('sup', '處理人的主管') + ck('dlg', '處理人的代理人')}${ck('ini', '啟案人')}</div>${end ? '' : `<div class="sub">${String(s.assignee).startsWith('unit:') ? '處理人是單位時，會提醒該單位目前所有能處理這張單的人。' : ''}處理人在 RRACT 設了休假時，單會自動換給代理人，不用勾代理人也會提醒到。</div>`}</div>
-      <label class="wide">其他人的 Email（可以多個，用逗號或換行分開）<textarea class="in" rows="2" data-nf="mails">${esc((n.mails || []).join('\n'))}</textarea></label></div>
+      <label class="wide">其他人的 Email（可以多個，用逗號或換行分開）<textarea class="in" rows="2" data-nf="mails">${esc((n.mails || []).join('\n'))}</textarea></label>
+      <label class="wide">標題（留空用預設）<input class="in" type="text" maxlength="100" data-nf="title" value="${esc(n.title || '')}" placeholder="${esc((NTT[n.when] || [''])[(cf.seatalkGroups || {})[n.grp] && cf.seatalkGroups[n.grp].lang !== 'zh' ? 1 : 0] || '')}"></label>
+      <label class="wide">內文（留空用預設：單號、站名、期限）<textarea class="in" rows="3" maxlength="1000" data-nf="text">${esc(n.text || '')}</textarea></label>
+      <div class="fl wide">插入案件資料<div class="row" style="gap:6px">${DB().NT_TOKENS.map(([k]) => `<button class="btn sm" type="button" data-ntk="${k}">${k}</button>`).join('')}</div></div></div>
+    <div class="sub">預覽</div>
     ${ntPreview(r, s, n)}</div>`; }).join('');
   return `<div class="sub">這一站的 SeaTalk 通知。送出後大約一分鐘內會收到；期限前和逾期的通知只在早上 9 點到晚上 8 點發。改了通知，還停在各站的單也會用新的設定（期限前、逾期已經排好的除外）。</div>
     ${gs.length ? '' : '<div class="warnbox">還沒有 SeaTalk 群組，先到「設定 → SeaTalk 群組」新增。</div>'}${cards || '<div class="sub">這一站還沒有通知。</div>'}
@@ -402,7 +408,7 @@ function notifyHTML(r, s) {
 }
 /** 複製到其他站：一樣的不重複加；那一站不能用的時機跳過 */
 function ntCopyTo(s, ids) {
-  const sig = (n) => JSON.stringify([n.when, n.days || 0, !!n.repeat, n.grp, !!n.who, !!n.sup, !!n.dlg, !!n.ini, (n.mails || []).join(), n.type || 'card']); let k = 0, skip = 0;
+  const sig = (n) => JSON.stringify([n.when, n.days || 0, !!n.repeat, n.grp, !!n.who, !!n.sup, !!n.dlg, !!n.ini, (n.mails || []).join(), n.type || 'card', n.title || '', n.text || '']); let k = 0, skip = 0;
   ids.map(sOf).forEach((x) => (s.notify || []).forEach((n) => {
     const dueBad = ['before', 'overdue'].includes(n.when) && x.action !== 'monitor' && (!(x.due > 0) || (n.when === 'before' && (n.days || 1) >= x.due));
     if (dueBad || !ntWhen(x).some(([w]) => w === n.when)) { skip++; return; }
@@ -577,7 +583,7 @@ function stepSet(s, k, v, el) {
 }
 const curStep = () => (U.sel && U.sel.t === 'step' ? sOf(U.sel.id) : null);
 const btnOf = (el) => { const c = el.closest('[data-bc]'), s = curStep(); return c && s ? s.btns.find((x) => x.id === c.dataset.bc) : null; };
-panel.addEventListener('focusin', (ev) => { if (MODE !== 'edit') return; if (ev.target.matches('input,textarea,select')) panel._pushed = false; });
+panel.addEventListener('focusin', (ev) => { if (MODE !== 'edit') return; if (ev.target.matches('input,textarea,select')) panel._pushed = false; const k = ev.target.dataset.nf; if (['title', 'text'].includes(k)) U.ntf = { i: ev.target.closest('[data-ni]').dataset.ni, k }; });
 const pushOnce = () => { if (!panel._pushed) { push(); panel._pushed = true; } };
 panel.addEventListener('input', (ev) => {
   if (MODE !== 'edit') return;
@@ -590,6 +596,10 @@ panel.addEventListener('input', (ev) => {
   if (el.dataset.li && s) { const [k, j, l] = el.dataset.li.split('|'); listRef(s, k)[j][l] = el.value; save(); return; }
   if (el.dataset.bf) { const b2 = btnOf(el); if (b2 && (el.dataset.bf === 'zh' || el.dataset.bf === 'en')) { b2.label[el.dataset.bf] = el.value; save(); renderCanvas(); } return; }
   if (el.closest('.mitems')) { X.readMonItems(panel, r); save(); renderCanvas(); return; }
+  if (['title', 'text'].includes(el.dataset.nf) && s) {     // 邊打邊更新預覽，不重畫整個面板（游標才不會跑掉）
+    pushOnce();
+    const card = el.closest('[data-ni]'), n = curStep().notify[Number(card.dataset.ni)]; n[el.dataset.nf] = el.value; save(); card.querySelector('.ntpv').outerHTML = ntPreview(R(), s, n); return;
+  }
   if (el.dataset.nf === 'mails' && s) { s.notify[Number(el.closest('[data-ni]').dataset.ni)].mails = el.value.split(/[\s,;，；、]+/).filter(Boolean); save(); return; }
   if (el.dataset.gname) { S.fields[el.dataset.gname].name[U.lang === 'en' ? 'en' : 'zh'] = el.value; save(); renderCanvas(); return; }
   const fed = el.closest('.fed');
@@ -613,6 +623,7 @@ panel.addEventListener('change', (ev) => {
   if (el.closest('.scr') && !el.closest('.fed')) return;
   if (el.dataset.nf && s) {
     const n = s.notify[Number(el.closest('[data-ni]').dataset.ni)], k = el.dataset.nf;
+    if (['title', 'text'].includes(k)) return;
     if (k === 'mails') { renderPanel(); return; }
     push(); n[k] = el.type === 'checkbox' ? el.checked : k === 'days' ? Math.max(1, Number(el.value) || 1) : k === 'repeat' ? !!el.value : el.value;
     if (k === 'when' && el.value === 'close' && !n.ini) n.ini = true;
@@ -659,6 +670,10 @@ panel.addEventListener('click', (ev) => {
   const r = R(), s = curStep();
   if (el.dataset.close != null) { closePanel(); return; }
   if (el.id === 'ntAdd') { const s = curStep(), one = Object.keys(cf.seatalkGroups || {}), last = (s.notify || []).at(-1); push(); s.notify = (s.notify || []).concat({ id: nid('n'), when: s.action === 'create' ? 'return' : 'enter', grp: last ? last.grp : one.length === 1 ? one[0] : '', who: true, sup: false, ini: false, mails: [], type: 'card' }); changed(); return; }
+  if (el.dataset.ntk) {     // 插到剛剛在打的那一格（標題或內文），沒點過就放內文
+    const card = el.closest('[data-ni]'), box = card.querySelector(`[data-nf=${U.ntf && U.ntf.i === card.dataset.ni ? U.ntf.k : 'text'}]`);
+    box.setRangeText(`{${el.dataset.ntk}}`, box.selectionStart, box.selectionEnd, 'end'); box.focus(); box.dispatchEvent(new Event('input', { bubbles: true })); return;
+  }
   if (el.dataset.ndel !== undefined) { push(); curStep().notify.splice(Number(el.closest('[data-ni]').dataset.ni), 1); changed(); return; }
   if (el.id === 'ntCopy') { const s = curStep(); openDlg('複製到其他站', `<div class="sub">把這一站的 ${s.notify.length} 則通知加到勾選的站，原本的通知會保留。</div><div class="ntcp">${R().steps.filter((x) => x !== s).map((x) => `<label class="ck"><input type="checkbox" data-ntc="${x.id}" ${x.action === 'create' ? '' : 'checked'}> 第 ${noOf(x)} 站 ${esc(x.name.zh)}</label>`).join('')}</div><div class="row"><button class="btn sm primary" type="button" id="ntGo">複製</button></div>`); return; }
   if (el.dataset.tab) { U.tab = el.dataset.tab; U.fsel = null; renderPanel(); return; }

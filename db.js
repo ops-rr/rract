@@ -129,7 +129,7 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-23f';
+const VERSION = 'RRACT-dev-2026-12-23g';
 // 2026-12-21b：RRTP 按「確認立案」直接開單（RRTP db.js 照搬 c_create／in_create，這裡改要一起改）；QUIZ_STD 範本第 5、6、8 站改 TW BPO 管理
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
 // 2026-12-13q：案件類型分錯誤改善／績效輔導；觀察項目可取消、觀察期與額外條件可調；達標方向；爭議與上訴
@@ -984,6 +984,7 @@ function routeProblems(r, fields, cf) {
     const Q = (zh, en) => P(s, `通知 ${i + 1}：${zh}`, `Notification ${i + 1}: ${en}`);
     if (!NT_WHEN[n.when] || (s.action === 'create' && !['return', 'close'].includes(n.when))) Q('請選什麼時候發', 'choose when to send');
     if (!(cf.seatalkGroups || {})[n.grp]) Q('請選 SeaTalk 群組', 'choose a SeaTalk group');
+    const badTk = [...`${n.title || ''} ${n.text || ''}`.matchAll(/\{([^{}]*)\}/g)].map((m) => m[1]).find((k) => !NT_TOKENS.some((x) => x.includes(k.trim().toLowerCase()))); if (badTk != null) Q(`沒有「{${badTk}}」這個案件資料，請用按鈕插入`, `unknown field {${badTk}}`);
     const badMail = (n.mails || []).find((e) => !/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(e)); if (badMail) Q(`Email 不正確：${badMail}`, `invalid email: ${badMail}`);
     if (['before', 'overdue'].includes(n.when) && s.action !== 'monitor' && !(Number(s.due) > 0)) Q('這一站沒有設期限，不會發', 'this step has no due date');
     if (n.when === 'before' && s.action !== 'monitor' && Number(s.due) > 0 && Number(n.days || 1) >= Number(s.due)) Q(`這一站期限只有 ${s.due} 天，提前天數要比它小`, `must be less than the ${s.due}-day due date`);
@@ -1443,6 +1444,8 @@ function viewersOf(c, us) {
 // 存檔時站別、期限、處理人有變，就寫一筆 notifyQ（什麼時候發、發什麼）；Apps Script 每分鐘發時間到的。這裡不碰 webhook
 // Hourly_RRACT_Quiz_Sync.py 的 notify_docs 要一起改
 const NT_WHEN = { enter: ['進到這一站', 'Enters this step'], before: ['期限前', 'Before due'], overdue: ['逾期', 'Overdue'], return: ['被退回到這一站', 'Returned to this step'], close: ['從這一站結案', 'Closed from this step'] };
+// 自訂標題、內文可以插入的案件資料（12/23）：[中文, 英文]，兩種寫法都認得；實際代入在 RRACT_Notify.gs 的 fill
+const NT_TOKENS = [['單號', 'case'], ['標題', 'title'], ['專員', 'agent'], ['站名', 'step'], ['期限', 'due'], ['剩幾天', 'days left'], ['逾期幾天', 'days overdue'], ['退回原因', 'reason']];
 const ORIG = new WeakMap();   // 案件讀進來時的樣子，存檔時拿來比
 const ntSnap = (c) => ({ status: c.status, step: c.step, stepAt: c.stepAt || 0, due: c.due || 0, who: (c.assignees || []).map((a) => a.email) });
 /** 期限提醒、逾期只在台灣時間 9:00–20:00 發，其他時間順延到早上 9 點 */
@@ -2254,6 +2257,7 @@ const ACTIONS = {
         }) };
       if (s.tag === 'disp') x.tag = 'disp';
       if ((s.notify || []).length) x.notify = s.notify.map((n) => Object.assign({ id: String(n.id), when: n.when, grp: String(n.grp || ''), who: !!n.who, sup: !!n.sup, dlg: !!n.dlg, ini: !!n.ini, mails: uniq((n.mails || []).map((e) => String(e).trim().toLowerCase()).filter(Boolean)), type: n.type === 'text' ? 'text' : 'card' },
+        String(n.title || '').trim() ? { title: String(n.title).trim().slice(0, 100) } : {}, String(n.text || '').trim() ? { text: String(n.text).trim().slice(0, 1000) } : {},
         n.when === 'before' ? { days: int(n.days, 1) || 1 } : {}, n.when === 'overdue' ? { repeat: !!n.repeat } : {}));
       if (s.pos) x.pos = { x: Math.round(Number(s.pos.x) || 0), y: Math.round(Number(s.pos.y) || 0) };
       return x;
@@ -2809,7 +2813,7 @@ async function api(action, payload) {
     preview: PREVIEW,
     pv2: PV2,
     api,
-    FIELDS, OPT_NAME, MON_TYPES, monStatus, NT_WHEN, linkCfg, linksOf, driveUpload, monOwe, depOf, depWord, DEP_TYPES, monWait, monAuto, monNotes, isBtn, toBtns, mainLine, orderSteps, routeProblems, endOf, fwdBtn, btnWhy, sodOf, apCfg, apLive, apCan, fieldOff, mdOf, labelsOf, termReasons, termWhoOf, closeOptsOf, PP_DEFAULT, NOFILL_DEFAULT, addDue, missingOf, badOf, roleOf, unitExt, dayKey, typeShow, KIND_DEFAULT,
+    FIELDS, OPT_NAME, MON_TYPES, monStatus, NT_WHEN, NT_TOKENS, linkCfg, linksOf, driveUpload, monOwe, depOf, depWord, DEP_TYPES, monWait, monAuto, monNotes, isBtn, toBtns, mainLine, orderSteps, routeProblems, endOf, fwdBtn, btnWhy, sodOf, apCfg, apLive, apCan, fieldOff, mdOf, labelsOf, termReasons, termWhoOf, closeOptsOf, PP_DEFAULT, NOFILL_DEFAULT, addDue, missingOf, badOf, roleOf, unitExt, dayKey, typeShow, KIND_DEFAULT,
     signIn: async (email) => { try { await S.auth.signIn(email); } catch (e) { throw new Error(friendly(e)); } },
     signOut: () => { ME = null; currentEmail = null; return S.auth.signOut(); },
     onAuth: (cb) => S.auth.onAuth((u) => { ME = null; currentEmail = u ? u.email : null; cb(u); }),
