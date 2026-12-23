@@ -129,7 +129,7 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-24a';
+const VERSION = 'RRACT-dev-2026-12-24c';
 // 2026-12-21b：RRTP 按「確認立案」直接開單（RRTP db.js 照搬 c_create／in_create，這裡改要一起改）；QUIZ_STD 範本第 5、6、8 站改 TW BPO 管理
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
 // 2026-12-13q：案件類型分錯誤改善／績效輔導；觀察項目可取消、觀察期與額外條件可調；達標方向；爭議與上訴
@@ -1020,6 +1020,7 @@ function routeProblems(r, fields, cf) {
     if (s.action === 'reply' && !gs.length) P(s, '回覆站要有欄位可以填', 'choose a field group');
     gs.forEach((g) => { if (!fields[g].fields.some((f) => !f.off)) P(s, `欄位組「${fields[g].name.zh}」沒有欄位`, `field group "${fields[g].name.en}" is empty`); });
     if (s.action === 'monitor' && !(r.monitorItems || []).length) P(s, '還沒有觀察項目', 'add monitor items');
+    if (s.action === 'monitor') (r.monitorItems || []).forEach((it, i) => { if (!((it.name || {}).zh || '').trim() || !((it.name || {}).en || '').trim()) P(s, `觀察項目 ${i + 1} 請填中英文名稱`, `monitor item ${i + 1}: name (zh/en) required`); });
     if (s.action === 'monitor') depProblems(r.monitorItems || []).forEach((x) => P(s, x.zh, x.en));
     const bs = s.btns || [];
     if (!bs.length) P(s, '沒有按鈕，單會卡在這裡', 'no buttons');
@@ -2468,6 +2469,7 @@ const ACTIONS = {
     if (['member', 'member_tl'].includes(r.disputeDecider)) fail('爭議裁決不能由成員或成員的 TL 決定 / Separation of duties');
     // 觀察項目：類型固定在程式裡，這裡只設定名稱、目標、起案人可調整的範圍
     const ids = new Set();
+    if (!steps.some((s) => s.action === 'monitor')) r.monitorItems = [];   // 沒有追蹤站就用不到觀察項目（12/24：拿掉追蹤站後留下空白項目，會存不了）
     const monitorItems = (r.monitorItems || []).map((it) => {
       if (!MON_TYPES[it.type]) fail('觀察項目類型不正確 / invalid monitor item type');
       const id = String(it.id || '').trim();

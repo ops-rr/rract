@@ -491,7 +491,7 @@ function routeHTML(r) {
 function endPanel(r, e) {
   const src = r.steps.flatMap((s) => (s.btns || []).filter((b2) => b2.to === e.id).map((b2) => `第 ${noOf(s)} 站「${s.name.zh}」的「${b2.label.zh}」`));
   return `<div class="ph"><div class="t1"><h2>結束點</h2><span class="spacer"></span><button class="btn sm" type="button" data-close>收合</button></div><div class="sub" style="margin:4px 0 10px">案件走到這裡就結束，結果照這裡記錄。</div></div>
-  <div class="pb"><div class="blk"><h4>結果</h4><label class="fl">案件結果<select class="in" data-ep="out">${Object.keys(OUT).map((k) => [k, outOf(k)]).map(([k, v]) => `<option value="${k}" ${e.out === k ? 'selected' : ''}>${v[0]}</option>`).join('')}</select></label>
+  <div class="pb"><div class="blk"><h4>結果</h4><label class="fl">案件結果<select class="in" data-ep="out">${Object.keys(OUT).filter((k) => !(itemR() && k === 'withdraw' && e.out !== k)).map((k) => [k, outOf(k)]).map(([k, v]) => `<option value="${k}" ${e.out === k ? 'selected' : ''}>${v[0]}</option>`).join('')}</select></label>
     <div class="sub">${src.length ? `連進來的按鈕：${esc(src.join('、'))}` : '還沒有按鈕連到這裡。'}</div><div><button class="btn sm danger" type="button" id="eDel">刪除這個結束點</button></div></div></div>`;
 }
 /** 重畫面板：同一站、同一頁就停在原來的位置，游標留在原來那一格；換頁、換站才回到最上面 */
@@ -604,8 +604,10 @@ $('bRoute').onclick = () => { const on = U.route && !U.sel; U.sel = null; U.rout
 $('bChk').onclick = () => { U.sel = null; U.route = true; renderCanvas(); renderPanel(); };
 const addm = $('addm');
 const NEWST = [['reply', '回覆站', '處理人填欄位後送出'], ['review', '審核站', '通過或退回'], ['check', '複核站', '獨立的人確認'], ['monitor', '追蹤站', '觀察成績或指標一段時間'], ['close', '結案判定站', '決定案件結果'], ['end:improved', '結束點：已改善', ''], ['end:notimp', '結束點：未改善', ''], ['end:disp', '結束點：轉處置', ''], ['end:cancel', '結束點：終止', ''], ['end:withdraw', '結束點：平反成立，撤案', '']];
-addm.innerHTML = `<div class="sub">新的站會放在畫面中間，再拉線接起來</div>` + NEWST.map(([k, n, d]) => `<button type="button" data-new="${k}"><b>${n}</b>${d ? `　<span class="sub" style="padding:0">${d}</span>` : ''}</button>`).join('');
-$('bAdd').onclick = () => { addm.hidden = !addm.hidden; $('bAdd').setAttribute('aria-expanded', String(!addm.hidden)); };
+/** 事項的單：不列追蹤站和平反結案，結束點用自己的名稱 */
+const newList = () => NEWST.filter(([k]) => !(itemR() && ['monitor', 'end:withdraw'].includes(k))).map(([k, n, d]) => (itemR() && k.startsWith('end:') ? [k, '結束點：' + outOf(k.slice(4))[0], d] : [k, n, d]));
+const drawAdd = () => { addm.innerHTML = `<div class="sub">新的站會放在畫面中間，再拉線接起來</div>` + newList().map(([k, n, d]) => `<button type="button" data-new="${k}"><b>${n}</b>${d ? `　<span class="sub" style="padding:0">${d}</span>` : ''}</button>`).join(''); };
+$('bAdd').onclick = () => { drawAdd(); addm.hidden = !addm.hidden; $('bAdd').setAttribute('aria-expanded', String(!addm.hidden)); };
 function centerPos() { return { x: Math.round(((cv.clientWidth / 2 - view.x) / view.z - NW / 2) / 10) * 10, y: Math.round(((cv.clientHeight / 2 - view.y) / view.z - 80) / 10) * 10 }; }
 function addEnd(out, pos) { const r = R(), e = { id: nid('e'), out, pos: pos || centerPos() }; r.ends = (r.ends || []).concat(e); return e; }
 addm.addEventListener('click', (ev) => {
