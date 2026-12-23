@@ -129,7 +129,7 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-23i';
+const VERSION = 'RRACT-dev-2026-12-23j';
 // 2026-12-21b：RRTP 按「確認立案」直接開單（RRTP db.js 照搬 c_create／in_create，這裡改要一起改）；QUIZ_STD 範本第 5、6、8 站改 TW BPO 管理
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
 // 2026-12-13q：案件類型分錯誤改善／績效輔導；觀察項目可取消、觀察期與額外條件可調；達標方向；爭議與上訴
@@ -1014,7 +1014,7 @@ function routeProblems(r, fields, cf) {
     else if (!(r.ends || []).some((e) => reach(s.no).has(e.id))) P(s, '之後走不到任何結束點', 'cannot reach an end point');
   });
   st.forEach((s) => (s.notify || []).forEach((n, i) => {   // 通知（12/23）
-    const Q = (zh, en) => P(s, `通知 ${i + 1}：${zh}`, `Notification ${i + 1}: ${en}`);
+    const Q = (zh, en) => P(s, `通知 ${i + 1}：${zh}`, `Notification ${i + 1}: ${en}`, 'n:' + n.id);
     if (!NT_WHEN[n.when] || (s.action === 'create' && !['return', 'close'].includes(n.when)) || (NT_MON.includes(n.when) && s.action !== 'monitor')) Q('請選什麼時候發', 'choose when to send');
     if (!(cf.seatalkGroups || {})[n.grp]) Q('請選 SeaTalk 群組', 'choose a SeaTalk group');
     const badTk = [...`${n.title || ''} ${n.text || ''}`.matchAll(/\{([^{}]*)\}/g)].map((m) => m[1]).find((k) => { const m = k.match(NT_REF); return m ? !(((fields[m[1]] || {}).fields || []).some((f) => f.key === m[2] && !f.off) && st.some((x) => (x.groups || []).includes(m[1]))) : !NT_TOKENS.some((x) => x.includes(k.trim().toLowerCase())); }); if (badTk != null) Q(`「{${badTk}}」不是這條路徑的案件資料或欄位（可能已刪除），請重新插入`, `unknown field {${badTk}}`);
@@ -1496,7 +1496,7 @@ function viewersOf(c, us) {
 const NT_WHEN = { enter: ['進到這一站', 'Enters this step'], before: ['期限前', 'Before due'], overdue: ['逾期', 'Overdue'], return: ['被退回到這一站', 'Returned to this step'], close: ['從這一站結案', 'Closed from this step'],
   owe: ['有項目要補', 'Something to add'], daily: ['每日彙總', 'Daily summary'] };     // owe、daily 只有追蹤站能用；daily 由 Apps Script 每天整理一次，不排進 notifyQ
 // 自訂標題、內文可以插入的案件資料（12/23）：[中文, 英文]，兩種寫法都認得；實際代入在 RRACT_Notify.gs 的 fill
-const NT_TOKENS = [['單號', 'case'], ['標題', 'title'], ['專員', 'agent'], ['站名', 'step'], ['期限', 'due'], ['剩幾天', 'days left'], ['逾期幾天', 'days overdue'], ['退回原因', 'reason'], ['要補的項目', 'missing items']];
+const NT_TOKENS = [['單號', 'case'], ['標題', 'title'], ['專員', 'agent'], ['站名', 'step'], ['期限', 'due'], ['剩幾天', 'days left'], ['逾期幾天', 'days overdue'], ['退回原因', 'reason'], ['要補的項目', 'missing items'], ['退回說明', 'remark']];
 const NT_MON = ['owe', 'daily'];
 const ORIG = new WeakMap();   // 案件讀進來時的樣子，存檔時拿來比
 const ntSnap = (c) => ({ status: c.status, step: c.step, stepAt: c.stepAt || 0, due: c.due || 0, who: (c.assignees || []).map((a) => a.email), dl: (c.dlg || []).map((a) => a.email) });
@@ -2404,7 +2404,7 @@ const ACTIONS = {
         }) };
       if (s.tag === 'disp') x.tag = 'disp';
       if ((s.notify || []).length) x.notify = s.notify.map((n) => Object.assign({ id: String(n.id), when: n.when, grp: String(n.grp || ''), who: !!n.who, sup: !!n.sup, dlg: !!n.dlg, ini: !!n.ini, mails: uniq((n.mails || []).map((e) => String(e).trim().toLowerCase()).filter(Boolean)), type: n.type === 'text' ? 'text' : 'card' },
-        String(n.title || '').trim() ? { title: String(n.title).trim().slice(0, 100) } : {}, String(n.text || '').trim() ? { text: String(n.text).trim().slice(0, 1000) } : {},
+        String(n.nm || '').trim() ? { nm: String(n.nm).trim().slice(0, 40) } : {}, String(n.title || '').trim() ? { title: String(n.title).trim().slice(0, 100) } : {}, String(n.text || '').trim() ? { text: String(n.text).trim().slice(0, 1000) } : {},
         n.when === 'before' ? { days: int(n.days, 1) || 1 } : {}, n.when === 'overdue' ? { repeat: !!n.repeat, from: int(n.from, 1) || 1 } : {}, n.when === 'daily' ? { time: /^([01]\d|2[0-3]):[0-5]\d$/.test(n.time || '') ? n.time : '11:30' } : {}));
       if (s.pos) x.pos = { x: Math.round(Number(s.pos.x) || 0), y: Math.round(Number(s.pos.y) || 0) };
       return x;

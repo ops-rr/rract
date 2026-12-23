@@ -48,7 +48,7 @@ host.innerHTML = `<header class="top"><b>RRACT</b><span class="rt">${esc(routeTi
 <div class="mask" id="mask" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="dh"><h3 id="dlgT"></h3><span class="spacer"></span><span id="dlgX" class="row"></span><button class="btn sm" id="dlgClose" type="button">關閉</button></div><div class="db" id="dlgB"></div></div></div>`;
 function close() { ac.abort(); ro.disconnect(); host.remove(); document.body.style.overflow = ''; }
 // ───── 讀進來：站用代號（id）連線，存檔時再換回站號 ─────
-let S = null, U = { sel: null, tab: 'screen', fsel: null, lang: X.lang === 'en' ? 'en' : 'zh', pvMsg: '', hl: '', route: false }, view = { z: 1, x: 0, y: 0 };
+let S = null, U = { open: new Set(), sel: null, tab: 'screen', fsel: null, lang: X.lang === 'en' ? 'en' : 'zh', pvMsg: '', hl: '', route: false }, view = { z: 1, x: 0, y: 0 };
 let undo = [], dirty = false;
 const nid = (p) => p + Date.now().toString(36).slice(-5) + Math.random().toString(36).slice(2, 5);
 function load(r0) {
@@ -297,12 +297,12 @@ function slotsHTML(r, li) {
 const depName = (r, it) => { const d = DB().depOf(it, r.monitorItems), u = d && r.monitorItems.find((y) => y.id === d.item); return u ? DB().depWord({ dep: d, up: { it: u } }).zh + '時才要填' : ''; };
 /** 沒有條件的自動按鈕：要等哪些項目填好 */
 function needText(r) {
-  const l = (r.monitorItems || []).filter((it) => it.required !== false);
+  const l = r.monitorItems || [];
   return l.length ? `<div class="sub wide">會等這些填完：${esc(l.map((it) => `「${it.name.zh}」${depName(r, it) ? `（${depName(r, it)}）` : ''}`).join('、'))}。</div>` : '';
 }
 /** 觀察項目的達標標準，寫成一句話 */
 function targetText(r) {
-  return (r.monitorItems || []).filter((it) => it.required !== false && !DB().depOf(it, r.monitorItems)).map((it) => `「${it.name.zh}」` + (it.type !== 'score' ? '填完' : it.judge === 'avg' ? `近 ${it.n || 3} 次平均 ${it.target} 以上` : (it.judge === 'each' ? `${it.times || 1} 次都要 ${it.target} 以上` : `有 ${it.times || 1} 次 ${it.target} 以上`))).join('、') || '還沒設定觀察項目';
+  return (r.monitorItems || []).filter((it) => !DB().depOf(it, r.monitorItems)).map((it) => `「${it.name.zh}」` + (it.type !== 'score' ? '填完' : it.judge === 'avg' ? `近 ${it.n || 3} 次平均 ${it.target} 以上` : (it.judge === 'each' ? `${it.times || 1} 次都要 ${it.target} 以上` : `有 ${it.times || 1} 次 ${it.target} 以上`))).join('、') || '還沒設定觀察項目';
 }
 function condNote(b2, li) {
   const T = (zh, en) => (li ? en : zh), out = [];
@@ -346,10 +346,16 @@ function toOptions(r, s, v) {
   const en = (r.ends || []).map((e) => [e.id, `結束：${OUT[e.out][0]}`]);
   return `<option value="">還沒連線</option><optgroup label="站別">${st.map(([a, n]) => `<option value="${a}" ${v === a ? 'selected' : ''}>${esc(n)}</option>`).join('')}</optgroup><optgroup label="結束點">${en.map(([a, n]) => `<option value="${a}" ${v === a ? 'selected' : ''}>${esc(n)}</option>`).join('')}<option value="__new">新增一個結束點…</option></optgroup>`;
 }
+/** 按鈕、通知的卡片平常收合，標題列看得到是哪一個、有沒有問題；點標題或「展開」才編輯 */
+const foldHead = (k, op, no, name, info, bad) => `<div class="fh" data-fold="${esc(k)}"><b>${esc(no)}</b><span class="fn">${esc(name)}</span><span class="fi">${esc(info)}</span>${bad ? '<span class="fbad">有問題</span>' : ''}</div><button class="btn sm ghost" type="button" data-fold="${esc(k)}" aria-expanded="${op}">${op ? '收合' : '展開'}</button>`;
+/** 路徑檢查的問題，依按鈕代碼、n:通知代碼分組 */
+const probs = () => { const o = {}; DB().routeProblems(outRoute(), S.fields, cf).forEach((x) => { if (x.btn) (o[x.btn] = o[x.btn] || []).push(x.zh.replace(/^第 \d+ 站(「[^」]*」)?：/, '')); }); return o; };
+const warnOf = (l) => (l ? `<div class="warnbox">${l.map(esc).join('<br>')}</div>` : '');
 function btnsHTML(r, s) {
-  const cards = (s.btns || []).map((b2, j) => `<div class="bcard ${b2.kind} ${U.hl === b2.id ? 'pick' : ''}" data-bc="${b2.id}">
-    <div class="bh"><b>按鈕 ${j + 1}</b><button class="btn sm ghost" type="button" data-bmv="${b2.id}|-1" ${j ? '' : 'disabled'}>上移</button><button class="btn sm ghost" type="button" data-bmv="${b2.id}|1" ${j < s.btns.length - 1 ? '' : 'disabled'}>下移</button><button class="btn sm ghost danger" type="button" data-bdel="${b2.id}">刪除</button></div>
-    <div class="pg"><label>按鈕文字（中文）<input class="in" data-bf="zh" value="${esc(b2.label.zh)}"></label><label>按鈕文字（English）<input class="in" data-bf="en" value="${esc(b2.label.en)}"></label>
+  const er = probs();
+  const cards = (s.btns || []).map((b2, j) => { const k = 'b:' + b2.id, op = U.open.has(k); return `<div class="bcard ${b2.kind} ${U.hl === b2.id ? 'pick' : ''}" data-bc="${b2.id}">
+    <div class="bh">${foldHead(k, op, `按鈕 ${j + 1}`, N(b2.label) || '（沒有名稱）', b2.to ? `到${toName(b2.to)}` : '還沒連線', er[b2.id])}<button class="btn sm ghost" type="button" data-bmv="${b2.id}|-1" ${j ? '' : 'disabled'}>上移</button><button class="btn sm ghost" type="button" data-bmv="${b2.id}|1" ${j < s.btns.length - 1 ? '' : 'disabled'}>下移</button><button class="btn sm ghost danger" type="button" data-bdel="${b2.id}">刪除</button></div>${op ? `
+    ${warnOf(er[b2.id])}<div class="pg"><label>按鈕文字（中文）<input class="in" data-bf="zh" value="${esc(b2.label.zh)}"></label><label>按鈕文字（English）<input class="in" data-bf="en" value="${esc(b2.label.en)}"></label>
       <label>種類<select class="in" data-bf="kind">${Object.entries(KIND).map(([k, [n]]) => `<option value="${k}" ${b2.kind === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
       <label>按了之後到<select class="in" data-bf="to">${toOptions(r, s, b2.to)}</select></label>
       <label>Remark<select class="in" data-bf="remark">${[['none', '不用填'], ['opt', '選填'], ['req', '必填']].map(([a, n]) => `<option value="${a}" ${(b2.remark || 'none') === a ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
@@ -360,8 +366,8 @@ function btnsHTML(r, s) {
       ${b2.cond === 'extend' ? `<label class="wide">立案時的分數是哪個欄位<select class="in" data-bf="base"><option value="">請選</option>${pathBefore(r, s).flatMap((x) => (x.groups || []).flatMap((g) => fieldsOf(g).filter((f) => ['line', 'int'].includes(f.type)).map((f) => [`${g}|${f.key}`, `${S.fields[g].name.zh} · ${f.name.zh}`]))).map(([a, n]) => `<option value="${a}" ${(b2.thr || {}).base === a ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>` : ''}
       ${s.action === 'monitor' && b2.kind === 'fwd' && ['', 'allMet'].includes(b2.cond || '') ? `<label class="wide" style="flex-direction:row"><span class="ck"><input type="checkbox" data-bf="auto" ${b2.auto ? 'checked' : ''}> ${b2.cond === 'allMet' ? '全部成員達標時，系統自動按這顆' : '該填的都填完時，系統自動按這顆（測驗考滿就算，不管有沒有達標）'}</span></label>${b2.cond === 'allMet' ? `<div class="sub wide">達標標準：${esc(targetText(r))}。在「觀察項目」頁改。</div>` : needText(r)}` : ''}
       <label class="wide" style="flex-direction:row"><span class="ck"><input type="checkbox" data-bf="link" ${b2.link ? 'checked' : ''}> 可以附連結</span>${b2.kind === 'ret' ? `<span class="ck" style="margin-left:14px"><input type="checkbox" data-bf="rewrite" ${b2.noRewrite ? '' : 'checked'}> 算「退回重寫」</span>` : ''}</label></div>
-    ${b2.kind === 'fwd' ? optList(`b:${b2.id}:opts`, b2.opts, '結果選項（選填，例如「通過」「通過（有小瑕疵）」）') : optList(`b:${b2.id}:reasons`, b2.reasons, b2.kind === 'ret' ? '退回原因（不設就只寫 Remark）' : '原因選項（選填）')}
-  </div>`).join('');
+    ${b2.kind === 'fwd' ? optList(`b:${b2.id}:opts`, b2.opts, '結果選項（選填，例如「通過」「通過（有小瑕疵）」）') : optList(`b:${b2.id}:reasons`, b2.reasons, b2.kind === 'ret' ? '退回原因（不設就只寫 Remark）' : '原因選項（選填）')}` : ''}
+  </div>`; }).join('');
   return `<div class="sub">每個按鈕就是處理人畫面上的一個框，可以拉線到任何一站或結束點。在畫布上從按鈕右邊的圓點拉線也可以。</div>${cards}<div class="row"><button class="btn sm" type="button" data-badd="fwd">新增送出按鈕</button><button class="btn sm" type="button" data-badd="ret">新增退回按鈕</button><button class="btn sm" type="button" data-badd="oth">新增其他按鈕</button></div>`;
 }
 function rulesHTML(r, s) {
@@ -399,16 +405,26 @@ const dailyPv = (r, T) => `<div class="ntpv"><b>${esc(T(`${r.name.zh}｜追蹤�
 function ntPreview(r, s, n) {
   const g = (cf.seatalkGroups || {})[n.grp], li = !!g && g.lang !== 'zh', T = (zh, en) => (li ? en : zh), i = noOf(s), end = n.when === 'close';
   if (n.when === 'daily') return dailyPv(r, T);
+  const rb = r.steps.flatMap((x) => x.btns || []).filter((b) => b.kind === 'ret' && b.to === s.id), rs = rb.flatMap((b) => (b.reasons || []).filter((o) => !o.off));     // 會退回到這一站的按鈕、它們的原因
   const at = [!end && n.who ? T('處理人', 'Assignee') : '', !end && n.sup ? T('處理人的主管', 'Supervisor') : '', !end && n.dlg ? T('處理人的代理人', 'Delegate') : '', n.ini ? T('啟案人', 'Initiator') : ''].concat(n.mails || []).filter(Boolean).map((x) => '@' + x).join(' ');
-  const rows = [`ACT-2612-001 ${T('案件標題', 'Case title')}`, T(`第 ${i} 站 ${s.name.zh}`, `Step ${i} ${s.name.en || s.name.zh}`), n.when === 'owe' ? T('要補：', 'To add: ') + eg0(T) : end ? T('結果：已改善', 'Result: Improved') : s.due || s.action === 'monitor' ? T('期限：2026/12/30', 'Due: 2026/12/30') : ''].filter(Boolean);
-  const eg = ['ACT-2612-001', T('案件標題', 'Case title'), 'Agent A', T(s.name.zh, s.name.en || s.name.zh), '2026/12/30', '3', '1', T('內容不完整', 'Incomplete'), eg0(T)];     // 順序和 NT_TOKENS 一樣
+  const rows = [`ACT-2612-001 ${T('案件標題', 'Case title')}`, T(`第 ${i} 站 ${s.name.zh}`, `Step ${i} ${s.name.en || s.name.zh}`), n.when === 'return' && rs[0] ? T('退回原因：', 'Reason: ') + T(rs[0].zh, rs[0].en) : '', n.when === 'return' ? T('Remark：（退回的人寫的）', 'Remark: (written by the person who returned it)') : '', n.when === 'owe' ? T('要補：', 'To add: ') + eg0(T) : end ? T('結果：已改善', 'Result: Improved') : s.due || s.action === 'monitor' ? T('期限：2026/12/30', 'Due: 2026/12/30') : ''].filter(Boolean);
+  const eg = ['ACT-2612-001', T('案件標題', 'Case title'), 'Agent A', T(s.name.zh, s.name.en || s.name.zh), '2026/12/30', '3', '1', T('內容不完整', 'Incomplete'), eg0(T), T('請補上完整的證據', 'Please add the full evidence')];     // 順序和 NT_TOKENS 一樣
   const fill = (x) => String(x).replace(/\{([^{}]*)\}/g, (m, k) => { if (DB().NT_REF.test(k)) return DB().ntDec(m, S.fields).replace('{', '〔').replace('}', '〕'); const j = DB().NT_TOKENS.findIndex((y) => y.includes(k.trim().toLowerCase())); return j < 0 ? m : eg[j]; });
-  return `<div class="ntpv"><b>${esc((n.title || '').trim() ? fill(n.title) : T(...NTT[n.when] || ['', '']))}</b>${at ? `<div class="ntat">${esc(at)}</div>` : ''}${(n.text || '').trim() ? `<div style="white-space:pre-wrap">${esc(fill(n.text))}</div>` : rows.map((x) => `<div>${esc(x)}</div>`).join('')}${n.type === 'text' ? `<div class="ntat">https://…/#/case/ACT-2612-001</div>` : `<div class="ntbt">${esc(T('開啟案件', 'Open case'))}</div>`}</div>`;
+  const tip = n.when === 'return' && rb.length && !rs.length ? '<div class="sub">退回到這一站的按鈕還沒設原因選項，訊息只會有 Remark。要顯示原因，到那顆按鈕的「退回原因」新增。</div>' : '';
+  return `${tip}<div class="ntpv"><b>${esc((n.title || '').trim() ? fill(n.title) : T(...NTT[n.when] || ['', '']))}</b>${at ? `<div class="ntat">${esc(at)}</div>` : ''}${(n.text || '').trim() ? `<div style="white-space:pre-wrap">${esc(fill(n.text))}</div>` : rows.map((x) => `<div>${esc(x)}</div>`).join('')}${n.type === 'text' ? `<div class="ntat">https://…/#/case/ACT-2612-001</div>` : `<div class="ntbt">${esc(T('開啟案件', 'Open case'))}</div>`}</div>`;
+}
+/** 收合時的摘要：[什麼時候發, 群組、提醒誰或時間] */
+function ntSum(n) {
+  const g = (cf.seatalkGroups || {})[n.grp], end = n.when === 'close', w = (DB().NT_WHEN[n.when] || ['還沒選時機'])[0];
+  const at = [!end && n.who ? '處理人' : '', !end && n.sup ? '主管' : '', !end && n.dlg ? '代理人' : '', n.ini ? '啟案人' : '', (n.mails || []).length ? `${n.mails.length} 個 Email` : ''].filter(Boolean);
+  return [n.when === 'before' ? `期限前 ${n.days || 1} 天` : n.when === 'overdue' ? `逾期第 ${n.from || 1} 天${n.repeat ? '起，每天' : ''}` : w, [g ? g.zh : '還沒選群組', n.when === 'daily' ? n.time || '11:30' : at.length ? '@' + at.join('、') : ''].filter(Boolean).join(' · ')];
 }
 function notifyHTML(r, s) {
-  const gs = Object.entries(cf.seatalkGroups || {}), l = s.notify || [];
+  const er = probs(), gs = Object.entries(cf.seatalkGroups || {}), l = s.notify || [];
   const cards = l.map((n, i) => { const end = n.when === 'close', day = n.when === 'daily', ck = (k, zh) => `<label class="ck"><input type="checkbox" data-nf="${k}" ${n[k] ? 'checked' : ''}> ${zh}</label>`;
-    return `<div class="bcard" data-ni="${i}"><div class="bh"><b>通知 ${i + 1}</b><button class="btn sm ghost danger" type="button" data-ndel>刪除</button></div>
+    const k = 'n:' + n.id, op = U.open.has(k), sum = ntSum(n);
+    return `<div class="bcard" data-ni="${i}"><div class="bh">${foldHead(k, op, `通知 ${i + 1}`, n.nm || sum[0], (n.nm ? [sum[0]] : []).concat(sum[1]).filter(Boolean).join(' · '), er[k])}<button class="btn sm ghost danger" type="button" data-ndel>刪除</button></div>${!op ? '' : `
+    ${warnOf(er[k])}<label class="fl">識別名稱（只給自己看，不會發出去；留空就顯示摘要）<input class="in" type="text" maxlength="40" data-nf="nm" value="${esc(n.nm || '')}"></label>
     <div class="pg"><label>什麼時候發<select class="in" data-nf="when">${ntWhen(s).map(([k, x]) => `<option value="${k}" ${n.when === k ? 'selected' : ''}>${x[0]}</option>`).join('')}</select></label>
       ${n.when === 'before' ? `<label>期限前幾天<input class="in" type="number" min="1" data-nf="days" value="${n.days || 1}"></label>` : n.when === 'overdue' ? `<label>發幾次<select class="in" data-nf="repeat"><option value="">只發一次</option><option value="1" ${n.repeat ? 'selected' : ''}>每天一次，直到處理完</option></select></label><label>逾期第幾天開始發<input class="in" type="number" min="1" data-nf="from" value="${n.from || 1}"></label><span class="sub" style="align-self:end">例如第 1 天提醒處理人，另外加一則第 3 天提醒主管。${s.dueUnit === 'work' ? '這一站期限是工作天：假日不算也不發，到期後的第 1 個上班日是第 1 天。' : '這一站期限是日曆天：假日照樣算、照樣發。'}</span>` : day ? `<label>每天幾點發<input class="in" type="time" data-nf="time" value="${esc(n.time || '11:30')}"></label><span class="sub wide" style="grid-column:1/-1">這條路徑追蹤中的單整理成一則，只在台灣上班日發；沒有追蹤中的單就不發。改時間大約 10 分鐘後生效。</span>` : '<span></span>'}
       <label>發到哪個群組<select class="in" data-nf="grp"><option value="">請選</option>${gs.map(([k, g]) => `<option value="${esc(k)}" ${n.grp === k ? 'selected' : ''}>${esc(g.zh)}</option>`).join('')}</select></label>
@@ -420,7 +436,7 @@ function notifyHTML(r, s) {
       <div class="fl wide">插入案件資料<div class="row" style="gap:6px">${DB().NT_TOKENS.filter(([k]) => k !== '要補的項目' || n.when === 'owe').map(([k]) => `<button class="btn sm" type="button" data-ntk="${k}">${k}</button>`).join('')}</div>${(() => { const fl = ntFields(r, s, n); return fl.length ? `<select class="in" data-ntf style="margin-top:8px"><option value="">插入前面站填過的欄位</option>${fl.map((y) => `<optgroup label="第 ${y.i + 1} 站 ${esc(y.x.name.zh)}">${y.l.map((f) => `<option value="${esc(f.nm)}">${esc(f.nm)}</option>`).join('')}</optgroup>`).join('')}</select>` : ''; })()}</div>`}</div>
     <div data-ntw>${ntWarn(r, n)}</div>
     <div class="sub">預覽</div>
-    ${ntPreview(r, s, n)}</div>`; }).join('');
+    ${ntPreview(r, s, n)}`}</div>`; }).join('');
   return `<div class="sub">這一站的 SeaTalk 通知。送出後大約一分鐘內會收到；期限前和逾期的通知只在早上 9 點到晚上 8 點發。改了通知，還停在各站的單也會用新的設定（期限前、逾期已經排好的除外）。</div>
     ${gs.length ? '' : '<div class="warnbox">還沒有 SeaTalk 群組，先到「設定 → SeaTalk 群組」新增。</div>'}${cards || '<div class="sub">這一站還沒有通知。</div>'}
     <div class="row"><button class="btn sm" type="button" id="ntAdd">新增通知</button>${l.length ? '<button class="btn sm" type="button" id="ntCopy">複製到其他站</button>' : ''}</div>
@@ -475,7 +491,18 @@ function endPanel(r, e) {
   <div class="pb"><div class="blk"><h4>結果</h4><label class="fl">案件結果<select class="in" data-ep="out">${Object.entries(OUT).map(([k, v]) => `<option value="${k}" ${e.out === k ? 'selected' : ''}>${v[0]}</option>`).join('')}</select></label>
     <div class="sub">${src.length ? `連進來的按鈕：${esc(src.join('、'))}` : '還沒有按鈕連到這裡。'}</div><div><button class="btn sm danger" type="button" id="eDel">刪除這個結束點</button></div></div></div>`;
 }
+/** 重畫面板：同一站、同一頁就停在原來的位置，游標留在原來那一格；換頁、換站才回到最上面 */
 function renderPanel() {
+  const key = () => JSON.stringify([MODE, U.sel, U.tab, U.route]), pb = () => panel.querySelector('.pb'), a = document.activeElement, top = pb() ? pb().scrollTop : 0, same = U.pk === key() && MODE === 'edit', hl = U.hl !== U.phl;
+  if (U.hl && hl) U.open.add('b:' + U.hl);      // 在畫布上點了哪一顆，就展開哪一顆
+  const F = ['bf', 'nf', 'sp', 'rp', 'rl', 'rr', 'li', 'lo', 'k'].find((k) => a && panel.contains(a) && a.dataset[k] !== undefined), box = F && a.closest('[data-bc],[data-ni]');
+  const q = F && (box ? (box.dataset.bc ? `[data-bc="${box.dataset.bc}"] ` : `[data-ni="${box.dataset.ni}"] `) : '') + `[data-${F}="${CSS.escape(a.dataset[F])}"]`, nth = q && !box ? [...panel.querySelectorAll(q)].indexOf(a) : 0;
+  renderPanel0();
+  if (same && pb()) { pb().scrollTop = top; const e = q && panel.querySelectorAll(q)[nth]; if (e) e.focus({ preventScroll: true }); }
+  if (U.tab === 'btns' && U.hl && hl) { const c = panel.querySelector(`[data-bc="${U.hl}"]`); if (c && c.scrollIntoView) c.scrollIntoView({ block: 'nearest' }); }
+  U.pk = key(); U.phl = U.hl;
+}
+function renderPanel0() {
   if (MODE === 'run') { panelOpen(true); runPanel(); return; }
   if (U.sel) U.route = false;
   panelOpen(!!U.sel || !!U.route);
@@ -498,7 +525,6 @@ function renderPanel() {
   else if (U.tab === 'notify') body = notifyHTML(r, s);
   else body = itemsHTML(r);
   panel.innerHTML = head + `<div class="pb">${body}</div>`;
-  if (U.tab === 'btns' && U.hl) { const c = panel.querySelector(`[data-bc="${U.hl}"]`); if (c && c.scrollIntoView) c.scrollIntoView({ block: 'nearest' }); }
 }
 function all() { renderCanvas(); applyView(); renderPanel(); }
 
@@ -512,7 +538,7 @@ cv.addEventListener('pointerdown', (ev) => {
   if (port) { const [sid, bid] = port.dataset.port.split('|'); drag = { t: 'link', sid, bid }; ev.preventDefault(); cv.setPointerCapture(ev.pointerId); return; }
   if (node) { const s = sOf(node.dataset.id), row = ev.target.closest('[data-b]'); drag = { t: 'node', id: s.id, dx: p.x - s.pos.x, dy: p.y - s.pos.y, moved: false, row: row && row.dataset.b }; cv.setPointerCapture(ev.pointerId); return; }
   if (en) { const e = eOf(en.dataset.end); drag = { t: 'end', id: e.id, dx: p.x - e.pos.x, dy: p.y - e.pos.y, moved: false }; cv.setPointerCapture(ev.pointerId); return; }
-  if (edge) { const [sid, bid] = edge.dataset.eb.split('|'); U.sel = { t: 'step', id: sid }; U.hl = bid; U.tab = 'btns'; U.fsel = null; renderCanvas(); renderPanel(); return; }
+  if (edge) { const [sid, bid] = edge.dataset.eb.split('|'); U.sel = { t: 'step', id: sid }; U.hl = bid; U.phl = ''; U.tab = 'btns'; U.fsel = null; renderCanvas(); renderPanel(); return; }
   drag = { t: 'pan', x: ev.clientX, y: ev.clientY, vx: view.x, vy: view.y, moved: false }; cv.classList.add('panning'); cv.setPointerCapture(ev.pointerId);
 });
 cv.addEventListener('pointermove', (ev) => {
@@ -539,7 +565,7 @@ cv.addEventListener('pointerup', (ev) => {
   if (d.t === 'node') {
     if (d.moved) changed(false);
     else {
-      if (d.row) { U.sel = { t: 'step', id: d.id }; U.hl = d.row; U.tab = 'btns'; U.fsel = null; }
+      if (d.row) { U.sel = { t: 'step', id: d.id }; U.hl = d.row; U.phl = ''; U.tab = 'btns'; U.fsel = null; }
       else if (!(U.sel && U.sel.t === 'step' && U.sel.id === d.id)) { U.sel = { t: 'step', id: d.id }; U.fsel = null; U.pvMsg = ''; U.hl = ''; }
       renderCanvas(); renderPanel();
     }
@@ -633,6 +659,7 @@ panel.addEventListener('input', (ev) => {
     pushOnce();
     const card = el.closest('[data-ni]'), n = curStep().notify[Number(card.dataset.ni)]; n[el.dataset.nf] = DB().ntEnc(el.value, S.fields); save(); card.querySelector('.ntpv').outerHTML = ntPreview(R(), s, n); card.querySelector('[data-ntw]').innerHTML = ntWarn(R(), n); return;
   }
+  if (el.dataset.nf === 'nm' && s) { s.notify[Number(el.closest('[data-ni]').dataset.ni)].nm = el.value; save(); return; }
   if (el.dataset.nf === 'mails' && s) { s.notify[Number(el.closest('[data-ni]').dataset.ni)].mails = el.value.split(/[\s,;，；、]+/).filter(Boolean); save(); return; }
   if (el.dataset.gname) { S.fields[el.dataset.gname].name[U.lang === 'en' ? 'en' : 'zh'] = el.value; save(); renderCanvas(); return; }
   const fed = el.closest('.fed');
@@ -657,7 +684,7 @@ panel.addEventListener('change', (ev) => {
   if (el.dataset.ntf !== undefined) { if (el.value) ntInsert(el, el.value); el.value = ''; return; }
   if (el.dataset.nf && s) {
     const n = s.notify[Number(el.closest('[data-ni]').dataset.ni)], k = el.dataset.nf;
-    if (['title', 'text'].includes(k)) return;
+    if (['title', 'text', 'nm'].includes(k)) return;
     if (k === 'mails') { renderPanel(); return; }
     push(); n[k] = el.type === 'checkbox' ? el.checked : ['days', 'from'].includes(k) ? Math.max(1, Math.floor(Number(el.value)) || 1) : k === 'repeat' ? !!el.value : el.value;
     if (k === 'when' && el.value === 'close' && !n.ini) n.ini = true;
@@ -680,7 +707,7 @@ panel.addEventListener('change', (ev) => {
     else if (k === 'rewrite') b2.noRewrite = !el.checked;
     else if (k === 'max' || k === 'days') b2[k] = el.value === '' ? null : Math.max(1, Number(el.value) || 1);
     else if (k === 'avgMin' || k === 'gainMin') { b2.thr = b2.thr || {}; b2.thr[k] = el.value === '' ? null : Number(el.value); }
-    U.hl = b2.id; changed(); return;
+    U.hl = U.phl = b2.id; changed(); return;
   }
   if (el.closest('.mitems')) { push(); X.readMonItems(panel, r); save(); if (['type', 'judge', 'dep', 'many'].includes(el.dataset.k)) changed(); else renderCanvas(); return; }
   const fed = el.closest('.fed');
@@ -701,11 +728,12 @@ panel.addEventListener('change', (ev) => {
 function newOpt(zh, en) { const k = nid('o_'); S.opt[k] = { zh, en }; return k; }
 panel.addEventListener('click', (ev) => {
   if (MODE !== 'edit') return;
-  const el = ev.target.closest('button,[data-g][data-k]'); if (!el) return;
+  const el = ev.target.closest('button,[data-fold],[data-g][data-k]'); if (!el) return;
   const r = R(), s = curStep();
   if (el.dataset.close != null) { closePanel(); return; }
-  if (el.id === 'ntAdd') { const s = curStep(), one = Object.keys(cf.seatalkGroups || {}), last = (s.notify || []).at(-1); push(); s.notify = (s.notify || []).concat({ id: nid('n'), when: s.action === 'create' ? 'return' : 'enter', grp: last ? last.grp : one.length === 1 ? one[0] : '', who: true, sup: false, ini: false, mails: [], type: 'card' }); changed(); return; }
+  if (el.id === 'ntAdd') { const s = curStep(), one = Object.keys(cf.seatalkGroups || {}), last = (s.notify || []).at(-1); push(); const id = nid('n'); U.open.add('n:' + id); s.notify = (s.notify || []).concat({ id, when: s.action === 'create' ? 'return' : 'enter', grp: last ? last.grp : one.length === 1 ? one[0] : '', who: true, sup: false, ini: false, mails: [], type: 'card' }); changed(); return; }
   if (el.dataset.ntk) { ntInsert(el, el.dataset.ntk); return; }
+  if (el.dataset.fold) { if (!U.open.delete(el.dataset.fold)) U.open.add(el.dataset.fold); renderPanel(); return; }
   if (el.dataset.ndel !== undefined) { push(); curStep().notify.splice(Number(el.closest('[data-ni]').dataset.ni), 1); changed(); return; }
   if (el.id === 'ntCopy') { const s = curStep(); openDlg('複製到其他站', `<div class="sub">把這一站的 ${s.notify.length} 則通知加到勾選的站，原本的通知會保留。</div><div class="ntcp">${R().steps.filter((x) => x !== s).map((x) => `<label class="ck"><input type="checkbox" data-ntc="${x.id}" ${x.action === 'create' ? '' : 'checked'}> 第 ${noOf(x)} 站 ${esc(x.name.zh)}</label>`).join('')}</div><div class="row"><button class="btn sm primary" type="button" id="ntGo">複製</button></div>`); return; }
   if (el.dataset.tab) { U.tab = el.dataset.tab; U.fsel = null; renderPanel(); return; }
@@ -718,7 +746,7 @@ panel.addEventListener('click', (ev) => {
   if (el.dataset.mdel !== undefined) { push(); X.readMonItems(panel, r); r.monitorItems.splice(Number(el.closest('[data-mi2]').dataset.mi2), 1); changed(); return; }
   if (el.dataset.badd && s) { push(); const k = el.dataset.badd, b2 = { id: nid('b'), kind: k, label: k === 'ret' ? { zh: '退回', en: 'Return' } : k === 'fwd' ? { zh: '送出', en: 'Submit' } : { zh: '新按鈕', en: 'New button' }, to: '', remark: k === 'ret' ? 'req' : 'opt' }; s.btns = (s.btns || []).concat(b2); U.hl = b2.id; changed(); toast('加了按鈕。到畫布上從它右邊的圓點拉線，或在下拉選單選去向。'); return; }
   if (el.dataset.bdel && s) { push(); s.btns = s.btns.filter((x) => x.id !== el.dataset.bdel); changed(); return; }
-  if (el.dataset.bmv && s) { const [id, d] = el.dataset.bmv.split('|'), i = s.btns.findIndex((x) => x.id === id), j = i + Number(d); if (j < 0 || j >= s.btns.length) return; push(); const t = s.btns[i]; s.btns[i] = s.btns[j]; s.btns[j] = t; U.hl = id; changed(); return; }
+  if (el.dataset.bmv && s) { const [id, d] = el.dataset.bmv.split('|'), i = s.btns.findIndex((x) => x.id === id), j = i + Number(d); if (j < 0 || j >= s.btns.length) return; push(); const t = s.btns[i]; s.btns[i] = s.btns[j]; s.btns[j] = t; U.hl = U.phl = id; changed(); return; }
   if (el.dataset.la && s) { push(); listRef(s, el.dataset.la).push({ k: nid('o_'), zh: '', en: '' }); changed(); return; }
   if (el.dataset.ld && s) { push(); const [k, j] = el.dataset.ld.split('|'); listRef(s, k).splice(Number(j), 1); changed(); return; }
   if (el.dataset.gdel && s) { push(); s.groups = s.groups.filter((g) => g !== el.dataset.gdel); U.fsel = null; changed(); toast('這組欄位從這站拿掉了，欄位組本身還在。'); return; }
