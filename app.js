@@ -22,7 +22,7 @@
   const I18N = {
     zh: {
       myTurn: '輪到我', me: '我', nMembers: '{a} 人 / {r} 筆 RID', stepOf: '{n} / {m}', casesLead: '你建立、審核、回覆或追蹤的輔導改善案件。',
-      searchL: '搜尋', allTypes: '全部類型', allTags: '全部分類', allSrc: '線上＋線下', tab_mine: '我的待辦', tab_open: '全部進行中', tab_done: '已結束',
+      searchL: '搜尋', allTypes: '全部類型', allTags: '全部分類', allSrc: '線上＋線下', tab_mine: '我的待辦', tab_dep: '代理', tab_open: '全部進行中', tab_done: '已結束',
       stMine: '等我處理', stMineSub: '其中 {n} 張逾期', stLate: '逾期', stLateSub: '超過步驟期限', stOpen: '進行中', stOpenSub: '共 {n} 位成員', stClosed: '本月結案', stClosedSub: '{n} 張已改善',
       role_admin: '管理員', role_staff: '非專員', role_lead: '非專員', role_tl: '非專員', role_mgmt: '非專員', role_agent: '專員',
       replyDone: '已完成回覆', yourReply: '待你回覆', waiting: '等待回覆', opened: '{d} 由 {who} 建立', routeLocked: '路徑 v{v} 已鎖定',
@@ -166,7 +166,7 @@
     },
     en: {
       myTurn: 'My turn', me: 'Me', nMembers: '{a} agents / {r} RIDs', stepOf: '{n} of {m}', casesLead: 'Coaching and improvement cases you start, review, reply to or follow.',
-      searchL: 'Search', allTypes: 'All types', allTags: 'All tags', allSrc: 'Online + Offline', tab_mine: 'My tasks', tab_open: 'All open', tab_done: 'Closed',
+      searchL: 'Search', allTypes: 'All types', allTags: 'All tags', allSrc: 'Online + Offline', tab_mine: 'My tasks', tab_dep: 'Acting for others', tab_open: 'All open', tab_done: 'Closed',
       stMine: 'WAITING ON ME', stMineSub: '{n} overdue', stLate: 'OVERDUE', stLateSub: 'Past the step due date', stOpen: 'OPEN', stOpenSub: '{n} members in total', stClosed: 'CLOSED THIS MONTH', stClosedSub: '{n} improved',
       role_admin: 'Admin', role_staff: 'Non-agent', role_lead: 'Non-agent', role_tl: 'Non-agent', role_mgmt: 'Non-agent', role_agent: 'Agent',
       replyDone: 'Reply complete', yourReply: 'Your reply', waiting: 'Waiting', opened: 'Opened {d} by {who}', routeLocked: 'Route v{v} locked',
@@ -335,6 +335,19 @@
     $$('[data-lang]', root).forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
     const so = $('[data-signout]', root); if (so) so.addEventListener('click', signOut);
   }
+  // ───────── 管理員「代為處理」開關（12/23）─────────
+  const adm = () => !!me && me.isAdmin && DB().override() > 0;
+  const ovrBar = () => (adm() ? `<div class="ovrbar" role="status"><b>${esc(U('代為處理中', 'Acting for others'))}</b><span>${esc(U('現在可以填寫、送出別人的站，紀錄會寫「管理員代為處理」。30 分鐘沒有操作會自動關閉。', 'You can now edit and submit steps assigned to others. The history will say so. Turns off after 30 minutes without activity.'))}</span><button class="btn sm" type="button" data-ovr="off">${esc(U('關閉', 'Turn off'))}</button></div>` : '');
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('[data-ovr]'); if (!b) return;
+    DB().override(b.dataset.ovr === 'on'); route();
+  });
+  ['input', 'click'].forEach((k) => document.addEventListener(k, () => { if (adm()) DB().override('touch'); }));
+  setInterval(() => {     // 時間到只收起提示，不重畫畫面（還沒送出的內容不會不見）
+    const bar = $('.ovrbar'); if (!bar || adm()) return;
+    bar.remove(); const b = $('[data-ovr]'); if (b) { b.dataset.ovr = 'on'; b.classList.remove('on'); b.textContent = U('代為處理：關', 'Act for others: off'); }
+    toast(U('「代為處理」已自動關閉', '"Act for others" was turned off automatically'));
+  }, 15000);
   function shell(active, inner) {
     const a = (k, href, label) => `<a href="${href}" class="${active === k ? 'on' : ''}">${esc(label)}</a>`;
     const nav = `<nav class="nav">${a('cases', '#/cases', t('navCases'))}${a('ann', '#/ann', t('navAnn'))}<span title="${esc(t('soon'))}">${esc(t('navDash'))}</span>${me.internal ? a('config', '#/config', t('navConfig')) : ''}</nav>`;
@@ -342,8 +355,8 @@
     app().innerHTML = `<header class="top">
         <div class="brandmark">RRACT${DB().preview ? `<span class="pill warn">${esc(t('previewTag'))}</span>` : ''}</div>
         ${nav}
-        <div class="right">${langSeg()}<span class="who hide-sm">${esc(me.email)} · ${esc(unit)} · ${esc(t('role_' + me.role))}</span><button class="btn sm ghost" data-signout type="button">${esc(t('signOut'))}</button></div>
-      </header><main id="main">${inner}</main>`;
+        <div class="right">${me.isAdmin ? `<button class="btn sm ghost ovr ${adm() ? 'on' : ''}" type="button" data-ovr="${adm() ? 'off' : 'on'}">${esc(adm() ? U('代為處理：開', 'Act for others: on') : U('代為處理：關', 'Act for others: off'))}</button>` : ''}${langSeg()}<span class="who hide-sm">${esc(me.email)} · ${esc(unit)} · ${esc(t('role_' + me.role))}</span><button class="btn sm ghost" data-signout type="button">${esc(t('signOut'))}</button></div>
+      </header>${ovrBar()}<main id="main">${inner}</main>`;
     bindCommon(app());
     return $('#main');
   }
@@ -354,6 +367,9 @@
   const spinBox = () => `<div class="empty-state"><span class="spin"></span> ${esc(t('loading'))}</div>`;
   const isOverdue = (s) => s.status === 'open' && s.due && s.due < Date.now();
   const isMine = (s) => s.status === 'open' && ((s.assignees || []).includes(me.email) || (s.dWho || []).includes(me.email));   // 輪到我處理，或有爭議等我裁決／修正
+  // 代理人（12/23）：處理人的代理人隨時可以代為處理；和自己的待辦分開列
+  const isDep = (s) => s.status === 'open' && !isMine(s) && (s.dlg || []).includes(me.email);
+  const depFor = (s) => t('actingFor', { who: (s.dlg || []).map((e, i) => (e === me.email ? s.dlgFor[i] : '')).filter(Boolean).join('、') });
   // 結果與標籤的顯示名稱（12/18）：設定頁「顯示名稱」可改，沒改用程式預設
   const LB = (k) => L(DB().labelsOf(CF.conf)[k]) || k;
   // 測驗成績的摘要文字（12/18）：平均模式顯示近 N 次平均
@@ -365,6 +381,7 @@
     if (s.status === 'open') {
       if (isOverdue(s)) return `<span class="pill late">${esc(t('overdue'))}</span>`;
       if (isMine(s)) return `<span class="pill mine">${esc(t('myTurn'))}</span>`;
+      if (isDep(s)) return `<span class="pill warn">${esc(depFor(s))}</span>`;
       return `<span class="pill">${esc(t('st_open'))}</span>`;
     }
     if (s.status === 'closed') return `<span class="pill ${s.result === 'improved' ? 'done' : s.result === 'withdrawn' ? '' : 'late'}">${esc(resName(s))}</span>`;
@@ -468,7 +485,7 @@
     return `<table class="t"><thead><tr><th style="width:11%">${esc(t('colCase'))}</th><th style="width:27%">${esc(t('title'))}</th><th style="width:12%">${esc(t('type'))}</th><th style="width:11%">${esc(t('colMembers'))}</th><th style="width:16%">${esc(t('colStep'))}</th><th style="width:11%">${esc(t('colWho'))}</th><th style="width:6%">${esc(t('colDue'))}</th><th style="width:6%">${esc(t('colStatus'))}</th></tr></thead><tbody>
       ${rows.map((s) => {
         const total = DB().mainLine(CF.conf.routes[s.route] || { steps: [] }).length || '?';
-        const who = s.status !== 'open' ? '<span class="soft">—</span>' : isMine(s) ? esc(t('me')) : s.assigneeNames.map(esc).join('<br>');
+        const who = s.status !== 'open' ? '<span class="soft">—</span>' : isMine(s) ? esc(t('me')) : s.assigneeNames.map(esc).join('<br>') + (isDep(s) ? `<div class="sub">${esc(U('你是代理人', 'You are the delegate'))}</div>` : '');
         return `<tr class="click" data-case="${esc(s.id)}">
         <td><a href="#/case/${esc(s.id)}" class="cid">${esc(s.id)}</a></td>
         <td><div class="ttl">${esc(s.title)}</div><div class="sub">${(s.l2 || []).map((x) => esc(tagName(x))).join('、') || '—'}</div></td>
@@ -544,7 +561,7 @@
   async function viewCases(startTab) {
     const cf = CF.conf;
     const main = shell('cases', `<div class="pagehead"><div><h1>${esc(t('cases'))}</h1><p class="lead">${esc(t('casesLead'))}</p></div>
-        <div class="row">${me.isAdmin ? `<button class="btn" type="button" id="delMode">${esc(U('刪除案件', 'Delete cases'))}</button>` : ''}${me.internal ? `<a class="btn primary" href="#/new">${esc(t('newCase'))}</a>` : ''}</div></div>
+        <div class="row">${adm() ? `<button class="btn" type="button" id="delMode">${esc(U('刪除案件', 'Delete cases'))}</button>` : ''}${me.internal ? `<a class="btn primary" href="#/new">${esc(t('newCase'))}</a>` : ''}</div></div>
       <div class="stats4" id="stats">${spinBox()}</div>
       <div class="utabs" id="tabs"></div>
       <div class="filters">
@@ -555,15 +572,15 @@
       </div>
       <div class="tbox" id="box">${spinBox()}</div>`);
     let rows = [], tab = startTab || 'mine', del = null;   // del：刪除模式，記勾選的單號（只有管理員）
-    const TABS = { mine: (s) => isMine(s), open: (s) => s.status === 'open', done: (s) => s.status !== 'open' };
+    const TABS = { mine: (s) => isMine(s), dep: (s) => isDep(s), open: (s) => s.status === 'open', done: (s) => s.status !== 'open' };
     const draw = () => {
       const q = $('#q', main).value.trim().toLowerCase(), ty = $('#fType', main).value, l2 = $('#fL2', main).value, src = $('#fSrc', main).value;
       const n = (k) => rows.filter(TABS[k]).length;
-      $('#tabs', main).innerHTML = ['mine', 'open', 'done'].map((k) => `<button type="button" data-tab="${k}" class="${tab === k ? 'on' : ''}">${esc(t('tab_' + k))}${k === 'done' ? '' : ` (${n(k)})`}</button>`).join('');
+      $('#tabs', main).innerHTML = ['mine'].concat(n('dep') || tab === 'dep' ? ['dep'] : [], 'open', 'done').map((k) => `<button type="button" data-tab="${k}" class="${tab === k ? 'on' : ''}">${esc(t('tab_' + k))}${k === 'done' ? '' : ` (${n(k)})`}</button>`).join('');
       $$('#tabs button', main).forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab; draw(); }));
       const list = rows.filter(TABS[tab]).filter((s) => (!ty || s.type === ty) && (!l2 || (s.l2 || []).includes(l2)) && (!src || s.source === src))
         .filter((s) => !q || [s.id, s.title].concat(s.memberNames, s.members, s.rids || []).join(' ').toLowerCase().includes(q));
-      if (tab === 'mine') list.sort((a, b) => (a.due || 9e15) - (b.due || 9e15));
+      if (['mine', 'dep'].includes(tab)) list.sort((a, b) => (a.due || 9e15) - (b.due || 9e15));
       if (del) { drawDel(list); return; }
       $('#box', main).innerHTML = (tab === 'mine' ? batchBanner(rows.filter(isMine)) : '') + (tab === 'mine' && !list.length && !q ? `<div class="empty-state">${esc(t('todoEmpty'))}</div>` : caseRows(list));
       bindRows(main);
@@ -601,7 +618,7 @@
         + tile(t('stLate'), late.length, t('stLateSub'), late.length ? 'late-text' : '')
         + tile(t('stOpen'), open.length, t('stOpenSub', { n: open.reduce((a, s) => a + s.members.length, 0) }))
         + tile(t('stClosed'), closedM.length, t('stClosedSub', { n: closedM.filter((s) => s.result === 'improved').length }));
-      if (tab === 'mine' && !mine.length && open.length) tab = 'open';
+      if (tab === 'mine' && !mine.length && open.length) tab = rows.some(isDep) ? 'dep' : 'open';
       draw();
     } catch (e) { showError(e, $('#box', main)); }
   }
@@ -984,7 +1001,7 @@
     vSnap = c.snap; vUp = { id: c.id, dir: upDirs(c) };
     const isB = DB().isBtn(c.snap);   // 畫布版的路徑：處理區照這一站的按鈕畫（12/22）
     const apL = DB().apLive(c), apC = myTurn && DB().apCan(c);   // 平反（12/22）
-    const mineAll = d.mine.includes('') || d.mine.includes('*') || me.isAdmin;
+    const mineAll = d.mine.includes('') || d.mine.includes('*') || adm();
     const replyStep = ['reply', 'monitor'].includes(step.action);
     // 退回啟案人（第 1 步）時，第 1 步的欄位（例如測驗未達標資料）可以改（12/15）
     const fixing = myTurn && step.action === 'create';
@@ -997,7 +1014,7 @@
     const stepGroups = new Set(step.groups || []);
     const members = c.members.filter((m) => m.status !== 'removed');
     const memberCount = (k) => members.filter((m) => (c.done || {})[m.id]).length;
-    const s0 = Object.assign({}, c, { assignees: (c.assignees || []).map((a) => a.email) });
+    const s0 = Object.assign({}, c, { assignees: (c.assignees || []).map((a) => a.email), dlg: (c.dlg || []).map((a) => a.email), dlgFor: (c.dlg || []).map((a) => uName(a.for)) });
     const lastReturn = [...d.log].reverse().find((l) => l.act === 'return' || l.act === 'correction');
 
     const caseVals = c.fields.case || {};
@@ -1010,7 +1027,7 @@
       const ed = editMid(m.id);
       const u = CF.users[m.email] || {};
       const done = (c.done || {})[m.id];
-      const pill = !open || !replyStep || (step.action === 'monitor' && c.monitor) ? '' : done ? `<span class="pill done">${esc(t('replyDone'))}</span>` : ed ? `<span class="pill mine">${esc(t('yourReply'))}</span>` : `<span class="pill">${esc(t('waiting'))}</span>`;
+      const pill = !open || !replyStep || (step.action === 'monitor' && c.monitor) ? '' : done ? `<span class="pill done">${esc(t('replyDone'))}</span>` : ed ? `<span class="pill ${d.actAs === 'dep' ? 'warn' : 'mine'}">${esc(d.actAs === 'dep' ? t('actingFor', { who: uName(d.actFor) }) : t('yourReply'))}</span>` : `<span class="pill">${esc(t('waiting'))}</span>`;
       return `<div class="mcard"><div class="mhead"><div><span class="mname">${esc(u.name || m.email)}</span><span class="sub"> · ${esc(t('sup'))} ${esc(uName(u.sup))}</span></div>${pill}</div>
         ${m.rids.length || c.kind !== 'perf' ? `<div class="rids">${ridChips(c, m) || '<span class="soft small">—</span>'}</div>` : ''}${memberDisputeBtn(c, m) ? `<div>${memberDisputeBtn(c, m)}${dFor(c, m.id, '').length ? '' : ''}</div>` : ''}${!m.rids.length && dFor(c, m.id, '').length ? `<div>${dPill(dFor(c, m.id, '').at(-1))}</div>` : ''}
         ${shownGroups.map((g) => groupBlock(g, 'member', mv[g] || {}, ed && stepGroups.has(g), m.id, mv)).join('')}</div>`;
@@ -1024,7 +1041,7 @@
       <section class="box stepbar-wrap">${stepBar(c, d.log, memberCount(), d.plan)}</section>
       <div class="cols">
         <div class="maincol">
-          ${isB && open ? lastBox(c) : ''}${apC ? apChoice(c) : ''}${c.ap ? apCard(c, step, myTurn) : ''}
+          ${myTurn ? roleBar(c, d) : ''}${isB && open ? lastBox(c) : ''}${apC ? apChoice(c) : ''}${c.ap ? apCard(c, step, myTurn) : ''}
           ${apL && myTurn ? '' : fillHere ? guideBox(c, step, lastReturn) : myTurn && !(step.action === 'monitor' && c.monitor) ? yourStep(c, step, lastReturn, false, d) : open && !myTurn ? `<div class="waitbox">${esc(t('waitFor', { who: (c.assignees || []).map((a) => uName(a.email)).join('、') }))}</div>` : ''}
           ${disputeSection(c)}
           ${monSection(c, d, step, myTurn)}
@@ -1357,7 +1374,7 @@
   const dLabel = (d) => t('ds_' + (d.status === 'open' && d.level === 2 ? 'appeal' : d.status));
   const dPill = (d) => `<span class="pill ${d.status === 'open' || d.status === 'correcting' ? 'late' : d.status === 'done' || d.status === 'upheld' ? 'done' : ''}">${esc(dLabel(d))}</span>`;
   /** 前端判斷能不能提出爭議（後端會再檢查一次） */
-  const canRaiseUI = (c, m) => c.status === 'open' && !c.snap.noDispute && (me.isAdmin || (me.email !== c.initiator && (me.email === m.email || me.email === (CF.users[m.email] || {}).sup || me.unit === 'BPO_MGMT' || (c.assignees || []).some((a) => a.email === me.email))));
+  const canRaiseUI = (c, m) => c.status === 'open' && !c.snap.noDispute && (adm() || (me.email !== c.initiator && (me.email === m.email || me.email === (CF.users[m.email] || {}).sup || me.unit === 'BPO_MGMT' || (c.assignees || []).some((a) => a.email === me.email))));
   const dFor = (c, mid, rid) => (c.disputes || []).filter((x) => x.mid === mid && (x.rid || '') === (rid || ''));
   /** RID 標籤：顯示爭議狀態，可以提出爭議的人旁邊有「爭議」連結 */
   function ridChips(c, m) {
@@ -1376,8 +1393,8 @@
     if (!ds.length) return '';
     const mName = (mid) => uName((c.members.find((x) => x.id === mid) || {}).email);
     const rows = ds.map((d) => {
-      const mineDecide = d.status === 'open' && ((d.who || []).includes(me.email) || me.isAdmin);
-      const mineCorrect = d.status === 'correcting' && ((d.who || []).includes(me.email) || me.isAdmin);
+      const mineDecide = d.status === 'open' && ((d.who || []).includes(me.email) || adm());
+      const mineCorrect = d.status === 'correcting' && ((d.who || []).includes(me.email) || adm());
       const m = c.members.find((x) => x.id === d.mid) || {};
       const canAppeal = c.status === 'open' && c.snap.appealArbiter && d.level === 1 && d.status === 'rejected' && !ds.some((x) => x.parent === d.id) && canRaiseUI(c, m);
       return `<div class="dcard" data-did="${esc(d.id)}"><div class="row"><b>${esc(d.level === 2 ? t('appealN') : t('disputeN'))}</b><span>${esc(mName(d.mid))}${d.rid ? ` · RID ${esc(d.rid)}` : ` · ${esc(t('wholeMember'))}`}</span>${dPill(d)}<span class="spacer"></span><span class="sub" style="margin:0">${esc(uName(d.by))} · ${esc(fmtDT(d.at))}</span></div>
@@ -1451,7 +1468,7 @@
         const due = s.action === 'monitor' && c.monitor && c.monitor.endAt ? t('endsOn', { d: fmtD(c.monitor.endAt) }) : c.due ? t('dueOn', { d: fmtDue(c.due, s.action) }) : '';
         return { cls: late ? 'now late' : 'now', k: `${late ? t('sbLate') : t('sbNow')}${due ? ' · ' + due : ''}`, who: [...new Set(who)].join('、') + prog };
       }
-      if (last && (!open || at < 0 || s.branch || line.indexOf(s.no) < at)) return { cls: 'done', k: `${t('sbDone')} · ${fmtDue(last.at)}`, who: [...new Set(ls.map(byName))].join('、') };
+      if (last && (!open || at < 0 || s.branch || line.indexOf(s.no) < at)) return { cls: 'done', k: `${t('sbDone')} · ${fmtDue(last.at)}`, who: [...new Set(ls.map((l) => byName(l) + (l.actingFor ? `（${t('actingFor', { who: uName(l.actingFor) })}）` : '')))].join('、') };
       if (!open) return { cls: 'skip', k: t('sbSkip'), who: '' };
       const next = s.no === nx;
       return { cls: next ? 'next' : 'later', k: `${next ? t('sbNext') : t('sbLater')}${stepDays(s) ? ' · ' + stepDays(s) : ''}`, who: [...new Set(((plan || {})[s.no] || []).map(uName))].join('、') || rulePlain(s.assignee) };
@@ -1471,7 +1488,7 @@
       if (ei) return ei;
       if (!open || s.no < c.step) {
         if (!last) return { cls: 'skip', k: t('sbSkip'), who: '' };
-        return { cls: 'done', k: `${['ap_fix', 'ap_ok'].includes(last.act) ? apT('done') : t('sbDone')} · ${fmtDue(last.at)}`, who: [...new Set(ls.map(byName))].join('、') };
+        return { cls: 'done', k: `${['ap_fix', 'ap_ok'].includes(last.act) ? apT('done') : t('sbDone')} · ${fmtDue(last.at)}`, who: [...new Set(ls.map((l) => byName(l) + (l.actingFor ? `（${t('actingFor', { who: uName(l.actingFor) })}）` : '')))].join('、') };
       }
       if (s.no === c.step) {
         const who = (c.assignees || []).map((a) => uName(a.email) + (a.actingFor ? `（${t('actingFor', { who: uName(a.actingFor) })}）` : ''));
@@ -1505,7 +1522,7 @@
   function logList(log, snap, c) {
     if (!log.length) return '<div class="soft small">—</div>';
     return `<div class="logl">${[...log].reverse().map((l) => `<div class="li"><div class="t2">${esc(fmtDT(l.at))} · ${esc(t('stepNo'))} ${l.step}</div>
-      <div><b>${esc(l.label ? L(l.label) : t('act_' + l.act))}</b> · ${esc(byName(l))}${l.actingFor ? `（${esc(t('actingFor', { who: uName(l.actingFor) }))}）` : ''}${l.reasonName ? `：［${esc(L(l.reasonName))}］` : ''}${logNote(l) ? `${l.reasonName ? '' : COL()}${esc(logNote(l))}` : ''}${l.act === 'mon_update' ? chgText(l, c) : ''}${l.label && snap && l.to !== undefined ? `<div class="sub" style="margin:0">→ ${esc(goName(snap, l.to))}</div>` : ''}${/^https?:\/\//.test(l.link || '') ? `<div>${l.links && (l.links.length > 1 || l.links[0].rm || l.links[0].file) ? linksShow(l.links) : `<a href="${esc(gUrl(l.link))}" target="_blank" rel="noopener">${esc(U('連結', 'Link'))}</a>`}</div>` : ''}</div></div>`).join('')}</div>`;
+      <div><b>${esc(l.label ? L(l.label) : t('act_' + l.act))}</b> · ${esc(byName(l))}${l.ovr ? `（${esc(U('管理員代為處理', 'admin, acting for others'))}）` : ''}${l.actingFor ? `（${esc(t('actingFor', { who: uName(l.actingFor) }))}）` : ''}${l.reasonName ? `：［${esc(L(l.reasonName))}］` : ''}${logNote(l) ? `${l.reasonName ? '' : COL()}${esc(logNote(l))}` : ''}${l.act === 'mon_update' ? chgText(l, c) : ''}${l.label && snap && l.to !== undefined ? `<div class="sub" style="margin:0">→ ${esc(goName(snap, l.to))}</div>` : ''}${/^https?:\/\//.test(l.link || '') ? `<div>${l.links && (l.links.length > 1 || l.links[0].rm || l.links[0].file) ? linksShow(l.links) : `<a href="${esc(gUrl(l.link))}" target="_blank" rel="noopener">${esc(U('連結', 'Link'))}</a>`}</div>` : ''}</div></div>`).join('')}</div>`;
   }
   /** 退回原因（12/16）：只在這一步是被退回來的時候顯示；紀錄裡的「→ 2：」是給處理紀錄看的，這裡拿掉 */
   function retBanner(c, lr) {
@@ -1571,7 +1588,16 @@
       <div class="apwrap flow">${boxes.join('')}</div><div id="aerr" class="small err-text"></div></section>`;
   }
   /** 處理區（12/15 改）：左邊藍框往下一站（常用），右邊紅框退回或其他結果；各有自己的 Remark。畫布版的路徑改用 stepBtns */
-  function yourStep(c, step, lastReturn, atBottom, d) {
+  /** 我是用什麼身分處理這一站：本人、代理誰、管理員代為處理（12/23） */
+  function roleBar(c, d) {
+    const who = uName(d.actFor), all = [...new Set((c.assignees || []).map((a) => uName(a.email)))].join('、');
+    if (d.actAs === 'dep') return `<div class="rolebar dep"><b>${esc(U(`你正在代理 ${who}`, `You are acting for ${who}`))}</b><span>${esc(U(`${who} 也可以處理，誰先送出就算完成。紀錄會寫「代理 ${who}」。`, `${who} can also handle this; whoever submits first completes it. The log will show you acted for ${who}.`))}</span></div>`;
+    if (d.actAs === 'own') return `<div class="rolebar"><b>${esc(U('你是這一站的處理人', 'You are the assignee of this step'))}</b>${d.actFor ? `<span>${esc(U(`${who} 休假中，由你處理`, `Covering ${who}, who is on leave`))}</span>` : ''}</div>`;
+    return `<div class="rolebar dep"><b>${esc(U('你正在以管理員身分代為處理', 'You are acting as admin'))}</b><span>${esc(U(`這一站的處理人：${all || '—'}`, `Assignee: ${all || '—'}`))}</span></div>`;
+  }
+  const depLine = (d) => (d && d.actAs === 'dep' ? `<div class="rolebar dep"><span>${esc(U(`你會以 ${uName(d.actFor)} 的代理人身分送出`, `You will submit on behalf of ${uName(d.actFor)}`))}</span></div>` : '');
+  function yourStep(c, step, lastReturn, atBottom, d) { return (atBottom ? depLine(d) : '') + yourStep0(c, step, lastReturn, atBottom, d); }
+  function yourStep0(c, step, lastReturn, atBottom, d) {
     if (DB().isBtn(c.snap) && c.step !== 1) return stepBtns(c, step, atBottom, d);
     const nm = (n) => { const x = c.snap.steps.find((y) => y.no === n); return x ? `${n}. ${L(x.name)}` : ''; };
     const next = c.snap.steps.find((x) => x.no === c.step + 1 && !!x.branch === !!step.branch);
@@ -1634,10 +1660,10 @@
   /** 右欄「其他動作」（12/15 改）：平常只列動作，點了哪一個才展開原因欄和確認按鈕 */
   function sideActions(c, step) {
     const acts = [];
-    if (c.step !== 1 && !c.snap.noCorrection && !DB().apLive(c) && (myAssigned(c) || me.isAdmin)) acts.push(['correction', t('correction'), t('correctionHint'), '']);
-    if (me.isAdmin) acts.push(['reassign', t('reassign'), t('reassignHint'), '']);
+    if (c.step !== 1 && !c.snap.noCorrection && !DB().apLive(c) && (myAssigned(c) || adm())) acts.push(['correction', t('correction'), t('correctionHint'), '']);
+    if (c.status === 'open' && adm()) acts.push(['reassign', t('reassign'), t('reassignHint'), '']);
     const tw = DB().termWhoOf(CF.conf);
-    if (c.status === 'open' && (me.isAdmin || (tw.initiator && c.initiator === me.email) || (tw.units || []).includes(me.unit))) acts.push(['cancel', t('cancelCase'), t('cancelHint'), 'danger']);
+    if (c.status === 'open' && (adm() || (tw.initiator && c.initiator === me.email) || (tw.units || []).includes(me.unit))) acts.push(['cancel', t('cancelCase'), t('cancelHint'), 'danger']);
     if (!acts.length) return '';
     const people = Object.entries(CF.users).filter(([, u]) => u.active).map(([e, u]) => `<option value="${esc(e)}">${esc(u.name)}</option>`).join('');
     return `<section class="box"><h2>${esc(t('actions'))}</h2><div class="acts">${acts.map(([k, n, h, cls]) => `<button class="act ${cls}" type="button" data-side="${k}">${esc(n)}<div>${esc(h)}</div></button>`).join('')}</div>
@@ -1649,7 +1675,7 @@
           ${acts.map(([k, n, , cls]) => `<button class="btn sm ${cls === 'danger' ? 'danger' : 'primary'}" type="button" data-a="${k}" data-sfor="${k}" hidden>${esc(t('confirmX', { x: n }))}</button>`).join('')}</div>
       </div><div id="aerr2" class="small err-text"></div></section>`;
   }
-  const myAssigned = (c) => (c.assignees || []).some((a) => a.email === me.email);
+  const myAssigned = (c) => (c.assignees || []).concat(c.dlg || []).some((a) => a.email === me.email);
   function collectVals(main) {
     const vals = { case: {}, m: {} };
     $$('[name*="|"]', main).forEach((el) => {
@@ -2368,6 +2394,7 @@
       <p class="note2">${esc(U('每一站要發哪些通知，在路徑畫布的「通知」設定。Apps Script 每分鐘檢查一次並發送。', 'Set per step on the route canvas, Notifications tab. An Apps Script checks every minute and sends.'))}</p>
       <div>${x.err ? `<span class="err-text">${esc(half2(x.err))}</span>` : !x.beat ? esc(U('發送程式還沒跑過，請先照設定步驟安裝。', 'The sender has not run yet.')) : `<span class="${old ? 'err-text' : ''}">${esc(U(`發送程式最近執行：${fmtDT(x.beat)}${old ? '，已經停了一段時間，請檢查 Apps Script 觸發器' : ''}`, `Last run: ${fmtDT(x.beat)}${old ? '. It seems to have stopped; check the Apps Script trigger' : ''}`))}</span>`}</div>
       ${x.sync || x.syncErr ? `<div style="margin-top:8px"><span class="${x.syncErr || Date.now() - x.sync > 3 * 3600000 ? 'err-text' : ''}">${esc(U(`成績同步最近執行：${fmtDT(x.sync)}`, `Quiz score sync last run: ${fmtDT(x.sync)}`))}${x.sync && Date.now() - x.sync > 3 * 3600000 ? esc(U('，已經停了一段時間，請檢查 Apps Script 觸發器', '. It seems to have stopped; check the Apps Script trigger')) : ''}</span>${x.syncErr ? `<div class="small err-text">${esc(x.syncErr)}</div>` : ''}</div>` : ''}
+      ${x.dailyErr ? `<div class="small err-text" style="margin-top:8px">${esc(x.dailyErr)}</div>` : ''}
       ${(x.fails || []).length ? `<div style="margin-top:8px"><b class="err-text">${esc(U('最近發送失敗', 'Recent failures'))}</b>${x.fails.map((f) => `<div class="small">${esc(f.caseId)} · ${esc(U('第 ' + f.step + ' 站', 'Step ' + f.step))} · ${esc((f.n || {}).grp || '')} · ${esc(f.err || '')}</div>`).join('')}</div>` : ''}</div>`;
   };
   async function cfgGroups(body) {
@@ -2653,6 +2680,7 @@
           <label>${esc(t('delegateN', { n: 1 }))}${pick('ueD1', (u.delegates || [])[0])}</label>
           <label>${esc(t('delegateN', { n: 2 }))}${pick('ueD2', (u.delegates || [])[1])}</label>
           <label>${esc(t('delegateN', { n: 3 }))}${pick('ueD3', (u.delegates || [])[2])}</label>
+          <div class="sub" style="grid-column:1/-1">${esc(U('代理人隨時可以代為處理這個人手上的單，紀錄會寫是代理誰；設了休假，單會直接轉給代理人。', 'Delegates can handle this person\'s cases at any time, logged as acting for them. During leave, cases go to the delegate directly.'))}</div>
           <label>${esc(t('leaveFrom'))}<input class="in" type="date" id="ueLf" value="${dIso(u.leave && u.leave.from)}"></label>
           <label>${esc(t('leaveTo'))}<input class="in" type="date" id="ueLt" value="${dIso(u.leave && u.leave.to)}"></label>
           ${synced ? '' : `<label class="ck"><input type="checkbox" id="ueAct" ${u.active ? 'checked' : ''}> ${esc(t('activeU'))}</label>`}
