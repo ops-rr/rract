@@ -485,7 +485,7 @@
     return `<table class="t"><thead><tr><th style="width:11%">${esc(t('colCase'))}</th><th style="width:27%">${esc(t('title'))}</th><th style="width:12%">${esc(t('type'))}</th><th style="width:11%">${esc(t('colMembers'))}</th><th style="width:16%">${esc(t('colStep'))}</th><th style="width:11%">${esc(t('colWho'))}</th><th style="width:6%">${esc(t('colDue'))}</th><th style="width:6%">${esc(t('colStatus'))}</th></tr></thead><tbody>
       ${rows.map((s) => {
         const total = DB().mainLine(CF.conf.routes[s.route] || { steps: [] }).length || '?';
-        const who = s.status !== 'open' ? '<span class="soft">—</span>' : isMine(s) ? esc(t('me')) : s.assigneeNames.map(esc).join('<br>') + (isDep(s) ? `<div class="sub">${esc(U('你是代理人', 'You are the delegate'))}</div>` : '');
+        const who = s.status !== 'open' ? '<span class="soft">—</span>' : isMine(s) ? esc(t('me')) : (s.assignees.length > 2 ? ((w) => `<span${tipAttr(w)}>${esc(w.txt)}</span>`)(whoOf(s.assignees, s.assigneeNames)) : s.assigneeNames.map(esc).join('<br>')) + (isDep(s) ? `<div class="sub">${esc(U('你是代理人', 'You are the delegate'))}</div>` : '');
         return `<tr class="click" data-case="${esc(s.id)}">
         <td><a href="#/case/${esc(s.id)}" class="cid">${esc(s.id)}</a></td>
         <td><div class="ttl">${esc(s.title)}</div><div class="sub">${(s.l2 || []).map((x) => esc(tagName(x))).join('、') || '—'}</div></td>
@@ -1042,7 +1042,7 @@
       <div class="cols">
         <div class="maincol">
           ${myTurn ? roleBar(c, d) : ''}${isB && open ? lastBox(c) : ''}${apC ? apChoice(c) : ''}${c.ap ? apCard(c, step, myTurn) : ''}
-          ${apL && myTurn ? '' : fillHere ? guideBox(c, step, lastReturn) : myTurn && !(step.action === 'monitor' && c.monitor) ? yourStep(c, step, lastReturn, false, d) : open && !myTurn ? `<div class="waitbox">${esc(t('waitFor', { who: (c.assignees || []).map((a) => uName(a.email)).join('、') }))}</div>` : ''}
+          ${apL && myTurn ? '' : fillHere ? guideBox(c, step, lastReturn) : myTurn && !(step.action === 'monitor' && c.monitor) ? yourStep(c, step, lastReturn, false, d) : open && !myTurn ? `<div class="waitbox"${tipAttr(nowWho(c))}>${esc(t('waitFor', { who: nowWho(c).txt }))}</div>` : ''}
           ${disputeSection(c)}
           ${monSection(c, d, step, myTurn)}
           <section class="box casebox"><h2>${esc(t('facts'))}</h2>
@@ -1446,8 +1446,17 @@
   const endInfo = (c, s) => (s.end ? { cls: 'end', k: c.closedAt ? fmtDue(c.closedAt) : '', who: resName(c) } : c.status === 'cancelled' && s.no === c.step ? { cls: 'skip', k: U('停在這一站', 'Stopped here'), who: '' } : null);
   /** 紀錄是誰做的：系統自動按的寫系統，不掛在最後儲存的人名下 */
   const byName = (l) => (l.auto || l.by === 'rr-scheduler' ? U('系統', 'System') : uName(l.by));
+  /** 處理人名單的寫法（12/23i）：1～2 人列名字；3 人以上，同單位寫「單位（n 人）」，不同單位寫「某某 等 n 人」。tip＝完整名單，滑鼠移上去看 */
+  function whoOf(emails, names) {
+    const es = [...new Set(emails)], nm = [...new Set(names || es.map(uName))];
+    if (es.length < 3) return { txt: nm.join('、'), tip: '' };
+    const un = [...new Set(es.map((e) => (CF.users[e] || {}).unit || ''))], u = un.length === 1 && CF.conf.units[un[0]];
+    return { txt: u ? U(`${L(u)}（${es.length}\u00a0人）`, `${L(u)} (${es.length})`) : U(`${nm[0]} 等\u00a0${es.length}\u00a0人`, `${nm[0]} and ${es.length - 1} others`), tip: nm.join('\n') };
+  }
+  const nowWho = (c) => whoOf((c.assignees || []).map((a) => a.email), (c.assignees || []).map((a) => uName(a.email) + (a.actingFor ? `（${t('actingFor', { who: uName(a.actingFor) })}）` : '')));
+  const tipAttr = (w) => (w.tip ? ` title="${esc(w.tip)}"` : '');
   function stepCards(steps, info, brLabel) {
-    const card = (s) => { const x = info(s); return `<div class="sb ${x.cls || ''} ${s.branch ? 'br' : ''}"><div class="k">${esc(x.k)}</div><div class="n">${s.end ? '' : s.no + '. '}${esc(L(s.name))}</div><div class="s ${x.whoCls || ''}">${esc(x.who || '—')}</div></div>`; };
+    const card = (s) => { const x = info(s); return `<div class="sb ${x.cls || ''} ${s.branch ? 'br' : ''}"><div class="k">${esc(x.k)}</div><div class="n">${s.end ? '' : s.no + '. '}${esc(L(s.name))}</div><div class="s ${x.whoCls || ''}"${tipAttr(x)}>${esc(x.who || '—')}</div></div>`; };
     const main = steps.filter((s) => !s.branch), br = steps.filter((s) => s.branch);
     return `<div class="stepbar" style="grid-template-columns:repeat(${main.length},minmax(140px,1fr))">${main.map(card).join('')}</div>`
       + (br.length ? `<div class="sb-brl">${esc(brLabel)}</div><div class="stepbar" style="grid-template-columns:repeat(${main.length},minmax(140px,1fr))">${br.map(card).join('')}</div>` : '');
@@ -1464,14 +1473,14 @@
       const ls = doneLog(s.no), last = ls[ls.length - 1], ei = !last || s.end ? endInfo(c, s) : null;
       if (ei) return ei;
       if (open && s.no === c.step) {
-        const who = (c.assignees || []).map((a) => uName(a.email) + (a.actingFor ? `（${t('actingFor', { who: uName(a.actingFor) })}）` : '')), prog = ['reply', 'monitor'].includes(s.action) && members > 1 ? `（${t('mDone', { a: doneN, b: members })}）` : '';
+        const who = nowWho(c), prog = ['reply', 'monitor'].includes(s.action) && members > 1 ? `（${t('mDone', { a: doneN, b: members })}）` : '';
         const due = s.action === 'monitor' && c.monitor && c.monitor.endAt ? t('endsOn', { d: fmtD(c.monitor.endAt) }) : c.due ? t('dueOn', { d: fmtDue(c.due, s.action) }) : '';
-        return { cls: late ? 'now late' : 'now', k: `${late ? t('sbLate') : t('sbNow')}${due ? ' · ' + due : ''}`, who: [...new Set(who)].join('、') + prog };
+        return { cls: late ? 'now late' : 'now', k: `${late ? t('sbLate') : t('sbNow')}${due ? ' · ' + due : ''}`, who: who.txt + prog, tip: who.tip };
       }
       if (last && (!open || at < 0 || s.branch || line.indexOf(s.no) < at)) return { cls: 'done', k: `${t('sbDone')} · ${fmtDue(last.at)}`, who: [...new Set(ls.map((l) => byName(l) + (l.actingFor ? `（${t('actingFor', { who: uName(l.actingFor) })}）` : '')))].join('、') };
       if (!open) return { cls: 'skip', k: t('sbSkip'), who: '' };
-      const next = s.no === nx;
-      return { cls: next ? 'next' : 'later', k: `${next ? t('sbNext') : t('sbLater')}${stepDays(s) ? ' · ' + stepDays(s) : ''}`, who: [...new Set(((plan || {})[s.no] || []).map(uName))].join('、') || rulePlain(s.assignee) };
+      const next = s.no === nx, pw = whoOf((plan || {})[s.no] || []);
+      return { cls: next ? 'next' : 'later', k: `${next ? t('sbNext') : t('sbLater')}${stepDays(s) ? ' · ' + stepDays(s) : ''}`, who: pw.txt || rulePlain(s.assignee), tip: pw.tip };
     }, U('主線以外的站', 'Other steps'));
   }
   function stepBar(c, log, doneN, plan) {
@@ -1491,13 +1500,13 @@
         return { cls: 'done', k: `${['ap_fix', 'ap_ok'].includes(last.act) ? apT('done') : t('sbDone')} · ${fmtDue(last.at)}`, who: [...new Set(ls.map((l) => byName(l) + (l.actingFor ? `（${t('actingFor', { who: uName(l.actingFor) })}）` : '')))].join('、') };
       }
       if (s.no === c.step) {
-        const who = (c.assignees || []).map((a) => uName(a.email) + (a.actingFor ? `（${t('actingFor', { who: uName(a.actingFor) })}）` : ''));
+        const who = nowWho(c);
         const prog = ['reply', 'monitor'].includes(s.action) && members > 1 ? `（${t('mDone', { a: doneN, b: members })}）` : '';
         const due = s.action === 'monitor' && c.monitor && c.monitor.endAt ? t('endsOn', { d: fmtD(c.monitor.endAt) }) : c.due ? t('dueOn', { d: fmtDue(c.due, s.action) }) : '';
-        return { cls: late ? 'now late' : 'now', k: `${DB().apLive(c) ? apT(c.ap.st) + (late ? ` · ${t('sbLate')}` : '') : late ? t('sbLate') : t('sbNow')}${due ? ' · ' + due : ''}`, who: [...new Set(who)].join('、') + prog };
+        return { cls: late ? 'now late' : 'now', k: `${DB().apLive(c) ? apT(c.ap.st) + (late ? ` · ${t('sbLate')}` : '') : late ? t('sbLate') : t('sbNow')}${due ? ' · ' + due : ''}`, who: who.txt + prog, tip: who.tip };
       }
-      const p = (plan || {})[s.no] || [];
-      return { cls: s.no === c.step + 1 ? 'next' : 'later', k: `${s.no === c.step + 1 ? t('sbNext') : t('sbLater')}${stepDays(s) ? ' · ' + stepDays(s) : ''}`, who: [...new Set(p.map(uName))].join('、') || rulePlain(s.assignee) };
+      const p = whoOf((plan || {})[s.no] || []);
+      return { cls: s.no === c.step + 1 ? 'next' : 'later', k: `${s.no === c.step + 1 ? t('sbNext') : t('sbLater')}${stepDays(s) ? ' · ' + stepDays(s) : ''}`, who: p.txt || rulePlain(s.assignee), tip: p.tip };
     }, t('sbBrL'));
   }
   function rulePlain(r) {
@@ -1590,7 +1599,7 @@
   /** 處理區（12/15 改）：左邊藍框往下一站（常用），右邊紅框退回或其他結果；各有自己的 Remark。畫布版的路徑改用 stepBtns */
   /** 我是用什麼身分處理這一站：本人、代理誰、管理員代為處理（12/23） */
   function roleBar(c, d) {
-    const who = uName(d.actFor), all = [...new Set((c.assignees || []).map((a) => uName(a.email)))].join('、');
+    const who = uName(d.actFor), all = nowWho(c).txt;
     if (d.actAs === 'dep') return `<div class="rolebar dep"><b>${esc(U(`你正在代理 ${who}`, `You are acting for ${who}`))}</b><span>${esc(U(`${who} 也可以處理，誰先送出就算完成。紀錄會寫「代理 ${who}」。`, `${who} can also handle this; whoever submits first completes it. The log will show you acted for ${who}.`))}</span></div>`;
     if (d.actAs === 'own') return `<div class="rolebar"><b>${esc(U('你是這一站的處理人', 'You are the assignee of this step'))}</b>${d.actFor ? `<span>${esc(U(`${who} 休假中，由你處理`, `Covering ${who}, who is on leave`))}</span>` : ''}</div>`;
     return `<div class="rolebar dep"><b>${esc(U('你正在以管理員身分代為處理', 'You are acting as admin'))}</b><span>${esc(U(`這一站的處理人：${all || '—'}`, `Assignee: ${all || '—'}`))}</span></div>`;
