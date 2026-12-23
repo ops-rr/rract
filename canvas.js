@@ -436,7 +436,7 @@ function notifyHTML(r, s) {
       <div class="fl wide">插入案件資料<div class="row" style="gap:6px">${DB().NT_TOKENS.filter(([k]) => k !== '要補的項目' || n.when === 'owe').map(([k]) => `<button class="btn sm" type="button" data-ntk="${k}">${k}</button>`).join('')}</div>${(() => { const fl = ntFields(r, s, n); return fl.length ? `<select class="in" data-ntf style="margin-top:8px"><option value="">插入前面站填過的欄位</option>${fl.map((y) => `<optgroup label="第 ${y.i + 1} 站 ${esc(y.x.name.zh)}">${y.l.map((f) => `<option value="${esc(f.nm)}">${esc(f.nm)}</option>`).join('')}</optgroup>`).join('')}</select>` : ''; })()}</div>`}</div>
     <div data-ntw>${ntWarn(r, n)}</div>
     <div class="sub">預覽</div>
-    ${ntPreview(r, s, n)}`}</div>`; }).join('');
+    <div data-ntp>${ntPreview(r, s, n)}</div>`}</div>`; }).join('');
   return `<div class="sub">這一站的 SeaTalk 通知。送出後大約一分鐘內會收到；期限前和逾期的通知只在早上 9 點到晚上 8 點發。改了通知，還停在各站的單也會用新的設定（期限前、逾期已經排好的除外）。</div>
     ${gs.length ? '' : '<div class="warnbox">還沒有 SeaTalk 群組，先到「設定 → SeaTalk 群組」新增。</div>'}${cards || '<div class="sub">這一站還沒有通知。</div>'}
     <div class="row"><button class="btn sm" type="button" id="ntAdd">新增通知</button>${l.length ? '<button class="btn sm" type="button" id="ntCopy">複製到其他站</button>' : ''}</div>
@@ -657,7 +657,7 @@ panel.addEventListener('input', (ev) => {
   if (el.closest('.mitems')) { X.readMonItems(panel, r); save(); renderCanvas(); return; }
   if (['title', 'text'].includes(el.dataset.nf) && s) {     // 邊打邊更新預覽，不重畫整個面板（游標才不會跑掉）
     pushOnce();
-    const card = el.closest('[data-ni]'), n = curStep().notify[Number(card.dataset.ni)]; n[el.dataset.nf] = DB().ntEnc(el.value, S.fields); save(); card.querySelector('.ntpv').outerHTML = ntPreview(R(), s, n); card.querySelector('[data-ntw]').innerHTML = ntWarn(R(), n); return;
+    const card = el.closest('[data-ni]'), n = curStep().notify[Number(card.dataset.ni)]; n[el.dataset.nf] = DB().ntEnc(el.value, S.fields); save(); card.querySelector('[data-ntp]').innerHTML = ntPreview(R(), s, n); card.querySelector('[data-ntw]').innerHTML = ntWarn(R(), n); return;
   }
   if (el.dataset.nf === 'nm' && s) { s.notify[Number(el.closest('[data-ni]').dataset.ni)].nm = el.value; save(); return; }
   if (el.dataset.nf === 'mails' && s) { s.notify[Number(el.closest('[data-ni]').dataset.ni)].mails = el.value.split(/[\s,;，；、]+/).filter(Boolean); save(); return; }
