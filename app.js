@@ -719,6 +719,12 @@
             <div class="sub" style="margin:0">${esc(t('routeLockNote'))}</div>
             <div class="stepbar-wrap flat" id="chain"></div>
             <div id="monbox"></div></section>
+          <section class="box" id="qaBox" hidden><h2>${esc(U('QA 評分資料', 'QA result'))}</h2>
+            <div class="fl"><label for="qRid">RID</label><div class="row"><input class="in mono" id="qRid" placeholder="Return ID" style="max-width:300px"><button class="btn" type="button" id="qGet">${esc(U('帶入資料', 'Fill in'))}</button><span class="sub" id="qMsg" role="status" style="margin:0;flex:1 1 220px">${esc(U('QASA 有評分的話，專員、QA、日期、扣分內容會自動帶入。', 'If QASA has a result, the agent, QA, dates and comments are filled in.'))}</span></div></div>
+            <div id="qMany" class="sub" hidden>${esc(U('有多筆 RID：每張單各自帶入 QASA 的評分資料；QASA 沒有的，請一筆一筆開才能手填。', 'Several RIDs: each case takes its own QASA result. To enter it by hand, open them one at a time.'))}</div>
+            <div class="g2" id="qF"><label class="fl">Case Type<input class="in" data-q="flow" maxlength="40"></label>
+              <label class="fl">QA Agent<select class="in" data-q="qa"><option value="">—</option>${Object.entries(CF.users).filter(([, x]) => x.active && x.role !== 'agent' && !x.ext).sort((a, b) => (b[1].unit === 'TWQA') - (a[1].unit === 'TWQA') || a[1].name.localeCompare(b[1].name)).map(([e, x]) => `<option value="${esc(e)}">${esc(x.name)}</option>`).join('')}</select></label>
+              <label class="fl">QA Create Date<input class="in" type="date" data-q="qaAt"></label><label class="fl">QA Complete Date<input class="in" type="date" data-q="doneAt"></label></div></section>
           <section class="box"><h2 id="secWhat">${esc(t('secWhat'))}</h2>
             <label class="fl">${esc(t('title'))}<input class="in" id="nTitle" maxlength="80"></label>
             <label class="fl"><span id="scenL">${esc(t('scenario'))}</span><textarea class="in" id="nScen" rows="4"></textarea></label>
@@ -842,7 +848,7 @@
       const nR = (cf.routes[st.route] || {}).oneRid ? st.members.reduce((n, m) => n + Math.max(1, m.rids.length), 0) : 0;
       if (nR > 1) $('#mlist', main).insertAdjacentHTML('beforeend', `<div class="banner info" style="margin-top:4px">${esc(U(`這條路徑一位專員、一筆 RID 開一張單：送出後會建立 ${nR} 張，標題和內容說明共用。`, `This route opens one case per agent and RID: ${nR} cases will be created with the same title and description.`))}</div>`);
       else if (!nR && ct.split && st.members.length > 1) $('#mlist', main).insertAdjacentHTML('beforeend', `<div class="banner info" style="margin-top:4px">${esc(t('splitNote', { n: st.members.length }))}</div>`);
-      drawing = false;
+      drawing = false; drawQa();
       $$('[data-mi]', main).forEach((row) => {
         const m = st.members[Number(row.dataset.mi)];
         $('[data-mx]', row).onclick = () => { st.members.splice(Number(row.dataset.mi), 1); drawMembers(); refresh(); };
@@ -854,13 +860,53 @@
         inp.addEventListener('blur', add);
       });
     };
+    // QA 評分資料（12/24）：接 QASA 的路徑才有。填 RID 就查 QASA，有就帶入，沒有就自己填
+    const qaOn = () => (cf.routes[st.route] || {}).auto === 'qasa' && typeShowNow().rids;
+    const drawQa = () => {
+      $('#qaBox', main).hidden = !qaOn(); if (!qaOn()) return;
+      const many = st.members.reduce((n, m) => n + m.rids.length, 0) > 1;
+      $('#qMany', main).hidden = !many; $('#qF', main).hidden = many;
+    };
+    const qMsg = (s, bad) => { const el = $('#qMsg', main); el.textContent = s; el.className = bad ? 'late-text small' : 'sub'; };
+    // 只蓋掉空白的，或上次自動帶入、之後沒改過的
+    const auto = {}, put = (sel, v) => { const el = $(sel, main); if (el.value.trim() && el.value !== auto[sel]) return; el.value = v || ''; auto[sel] = el.value; };
+    const qaLock = (x) => { $$('[data-q]', main).forEach((el) => { el.disabled = !!x; }); };
+    let qSeq = 0;
+    const qaFind = async () => {
+      const rid = $('#qRid', main).value.trim(), my = ++qSeq; if (!rid) { qMsg(t('ridReq'), true); return; }
+      $('#qGet', main).disabled = true; qMsg(U('查詢中', 'Looking up'));
+      let x = null, er = '';
+      try { x = (await api('qa_get', { rid })).x; } catch (e) { er = e.message; }
+      if (my !== qSeq) return;
+      $('#qGet', main).disabled = false;
+      if (st.qRid && st.qRid !== rid) st.members = st.members.map((m) => Object.assign(m, { rids: m.rids.filter((r) => r !== st.qRid) })).filter((m) => m.rids.length || m.email !== st.qMem);   // 換了一筆 RID：上一筆帶進來的拿掉
+      st.qRid = rid; st.qMem = '';
+      const f = x || {}, known = x && CF.users[x.agent];
+      const q = $('[data-q=qa]', main); if (x && x.qa && ![...q.options].some((o) => o.value === x.qa)) q.add(new Option(uName(x.qa), x.qa));
+      put('[data-q=flow]', f.flow); put('[data-q=qa]', f.qa); put('[data-q=qaAt]', String(f.qaAt || '').slice(0, 10)); put('[data-q=doneAt]', String(f.doneAt || '').slice(0, 10)); qaLock(x);
+      if (x) $$('[data-q]', main).forEach((el) => { const k = el.dataset.q; el.value = k === 'qaAt' || k === 'doneAt' ? String(f[k] || '').slice(0, 10) : f[k] || ''; auto[`[data-q=${k}]`] = el.value; });
+      put('#nTitle', known ? `WJ · ${uName(x.agent)} · ${rid}` : ''); put('#nScen', f.cmt); if (typeShowNow().sopNode) put('#nSop', f.node);
+      if (known) {
+        const m = st.members.find((y) => y.email === x.agent); if (m) { if (!m.rids.includes(rid)) m.rids.push(rid); } else { st.members.push({ email: x.agent, rids: [rid] }); st.qMem = x.agent; }
+      } else if (!x && st.members.length === 1 && !st.members[0].rids.includes(rid)) st.members[0].rids.push(rid);
+      else if (!x && !st.members.length) st.ridWait = rid;
+      drawMembers(); refresh();
+      if (er) qMsg(half2(er), true);
+      else if (!x) qMsg(/^\d{10,}$/.test(rid) ? U('QASA 沒有這筆評分，請自己填，再到下面選專員。', 'No QASA result. Fill in the fields and choose the agent below.') : U('這看起來不是 Return ID（應該是一串數字），請再確認。', 'This does not look like a Return ID (digits only).'), true);
+      else if (!known) qMsg(U(`專員 ${x.agent} 不在使用者名單，請先到設定新增。`, `Agent ${x.agent} is not on the user list.`), true);
+      else if (x.wj === false) qMsg(U(`已帶入，但 QASA 上這件不是 WJ（${x.score} 分）。`, `Filled in, but this case is not WJ in QASA (${x.score}).`), true);
+      else qMsg(U('已從 QASA 帶入，請選 L2 錯誤分類。', 'Filled in from QASA. Choose the L2 tag.'));
+    };
+    $('#qGet', main).onclick = qaFind;
+    $('#qRid', main).addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); qaFind(); } });
+    $('#qRid', main).addEventListener('change', () => { if ($('#qRid', main).value.trim() !== st.qRid) qaFind(); });
     const addMember = () => {
       const v = $('#mAdd', main).value.trim().toLowerCase();
       const hit = CF.users[v] ? v : (agents.find(([, x]) => x.name.toLowerCase() === v) || [])[0];
       $('#merr', main).textContent = '';
       if (!hit) { $('#merr', main).textContent = t('notOnList'); return; }
       if (st.members.some((m) => m.email === hit)) { $('#merr', main).textContent = t('dupMember'); return; }
-      st.members.push({ email: hit, rids: [] }); $('#mAdd', main).value = ''; drawMembers(); refresh();
+      st.members.push({ email: hit, rids: st.ridWait ? [st.ridWait] : [] }); st.ridWait = ''; $('#mAdd', main).value = ''; drawMembers(); refresh();
     };
     function drawHist() {
       const box = $('#hist', main);
@@ -904,7 +950,7 @@
       $('#go', main).disabled = true; $('#nerr', main).textContent = '';
       try {
         const r = await api('c_create', { type: st.type, route: st.route, title: $('#nTitle', main).value, scenario: $('#nScen', main).value, l2: st.l2,
-          severity: $('#nSev', main).value, source: $('#nSrc', main).value, sopNode: $('#nSop', main).value, members: st.members, ...(isItemNow() ? { subj: { name: $('#sjName', main).value, loc: $('#sjLoc', main).value, url: $('#sjUrl', main).value }, pic: $('#nPic', main).value, pic2: $('#nPic2', main).value } : {}), monTargets: st.monTargets, monExtras: st.monExtras, monDays: st.monDays, monOff: st.monOff, vals: (keepMvals(), { case: collectVals($('#s1f', main)).case, m: st.mvals }) });
+          severity: $('#nSev', main).value, source: $('#nSrc', main).value, sopNode: $('#nSop', main).value, members: st.members, ...(qaOn() && !$('#qF', main).hidden ? { qa: Object.fromEntries($$('[data-q]', main).map((el) => [el.dataset.q, el.value.trim()])) } : {}), ...(isItemNow() ? { subj: { name: $('#sjName', main).value, loc: $('#sjLoc', main).value, url: $('#sjUrl', main).value }, pic: $('#nPic', main).value, pic2: $('#nPic2', main).value } : {}), monTargets: st.monTargets, monExtras: st.monExtras, monDays: st.monDays, monOff: st.monOff, vals: (keepMvals(), { case: collectVals($('#s1f', main)).case, m: st.mvals }) });
         if ((r.ids || []).length > 1) { toast(t('createdN', { n: r.ids.length, ids: r.ids.join('、') })); location.hash = '#/cases'; }
         else { toast(t('created', { id: r.id })); location.hash = '#/case/' + r.id; }
       } catch (e) { $('#nerr', main).textContent = e.message; $('#go', main).disabled = false; }
@@ -1096,8 +1142,8 @@
               <div class="pills">${tagPills}</div>
               ${c.sopNode ? `<div class="sub">${esc(t('sopNode'))}：${esc(c.sopNode)}</div>` : ''}
               ${caseBlock ? `<div class="case-fields">${caseBlock}</div>` : ''}</div>
-            ${c.src && c.src.from === 'qasa' ? `<div class="cb-part"><div class="cb-h">${esc(U('QASA 評分資料', 'QA result from QASA'))}</div><div class="kv">${[['RID', c.src.rid], ['Case Type', c.src.flow], ['Agent Email', (c.members[0] || {}).email], ['Agent Name', uName((c.members[0] || {}).email)], ['QA Agent', uName(c.src.qa)], ['QA Create Date', c.src.qaAt], ['QA Complete Date', c.src.doneAt]].map(([k, v]) => `<span>${esc(k)}</span><span>${esc(v || '—')}</span>`).join('')}</div>
-              ${c.src.wj === false ? `<div class="banner warn">${esc(U(`QA 已修改評分，目前不是 WJ（${c.src.score} 分）`, `QA changed the score; no longer WJ (${c.src.score})`))}</div>` : ''}</div>` : ''}
+            ${c.src && ['qasa', 'qa'].includes(c.src.from) ? `<div class="cb-part"><div class="cb-h">${esc(U('QA 評分資料', 'QA result'))}</div><div class="kv">${[['RID', c.src.rid], ['Case Type', c.src.flow], ['Agent Email', (c.members[0] || {}).email], ['Agent Name', uName((c.members[0] || {}).email)], ['QA Agent', uName(c.src.qa)], ['QA Create Date', c.src.qaAt], ['QA Complete Date', c.src.doneAt]].map(([k, v]) => `<span>${esc(k)}</span><span>${esc(v || '—')}</span>`).join('')}</div>
+              ${c.src.wj === false ? `<div class="banner warn">${esc(U(`QASA 上這件目前不是 WJ（${c.src.score} 分）`, `Not WJ in QASA at the moment (${c.src.score})`))}</div>` : ''}</div>` : ''}
             ${c.src && c.src.from === 'rrtp' ? `<div class="cb-part"><div class="cb-h">${esc(U('來自 RRTP 長期追蹤', 'From RRTP long-term tracking'))}</div><div class="sub" style="margin:0">${esc(U('作答明細：', 'Answer details: '))}${(c.src.links || []).map((l) => /^https?:\/\//.test(l.url) ? `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>` : esc(l.label)).join('　') || '—'}</div></div>` : ''}
             <div class="cb-part"><div class="cb-h">${esc(t(c.kind === 'perf' ? 'membersOnly' : 'members'))}</div><form id="ff" class="msec">${memberCards}</form></div></section>`}
           ${fillHere ? yourStep(c, step, lastReturn, true, d) : ''}

@@ -132,7 +132,7 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-24n';
+const VERSION = 'RRACT-dev-2026-12-24p';
 // 2026-12-21b：RRTP 按「確認立案」直接開單（RRTP db.js 照搬 c_create／in_create，這裡改要一起改）；QUIZ_STD 範本第 5、6、8 站改 TW BPO 管理
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
 // 2026-12-13q：案件類型分錯誤改善／績效輔導；觀察項目可取消、觀察期與額外條件可調；達標方向；爭議與上訴
@@ -1552,6 +1552,8 @@ function wjClash(cf, key, r) {
   const hit = (a, b) => !(a || []).length || !(b || []).length || a.some((x) => b.includes(x));
   return Object.keys(cf.routes || {}).find((k) => { const o = cf.routes[k]; return k !== key && o.auto === 'qasa' && o.active && hit(o.units, r.units); }) || '';
 }
+/** 案件上的 QA 評分資料（c.src）：from＝qasa 系統帶入、qa 手填 */
+function qaSrc(x) { const o = { from: 'qasa', wj: x.wj !== false }; ['rid', 'flow', 'qa', 'qaAt', 'doneAt', 'close', 'score', 'cmt', 'cmtEn'].forEach((k) => { o[k] = x[k] == null ? '' : x[k]; }); return o; }
 /** 由 QASA 的一筆評分組出案件（還沒寫入）；x＝qaIn 的內容。autoBy＝誰補分類並送出：'qa' 原評分 QA、'unit:代碼' */
 function wjCase(cf, us, x, id) {
   const u = us[x.agent], key = wjRoute(cf, (u || {}).unit || ''), r = cf.routes[key];
@@ -1559,12 +1561,12 @@ function wjCase(cf, us, x, id) {
   if (!r) fail(`沒有接 QASA 而且適用 ${x.agent} 單位的路徑 / No route takes QASA cases for this agent`);
   const by = r.autoBy || 'qa', q = us[x.qa] && us[x.qa].active !== false ? x.qa : '';
   if (by === 'qa' && !q) fail(`QA ${x.qa || '（空白）'} 不在 RRACT 使用者名單 / QA not in user list`);
-  const t = now(), qa = {}; ['rid', 'flow', 'qa', 'qaAt', 'doneAt', 'close', 'score', 'cmt', 'cmtEn'].forEach((k) => { qa[k] = x[k] == null ? '' : x[k]; });
+  const t = now();
   const c = {
     id, type: r.type, route: key, routeName: r.name, snap: JSON.parse(JSON.stringify(r)),
     title: `WJ · ${u.name || x.agent.replace(/@.*/, '')} · ${x.rid}`, scenario: String(x.cmt || x.cmtEn || '').trim() || 'WJ', kind: (cf.caseTypes[r.type] || {}).kind || 'error', l2: [], severity: 'medium',
     source: typeShow(cf.caseTypes[r.type]).source ? 'online' : '', sopNode: typeShow(cf.caseTypes[r.type]).sopNode ? String(x.node || '') : '',
-    initiator: q, createdAt: t, status: 'open', result: '', src: Object.assign({ from: 'qasa', wj: true }, qa),
+    initiator: q, createdAt: t, status: 'open', result: '', src: qaSrc(x),
     members: [{ id: 'm1', email: x.agent, tlAtCreate: u.sup || '', status: 'active', rids: [{ rid: x.rid, dispute: '' }] }],
     fields: { case: {}, m: {} }, done: {}, viewers: [], monitor: monSnapshot(r), step: 1, stepAt: t, due: 0,
   };
@@ -1974,6 +1976,12 @@ const ACTIONS = {
     return { steps, ridUsed };
   },
 
+  /** 建立案件：用 RID 查 QASA 送來的評分（qaIn/{RID}），沒有就回傳 null */
+  qa_get: async (b) => {
+    const me = await whoAmI(); if (!me.internal) fail('只有 TW 可以查 / TW only');
+    const rid = String(b.rid || '').trim(); if (!rid || rid.includes('/')) return { x: null };
+    try { return { x: await S.get('qaIn/' + rid) || null }; } catch (e) { if (/permission|insufficient/i.test(e.code + e.message)) fail('還讀不到 QASA 資料，請先發布新的 Firebase 規則 / Publish the new Firestore rules first'); throw e; }
+  },
   c_create: async (b) => {
     const me = await whoAmI();
     if (!me.internal) fail('只有 TW 可以建立案件 / Only TW can create cases');
@@ -2011,6 +2019,19 @@ const ACTIONS = {
     const groups = one || (split ? ms.map((m) => [m]) : [ms]);
     const yymm = new Date().toISOString().slice(2, 7).replace('-', '');
     const s1 = r.steps[0];
+    // 手動開單的 QA 評分資料（12/24）：QASA 有這個 RID 就用 QASA 的；沒有才用手填的（手填只在一筆 RID 時有效）
+    const qaOf = {};
+    if (r.auto === 'qasa') for (const m of ms) for (const rid of (m.rids || []).map((x) => String(x).trim()).filter(Boolean)) {
+      const x = await S.get('qaIn/' + rid).catch(() => null);
+      if (x && x.agent && x.agent !== m.email) fail(`QASA 上 RID ${rid} 的專員是 ${(us[x.agent] || {}).name || x.agent}，和選的成員不同 / RID ${rid} belongs to ${x.agent} in QASA`);
+      const q = b.qa || {};
+      if (x) qaOf[rid] = qaSrc(x);
+      else if (rids.length === 1 && ['flow', 'qa', 'qaAt', 'doneAt'].some((k) => filled(q[k]))) {
+        if (filled(q.qa) && !us[q.qa]) fail('QA Agent 不在使用者名單 / QA agent not on the user list');
+        if (filled(q.qaAt) && filled(q.doneAt) && String(q.doneAt) < String(q.qaAt)) fail('QA Complete Date 不能早於 QA Create Date / QA complete date is before the create date');
+        qaOf[rid] = { from: 'qa', rid, flow: String(q.flow || '').trim(), qa: q.qa || '', qaAt: q.qaAt || '', doneAt: q.doneAt || '' };
+      }
+    }
     const build = (gms, id) => {
     const c = {
       id, type: b.type, route: b.route, routeName: r.name, snap: JSON.parse(JSON.stringify(r)),   // 路徑快照：之後改設定只影響新開的單
@@ -2019,6 +2040,7 @@ const ACTIONS = {
       members: gms.map((m, i) => ({ id: 'm' + (i + 1), email: m.email, tlAtCreate: (us[m.email] || {}).sup || '', status: 'active', rids: (m.rids || []).map((x) => String(x).trim()).filter(Boolean).map((rid) => ({ rid, dispute: '' })) })),
       fields: { case: {}, m: {} }, done: {}, viewers: [], monitor: monSnapshot(r, b.monTargets, b.monExtras, b.monDays, b.monOff),
     };
+    if (gms.length === 1 && (gms[0].rids || []).length === 1 && qaOf[String(gms[0].rids[0]).trim()]) c.src = qaOf[String(gms[0].rids[0]).trim()];
     if (b.src) c.src = b.src;   // 12/18：由 RRTP 立案申請建立（in_create 帶入；來源、申請編號、作答明細連結）
     // 第 1 步的欄位組建立時就要填（12/15）：整張單層級從 vals.case，成員層級從 vals.m[email]（例如每位專員各自的測驗未達標資料）
     (s1.groups || []).forEach((g) => { if (!FIELDS[g]) return;
