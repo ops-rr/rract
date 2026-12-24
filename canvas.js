@@ -88,6 +88,7 @@ function outGroup(g) {
   const d = S.fields[g];
   return { name: d.name, fields: d.fields.map((f) => { const o = clone(f); delete o._o; delete o.optOff; if (o.opts) o.opts = o.opts.map((k) => Object.assign({ k, zh: (S.opt[k] || {}).zh || '', en: (S.opt[k] || {}).en || '' }, (f.optOff || []).includes(k) ? { off: true } : {})); return o; }) };
 }
+const refsOf = (g, k) => Object.entries(S.fields).flatMap(([gg, d]) => d.fields.filter((f) => f.optFrom === `${g}|${k}`).map((f) => ({ g: gg, f, nm: `${d.name.zh} · ${f.name.zh}` })));   // 哪些欄位在引用這個欄位的選項
 const outFields = () => Object.fromEntries(Object.keys(S.fields).filter((g) => JSON.stringify(outGroup(g)) !== S.base[g] && (S.base[g] || R().steps.some((s) => (s.groups || []).includes(g)))).map((g) => [g, outGroup(g)]));
 function layout(r) {
   // 以「建立」為起點往後排欄（退回線不算），同一欄由上往下
@@ -137,7 +138,7 @@ function toName(to, li) {
 function save() { dirty = true; }
 function push() { undo.push(JSON.stringify(S)); if (undo.length > 60) undo.shift(); $('bUndo').disabled = false; }
 function doUndo() { const x = undo.pop(); if (!x) return; S = JSON.parse(x); $('bUndo').disabled = !undo.length; if (U.sel && U.sel.id && !sOf(U.sel.id) && !eOf(U.sel.id)) U.sel = null; all(); toast('已復原上一步'); }
-function changed(full) { save(); renumber(R()); renderCanvas(); if (full !== false) renderPanel(); }
+function changed(full) { save(); DB().optSync(S.fields); renumber(R()); renderCanvas(); if (full !== false) renderPanel(); }
 
 // ───── 畫布 ─────
 const cv = $('cv'), world = $('world'), nodesEl = $('nodes'), svg = $('edges');
@@ -265,7 +266,7 @@ function groupHTML(r, s, g, o) {
     return row + (on ? fieldEditor(r, s, g, f) : '');
   }).join('');
   const used = ed ? usedBy(g, r, s) : [];
-  return `<div class="grp" data-grp="${g}"><div class="gh">${ed ? `<input class="in gin" data-gname="${g}" value="${esc(li ? def.name.en : def.name.zh)}" aria-label="欄位組名稱（${li ? 'English' : '中文'}）">` : `<b>${esc(li ? def.name.en : def.name.zh)}</b>`}
+  return `<div class="grp" data-grp="${g}"><div class="gh">${ed && (s.groups || []).length > 1 ? `<span class="ghd" draggable="true" tabindex="0" role="button" data-gh="${g}" title="拖曳換順序，或用上下鍵" aria-label="${esc(`移動「${def.name.zh}」，用上下鍵`)}"></span>` : ''}${ed ? `<input class="in gin" data-gname="${g}" value="${esc(li ? def.name.en : def.name.zh)}" aria-label="欄位組名稱（${li ? 'English' : '中文'}）">` : `<b>${esc(li ? def.name.en : def.name.zh)}</b>`}
       ${ed ? `<span class="spacer"></span>${used.length ? `<button class="btn sm" type="button" data-gcopy="${g}">複製成這站專用</button>` : ''}<button class="btn sm ghost danger" type="button" data-gdel="${g}">從這站拿掉</button>` : ''}</div>
     ${used.length ? `<div class="shared">這組欄位也用在：${esc(used.join('、'))}。在這裡改，那些站會一起變；只想改這站，先按「複製成這站專用」。</div>` : ''}
     <div class="fgrid">${rows || `<div class="sub" style="grid-column:1/-1">${ed ? '這組還沒有欄位，從下面新增。組名的英文切到 English 改。' : ''}</div>`}</div>
@@ -277,14 +278,18 @@ function fieldEditor(r, s, g, f) {
   pathBefore(r, s).concat([s]).forEach((x) => (x.groups || []).forEach((gg) => fieldsOf(gg).forEach((ff) => { if (['select', 'multi'].includes(ff.type) && !(gg === g && ff.key === f.key)) condSrc.push([`${gg}|${ff.key}`, `${S.fields[gg].name.zh} · ${ff.name.zh}`]); })));
   const cv0 = f.showIf ? `${f.showIf.g || g}|${f.showIf.key}` : '';
   const cf = cv0 ? fieldsOf(cv0.split('|')[0]).find((x) => x.key === cv0.split('|')[1]) : null;
-  const opts = (f.opts || []);
+  const opts = (f.opts || []), refs = refsOf(g, f.key), srcF = f.optFrom ? fieldsOf(f.optFrom.split('|')[0]).find((x) => x.key === f.optFrom.split('|')[1]) : null;
+  // 可以引用的欄位：有自己選項的下拉。已經用過的欄位，來源要包含它現有的選項，不然進行中的單會看不到原本選的答案
+  const srcs = refs.length ? [] : Object.entries(S.fields).flatMap(([gg, d]) => d.fields.filter((x) => ['select', 'multi'].includes(x.type) && !x.optFrom && !x.off && x !== f && (x.opts || []).length && (!f._o || opts.every((k) => x.opts.includes(k)))).map((x) => [`${gg}|${x.key}`, `${d.name.zh} · ${x.name.zh}（${x.opts.length} 個）`]));
+  if (srcF && !srcs.some((x) => x[0] === f.optFrom)) srcs.push([f.optFrom, `${S.fields[f.optFrom.split('|')[0]].name.zh} · ${srcF.name.zh}`]);
+  const optHTML = `<div class="fl">選項來源${refs.length ? `<div class="sub">這些選項也用在：${esc(refs.map((x) => x.nm).join('、'))}。在這裡改，那些欄位會一起變。</div>` : srcs.length ? `<select class="in" data-fe="optFrom" aria-label="選項來源"><option value="">自己設定</option>${srcs.map(([v, n]) => `<option value="${esc(v)}" ${v === f.optFrom ? 'selected' : ''}>跟「${esc(n)}」一樣</option>`).join('')}</select>` : `<div class="sub">${f._o ? '用過的欄位只能引用包含現有選項的欄位，目前沒有。要換一套選項，請停用這個欄位再新增一個。' : '自己設定（目前沒有其他下拉欄位可以引用）'}</div>`}</div>`;
   return `<div class="fed" data-fg="${g}" data-fk="${esc(f.key)}"><h5>欄位設定</h5>
     <div class="pg"><label>名稱（中文）<input class="in" data-fe="zh" value="${esc(f.name.zh)}"></label><label>名稱（English）<input class="in" data-fe="en" value="${esc(f.name.en)}"></label>
       <label>類型${f._o ? `<input class="in" value="${esc(FT[f.type] || f.type)}" disabled title="已經用過的欄位不能改類型">` : sel('type', f.type, Object.entries(FT))}</label>
       <label>誰填${sel('lv', f.lv, [['member', '每位成員各填一次'], ['case', '整張單填一次']])}</label>
       <label class="wide" style="flex-direction:row;gap:18px;align-items:center;color:var(--ink)"><span class="ck"><input type="checkbox" data-fe="req" ${f.req ? 'checked' : ''}> 必填</span>
         <span class="row" style="gap:6px"><span class="sub">寬度</span><span class="seg"><button type="button" data-fw="full" class="${f.w !== 'half' ? 'on' : ''}">整行</button><button type="button" data-fw="half" class="${f.w === 'half' ? 'on' : ''}">半行</button></span></span></label></div>
-    ${['select', 'multi'].includes(f.type) ? `<div class="fl">選項<div class="ol">${opts.map((k, j) => { const o = S.opt[k] || { zh: k, en: '' }, off = (f.optOff || []).includes(k); return `<div class="olr ${off ? 'off' : ''}"><input class="in" data-oz="${k}" value="${esc(o.zh)}" placeholder="中文"><input class="in" data-oe="${k}" value="${esc(o.en)}" placeholder="English">${o._o ? `<label class="ck"><input type="checkbox" data-ooff="${k}" ${off ? 'checked' : ''}> 停用</label>` : `<button class="btn sm ghost danger" type="button" data-odel="${j}">移除</button>`}</div>`; }).join('')}<div><button class="btn sm" type="button" data-oadd>新增選項</button></div></div></div>` : ''}
+    ${['select', 'multi'].includes(f.type) ? optHTML + (f.optFrom ? `<div class="fl">選項<div class="chips">${opts.filter((k) => !(f.optOff || []).includes(k)).map((k) => `<span class="pill">${esc(optName(k))}</span>`).join('')}</div><div class="sub">跟著來源變。要自己改，按「改成自己的」。</div><div><button class="btn sm" type="button" data-oown>改成自己的</button></div></div>` : `<div class="fl">選項<div class="ol">${opts.map((k, j) => { const o = S.opt[k] || { zh: k, en: '' }, off = (f.optOff || []).includes(k); return `<div class="olr ${off ? 'off' : ''}"><input class="in" data-oz="${k}" value="${esc(o.zh)}" placeholder="中文"><input class="in" data-oe="${k}" value="${esc(o.en)}" placeholder="English">${o._o ? `<label class="ck"><input type="checkbox" data-ooff="${k}" ${off ? 'checked' : ''}> 停用</label>` : `<button class="btn sm ghost danger" type="button" data-odel="${j}">移除</button>`}</div>`; }).join('')}<div><button class="btn sm" type="button" data-oadd>新增選項</button></div></div></div>`) : ''}
     ${f.type === 'int' ? `<div class="pg"><label>最小<input class="in" type="number" data-fx="min" value="${f.min ?? ''}" placeholder="不限"></label><label>最大<input class="in" type="number" data-fx="max" value="${f.max ?? ''}" placeholder="不限"></label></div>` : ''}
     ${f.type === 'link' ? (() => { const c = DB().linkCfg(f); return `<div class="fl">連結<div class="row" style="gap:6px 14px"><label class="ck"><input type="checkbox" data-fx="many" ${c.many ? 'checked' : ''}> 可以填多筆</label><label class="ck"><input type="checkbox" data-fx="upload" ${c.upload ? 'checked' : ''}> 可以上傳照片、PDF</label></div></div>${c.many ? `<div class="pg"><label>至少幾個<input class="in" type="number" min="1" max="20" data-fx="lmin" value="${c.min}"></label><label>最多幾個<input class="in" type="number" min="1" max="20" data-fx="lmax" value="${c.max}"></label></div>` : ''}<div class="sub">上傳的檔案存進專員所屬單位的資料夾（設定 → 單位）。單位沒設資料夾就只能貼連結。</div>`; })() : ''}
     ${f.type === 'person' ? `<div class="fl">從哪些單位選<div class="row" style="gap:4px 12px">${Object.entries(UNITS).map(([k, u]) => `<label class="ck"><input type="checkbox" data-fu="${esc(k)}" ${(f.units || []).includes(k) ? 'checked' : ''}> ${esc(u[0])}</label>`).join('')}</div><label class="ck"><input type="checkbox" data-fx="notMember" ${f.notMember ? 'checked' : ''}> 不能選成員本人</label></div>` : ''}
@@ -722,6 +727,15 @@ panel.addEventListener('change', (ev) => {
     if (el.dataset.fx) { const k = el.dataset.fx; f[k] = ['notMember', 'planDue', 'many', 'upload'].includes(k) ? el.checked : ['min', 'max', 'lmin', 'lmax'].includes(k) ? (el.value === '' ? null : Number(el.value)) : el.value; }
     if (el.dataset.fu) f.units = el.checked ? (f.units || []).concat(el.dataset.fu) : (f.units || []).filter((u) => u !== el.dataset.fu);
     if (el.dataset.fe === 'type' && f.type === 'person' && !(f.units || []).length) f.units = ['TWQA'].filter((u) => UNITS[u]);
+    if (el.dataset.fe === 'type' && !['select', 'multi'].includes(f.type)) delete f.optFrom;
+    if (el.dataset.fe === 'optFrom') {
+      if (!el.value) ownOpts(g, f);
+      else {   // 換成別套選項：指到原本選項的顯示條件先清掉勾選
+        const [sg, sk] = el.value.split('|'), src = fieldsOf(sg).find((x) => x.key === sk);
+        condOf(g, f).forEach((x) => { x.showIf.in = (x.showIf.in || []).filter((k) => src.opts.includes(k)); });
+        f.optFrom = el.value;
+      }
+    }
     if (el.dataset.fe === 'lv') f.lv = el.value;
     if (el.dataset.fe === 'req') f.req = el.checked;
     if (el.dataset.fe === 'cond') { if (!el.value) delete f.showIf; else { const [cg, ck] = el.value.split('|'); f.showIf = { key: ck, in: [] }; if (cg !== g) f.showIf.g = cg; } }
@@ -730,6 +744,16 @@ panel.addEventListener('change', (ev) => {
     changed();
   }
 });
+/** 顯示條件指到這個欄位的欄位 */
+function condOf(g, f) { return Object.entries(S.fields).flatMap(([gg, d]) => d.fields.filter((x) => x.showIf && (x.showIf.g || gg) === g && x.showIf.key === f.key)); }
+/** 不再引用：新欄位複製一份選項，之後改名互不影響；用過的欄位沿用同一批選項（舊單才對得上），改名會一起變 */
+function ownOpts(g, f) {
+  delete f.optFrom;
+  if (f._o) { toast('改成自己的了。之後新增、停用各自獨立；原有選項的名稱還是共用的，改名會一起變。'); return; }
+  const map = {}; (f.opts || []).forEach((k) => { map[k] = newOpt((S.opt[k] || {}).zh || k, (S.opt[k] || {}).en || k); });
+  f.opts = f.opts.map((k) => map[k]); if (f.optOff) f.optOff = f.optOff.map((k) => map[k]);
+  condOf(g, f).forEach((x) => { x.showIf.in = (x.showIf.in || []).map((k) => map[k] || k); });
+}
 function newOpt(zh, en) { const k = nid('o_'); S.opt[k] = { zh, en }; return k; }
 panel.addEventListener('click', (ev) => {
   if (MODE !== 'edit') return;
@@ -757,7 +781,7 @@ panel.addEventListener('click', (ev) => {
   if (el.dataset.gdel && s) { push(); s.groups = s.groups.filter((g) => g !== el.dataset.gdel); U.fsel = null; changed(); toast('這組欄位從這站拿掉了，欄位組本身還在。'); return; }
   if (el.dataset.gcopy && s) {
     push(); const g = el.dataset.gcopy, code = nid(g.slice(0, 11) + '_').toUpperCase(), src = S.fields[g];
-    S.fields[code] = { name: { zh: src.name.zh + '（這站專用）', en: src.name.en + ' (this step)' }, fields: src.fields.map((f) => Object.assign(clone(f), { _o: 0 })) };
+    S.fields[code] = { name: { zh: src.name.zh + '（這站專用）', en: src.name.en + ' (this step)' }, fields: src.fields.map((f) => { const o = Object.assign(clone(f), { _o: 0 }), sf = (o.optFrom || '').split('|'); if (sf[0] === g) o.optFrom = `${code}|${sf[1]}`; return o; }) };
     s.groups = s.groups.map((x) => (x === g ? code : x)); U.fsel = null; changed(); toast('複製好了，現在改這組只影響這一站。'); return;
   }
   if (el.dataset.fadd && s) {
@@ -769,12 +793,36 @@ panel.addEventListener('click', (ev) => {
   if (el.dataset.fw && ff) { push(); if (el.dataset.fw === 'half') ff.w = 'half'; else delete ff.w; changed(); return; }
   if (el.matches('[data-oadd]') && ff) { push(); ff.opts = (ff.opts || []).concat(newOpt('', '')); changed(); return; }
   if (el.dataset.odel && ff) { push(); ff.opts.splice(Number(el.dataset.odel), 1); changed(); return; }
+  if (el.matches('[data-oown]') && ff) { push(); ownOpts(fed.dataset.fg, ff); changed(); return; }
   if (el.matches('[data-foff]') && ff) { push(); ff.off = !ff.off; changed(); return; }
+  if (el.matches('[data-fdel]') && ff && refsOf(fed.dataset.fg, ff.key).length) { toast(`不能刪除：${refsOf(fed.dataset.fg, ff.key).map((x) => x.nm).join('、')} 正在引用它的選項。`); return; }
   if (el.matches('[data-fdel]') && ff) { push(); const g = fed.dataset.fg; S.fields[g].fields = S.fields[g].fields.filter((x) => x !== ff); U.fsel = null; changed(); return; }
   if (el.matches('[data-fdone]')) { U.fsel = null; renderPanel(); return; }
   if (el.matches('.fr[data-g]') && el.closest('.ed')) { const g = el.dataset.g, k = el.dataset.k; U.fsel = U.fsel && U.fsel.g === g && U.fsel.k === k ? null : { g, k }; renderPanel(); const fe = panel.querySelector('.fed [data-fe="zh"]'); if (fe) fe.focus({ preventScroll: false }); }
 });
 panel.addEventListener('keydown', (ev) => { const fr = ev.target.closest('.ed .fr[data-g]'); if (fr && ev.target === fr && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); fr.click(); } });
+// 欄位組換順序：拖標題左邊的點，或用上下鍵；只影響這一站
+let gdrag = null;
+function moveGroup(s, g, at) { const l = s.groups.filter((x) => x !== g); l.splice(at, 0, g); if (l.join() === s.groups.join()) return; push(); s.groups = l; changed(); }
+panel.addEventListener('keydown', (ev) => {
+  const h = ev.target.closest('.ghd'); if (!h || !['ArrowUp', 'ArrowDown'].includes(ev.key)) return;
+  ev.preventDefault(); const s = curStep(), g = h.dataset.gh, i = s.groups.indexOf(g), j = i + (ev.key === 'ArrowUp' ? -1 : 1);
+  if (j < 0 || j >= s.groups.length) return;
+  moveGroup(s, g, j); const n = panel.querySelector(`.ghd[data-gh="${g}"]`); if (n) n.focus();
+});
+panel.addEventListener('dragstart', (ev) => { const h = ev.target.closest('.ghd'); if (!h) return; gdrag = h.dataset.gh; const box = h.closest('.grp'); box.classList.add('dragging'); ev.dataTransfer.effectAllowed = 'move'; try { ev.dataTransfer.setData('text/plain', gdrag); ev.dataTransfer.setDragImage(box, 12, 12); } catch (e) { /* 有些瀏覽器不給設 */ } });
+panel.addEventListener('dragend', () => { gdrag = null; });
+panel.addEventListener('dragover', (ev) => {
+  if (!gdrag) return; const b0 = ev.target.closest('.ed .grp[data-grp]');
+  panel.querySelectorAll('.dropA,.dropB').forEach((x) => x.classList.remove('dropA', 'dropB'));
+  if (!b0 || b0.dataset.grp === gdrag) return;
+  ev.preventDefault(); const l = curStep().groups; b0.classList.add(l.indexOf(gdrag) > l.indexOf(b0.dataset.grp) ? 'dropB' : 'dropA');   // 組很高，拖到對方身上就換到它的位置，不分上下半
+});
+panel.addEventListener('drop', (ev) => {
+  if (!gdrag) return; const b0 = ev.target.closest('.ed .grp[data-grp]'); if (!b0 || b0.dataset.grp === gdrag) return;
+  ev.preventDefault(); const g = gdrag, s = curStep(); gdrag = null;
+  moveGroup(s, g, s.groups.indexOf(b0.dataset.grp));
+});
 let fdrag = null;
 panel.addEventListener('dragstart', (ev) => { const fr = ev.target.closest('.ed .fr[data-g]'); if (!fr) return; fdrag = { g: fr.dataset.g, k: fr.dataset.k }; fr.classList.add('dragging'); ev.dataTransfer.effectAllowed = 'move'; try { ev.dataTransfer.setData('text/plain', fdrag.k); } catch (e) { /* 有些瀏覽器不給設 */ } });
 panel.addEventListener('dragend', () => { fdrag = null; panel.querySelectorAll('.dragging,.dropA,.dropB').forEach((x) => x.classList.remove('dragging', 'dropA', 'dropB')); });

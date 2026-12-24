@@ -135,6 +135,12 @@
 .cvx .ed .fr .in, .cvx .ed .fr .msel { pointer-events:none }
 .cvx .ed .fr.off { opacity:.5 }
 .cvx .hd { position:absolute;left:5px;top:9px;width:8px;height:14px;background-image:radial-gradient(#8A919C 1.1px,transparent 1.3px);background-size:4px 4px;cursor:grab;opacity:.8 }
+.cvx .ghd { flex:none;width:14px;height:24px;border-radius:4px;background:radial-gradient(#8A919C 1.1px,transparent 1.3px) 3px 5px/4px 4px repeat;cursor:grab }
+.cvx .ghd:hover, .cvx .ghd:focus-visible { background-color:var(--brand-soft) }
+.cvx .grp.dropB { box-shadow:0 -3px 0 0 var(--brand) }
+.cvx .grp.dropA { box-shadow:0 3px 0 0 var(--brand) }
+.cvx .grp.dragging { opacity:.5 }
+.cvx .chips { display:flex;flex-wrap:wrap;gap:6px }
 .cvx .fr.dropB { box-shadow:0 -3px 0 0 var(--brand) }
 .cvx .fr.dropA { box-shadow:0 3px 0 0 var(--brand) }
 .cvx .fr.dragging { opacity:.35 }

@@ -132,7 +132,7 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-24j';
+const VERSION = 'RRACT-dev-2026-12-24k';
 // 2026-12-21b：RRTP 按「確認立案」直接開單（RRTP db.js 照搬 c_create／in_create，這裡改要一起改）；QUIZ_STD 範本第 5、6、8 站改 TW BPO 管理
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
 // 2026-12-13q：案件類型分錯誤改善／績效輔導；觀察項目可取消、觀察期與額外條件可調；達標方向；爭議與上訴
@@ -765,6 +765,16 @@ function applyFieldConf(cf) {
   Object.keys(FIELDS).forEach((k) => { if (FIELDS[k] && FIELDS[k].deleted) delete FIELDS[k]; });
   Object.keys(OPT_NAME).forEach((k) => { delete OPT_NAME[k]; });
   Object.assign(OPT_NAME, BASE_OPTS, (cf && cf.optNames) || {});
+  optSync(FIELDS);
+}
+/** 選項來源（12/24）：f.optFrom＝「欄位組|欄位」的下拉欄位，選項和停用跟著來源走；來源不在了就沿用最後一次的選項。只會連一層 */
+function optSync(fs) {
+  Object.values(fs).forEach((g) => (g.fields || []).forEach((f) => {
+    if (!f.optFrom) return;
+    const [sg, sk] = f.optFrom.split('|'), s = ((fs[sg] || {}).fields || []).find((x) => x.key === sk);
+    if (!s || s === f || s.optFrom || !s.opts) return;
+    f.opts = s.opts.slice(); if ((s.optOff || []).length) f.optOff = s.optOff.slice(); else delete f.optOff;
+  }));
 }
 async function conf() {
   if (!CONF) { CONF = (await S.get('config/main')) || fail('尚未設定 config/main / Config not found'); applyFieldConf(CONF); Object.keys(CONF.routes || {}).forEach((k) => { CONF.routes[k] = toBtns(CONF.routes[k]); }); }
@@ -1426,7 +1436,7 @@ function fieldsData(cf, b, all) {
     if (!TYPES.includes(f.type)) fail(`${nm}：請選類型 / Choose a type`);
     const prev = old.fields.find((y) => y.key === f.key) || {};
     const out = Object.assign({}, prev, { key: f.key, lv: f.lv === 'case' ? 'case' : 'member', type: f.type, req: !!f.req, name: { zh: f.name.zh.trim(), en: f.name.en.trim() } });
-    delete out.opts; delete out.optOff; delete out.showIf;
+    delete out.opts; delete out.optOff; delete out.showIf; delete out.optFrom;
     ['min', 'max', 'units', 'notMember', 'dMin', 'dMax', 'planDue', 'noFuture', 'many', 'lmin', 'lmax', 'upload'].forEach((k) => { delete out[k]; });
     if (f.type === 'link') { const l = linkCfg(f); Object.assign(out, { many: l.many, lmin: l.min, lmax: l.max, upload: l.upload }); }
     // 類型的設定（12/18）：整數的範圍、選人的單位、日期的最早最晚
@@ -1445,6 +1455,7 @@ function fieldsData(cf, b, all) {
       out.opts = os.map((o) => o.k);
       const off = os.filter((o) => o.off).map((o) => o.k);
       if (off.length) out.optOff = off;
+      if (f.optFrom) out.optFrom = String(f.optFrom);
     }
     if (f.showIf && f.showIf.key && !(f.showIf.in || []).length) fail(`${nm}：顯示條件請至少勾一個選項 / Tick at least one option for the condition`);
     if (f.showIf && f.showIf.key && (f.showIf.in || []).length) out.showIf = Object.assign({ key: f.showIf.key, in: f.showIf.in.slice() }, f.showIf.g && f.showIf.g !== key ? { g: f.showIf.g } : {});
@@ -1457,6 +1468,16 @@ function fieldsData(cf, b, all) {
     const src = f.showIf.g ? ((all || {})[f.showIf.g] || FIELDS[f.showIf.g] || { fields: [] }).fields : fields;
     const t = src.find((y) => y.key === f.showIf.key && ['select', 'multi'].includes(y.type));
     if (!t || t.key === f.key) fail(`欄位 ${i + 1}：條件要選一個下拉選單欄位 / Condition must point to a select field`); });
+  // 選項來源：要是沒有再引用別人的下拉欄位；被別的欄位引用的，不能刪掉、也不能改成引用別人
+  const at = (r) => { const [g, k] = r.split('|'), l = g === key ? fields : ((all || {})[g] || FIELDS[g] || { fields: [] }).fields; return l.find((y) => y.key === k); };
+  fields.forEach((f, i) => { if (!f.optFrom) return;
+    const t = at(f.optFrom);
+    if (!t || t === f || t.optFrom || !['select', 'multi'].includes(t.type)) fail(`欄位 ${i + 1}「${f.name.zh}」：選項來源要是另一個下拉選單，而且它自己沒有引用別人 / The option source must be another select field with its own options`); });
+  Object.entries(Object.assign({}, FIELDS, all || {}, { [key]: { name: x.name, fields } })).forEach(([, g]) => (g.fields || []).forEach((y) => {
+    if (!y.optFrom || y.optFrom.split('|')[0] !== key) return;
+    const t = at(y.optFrom);
+    if (!t || t.optFrom || !['select', 'multi'].includes(t.type)) fail(`「${g.name.zh}」的「${y.name.zh}」正在引用這裡的選項，要先把它改成自己的 / Options are used by ${g.name.en}: ${y.name.en}`);
+  }));
   const data = { ['fields.' + key]: { name: { zh: x.name.zh.trim(), en: x.name.en.trim() }, fields } };
   Object.entries(optNames).forEach(([k, v]) => { data['optNames.' + k] = v; });
   return data;
@@ -2720,6 +2741,7 @@ const ACTIONS = {
       const rs = Object.entries(cf.routes).filter(([, r]) => (r.steps || []).some((st) => (st.groups || []).includes(key))).map(([k]) => k);
       if (rs.length) fail(`路徑 ${rs.join('、')} 還在用這個欄位組，不能刪除 / Used by route(s) ${rs.join(', ')}`);
     }
+    if (!builtIn) Object.values(FIELDS).forEach((g) => (g.fields || []).forEach((y) => { if (y.optFrom && y.optFrom.split('|')[0] === key && g !== FIELDS[key]) fail(`「${g.name.zh}」的「${y.name.zh}」正在引用這組的選項，不能刪除 / Options are used by ${g.name.en}: ${y.name.en}`); }));
     if (!(cf.fields || {})[key]) fail(builtIn ? '這個欄位組沒有改過 / Not changed' : '找不到這個欄位組 / Group not found');
     await S.batch([{ op: 'update', path: 'config/main', data: { ['fields.' + key]: S.deleteField() } }]);
     CONF = null;
@@ -3153,7 +3175,7 @@ async function api(action, payload) {
     preview: PREVIEW,
     pv2: PV2,
     api,
-    isItem, canSetPic, sopPic, driveToken: () => S.auth.driveToken(), FIELDS, OPT_NAME, MON_TYPES, monStatus, NT_WHEN, NT_TOKENS, NT_MON, NT_REF, quizRoute, quizClash, ntDec, ntEnc, linkCfg, linksOf, driveUpload, monOwe, depOf, depWord, DEP_TYPES, monWait, monAuto, monNotes, isBtn, toBtns, mainLine, orderSteps, routeProblems, endOf, fwdBtn, btnWhy, sodOf, apCfg, apLive, apCan, fieldOff, mdOf, labelsOf, termReasons, termWhoOf, closeOptsOf, PP_DEFAULT, NOFILL_DEFAULT, addDue, missingOf, badOf, roleOf, unitExt, dayKey, typeShow, KIND_DEFAULT,
+    isItem, canSetPic, sopPic, driveToken: () => S.auth.driveToken(), FIELDS, OPT_NAME, optSync, MON_TYPES, monStatus, NT_WHEN, NT_TOKENS, NT_MON, NT_REF, quizRoute, quizClash, ntDec, ntEnc, linkCfg, linksOf, driveUpload, monOwe, depOf, depWord, DEP_TYPES, monWait, monAuto, monNotes, isBtn, toBtns, mainLine, orderSteps, routeProblems, endOf, fwdBtn, btnWhy, sodOf, apCfg, apLive, apCan, fieldOff, mdOf, labelsOf, termReasons, termWhoOf, closeOptsOf, PP_DEFAULT, NOFILL_DEFAULT, addDue, missingOf, badOf, roleOf, unitExt, dayKey, typeShow, KIND_DEFAULT,
     signIn: async (email) => { try { await S.auth.signIn(email); } catch (e) { throw new Error(friendly(e)); } },
     override,
     signOut: () => { ME = null; ovrTill = 0; currentEmail = null; return S.auth.signOut(); },
