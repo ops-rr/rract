@@ -470,8 +470,12 @@ function itemsHTML(r) { return `<div class="mitems">${X.monItemsHtml(r)}</div>`;
 const ckList = (key, opts, on) => `<div class="row" style="gap:6px 18px">${opts.map(([k, n]) => `<label class="ck"><input type="checkbox" data-rl="${key}|${esc(k)}" ${(on || []).includes(k) ? 'checked' : ''}> ${esc(n)}</label>`).join('')}</div>`;
 /** RRTP 的測驗類別；已經勾、但 RRTP 刪掉的也列出來，才能取消 */
 const catOpts = (r) => { const l = (CF.quizCats || []).map((x) => [x.id, x.name]); return l.concat((r.quizCats || []).filter((k) => !l.some(([y]) => y === k)).map((k) => [k, `${k}（RRTP 已經沒有）`])); };
+/** 有專員的單位；已經勾的也列出來，才能取消 */
+const agUnits = (r) => { const has = new Set(Object.values(CF.users || {}).filter((u) => u.role === 'agent').map((u) => u.unit).concat(r.units || [])); return Object.keys(UNITS).filter((k) => has.has(k)); };
 function routeHTML(r) {
-  const cl = DB().quizClash(cf, X.key, r), ck = checks(r).concat(cl ? [`和「${cf.routes[cl].name.zh}」的適用單位、測驗類別重疊，兩條都啟用時不能儲存`] : []);
+  // 只有一條路徑接 QASA 時不用分單位，欄位不顯示（12/24）
+  const wjOther = r.auto === 'qasa' ? Object.keys(cf.routes).find((k) => k !== X.key && cf.routes[k].active && cf.routes[k].auto === 'qasa') : '', wc = wjOther ? DB().wjClash(cf, X.key, r) : '';
+  const cl = DB().quizClash(cf, X.key, r), ck = checks(r).concat(wc ? [`和「${cf.routes[wc].name.zh}」都接 QASA，但勾到同一個單位（或兩條都沒勾單位），兩條都啟用時不能儲存`] : [], cl ? [`和「${cf.routes[cl].name.zh}」的適用單位、測驗類別重疊，兩條都啟用時不能儲存`] : []);
   return `<div class="ph"><div class="t1"><h2>${esc(routeTitle(r))}</h2><span class="pill">v${r.version}</span><span class="spacer"></span><button class="btn sm" type="button" data-close>收合</button></div><div class="sub" style="margin:4px 0 10px">整條路徑的設定。</div></div>
   <div class="pb">
     ${ck.length ? `<div class="warnbox"><b>${ck.length} 個提醒</b><ul class="help" style="color:inherit;margin-top:4px">${ck.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '<div class="okbox">這條路徑沒有發現問題：每一站都走得到，也都走得到結束點。</div>'}
@@ -485,7 +489,7 @@ function routeHTML(r) {
     ${r.type !== 'QUIZ' && DB().typeShow(cf.caseTypes[r.type]).rids ? `<div class="blk"><h4>自動立案</h4><label class="ck"><input type="checkbox" data-rp="autoQ" ${r.auto === 'qasa' ? 'checked' : ''}> QASA 出現 WJ 時，用這條路徑自動開單</label>
       ${r.auto === 'qasa' ? `<div class="sub" style="margin:6px 0 8px">一件 WJ 開一張，停在第 1 站等人補 L1／L2 再送出。同一個 RID 不會重複開。</div>
       <label class="fl">誰補分類並送出<select class="in" data-rr="rAuto"><option value="qa">原本評分的 QA</option>${Object.keys(UNITS).filter((k) => !DB().unitExt(cf, k)).map((k) => `<option value="unit:${k}" ${r.autoBy === 'unit:' + k ? 'selected' : ''}>單位：${esc(UNITS[k][0])}</option>`).join('')}</select></label>
-      <div class="fl" style="margin-top:10px">適用單位（都不勾＝不限）${ckList('units', Object.keys(UNITS).map((k) => [k, UNITS[k][0]]), r.units)}</div>` : ''}</div>` : ''}
+      ${wjOther ? `<div class="fl" style="margin-top:10px">哪些單位的專員出現 WJ，用這條路徑開單<div class="sub" style="margin:2px 0 6px">「${esc(cf.routes[wjOther].name.zh)}」也接 QASA，所以要分單位。都不勾＝另一條沒勾到的都走這條。</div>${ckList('units', agUnits(r).map((k) => [k, UNITS[k][0]]), r.units)}</div>` : ''}` : ''}</div>` : ''}
     <div class="blk"><h4>關注人</h4><div class="sub" style="margin-bottom:8px">不用處理、但開單起就能看這條路徑所有單的人。TW 單位、啟案人、成員的 TL、處理過的人本來就看得到，不用勾。</div>
       ${ckList('watch', [['tl_sup', '成員 TL 的主管']].concat(Object.keys(UNITS).filter((k) => DB().unitExt(cf, k)).map((k) => ['unit:' + k, `單位：${UNITS[k][0]}`])), r.watch)}</div>
     <div class="blk"><h4>畫布怎麼用</h4><ul class="help">

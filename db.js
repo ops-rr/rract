@@ -136,7 +136,7 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-24s';
+const VERSION = 'RRACT-dev-2026-12-24t';
 // 2026-12-21b：RRTP 按「確認立案」直接開單（RRTP db.js 照搬 c_create／in_create，這裡改要一起改）；QUIZ_STD 範本第 5、6、8 站改 TW BPO 管理
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
 // 2026-12-13q：案件類型分錯誤改善／績效輔導；觀察項目可取消、觀察期與額外條件可調；達標方向；爭議與上訴
@@ -1554,12 +1554,14 @@ function quizClash(cf, key, r) {
 }
 // ───────── QASA 自動立案（12/24）─────────
 // QASA 每小時把評分寫進 qaIn/{RID}；RRACT_QASync.gs 看到新的 WJ 就照這裡的規則開單，停在第 1 站等人補 L1／L2 再送出
-/** 哪一條路徑接 QASA 的 WJ：啟用中、有勾「QASA 自動立案」、適用單位有這位專員的單位 */
-const wjRoute = (cf, unit) => Object.keys(cf.routes || {}).find((k) => { const r = cf.routes[k]; return r.active && r.auto === 'qasa' && (!(r.units || []).length || r.units.includes(unit)); }) || '';
-/** 啟用中的自動立案路徑，適用單位不能重疊 */
+/** 接 QASA 的路徑（啟用中、有勾「QASA 自動立案」） */
+const wjRoutes = (cf) => Object.keys(cf.routes || {}).filter((k) => cf.routes[k].active && cf.routes[k].auto === 'qasa');
+/** 哪一條路徑接這個單位的 WJ：只有一條就用那一條、不看單位；兩條以上時，先找有勾這個單位的，再用沒勾單位的那條 */
+const wjRoute = (cf, unit) => { const l = wjRoutes(cf), us = (k) => cf.routes[k].units || []; return l.length < 2 ? l[0] || '' : l.find((k) => us(k).includes(unit)) || l.find((k) => !us(k).length) || ''; };
+/** 兩條以上接 QASA 時不能勾到同一個單位，也不能兩條都不勾 */
 function wjClash(cf, key, r) {
   if (r.auto !== 'qasa' || !r.active) return '';
-  const hit = (a, b) => !(a || []).length || !(b || []).length || a.some((x) => b.includes(x));
+  const hit = (a, b) => ((a || []).length && (b || []).length ? a.some((x) => b.includes(x)) : !(a || []).length && !(b || []).length);
   return Object.keys(cf.routes || {}).find((k) => { const o = cf.routes[k]; return k !== key && o.auto === 'qasa' && o.active && hit(o.units, r.units); }) || '';
 }
 /** 案件上的 QA 評分資料（c.src）：from＝qasa 系統帶入、qa 手填 */
@@ -1568,7 +1570,10 @@ function qaSrc(x) { const o = { from: 'qasa', wj: x.wj !== false }; ['rid', 'flo
 function wjCase(cf, us, x, id) {
   const u = us[x.agent], key = wjRoute(cf, (u || {}).unit || ''), r = cf.routes[key];
   if (!u) fail(`專員 ${x.agent} 不在 RRACT 使用者名單 / Agent not in user list`);
-  if (!r) fail(`沒有接 QASA 而且適用 ${x.agent} 單位的路徑 / No route takes QASA cases for this agent`);
+  if (!r) {
+    const un = (k) => (((cf.units || {})[k] || {}).zh || k), l = wjRoutes(cf);
+    fail(l.length ? `${u.name || x.agent} 是「${un(u.unit)}」的專員，但接 QASA 的路徑只勾了：${l.map((k) => `「${cf.routes[k].name.zh}」${(cf.routes[k].units || []).map(un).join('、')}`).join('；')} / No route takes QASA cases for this agent` : '沒有啟用中的路徑勾「QASA 自動立案」 / No active route takes QASA cases');
+  }
   const by = r.autoBy || 'qa', q = us[x.qa] && us[x.qa].active !== false ? x.qa : '';
   if (by === 'qa' && !q) fail(`QA ${x.qa || '（空白）'} 不在 RRACT 使用者名單 / QA not in user list`);
   const t = now();
@@ -2768,7 +2773,7 @@ const ACTIONS = {
       if (route.autoBy !== 'qa' && !cf.units[String(route.autoBy).replace(/^unit:/, '')]) fail('自動立案：誰補分類的設定不正確 / invalid intake handler');
       if (!typeShow(cf.caseTypes[r.type]).rids) fail('自動立案的案件類型要有 RID / This case type must use RIDs');
       const un = uniq(r.units || []); un.forEach((u) => { if (!cf.units[u]) fail('適用單位不正確 / invalid unit'); }); if (un.length) route.units = un;
-      const cl = wjClash(cf, key, route); if (cl) fail(`和「${cf.routes[cl].name.zh}」都接 QASA 而且適用單位重疊，請分開或停用其中一條 / Overlaps with "${cf.routes[cl].name.en}"`);
+      const cl = wjClash(cf, key, route); if (cl) fail(`和「${cf.routes[cl].name.zh}」都接 QASA，但勾到同一個單位（或兩條都沒勾單位）。請分開，或停用其中一條 / Overlaps with "${cf.routes[cl].name.en}"`);
     }
     data['routes.' + key] = route;
     await S.batch([{ op: 'update', path: 'config/main', data }]);
@@ -3281,7 +3286,7 @@ async function api(action, payload) {
     preview: PREVIEW,
     pv2: PV2,
     api,
-    isItem, canSetPic, sopPic, driveToken: () => S.auth.driveToken(), FIELDS, OPT_NAME, optSync, MON_TYPES, monStatus, monGate, NT_WHEN, NT_TOKENS, NT_MON, NT_REF, quizRoute, quizClash, ntDec, ntEnc, linkCfg, linksOf, driveUpload, monOwe, depOf, depWord, DEP_TYPES, monWait, monAuto, monNotes, isBtn, toBtns, mainLine, orderSteps, routeProblems, endOf, fwdBtn, btnWhy, sodOf, apCfg, apLive, apCan, fieldOff, mdOf, labelsOf, termReasons, termWhoOf, closeOptsOf, PP_DEFAULT, NOFILL_DEFAULT, addDue, missingOf, badOf, roleOf, unitExt, dayKey, typeShow, KIND_DEFAULT,
+    isItem, canSetPic, sopPic, driveToken: () => S.auth.driveToken(), FIELDS, OPT_NAME, optSync, MON_TYPES, monStatus, monGate, wjClash, NT_WHEN, NT_TOKENS, NT_MON, NT_REF, quizRoute, quizClash, ntDec, ntEnc, linkCfg, linksOf, driveUpload, monOwe, depOf, depWord, DEP_TYPES, monWait, monAuto, monNotes, isBtn, toBtns, mainLine, orderSteps, routeProblems, endOf, fwdBtn, btnWhy, sodOf, apCfg, apLive, apCan, fieldOff, mdOf, labelsOf, termReasons, termWhoOf, closeOptsOf, PP_DEFAULT, NOFILL_DEFAULT, addDue, missingOf, badOf, roleOf, unitExt, dayKey, typeShow, KIND_DEFAULT,
     signIn: async (email) => { try { await S.auth.signIn(email); } catch (e) { throw new Error(friendly(e)); } },
     override,
     signOut: () => { ME = null; ovrTill = 0; currentEmail = null; return S.auth.signOut(); },
