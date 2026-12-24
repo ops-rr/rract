@@ -132,7 +132,7 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-24p';
+const VERSION = 'RRACT-dev-2026-12-24r';
 // 2026-12-21b：RRTP 按「確認立案」直接開單（RRTP db.js 照搬 c_create／in_create，這裡改要一起改）；QUIZ_STD 範本第 5、6、8 站改 TW BPO 管理
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
 // 2026-12-13q：案件類型分錯誤改善／績效輔導；觀察項目可取消、觀察期與額外條件可調；達標方向；爭議與上訴
@@ -910,7 +910,7 @@ function resolveStep(step, c, us, t) {
       const code = rule.slice(5), un = ((CONF && CONF.units) || {})[code] || {};
       if (!raw.length) { why.push(`執行人是「${un.zh || code}」單位，但這個單位目前沒有在職的人`); whyEn.push(`unit "${un.en || code}" has no active people`); }
     }
-    if (!why.length && raw.length) { why.push(isItem(c) ? '可以處理的人只有 PIC 自己，要由另一個人審核（職責分離）' : sod === 'appeal' ? '可以處理的人都是啟案人、送單的人、成員或成員的直屬主管（職責分離）' : '可以處理的人都是成員或成員的直屬主管（職責分離）'); whyEn.push('everyone eligible is excluded by separation of duties'); }
+    if (!why.length && raw.length) { why.push(isItem(c) ? '可以處理的人只有 PIC 自己，要由另一個人審核（職責分離）' : sodOf(step) === 'appeal' ? '可以處理的人都是啟案人（原評分 QA）、送單的人、成員或成員的直屬主管（職責分離），這個單位要再加一個人' : sodOf(step) === 'init' ? '可以處理的人都是啟案人（原評分 QA）、成員或成員的直屬主管（職責分離），這個單位要再加一個人' : '可以處理的人都是成員或成員的直屬主管（職責分離）'); whyEn.push('everyone eligible is excluded by separation of duties'); }
     if (!why.length) { why.push('執行人沒有設定'); whyEn.push('no assignee rule'); }
     fail(`第 ${step.no} 站「${step.name.zh}」找不到處理的人：${why.join('；')} / Step ${step.no} "${step.name.en}": ${whyEn.join('; ')}`);
   }
