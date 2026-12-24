@@ -36,6 +36,7 @@ async function firestoreStore() {
     if (o.op === 'set') b.set(ref(o.path), o.data, o.merge ? { merge: true } : {});
     else if (o.op === 'update') b.update(ref(o.path), o.data);
     else if (o.op === 'del') b.delete(ref(o.path));
+    else if (o.op === 'union') b.update(ref(o.path), { [o.field]: F.arrayUnion(o.value) });   // 名單加一個人：兩個人同時按也不會少算
   });
   let drv = null;   // 上傳用的 Google 授權（約 1 小時有效，只留在記憶體）
   return {
@@ -97,6 +98,7 @@ function memoryStore() {
     if (v && typeof v === 'object' && v !== DEL) Object.values(v).forEach((x) => noUndef(x, path));
   };
   const apply = (o) => {
+    if (o.op === 'union') { const l = data[o.path][o.field] || []; if (!l.includes(o.value)) data[o.path][o.field] = l.concat(o.value); return; }
     if (o.op !== 'del') noUndef(o.data, o.path);
     if (o.op === 'set') data[o.path] = o.merge ? deep(clone(data[o.path] || {}), clone(o.data)) : clone(o.data);
     else if (o.op === 'update') { if (!data[o.path]) throw new Error('No document to update: ' + o.path); Object.entries(o.data).forEach(([k, v]) => setPath(data[o.path], k, v === DEL ? DEL : clone(v))); }
@@ -112,7 +114,7 @@ function memoryStore() {
       return Object.keys(data).filter((p) => p.startsWith(pre) && !p.slice(pre.length).includes('/')).map((p) => Object.assign({ id: p.slice(pre.length) }, clone(data[p])));
     },
     async query(coll, field, op, value) {
-      return (await this.list(coll)).filter((d) => (op === 'array-contains' ? (d[field] || []).includes(value) : op === '==' ? d[field] === value : true));
+      return (await this.list(coll)).filter((d) => (op === 'array-contains' ? (d[field] || []).includes(value) : op === '==' ? field.split('.').reduce((v, k) => (v || {})[k], d) === value : true));
     },
     async batch(ops) { ops.forEach(apply); save(); },
     deleteField: () => DEL,
@@ -121,6 +123,7 @@ function memoryStore() {
       // 預覽：登入畫面選一位示範使用者
       signIn: async (email) => setUser({ email: String(email || CFG.OWNER || '').toLowerCase(), name: '' }),
       signOut: async () => setUser(null),
+      driveToken: async () => 'preview',
       onAuth: (cb) => { subs.push(cb); cb(user); },
     },
     reset: () => { data = {}; save(); },
@@ -129,7 +132,7 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-24c';
+const VERSION = 'RRACT-dev-2026-12-24e';
 // 2026-12-21b：RRTP 按「確認立案」直接開單（RRTP db.js 照搬 c_create／in_create，這裡改要一起改）；QUIZ_STD 範本第 5、6、8 站改 TW BPO 管理
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
 // 2026-12-13q：案件類型分錯誤改善／績效輔導；觀察項目可取消、觀察期與額外條件可調；達標方向；爭議與上訴
@@ -819,10 +822,12 @@ function deputiesOf(c, us) {
       out.push({ email: d, for: p, mid });
     });
   });
+  // 副 PIC（12/24）：輪到 PIC 的站，副 PIC 隨時可以代為處理
+  if (isItem(c) && c.pic2 && us[c.pic2] && us[c.pic2].active !== false && !avoid.includes(c.pic2)) as.filter((a) => (a.actingFor || a.email) === c.pic && a.email !== c.pic2 && !out.some((x) => x.email === c.pic2)).forEach((a) => out.push({ email: c.pic2, for: c.pic, mid: a.mid || '' }));
   return out;
 }
 function conflictSet(c, us) {
-  if (isItem(c)) return c.pic ? [c.pic] : [];   // 事項的單：PIC 不能審自己改的東西
+  if (isItem(c)) return uniq([c.pic, c.pic2]);   // 事項的單：PIC、副 PIC 不能審自己改的東西
   const ms = activeMembers(c).map((m) => m.email);
   return uniq(ms.concat(ms.map((e) => (us[e] || {}).sup)));
 }
@@ -1468,7 +1473,9 @@ function summaryOf(c, us) {
     // 狀態呈現（12/18）：退回重寫第幾次、延長觀察次數、是否在處置分支、終止原因
     retN: c.status === 'open' && c.retFlag === c.step ? ((c.retN || {})[c.step] || 1) : 0, extN: c.extN || 0, inBr: !!step.branch || step.tag === 'disp', termReason: c.termReason || null,
     ...(c.ap ? { ap: c.ap.st } : {}),
-    ...(isItem(c) ? { kind: 'item', subj: c.subj || {}, pic: c.pic || '', picName: (us[c.pic] || {}).name || c.pic || '' } : {}),
+    ...(isItem(c) ? { kind: 'item', subj: c.subj || {}, pic: c.pic || '', picName: (us[c.pic] || {}).name || c.pic || '', pic2: c.pic2 || '', pic2Name: (us[c.pic2] || {}).name || c.pic2 || '', cls: c.cls || {}, plus: c.plus || [], ai: c.ai || '', shots: c.shots || [], ...(c.src && c.src.ref ? { ref: c.src.ref } : {}),
+      line: mainLine(c.snap).filter((no) => no !== 1).map((no) => Object.assign({ n: no }, stepOf(c, no).name)),   // 主線有哪些站（RR Helper 側邊欄畫進度用）
+      last: c.last ? { by: (us[c.last.by] || {}).name || c.last.by || '', label: c.last.label || null, note: String(c.last.note || '').slice(0, 300) } : null } : {}),
   };
 }
 // RRTP 立案申請（12/18）：路線＝第一條啟用中的測驗成績改善路線；欄位內容由申請算出（RRTP 已算好的近 N 次平均、各題正確率）
@@ -1515,7 +1522,7 @@ function viewersOf(c, us) {
   const ms = activeMembers(c).map((m) => m.email);
   c.dlg = deputiesOf(c, us);
   const watch = ((c.snap || {}).watch || []).flatMap((r) => ruleRaw(r, c, us)).map((x) => x.email).filter((e) => e && us[e] && us[e].active !== false && !ms.includes(e));
-  return uniq([c.initiator].concat(isItem(c) && c.pic ? [c.pic] : [], watch, c.dlg.map((a) => a.email), ms.map((e) => (us[e] || {}).sup), (c.assignees || []).map((a) => a.email), (c.disputes || []).flatMap((d) => (d.who || []).concat([d.by])), c.viewers || []));
+  return uniq([c.initiator].concat(isItem(c) ? uniq([c.pic, c.pic2]) : [], watch, c.dlg.map((a) => a.email), ms.map((e) => (us[e] || {}).sup), (c.assignees || []).map((a) => a.email), (c.disputes || []).flatMap((d) => (d.who || []).concat([d.by])), c.viewers || []));
 }
 // ───────── SeaTalk 通知（12/23）─────────
 // 每一站自己的通知：steps[].notify = [{ id, when, days（期限前幾天）, from（逾期第幾天開始）, repeat（逾期每天發）, time（每日彙總的時間 HH:MM）, title、text 自訂文字（{單號}、{欄位組.欄位}）, grp（SeaTalk 群組代碼）, who 處理人, sup 處理人的主管, dlg 處理人的代理人, ini 啟案人, mails, type: card／text }]
@@ -1691,10 +1698,50 @@ function actedFor(c, l, who) {
   if (l.act === 'cancel' && c.initiator === ME.email) return false;
   return !(/^d_/.test(l.act) && (c.disputes || []).some((d) => (d.who || []).includes(ME.email)));
 }
+/**
+ * 建一張「事項」的單（12/24）：網頁手動開單和 RR Helper（RRACT_SopWeb.gs）共用，只組出內容、不寫入
+ * b＝{ type, route, title, scenario, suggest, severity, subj { name, loc, url, pid, pages }, pic, pic2, cls { sheet, flow, scope, type, prio }, shots [Drive 檔案 ID], vals, src }；by＝啟案人
+ */
+function itemCase(cf, us, b, by, id) {
+  const r = cf.routes[b.route], sj = b.subj || {}, S1 = (v, n) => String(v || '').trim().slice(0, n || 200), pic = S1(b.pic).toLowerCase(), pic2 = S1(b.pic2).toLowerCase(), k = b.cls || {};
+  if (!filled(b.title)) fail('請填標題 / Title is required');
+  if (!filled(b.scenario)) fail('請填內容說明 / Description is required');
+  if (!filled(sj.name)) fail('請填對象，例如哪一份講義 / Subject is required');
+  if (filled(sj.url) && !/^https:\/\/\S+$/.test(S1(sj.url, 500))) fail('對象的連結要以 https:// 開頭 / The subject link must start with https://');
+  if (r.steps.some((s) => s.assignee === 'pic') && !pic) fail('請選 PIC / Choose a PIC');
+  if (pic) picOk(us, pic);
+  if (pic2) { picOk(us, pic2); if (pic2 === pic) fail('副 PIC 不能和 PIC 同一人 / The second PIC must be someone else'); }
+  const c = { id, type: b.type, route: b.route, routeName: r.name, snap: JSON.parse(JSON.stringify(r)), title: S1(b.title, 80), scenario: S1(b.scenario, 5000), kind: 'item', l2: [], severity: b.severity || 'medium', source: '', sopNode: '',
+    initiator: by, createdAt: now(), status: 'open', result: '', members: [], fields: { case: {}, m: {} }, done: {}, viewers: [], monitor: null,
+    subj: Object.assign({ name: S1(sj.name, 120), url: S1(sj.url, 500), loc: S1(sj.loc, 120) }, sj.pid ? { pid: S1(sj.pid), pages: (sj.pages || []).map(String).slice(0, 20) } : {}), pic, pic2, plus: [],
+    cls: { sheet: S1(k.sheet), flow: S1(k.flow), scope: S1(k.scope), type: S1(k.type), prio: S1(k.prio) }, shots: (b.shots || []).filter(Boolean).slice(0, 4) };
+  if (filled(b.suggest)) c.suggest = S1(b.suggest, 5000);
+  if (b.src) c.src = b.src;
+  const s1 = r.steps[0];
+  (s1.groups || []).filter((g) => FIELDS[g]).forEach((g) => { const kv = (((b.vals || {}).case || {})[g]) || {}, keep = {}; FIELDS[g].fields.filter((f) => f.lv === 'case' && filled(kv[f.key])).forEach((f) => { keep[f.key] = kv[f.key]; }); c.fields.case[g] = keep; });
+  const miss = missingOf(c, s1); if (miss.length) fail(`還有 ${miss.length} 個必填欄位沒填 / ${miss.length} required field(s) missing`);
+  r.steps.forEach((s) => resolveStep(s, c, us, now()));   // 每一站都要先找得到人，不要開到一半才卡住
+  enterStep(c, fwdBtn(s1).to, us);
+  return c;
+}
 /** 換 PIC（12/24）：管理員（要開代為處理）、目前的 PIC 和他的主管、現在的處理人、啟案人 */
-const canSetPic = (c, me, us) => c.status === 'open' && isItem(c) && (adm() || [c.pic, c.initiator, ((us || {})[c.pic] || {}).sup].includes(me.email) || myAssign(c).length > 0);
+const canSetPic = (c, me, us) => c.status === 'open' && isItem(c) && (adm() || [c.pic, c.pic2, c.initiator, ((us || {})[c.pic] || {}).sup].includes(me.email) || myAssign(c).length > 0);
 /** PIC 要是在職的 TW 人員或非專員 */
 function picOk(us, e) { const u = us[e]; if (!u || u.active === false) fail('PIC 不在使用者名單或已停用 / PIC is not an active user'); if (u.role === 'agent') fail('PIC 不能是專員 / An agent cannot be the PIC'); }
+// ───────── SOP 問題回報（12/24）─────────
+// RR Helper 的側邊欄嵌入 sop.html，直接在這裡開單；設定在 config/main.sop：
+//   { type 案件類型代碼, folder 截圖資料夾, decks: [{ id, name }] 開放回報的簡報（空的＝不限制）, types 問題類型, prios 優先度, sheets: [{ name, combos: [{ flow, scope, type, pic, pic2 }] }] }
+/** 符合的組合：流程相同，範圍、類型各自「相同或空白」；範圍 2 分、類型 1 分，取最高（同分取上面那列） */
+function sopPic(combos, flow, scope, type) {
+  let best = null, top = -1;
+  (combos || []).forEach((x) => {
+    if (x.flow !== flow || (x.scope && x.scope !== scope) || (x.type && x.type !== type)) return;
+    const n = (x.scope ? 2 : 0) + (x.type ? 1 : 0); if (n > top) { best = x; top = n; }
+  });
+  return best;
+}
+const sopDeckOk = (sop, pid) => !(sop.decks || []).length || sop.decks.some((x) => x.id === pid);
+async function sopSum(id) { const r = /^ACT-[\w-]+$/.test(id || '') ? await S.get('caseSummaries/' + id) : null; if (!r || r.kind !== 'item') fail('找不到這筆回報 / Report not found'); return Object.assign({ id }, r); }
 function canAct(c) { return c.status === 'open' && (myAssign(c).length > 0 || adm()); }
 async function loadCase(id) {
   const c = await S.get('cases/' + id);
@@ -1731,6 +1778,74 @@ function notifyLogOp(me, data, r) {
 const ACTIONS = {
   me: async () => whoAmI(),
 
+  /** SOP 回報：這份簡報的所有回報 */
+  s_list: async (b) => {
+    const me = await whoAmI(), sop = (await conf()).sop || {};
+    if (!me.internal) fail('這個功能只開放 TW 同仁 / TW only');
+    if (!sopDeckOk(sop, b.pid)) return { allowed: false, list: [] };
+    return { allowed: true, list: (await S.query('caseSummaries', 'subj.pid', '==', String(b.pid || ''))).filter((r) => r.kind === 'item').sort((x, y) => y.createdAt - x.createdAt) };
+  },
+  /** SOP 回報：算出 PIC 開單。b.check＝只檢查不開單（先檢查，沒問題才上傳截圖）；b.ref＝這次送出的編號，b.retry＝重送，已經開好就回傳那一張 */
+  s_submit: async (b) => {
+    const me = await whoAmI(), S1 = (v) => String(v || '').trim();
+    if (!me.internal) fail('這個功能只開放 TW 同仁 / TW only');
+    const [cf, us] = await Promise.all([conf(), users()]), sop = cf.sop || {}, ty = cf.caseTypes[sop.type];
+    if (b.retry && b.ref) { const old = (await S.query('caseSummaries', 'ref', '==', b.ref)).find((x) => x.initiator === me.email); if (old) return { row: old }; }
+    if (!ty || ty.kind !== 'item' || ty.active === false) fail('SOP 回報的案件類型還沒啟用，請洽 SOP Team / The case type is not active');
+    const route = Object.keys(cf.routes).find((k) => cf.routes[k].type === sop.type && cf.routes[k].active) || fail('沒有啟用中的 SOP 路徑，請洽 SOP Team / No active SOP route');
+    if (!filled(b.core)) fail('請填寫「一句話核心問題」 / Core issue is required');
+    if (!filled(b.suggest)) fail('請填寫「建議更改作法/內容」 / Suggested change is required');
+    if (!filled(b.pid) || !(b.pages || []).length) fail('缺少簡報或頁面資訊 / Slide info is missing');
+    if (!sopDeckOk(sop, b.pid)) fail('這份簡報目前未開放回報 / Reporting is not open for this deck');
+    const sh = (sop.sheets || []).find((x) => x.name === b.sheet) || (sop.sheets || [])[0] || {}, p = sopPic(sh.combos, b.flow, b.scope, b.type);
+    if (!p || !p.pic) fail('這個組合還沒設定 PIC，請洽 SOP Team / No PIC is set for this combination');
+    const deck = (sop.decks || []).find((x) => x.id === b.pid) || {}, d = {
+      type: sop.type, route, title: b.core, scenario: S1(b.detail) || b.core, suggest: b.suggest, severity: { P1: 'high', P3: 'low' }[b.prio] || 'medium',
+      subj: { name: S1(b.deckTitle) || deck.name || 'SOP 講義', loc: '', url: `https://docs.google.com/presentation/d/${b.pid}/edit#slide=id.${b.pages[0]}`, pid: b.pid, pages: b.pages },
+      pic: p.pic, pic2: p.pic2 || '', cls: { sheet: sh.name, flow: b.flow, scope: b.scope, type: b.type, prio: b.prio }, shots: b.shots, src: { from: 'rrh', ref: b.ref || '' } };
+    itemCase(cf, us, d, me.email, 'ACT-CHECK');
+    if (b.check) return { ok: true };
+    const ym = new Date().toISOString().slice(2, 7).replace('-', ''), n = await S.nextIds('case' + ym, 1), c = itemCase(cf, us, d, me.email, `ACT-${ym}-${String(n).padStart(3, '0')}`);
+    await commit(c, [{ act: 'create', step: 1 }], us);
+    return { row: Object.assign({ id: c.id }, summaryOf(c, us)) };
+  },
+  s_plus: async (b) => {
+    const me = await whoAmI(), r = await sopSum(b.id);
+    if (!me.internal) fail('這個功能只開放 TW 同仁 / TW only');
+    if (r.status !== 'open') fail('這筆已經結案 / Already closed');
+    if (r.initiator === me.email) fail('自己的回報不用 +1 / This is your own report');
+    await S.batch(['cases/', 'caseSummaries/'].map((p) => ({ op: 'union', path: p + b.id, field: 'plus', value: me.email })));
+    return { plus: uniq((r.plus || []).concat(me.email)) };
+  },
+  s_ai: async (b) => {
+    const me = await whoAmI(), r = await sopSum(b.id), ai = String(b.ai || '').trim().slice(0, 2000);
+    if (!ai || r.initiator !== me.email) fail('只能寫入自己回報的摘要 / You can only update your own report');
+    await S.batch(['cases/', 'caseSummaries/'].map((p) => ({ op: 'update', path: p + b.id, data: { ai } })));
+    return { ok: true };
+  },
+  /** AI 摘要的連線設定：和 webhook 一樣放 hooks（只有 TW 讀得到、管理員能改）；沒設定就不產生摘要 */
+  s_smart: async () => { const me = await whoAmI(); return me.internal && !PREVIEW ? (await S.get('hooks/smart')) || {} : {}; },
+  cfg_sop_save: async (b) => {
+    const me = await whoAmI(); if (!me.isAdmin) fail('只有管理員可以修改設定 / Admins only');
+    const cf = await conf(), us = await users(), x = b.sop || {}, S1 = (v) => String(v || '').trim(), id = (v, re) => (S1(v).match(re) || S1(v).match(/^([\w-]{10,})$/) || [])[1] || '';
+    if ((cf.caseTypes[x.type] || {}).kind !== 'item') fail('請選「事項」類別的案件類型 / Choose an item case type');
+    const folder = id(x.folder, /\/folders\/([\w-]{10,})/); if (S1(x.folder) && !folder) fail('截圖資料夾要貼 Google Drive 資料夾的網址 / Paste a Google Drive folder link');
+    const decks = (x.decks || []).filter((d) => S1(d.id)).map((d) => ({ id: id(d.id, /\/d\/([\w-]{10,})/) || fail(`簡報網址不正確：${d.id} / Invalid deck link`), name: S1(d.name) }));
+    const sheets = (x.sheets || []).map((s) => {
+      if (!S1(s.name)) fail('請填問題表名稱 / Table name is required');
+      const seen = new Set();
+      return { name: S1(s.name), combos: (s.combos || []).filter((c) => S1(c.flow)).map((c) => {
+        const o = { flow: S1(c.flow), scope: S1(c.scope), type: S1(c.type), pic: S1(c.pic).toLowerCase(), pic2: S1(c.pic2).toLowerCase() }, nm = [o.flow, o.scope, o.type].filter(Boolean).join('／'), k = JSON.stringify([o.flow, o.scope, o.type]);
+        if (seen.has(k)) fail(`「${s.name}」的組合重複：${nm} / Duplicate combination`); seen.add(k);
+        if (!o.pic) fail(`「${nm}」還沒選 PIC / Choose a PIC`); if (o.pic === o.pic2) fail(`「${nm}」的副 PIC 和 PIC 是同一人 / The second PIC must be someone else`);
+        return o; }) }; });
+    if (new Set(sheets.map((s) => s.name)).size !== sheets.length) fail('問題表名稱重複 / Duplicate table name');
+    const l = (v) => uniq((v || []).map(S1)), sop = { type: x.type, folder, decks, types: l(x.types), prios: l(x.prios), sheets };
+    await S.batch([{ op: 'update', path: 'config/main', data: { sop } }].concat(b.smart ? [{ op: 'set', path: 'hooks/smart', data: { hash: S1(b.smart.hash), key: S1(b.smart.key), user: S1(b.smart.user), by: me.email, at: now() } }] : []));
+    CONF = null;
+    return { ok: true, noAcc: uniq(sheets.flatMap((s) => s.combos.flatMap((c) => [c.pic, c.pic2]))).filter((e) => !us[e] || us[e].active === false) };
+  },
+
   /** 設定和使用者（畫面共用）；使用者只給畫面需要的欄位 */
   cfg: async () => {
     // RRTP 的測驗類別：成績同步每小時抄一份到 config/quizCats（RRACT 網頁讀不到 RRTP）
@@ -1757,7 +1872,7 @@ const ACTIONS = {
     await whoAmI();
     const [cf, us] = await Promise.all([conf(), users()]);
     const r = cf.routes[b.route] || fail('沒有這條路徑 / Route not found');
-    const c = { initiator: ME.email, members: (b.members || []).filter((m) => m.email).map((m, i) => ({ id: 'm' + (i + 1), email: m.email })), snap: r, kind: (cf.caseTypes[r.type] || {}).kind, pic: String(b.pic || '').toLowerCase() };
+    const c = { initiator: ME.email, members: (b.members || []).filter((m) => m.email).map((m, i) => ({ id: 'm' + (i + 1), email: m.email })), snap: r, kind: (cf.caseTypes[r.type] || {}).kind, pic: String(b.pic || '').toLowerCase(), pic2: String(b.pic2 || '').toLowerCase() };
     const steps = r.steps.map((s) => {
       // 還沒加成員時，「成員本人」「成員的 TL」這類步驟先不判斷，避免一進頁面就顯示錯誤
       if (!c.members.length && ['member', 'member_tl'].includes(s.assignee)) return { no: s.no, ok: true, who: [], waitMembers: true };
@@ -1784,14 +1899,13 @@ const ACTIONS = {
     if (!show.rids) (b.members || []).forEach((m) => { m.rids = []; });
     const ms = (b.members || []).filter((m) => m.email);
     // 事項的單（12/24）：不選成員，填對象和 PIC
-    const item = cf.caseTypes[b.type].kind === 'item', sj = b.subj || {}, pic = String(b.pic || '').trim().toLowerCase();
-    if (item) {
-      ms.length = 0;
-      if (!filled(sj.name)) fail('請填對象，例如哪一份講義 / Subject is required');
-      if (filled(sj.url) && !/^https:\/\/\S+$/.test(String(sj.url).trim())) fail('對象的連結要以 https:// 開頭 / The subject link must start with https://');
-      if (r.steps.some((s) => s.assignee === 'pic') && !pic) fail('請選 PIC / Choose a PIC');
-      if (pic) picOk(us, pic);
-    } else if (!ms.length) fail('至少要有一位成員 / Add at least one member');
+    if (cf.caseTypes[b.type].kind === 'item') {
+      itemCase(cf, us, b, me.email, 'ACT-CHECK');
+      const ym = new Date().toISOString().slice(2, 7).replace('-', ''), n = await S.nextIds('case' + ym, 1), c = itemCase(cf, us, b, me.email, `ACT-${ym}-${String(n).padStart(3, '0')}`);
+      await commit(c, [{ act: 'create', step: 1 }], us);
+      return { id: c.id, ids: [c.id] };
+    }
+    if (!ms.length) fail('至少要有一位成員 / Add at least one member');
     const seen = new Set();
     ms.forEach((m) => { if (!us[m.email]) fail('成員不在使用者名單 / Member not on user list: ' + m.email); if (seen.has(m.email)) fail('成員重複 / Duplicate member: ' + m.email); seen.add(m.email); });
     // 同一筆 RID 不能同時出現在兩張還沒結案的單（Spec 4.5）：摘要裡有 RID，不用讀每張單
@@ -1805,7 +1919,7 @@ const ACTIONS = {
     }
     // 每位成員各開一張單（12/15，案件類型設定 split）：一次選多位專員，送出後拆成多張，標題和說明共用，第 1 步的成員欄位各自帶入
     // 開了平反的路徑（12/22）：一位專員、一筆 RID 開一張單，貼多筆就拆成多張
-    const one = r.oneRid && !item ? ms.flatMap((m) => { const l = (m.rids || []).map((x) => String(x).trim()).filter(Boolean); return l.length ? l.map((rid) => [Object.assign({}, m, { rids: [rid] })]) : [[m]]; }) : null;
+    const one = r.oneRid ? ms.flatMap((m) => { const l = (m.rids || []).map((x) => String(x).trim()).filter(Boolean); return l.length ? l.map((rid) => [Object.assign({}, m, { rids: [rid] })]) : [[m]]; }) : null;
     const split = one ? one.length > 1 : !!(cf.caseTypes[b.type] || {}).split && ms.length > 1;
     const groups = one || (split ? ms.map((m) => [m]) : [ms]);
     const yymm = new Date().toISOString().slice(2, 7).replace('-', '');
@@ -1818,7 +1932,6 @@ const ACTIONS = {
       members: gms.map((m, i) => ({ id: 'm' + (i + 1), email: m.email, tlAtCreate: (us[m.email] || {}).sup || '', status: 'active', rids: (m.rids || []).map((x) => String(x).trim()).filter(Boolean).map((rid) => ({ rid, dispute: '' })) })),
       fields: { case: {}, m: {} }, done: {}, viewers: [], monitor: monSnapshot(r, b.monTargets, b.monExtras, b.monDays, b.monOff),
     };
-    if (item) { c.subj = { name: String(sj.name).trim().slice(0, 120), url: String(sj.url || '').trim(), loc: String(sj.loc || '').trim().slice(0, 120) }; c.pic = pic; }
     if (b.src) c.src = b.src;   // 12/18：由 RRTP 立案申請建立（in_create 帶入；來源、申請編號、作答明細連結）
     // 第 1 步的欄位組建立時就要填（12/15）：整張單層級從 vals.case，成員層級從 vals.m[email]（例如每位專員各自的測驗未達標資料）
     (s1.groups || []).forEach((g) => { if (!FIELDS[g]) return;
@@ -2137,7 +2250,7 @@ const ACTIONS = {
       picOk(us, to);
       if (to === old) fail('已經是這位 PIC / Already the PIC');
       if (!note) fail('請填原因 / Reason required');
-      c.pic = to;
+      c.pic = to; if (c.pic2 === to) c.pic2 = '';
       c.snap.steps.filter((s) => s.action !== 'create').forEach((s) => resolveStep(s, c, us, now()));   // 換了以後每一站都要找得到人，審核的站不能只剩 PIC 自己
       if (step.assignee === 'pic' || (sodOf(step) && (c.assignees || []).some((a) => a.email === to))) c.assignees = resolveStep(step, c, us, now());
       return commit(c, [log({ act: 'setpic', note: `${(us[old] || {}).name || old || '—'} → ${(us[to] || {}).name || to}：${note}` })], us).then(() => ({ ok: true }));
@@ -2456,7 +2569,7 @@ const ACTIONS = {
           return o;
         }) };
       if (s.tag === 'disp') x.tag = 'disp';
-      if ((s.notify || []).length) x.notify = s.notify.map((n) => Object.assign({ id: String(n.id), when: n.when, grp: String(n.grp || ''), who: !!n.who, sup: !!n.sup, dlg: !!n.dlg, ini: !!n.ini, mails: uniq((n.mails || []).map((e) => String(e).trim().toLowerCase()).filter(Boolean)), type: n.type === 'text' ? 'text' : 'card' },
+      if ((s.notify || []).length) x.notify = s.notify.map((n) => Object.assign({ id: String(n.id), when: n.when, grp: String(n.grp || ''), who: !!n.who, sup: !!n.sup, dlg: !!n.dlg, ini: !!n.ini, ...(n.plus ? { plus: true } : {}), mails: uniq((n.mails || []).map((e) => String(e).trim().toLowerCase()).filter(Boolean)), type: n.type === 'text' ? 'text' : 'card' },
         String(n.nm || '').trim() ? { nm: String(n.nm).trim().slice(0, 40) } : {}, String(n.title || '').trim() ? { title: String(n.title).trim().slice(0, 100) } : {}, String(n.text || '').trim() ? { text: String(n.text).trim().slice(0, 1000) } : {},
         n.when === 'before' ? { days: int(n.days, 1) || 1 } : {}, n.when === 'overdue' ? { repeat: !!n.repeat, from: int(n.from, 1) || 1 } : {}, n.when === 'daily' ? { time: /^([01]\d|2[0-3]):[0-5]\d$/.test(n.time || '') ? n.time : '11:30' } : {}));
       if (s.pos) x.pos = { x: Math.round(Number(s.pos.x) || 0), y: Math.round(Number(s.pos.y) || 0) };
@@ -3026,7 +3139,7 @@ async function api(action, payload) {
     preview: PREVIEW,
     pv2: PV2,
     api,
-    isItem, canSetPic, FIELDS, OPT_NAME, MON_TYPES, monStatus, NT_WHEN, NT_TOKENS, NT_MON, NT_REF, quizRoute, quizClash, ntDec, ntEnc, linkCfg, linksOf, driveUpload, monOwe, depOf, depWord, DEP_TYPES, monWait, monAuto, monNotes, isBtn, toBtns, mainLine, orderSteps, routeProblems, endOf, fwdBtn, btnWhy, sodOf, apCfg, apLive, apCan, fieldOff, mdOf, labelsOf, termReasons, termWhoOf, closeOptsOf, PP_DEFAULT, NOFILL_DEFAULT, addDue, missingOf, badOf, roleOf, unitExt, dayKey, typeShow, KIND_DEFAULT,
+    isItem, canSetPic, sopPic, driveToken: () => S.auth.driveToken(), FIELDS, OPT_NAME, MON_TYPES, monStatus, NT_WHEN, NT_TOKENS, NT_MON, NT_REF, quizRoute, quizClash, ntDec, ntEnc, linkCfg, linksOf, driveUpload, monOwe, depOf, depWord, DEP_TYPES, monWait, monAuto, monNotes, isBtn, toBtns, mainLine, orderSteps, routeProblems, endOf, fwdBtn, btnWhy, sodOf, apCfg, apLive, apCan, fieldOff, mdOf, labelsOf, termReasons, termWhoOf, closeOptsOf, PP_DEFAULT, NOFILL_DEFAULT, addDue, missingOf, badOf, roleOf, unitExt, dayKey, typeShow, KIND_DEFAULT,
     signIn: async (email) => { try { await S.auth.signIn(email); } catch (e) { throw new Error(friendly(e)); } },
     override,
     signOut: () => { ME = null; ovrTill = 0; currentEmail = null; return S.auth.signOut(); },

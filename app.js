@@ -27,10 +27,10 @@
       role_admin: '管理員', role_staff: '非專員', role_lead: '非專員', role_tl: '非專員', role_mgmt: '非專員', role_agent: '專員',
       replyDone: '已完成回覆', yourReply: '待你回覆', waiting: '等待回覆', opened: '{d} 由 {who} 建立', routeLocked: '路徑 v{v} 已鎖定',
       factsSub: '整張單共用', membersSub: '每位成員分開填寫', membersOnly: '成員', sbLater: '之後', sbDone: '完成', sbNow: '目前', sbNext: '下一步', dueOn: '期限 {d}', mDone: '{a} / {b} 位成員完成',
-      rule_initiator: '啟案人', rule_initiator_sup: '啟案人的主管', rule_member: '成員本人', rule_member_tl: '成員的 TL', rule_pic: '這張單的 PIC', kind_item: '事項（文件、工具等，沒有專員）', act_setpic: '更換 PIC', setpic: '更換 PIC', setpicHint: '改由其他人負責；期限不重算，要寫原因', setpicTo: '新的 PIC', subj: '對象', subjName: '名稱', subjNamePh: '例如 Flow B 講義', subjLoc: '位置', subjLocPh: '例如 第 12 頁', subjUrl: '連結', afterPic: '選 PIC 後顯示', secItem: '要處理的事', scenItem: '說明',
+      rule_initiator: '啟案人', rule_initiator_sup: '啟案人的主管', rule_member: '成員本人', rule_member_tl: '成員的 TL', rule_pic: '這張單的 PIC', kind_item: '事項（文件、工具等，沒有專員）', act_setpic: '更換 PIC', setpic: '更換 PIC', setpicHint: '改由其他人負責；期限不重算，要寫原因', setpicTo: '新的 PIC', pic2: '副 PIC', clsL: '分類', suggestL: '建議更改作法', shotsL: '截圖', shotErr: '圖片打不開，點這裡看', plusL: '也遇到的人', aiL: 'AI 摘要', subj: '對象', subjName: '名稱', subjNamePh: '例如 Flow B 講義', subjLoc: '位置', subjLocPh: '例如 第 12 頁', subjUrl: '連結', afterPic: '選 PIC 後顯示', secItem: '要處理的事', scenItem: '說明',
       saveDraft: '儲存草稿', replyHint: '可以先儲存草稿，之後再回來填；按送出後才算完成。', actions: '其他動作', cancelHint: '專員離職、異動或立案誤判時，整張單不再處理；要選原因',
       cfgLead: '路徑、L1/L2 由管理員維護；使用者基本資料來自 TW、BPO 名單同步。', cfgLeadAdmin: '路徑、L1/L2 可以直接修改，改了只影響新開的單；使用者基本資料來自 TW、BPO 名單同步，RRACT 角色、代理人、休假在這裡設定。',
-      ct_routes: '路徑', ct_fields: '欄位組', ct_tags: 'L1 / L2', ct_users: '使用者與角色', ct_units: '單位', typeRoute: '案件類型與路徑', inactive: '停用', none: '無',
+      ct_routes: '路徑', ct_fields: '欄位組', ct_tags: 'L1 / L2', ct_users: '使用者與角色', ct_units: '單位', ct_sop: 'SOP 回報', typeRoute: '案件類型與路徑', inactive: '停用', none: '無',
       a_create: '建立', a_review: '審核', a_reply: '回覆', a_check: '複核', a_monitor: '追蹤', a_close: '結案', lvCase: '整張單', lvMember: '每位成員', lvBoth: '整張單＋成員',
       dueDays: '期限（天）', level: '填寫層級', stepN: '步驟 {n}', or: ' 或 ', routeCode: '路徑代碼', routeName: '路徑名稱', activeRoute: '啟用（建立案件時可選）',
       disputesTitle: '各路徑的爭議設定', decidedBy: '爭議裁決', arbiter: '上訴仲裁（選填）', correctionOwner: '成績修正（選填）',
@@ -171,10 +171,10 @@
       role_admin: 'Admin', role_staff: 'Non-agent', role_lead: 'Non-agent', role_tl: 'Non-agent', role_mgmt: 'Non-agent', role_agent: 'Agent',
       replyDone: 'Reply complete', yourReply: 'Your reply', waiting: 'Waiting', opened: 'Opened {d} by {who}', routeLocked: 'Route v{v} locked',
       factsSub: 'filled once for the whole case', membersSub: 'each member is filled separately', membersOnly: 'Members', sbLater: 'LATER', sbDone: 'DONE', sbNow: 'NOW', sbNext: 'NEXT', dueOn: 'due {d}', mDone: '{a} of {b} members done',
-      rule_initiator: 'Initiator', rule_initiator_sup: "Initiator's supervisor", rule_member: 'Member', rule_member_tl: "Member's TL", rule_pic: 'PIC of this case', kind_item: 'Item (document, tool; no agent)', act_setpic: 'PIC changed', setpic: 'Change PIC', setpicHint: 'Hand over to someone else. The due date stays; a reason is required', setpicTo: 'New PIC', subj: 'Subject', subjName: 'Name', subjNamePh: 'e.g. Flow B handout', subjLoc: 'Location', subjLocPh: 'e.g. slide 12', subjUrl: 'Link', afterPic: 'shown after choosing a PIC', secItem: 'What needs to be done', scenItem: 'Details',
+      rule_initiator: 'Initiator', rule_initiator_sup: "Initiator's supervisor", rule_member: 'Member', rule_member_tl: "Member's TL", rule_pic: 'PIC of this case', kind_item: 'Item (document, tool; no agent)', act_setpic: 'PIC changed', setpic: 'Change PIC', setpicHint: 'Hand over to someone else. The due date stays; a reason is required', setpicTo: 'New PIC', pic2: 'Second PIC', clsL: 'Category', suggestL: 'Suggested change', shotsL: 'Screenshots', shotErr: 'Image not available, open it here', plusL: 'Also affected', aiL: 'AI summary', subj: 'Subject', subjName: 'Name', subjNamePh: 'e.g. Flow B handout', subjLoc: 'Location', subjLocPh: 'e.g. slide 12', subjUrl: 'Link', afterPic: 'shown after choosing a PIC', secItem: 'What needs to be done', scenItem: 'Details',
       saveDraft: 'Save draft', replyHint: 'You can save a draft and come back later. It only counts once you submit.', actions: 'Actions', cancelHint: 'Stop the case when the agent left, moved or it was filed in error. Pick a reason',
       cfgLead: 'Routes and L1/L2 are maintained by admins; user basics are synced from the TW and BPO rosters.', cfgLeadAdmin: 'Edit routes and L1/L2 here; changes apply to new cases only. User basics are synced from the TW and BPO rosters; set RRACT roles, delegates and leave here.',
-      ct_routes: 'Routes', ct_fields: 'Field groups', ct_tags: 'Tags (L1 / L2)', ct_users: 'Users and roles', ct_units: 'Units', typeRoute: 'Case type and route', inactive: 'inactive', none: 'None',
+      ct_routes: 'Routes', ct_fields: 'Field groups', ct_tags: 'Tags (L1 / L2)', ct_users: 'Users and roles', ct_units: 'Units', ct_sop: 'SOP reports', typeRoute: 'Case type and route', inactive: 'inactive', none: 'None',
       a_create: 'Create', a_review: 'Review', a_reply: 'Reply', a_check: 'Check', a_monitor: 'Monitor', a_close: 'Close', lvCase: 'Case', lvMember: 'Member', lvBoth: 'Case + member',
       dueDays: 'Due days', level: 'Level', stepN: 'Step {n}', or: ' or ', routeCode: 'Route code', routeName: 'Route name', activeRoute: 'Active (selectable when creating cases)',
       disputesTitle: 'Disputes by route', decidedBy: 'Decided by', arbiter: 'Appeal arbiter (optional)', correctionOwner: 'Score correction (optional)',
@@ -672,6 +672,15 @@
     };
   }
 
+  /** RR Helper 帶進來的資料（12/24）：分類、+1、截圖、AI 摘要；手動開的單沒有就不顯示 */
+  function itemMore(c) {
+    const k = c.cls || {}, row = (n, v) => (v ? `<div class="in-row"><div class="in-k">${esc(n)}</div><div class="in-v">${v}</div></div>` : ''), id = (x) => encodeURIComponent(x);
+    return row(t('clsL'), esc([k.flow, k.scope, k.type, k.prio].filter(Boolean).join(' · '))) + row(t('plusL'), esc((c.plus || []).map(uName).join('、')))
+      + row(t('shotsL'), (c.shots || []).length ? `<div class="shots">${c.shots.map((x, i) => `<a href="https://drive.google.com/file/d/${id(x)}/view" target="_blank" rel="noopener"><img src="https://drive.google.com/thumbnail?id=${id(x)}&sz=w800" alt="${esc(t('shotsL'))} ${i + 1}" loading="lazy" data-shot></a>`).join('')}</div>` : '')
+      + (c.ai ? row(t('aiL'), `<details><summary>${esc(U('展開', 'Show'))}</summary><div style="white-space:pre-wrap">${esc(c.ai)}</div></details>`) : '');
+  }
+  // 截圖沒有權限或被瀏覽器擋住：改成文字連結
+  document.addEventListener('error', (e) => { const i = e.target; if (i && i.dataset && i.dataset.shot !== undefined) i.replaceWith(Object.assign(document.createElement('span'), { textContent: t('shotErr') })); }, true);
   /** 可以當 PIC 的人：在職、不是專員 */
   const picOpts = (not) => Object.entries(CF.users).filter(([e, u]) => u.active && u.role !== 'agent' && e !== not).sort((a, b) => a[1].name.localeCompare(b[1].name)).map(([e, u]) => `<option value="${esc(e)}">${esc(u.name)}（${esc(L(CF.conf.units[u.unit]) || u.unit)}）</option>`).join('');
   async function viewNew() {
@@ -701,7 +710,8 @@
           <section class="box" id="itemBox" hidden><h2>${esc(t('subj'))}</h2>
             <div class="g2"><label class="fl"><span>${esc(t('subjName'))} <span class="req">*</span></span><input class="in" id="sjName" maxlength="120" placeholder="${esc(t('subjNamePh'))}"></label><label class="fl">${esc(t('subjLoc'))}<input class="in" id="sjLoc" maxlength="120" placeholder="${esc(t('subjLocPh'))}"></label></div>
             <label class="fl">${esc(t('subjUrl'))}<input class="in" id="sjUrl" placeholder="https://"></label>
-            <label class="fl"><span>PIC <span class="req">*</span></span><select class="in" id="nPic" style="max-width:360px"><option value="">${esc(t('rrPick'))}</option>${picOpts('')}</select></label></section>
+            <label class="fl"><span>PIC <span class="req">*</span></span><select class="in" id="nPic" style="max-width:360px"><option value="">${esc(t('rrPick'))}</option>${picOpts('')}</select></label>
+            <label class="fl">${esc(t('pic2'))}<select class="in" id="nPic2" style="max-width:360px"><option value="">${esc(t('none'))}</option>${picOpts('')}</select></label></section>
           <section class="box" id="memBox"><div class="row"><h2 id="memH">${esc(t('members'))}</h2><span class="spacer"></span><span class="sub" id="mcount" style="margin:0"></span></div>
             <div id="mlist" class="mlist"></div>
             <div class="row"><input class="in" id="mAdd" list="agentList" placeholder="${esc(t('addMemberPh'))}" style="max-width:360px"><datalist id="agentList">${agents.map(([e, u]) => `<option value="${esc(e)}">${esc(u.name)}</option>`).join('')}</datalist><button class="btn" type="button" id="mAddBtn">${esc(t('addMember'))}</button><span id="merr" class="small err-text"></span></div></section>
@@ -873,7 +883,7 @@
       $('#go', main).disabled = true; $('#nerr', main).textContent = '';
       try {
         const r = await api('c_create', { type: st.type, route: st.route, title: $('#nTitle', main).value, scenario: $('#nScen', main).value, l2: st.l2,
-          severity: $('#nSev', main).value, source: $('#nSrc', main).value, sopNode: $('#nSop', main).value, members: st.members, ...(isItemNow() ? { subj: { name: $('#sjName', main).value, loc: $('#sjLoc', main).value, url: $('#sjUrl', main).value }, pic: $('#nPic', main).value } : {}), monTargets: st.monTargets, monExtras: st.monExtras, monDays: st.monDays, monOff: st.monOff, vals: (keepMvals(), { case: collectVals($('#s1f', main)).case, m: st.mvals }) });
+          severity: $('#nSev', main).value, source: $('#nSrc', main).value, sopNode: $('#nSop', main).value, members: st.members, ...(isItemNow() ? { subj: { name: $('#sjName', main).value, loc: $('#sjLoc', main).value, url: $('#sjUrl', main).value }, pic: $('#nPic', main).value, pic2: $('#nPic2', main).value } : {}), monTargets: st.monTargets, monExtras: st.monExtras, monDays: st.monDays, monOff: st.monOff, vals: (keepMvals(), { case: collectVals($('#s1f', main)).case, m: st.mvals }) });
         if ((r.ids || []).length > 1) { toast(t('createdN', { n: r.ids.length, ids: r.ids.join('、') })); location.hash = '#/cases'; }
         else { toast(t('created', { id: r.id })); location.hash = '#/case/' + r.id; }
       } catch (e) { $('#nerr', main).textContent = e.message; $('#go', main).disabled = false; }
@@ -1058,10 +1068,10 @@
           ${apL && myTurn ? '' : fillHere ? guideBox(c, step, lastReturn) : myTurn && !(step.action === 'monitor' && c.monitor) ? yourStep(c, step, lastReturn, false, d) : open && !myTurn ? `<div class="waitbox"${tipAttr(nowWho(c))}>${esc(t('waitFor', { who: nowWho(c).txt }))}</div>` : ''}
           ${disputeSection(c)}
           ${monSection(c, d, step, myTurn)}
-          ${item ? `<section class="box"><h2>${esc(t('subj'))}</h2><div class="in-row"><div class="in-k">${esc(t('subjName'))}</div><div class="in-v">${/^https:\/\//.test(c.subj.url || '') ? `<a href="${esc(c.subj.url)}" target="_blank" rel="noopener">${esc(c.subj.name)}</a>` : esc(c.subj.name)}</div></div>${c.subj.loc ? `<div class="in-row"><div class="in-k">${esc(t('subjLoc'))}</div><div class="in-v">${esc(c.subj.loc)}</div></div>` : ''}<div class="in-row"><div class="in-k">PIC</div><div class="in-v">${esc(uName(c.pic) || '—')}</div></div></section>` : ''}
+          ${item ? `<section class="box"><h2>${esc(t('subj'))}</h2><div class="in-row"><div class="in-k">${esc(t('subjName'))}</div><div class="in-v">${/^https:\/\//.test(c.subj.url || '') ? `<a href="${esc(c.subj.url)}" target="_blank" rel="noopener">${esc(c.subj.name)}</a>` : esc(c.subj.name)}</div></div>${c.subj.loc ? `<div class="in-row"><div class="in-k">${esc(t('subjLoc'))}</div><div class="in-v">${esc(c.subj.loc)}</div></div>` : ''}<div class="in-row"><div class="in-k">PIC</div><div class="in-v">${esc(uName(c.pic) || '—')}${c.pic2 ? `<span class="soft">（${esc(t('pic2'))} ${esc(uName(c.pic2))}）</span>` : ''}</div></div>${itemMore(c)}</section>` : ''}
           <section class="box casebox"><h2>${esc(t('facts'))}</h2>
             <div class="cb-part"><div class="cb-h">${esc(t(item ? 'scenItem' : c.kind === 'perf' ? 'scenPerf' : 'scenario'))}</div>
-              <p class="scen">${esc(c.scenario).replace(/\n/g, '<br>')}</p>
+              <p class="scen">${esc(c.scenario).replace(/\n/g, '<br>')}</p>${c.suggest ? `<div class="cb-h">${esc(t('suggestL'))}</div><p class="scen">${esc(c.suggest).replace(/\n/g, '<br>')}</p>` : ''}
               <div class="pills">${tagPills}</div>
               ${c.sopNode ? `<div class="sub">${esc(t('sopNode'))}：${esc(c.sopNode)}</div>` : ''}
               ${caseBlock ? `<div class="case-fields"${item ? ' id="ff"' : ''}>${caseBlock}</div>` : ''}</div>
@@ -2121,7 +2131,7 @@
     const main = shell('config', `<div class="pagehead"><div><h1>${esc(t('navConfig'))}</h1><p class="lead">${esc(me.isAdmin ? t('cfgLeadAdmin') : t('cfgLead'))}</p></div>
         <div class="row">${DB().preview ? `<label class="btn" style="display:inline-flex;align-items:center">${esc(t('cfgImport'))}<input type="file" id="cfgImp" accept=".json,application/json" hidden></label><button class="btn" id="reset" type="button">${esc(t('previewReset'))}</button>`
           : me.isAdmin ? `<button class="btn" id="cfgExp" type="button" title="${esc(t('cfgExportHint'))}">${esc(t('cfgExport'))}</button>` : ''}</div></div>
-      <div class="utabs" id="ctabs">${['routes', 'fields', 'tags', 'units', 'users', 'groups', 'labels', 'calendar'].map((k) => `<button type="button" data-ct="${k}" class="${cfgTab === k ? 'on' : ''}">${esc(t('ct_' + k))}</button>`).join('')}</div>
+      <div class="utabs" id="ctabs">${['routes', 'fields', 'tags', 'units', 'users', 'groups', 'labels', 'calendar', 'sop'].map((k) => `<button type="button" data-ct="${k}" class="${cfgTab === k ? 'on' : ''}">${esc(t('ct_' + k))}</button>`).join('')}</div>
       <div id="cbody" class="cbody"></div>`);
     $$('[data-ct]', main).forEach((b) => b.addEventListener('click', () => { cfgTab = b.dataset.ct; viewConfig(); }));
     if ($('#reset', main)) $('#reset', main).onclick = async () => { await api('dev_reset'); CF = await api('cfg'); toast('OK'); viewConfig(); };
@@ -2149,6 +2159,7 @@
     else if (cfgTab === 'units') cfgUnits(body);
     else if (cfgTab === 'labels') cfgLabels(body);
     else if (cfgTab === 'calendar') cfgCalendar(body);
+    else if (cfgTab === 'sop') cfgSop(body);
     else cfgUsers(body);
   }
   async function reloadCfg() { CF = await api('cfg'); }
@@ -2374,6 +2385,57 @@
 
   // SeaTalk 群組（12/14）：代碼、名稱、webhook；webhook 只有管理員在這裡看得到，另存在只有 TW 讀得到的地方
   // 單位（12/15）：新增、改名、內部或外部（BPO）；有人或路徑在用就不能刪
+  /** SOP 回報（12/24）：RR Helper 側邊欄用的選項、PIC 組合表、開放的簡報、截圖資料夾 */
+  function cfgSop(body, st) {
+    const cf = CF.conf, items = Object.entries(cf.caseTypes).filter(([, x]) => x.kind === 'item'), ro = me.isAdmin ? '' : 'disabled';
+    if (!st) { const s = JSON.parse(JSON.stringify(cf.sop || {})); st = { at: 0, s: Object.assign({ type: (items[0] || [''])[0], folder: '', decks: [], types: [], prios: [], sheets: [{ name: 'SOP', combos: [] }] }, s) }; }
+    const s = st.s, sh = s.sheets[st.at] || s.sheets[0], again = () => cfgSop(body, st);
+    const ppl = Object.entries(CF.users).filter(([, u]) => u.active && u.role !== 'agent').sort((a, b) => a[1].name.localeCompare(b[1].name));
+    const who = (v) => `<option value="">—</option>${ppl.map(([e, u]) => `<option value="${esc(e)}" ${e === v ? 'selected' : ''}>${esc(u.name)}</option>`).join('')}${v && !ppl.some(([e]) => e === v) ? `<option value="${esc(v)}" selected>${esc(v)}（${esc(U('沒有帳號', 'no account'))}）</option>` : ''}`;
+    const bad = new Set(s.sheets.flatMap((x) => x.combos.flatMap((c) => [c.pic, c.pic2])).filter((e) => e && !ppl.some(([y]) => y === e)));
+    const area = (k, v, ph, n) => `<textarea class="in" rows="${n}" data-sa="${k}" placeholder="${esc(ph)}" ${ro}>${esc(v)}</textarea>`;
+    body.innerHTML = `<p class="note2">${esc(U('RR Helper 在 Google 簡報旁邊的「SOP 問題回報」用這裡的設定：選什麼、給哪位 PIC、哪些簡報可以回報。', 'Settings for the SOP report side panel in RR Helper.'))}</p>
+      ${bad.size ? `<div class="banner warn">${esc(U('這些 PIC 還沒有 RRACT 帳號，選到他們的組合會送不出去：', 'These PICs have no RRACT account yet: ') + [...bad].join('、'))}</div>` : ''}
+      <section class="box"><h2>${esc(U('基本', 'General'))}</h2><div class="g2"><label class="fl">${esc(U('開單用的案件類型', 'Case type'))}<select class="in" data-sa="type" ${ro}>${items.map(([k, x]) => `<option value="${esc(k)}" ${k === s.type ? 'selected' : ''}>${esc(L(x.name))}</option>`).join('')}</select></label>
+          <label class="fl">${esc(U('截圖資料夾（回報的人要有編輯權限）', 'Screenshot folder (reporters need edit access)'))}<input class="in" data-sa="folder" value="${esc(s.folder ? 'https://drive.google.com/drive/folders/' + s.folder.replace(/^.*\/folders\//, '') : '')}" placeholder="https://drive.google.com/drive/folders/…" ${ro}></label></div>
+        <label class="fl">${esc(U('開放回報的簡報：一行一份，網址後面空一格寫名稱；全部空白＝不限制', 'Decks open for reports: one per line, link then name; blank = any deck'))}${area('decks', s.decks.map((d) => `${/^http/.test(d.id) ? d.id : 'https://docs.google.com/presentation/d/' + d.id} ${d.name || ''}`.trim()).join('\n'), 'https://docs.google.com/presentation/d/…  名稱', 4)}</label>
+        <div class="g2"><label class="fl">${esc(U('問題類型：一行一個', 'Issue types: one per line'))}${area('types', s.types.join('\n'), '', 6)}</label><label class="fl">${esc(U('優先度：一行一個，開頭寫 P1、P2、P3', 'Priority: one per line, starting with P1, P2, P3'))}${area('prios', s.prios.join('\n'), '', 6)}</label></div></section>
+      <section class="box"><div class="row"><h2>${esc(U('PIC 組合表', 'PIC table'))}</h2><span class="spacer"></span>${ro ? '' : `<label class="btn sm" style="display:inline-flex;align-items:center">${esc(U('匯入檔案', 'Import file'))}<input type="file" id="soImp" accept=".json,application/json" hidden></label>`}</div>
+        <div class="utabs">${s.sheets.map((x, i) => `<button type="button" data-so="${i}" class="${x === sh ? 'on' : ''}">${esc(x.name || '—')}（${x.combos.length}）</button>`).join('')}${ro ? '' : `<button type="button" data-soadd>＋ ${esc(U('問題表', 'Table'))}</button>`}</div>
+        <div class="row"><label class="fl" style="width:420px;max-width:100%">${esc(U('問題表名稱', 'Table name'))}<input class="in" data-sn value="${esc(sh.name)}" ${ro}></label>${ro || s.sheets.length < 2 ? '' : `<button class="btn sm ghost danger" type="button" data-sodel>${esc(U('刪除這張問題表', 'Delete this table'))}</button>`}</div>
+        <p class="note2">${esc(U('範圍、類型空白＝都適用。同時符合好幾列時，填得越完整的越優先。副 PIC 可以代為處理，期限和責任算主 PIC 的。', 'Blank scope or type means any. The most specific row wins. The second PIC can act on the case; the main PIC stays responsible.'))}</p>
+        <div class="tbox"><table class="t" style="min-width:0"><thead><tr><th style="width:20%">${esc(U('問題流程', 'Flow'))}</th><th style="width:26%">${esc(U('修改範圍', 'Scope'))}</th><th style="width:16%">${esc(U('問題類型', 'Type'))}</th><th style="width:15%">PIC</th><th style="width:15%">${esc(t('pic2'))}</th><th style="width:8%"></th></tr></thead><tbody>
+          ${sh.combos.map((c, i) => `<tr data-sr="${i}"><td><input class="in" data-sc="flow" value="${esc(c.flow)}" ${ro}></td><td><input class="in" data-sc="scope" value="${esc(c.scope)}" ${ro}></td><td><select class="in" data-sc="type" ${ro}><option value="">${esc(U('全部', 'Any'))}</option>${uniq(s.types.concat(c.type || [])).map((x) => `<option ${x === c.type ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></td>
+            <td><select class="in" data-sc="pic" ${ro}>${who(c.pic)}</select></td><td><select class="in" data-sc="pic2" ${ro}>${who(c.pic2)}</select></td><td>${ro ? '' : `<button class="btn sm ghost danger" type="button" data-sx>${esc(t('remove'))}</button>`}</td></tr>`).join('')}</tbody></table></div>
+        ${ro ? '' : `<div class="row"><button class="btn sm" type="button" data-srow>${esc(U('新增一列', 'Add row'))}</button></div>`}</section>
+      ${ro ? '' : `<section class="box"><h2>${esc(U('AI 摘要（選填）', 'AI summary (optional)'))}</h2><p class="note2">${esc(U('Smart 的連線資料。留空＝不更改；從來沒填過就不產生摘要。TW 同仁的瀏覽器會用到這組金鑰，BPO 讀不到。', 'Smart connection. Leave blank to keep the current one.'))}</p>
+        <div class="g3"><label class="fl">Deployment hash ID<input class="in" id="smH" autocomplete="off"></label><label class="fl">Deployment key<input class="in" id="smK" type="password" autocomplete="new-password"></label><label class="fl">User ID<input class="in" id="smU" autocomplete="off"></label></div></section>
+      <div class="row"><span class="spacer"></span><span id="soErr" class="small err-text"></span><button class="btn primary" type="button" id="soSave">${esc(t('save'))}</button></div>`}`;
+    if (ro) { $$('[data-so]', body).forEach((b) => { b.onclick = () => { st.at = Number(b.dataset.so); again(); }; }); return; }
+    const lines = (k) => $(`[data-sa=${k}]`, body).value.split('\n').map((x) => x.trim()).filter(Boolean);
+    const read = () => {   // 畫面 → st，重畫前先收
+      s.type = $('[data-sa=type]', body).value; s.folder = $('[data-sa=folder]', body).value.trim(); s.types = lines('types'); s.prios = lines('prios');
+      s.decks = lines('decks').map((x) => { const i = x.search(/\s/); return { id: i < 0 ? x : x.slice(0, i), name: i < 0 ? '' : x.slice(i).trim() }; });
+      sh.name = $('[data-sn]', body).value.trim();
+      sh.combos = $$('[data-sr]', body).map((tr) => Object.fromEntries(['flow', 'scope', 'type', 'pic', 'pic2'].map((k) => [k, $(`[data-sc=${k}]`, tr).value.trim()])));
+    };
+    $$('[data-so]', body).forEach((b) => { b.onclick = () => { read(); st.at = Number(b.dataset.so); again(); }; });
+    $('[data-soadd]', body).onclick = () => { read(); s.sheets.push({ name: U('新的問題表', 'New table'), combos: [] }); st.at = s.sheets.length - 1; again(); };
+    if ($('[data-sodel]', body)) $('[data-sodel]', body).onclick = () => { if (!confirm(U(`確定刪除「${sh.name}」和裡面的 ${sh.combos.length} 種組合？按「儲存」後才會生效。`, `Delete "${sh.name}"? It takes effect after you save.`))) return; read(); s.sheets.splice(s.sheets.indexOf(sh), 1); st.at = 0; again(); };
+    $('[data-srow]', body).onclick = () => { read(); sh.combos.push({ flow: '', scope: '', type: '', pic: '', pic2: '' }); again(); };
+    $$('[data-sx]', body).forEach((b) => { b.onclick = () => { read(); sh.combos.splice(Number(b.closest('[data-sr]').dataset.sr), 1); again(); }; });
+    $('#soImp', body).onchange = async (e) => {
+      try { const x = JSON.parse(await e.target.files[0].text()).sop; if (!x || !Array.isArray(x.sheets)) throw new Error(U('這不是 SOP 回報的設定檔', 'Not a SOP settings file')); st = { at: 0, s: Object.assign({}, s, x, { type: s.type }) }; cfgSop(body, st); toast(U('已帶入，檢查後按「儲存」才會生效', 'Loaded. Check and press Save')); } catch (er) { toast(er.message); }
+    };
+    $('#soSave', body).onclick = async () => {
+      read(); const v = (k) => $('#' + k, body).value.trim(), sm = { hash: v('smH'), key: v('smK'), user: v('smU') }, n = Object.values(sm).filter(Boolean).length;
+      if (n && n < 3) { $('#soErr', body).textContent = U('AI 摘要的三格要一起填', 'Fill all three AI fields'); return; }
+      $('#soSave', body).disabled = true;
+      try { await api('cfg_sop_save', { sop: s, ...(n ? { smart: sm } : {}) }); await reloadCfg(); toast(t('saved')); cfgSop(body, { at: st.at, s: JSON.parse(JSON.stringify(CF.conf.sop)) }); }
+      catch (e) { $('#soErr', body).textContent = e.message; $('#soSave', body).disabled = false; }
+    };
+  }
+
   function cfgUnits(body, editKey) {
     const cf = CF.conf;
     const cnt = (k) => Object.values(CF.users).filter((u) => u.unit === k).length;

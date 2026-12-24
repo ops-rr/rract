@@ -409,7 +409,7 @@ function ntPreview(r, s, n) {
   const g = (cf.seatalkGroups || {})[n.grp], li = !!g && g.lang !== 'zh', T = (zh, en) => (li ? en : zh), i = noOf(s), end = n.when === 'close';
   if (n.when === 'daily') return dailyPv(r, T);
   const rb = r.steps.flatMap((x) => x.btns || []).filter((b) => b.kind === 'ret' && b.to === s.id), rs = rb.flatMap((b) => (b.reasons || []).filter((o) => !o.off));     // 會退回到這一站的按鈕、它們的原因
-  const at = [!end && n.who ? T('處理人', 'Assignee') : '', !end && n.sup ? T('處理人的主管', 'Supervisor') : '', !end && n.dlg ? T('處理人的代理人', 'Delegate') : '', n.ini ? T('啟案人', 'Initiator') : ''].concat(n.mails || []).filter(Boolean).map((x) => '@' + x).join(' ');
+  const at = [!end && n.who ? T('處理人', 'Assignee') : '', !end && n.sup ? T('處理人的主管', 'Supervisor') : '', !end && n.dlg ? T('處理人的代理人', 'Delegate') : '', n.ini ? T('啟案人', 'Initiator') : '', n.plus ? T('按過 +1 的人', 'People who +1') : ''].concat(n.mails || []).filter(Boolean).map((x) => '@' + x).join(' ');
   const rows = [`ACT-2612-001 ${T('案件標題', 'Case title')}`, T(`第 ${i} 站 ${s.name.zh}`, `Step ${i} ${s.name.en || s.name.zh}`), n.when === 'return' && rs[0] ? T('退回原因：', 'Reason: ') + T(rs[0].zh, rs[0].en) : '', n.when === 'return' ? T('Remark：（退回的人寫的）', 'Remark: (written by the person who returned it)') : '', n.when === 'owe' ? T('要補：', 'To add: ') + eg0(T) : end ? T('結果：已改善', 'Result: Improved') : s.due || s.action === 'monitor' ? T('期限：2026/12/30', 'Due: 2026/12/30') : ''].filter(Boolean);
   const eg = ['ACT-2612-001', T('案件標題', 'Case title'), 'Agent A', T(s.name.zh, s.name.en || s.name.zh), '2026/12/30', '3', '1', T('內容不完整', 'Incomplete'), eg0(T), T('請補上完整的證據', 'Please add the full evidence'), T('（示範）講義第 12 頁', '(sample) handout p.12'), 'Ivy'];     // 順序和 NT_TOKENS 一樣
   const fill = (x) => String(x).replace(/\{([^{}]*)\}/g, (m, k) => { if (DB().NT_REF.test(k)) return DB().ntDec(m, S.fields).replace('{', '〔').replace('}', '〕'); const j = DB().NT_TOKENS.findIndex((y) => y.includes(k.trim().toLowerCase())); return j < 0 ? m : eg[j]; });
@@ -419,7 +419,7 @@ function ntPreview(r, s, n) {
 /** 收合時的摘要：[什麼時候發, 群組、提醒誰或時間] */
 function ntSum(n) {
   const g = (cf.seatalkGroups || {})[n.grp], end = n.when === 'close', w = (DB().NT_WHEN[n.when] || ['還沒選時機'])[0];
-  const at = [!end && n.who ? '處理人' : '', !end && n.sup ? '主管' : '', !end && n.dlg ? '代理人' : '', n.ini ? '啟案人' : '', (n.mails || []).length ? `${n.mails.length} 個 Email` : ''].filter(Boolean);
+  const at = [!end && n.who ? '處理人' : '', !end && n.sup ? '主管' : '', !end && n.dlg ? '代理人' : '', n.ini ? '啟案人' : '', n.plus ? '+1 的人' : '', (n.mails || []).length ? `${n.mails.length} 個 Email` : ''].filter(Boolean);
   return [n.when === 'before' ? `期限前 ${n.days || 1} 天` : n.when === 'overdue' ? `逾期第 ${n.from || 1} 天${n.repeat ? '起，每天' : ''}` : w, [g ? g.zh : '還沒選群組', n.when === 'daily' ? n.time || '11:30' : at.length ? '@' + at.join('、') : ''].filter(Boolean).join(' · ')];
 }
 function notifyHTML(r, s) {
@@ -432,7 +432,7 @@ function notifyHTML(r, s) {
       ${n.when === 'before' ? `<label>期限前幾天<input class="in" type="number" min="1" data-nf="days" value="${n.days || 1}"></label>` : n.when === 'overdue' ? `<label>發幾次<select class="in" data-nf="repeat"><option value="">只發一次</option><option value="1" ${n.repeat ? 'selected' : ''}>每天一次，直到處理完</option></select></label><label>逾期第幾天開始發<input class="in" type="number" min="1" data-nf="from" value="${n.from || 1}"></label><span class="sub" style="align-self:end">例如第 1 天提醒處理人，另外加一則第 3 天提醒主管。${s.dueUnit === 'work' ? '這一站期限是工作天：假日不算也不發，到期後的第 1 個上班日是第 1 天。' : '這一站期限是日曆天：假日照樣算、照樣發。'}</span>` : day ? `<label>每天幾點發<input class="in" type="time" data-nf="time" value="${esc(n.time || '11:30')}"></label><span class="sub wide" style="grid-column:1/-1">這條路徑追蹤中的單整理成一則，只在台灣上班日發；沒有追蹤中的單就不發。改時間大約 10 分鐘後生效。</span>` : '<span></span>'}
       <label>發到哪個群組<select class="in" data-nf="grp"><option value="">請選</option>${gs.map(([k, g]) => `<option value="${esc(k)}" ${n.grp === k ? 'selected' : ''}>${esc(g.zh)}</option>`).join('')}</select></label>
       ${day ? '' : `<label>類型<select class="in" data-nf="type"><option value="card">卡片</option><option value="text" ${n.type === 'text' ? 'selected' : ''}>文字</option></select></label>`}
-      ${day ? '' : `<div class="fl wide">提醒誰（@）<div class="row" style="gap:6px 16px">${end ? '' : ck('who', '這一站的處理人') + ck('sup', '處理人的主管') + ck('dlg', '處理人的代理人')}${ck('ini', '啟案人')}</div>${end ? '' : `<div class="sub">${String(s.assignee).startsWith('unit:') ? '處理人是單位時，會提醒該單位目前所有能處理這張單的人。' : ''}代理人隨時可以代為處理這一站，要提醒他就勾「處理人的代理人」。</div>`}</div>`}
+      ${day ? '' : `<div class="fl wide">提醒誰（@）<div class="row" style="gap:6px 16px">${end ? '' : ck('who', '這一站的處理人') + ck('sup', '處理人的主管') + ck('dlg', itemR() ? '處理人的代理人、副 PIC' : '處理人的代理人')}${ck('ini', '啟案人')}${itemR() ? ck('plus', '按過 +1 的人') : ''}</div>${end ? '' : `<div class="sub">${String(s.assignee).startsWith('unit:') ? '處理人是單位時，會提醒該單位目前所有能處理這張單的人。' : ''}代理人隨時可以代為處理這一站，要提醒他就勾「處理人的代理人」。</div>`}</div>`}
       <label class="wide">其他人的 Email（可以多個，用逗號或換行分開）<textarea class="in" rows="2" data-nf="mails">${esc((n.mails || []).join('\n'))}</textarea></label>
       ${day ? '' : `<label class="wide">標題（留空用預設）<input class="in" type="text" maxlength="100" data-nf="title" value="${esc(DB().ntDec(n.title, S.fields))}" placeholder="${esc((NTT[n.when] || [''])[(cf.seatalkGroups || {})[n.grp] && cf.seatalkGroups[n.grp].lang !== 'zh' ? 1 : 0] || '')}"></label>
       <label class="wide">內文（留空用預設：單號、站名、期限）<textarea class="in" rows="3" maxlength="1000" data-nf="text">${esc(DB().ntDec(n.text, S.fields))}</textarea></label>
@@ -452,7 +452,7 @@ function ntInsert(el, k) {
 }
 /** 複製到其他站：一樣的不重複加；那一站不能用的時機跳過 */
 function ntCopyTo(s, ids) {
-  const sig = (n) => JSON.stringify([n.when, n.days || 0, n.from || 1, n.time || '', !!n.repeat, n.grp, !!n.who, !!n.sup, !!n.dlg, !!n.ini, (n.mails || []).join(), n.type || 'card', n.title || '', n.text || '']); let k = 0, skip = 0;
+  const sig = (n) => JSON.stringify([n.when, n.days || 0, n.from || 1, n.time || '', !!n.repeat, n.grp, !!n.who, !!n.sup, !!n.dlg, !!n.ini, !!n.plus, (n.mails || []).join(), n.type || 'card', n.title || '', n.text || '']); let k = 0, skip = 0;
   ids.map(sOf).forEach((x) => (s.notify || []).forEach((n) => {
     const dueBad = ['before', 'overdue'].includes(n.when) && x.action !== 'monitor' && (!(x.due > 0) || (n.when === 'before' && (n.days || 1) >= x.due));
     if (dueBad || !ntWhen(x).some(([w]) => w === n.when)) { skip++; return; }

@@ -500,3 +500,6 @@ details.pp .row { margin-top: 8px; }
 /* 用什麼身分處理這一站（12/23） */
 .rolebar { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 10px 14px; border-radius: 8px; border-left: 4px solid var(--brand); background: var(--brand-soft); color: var(--ink); font-size: 14px; }
 .rolebar.dep { border-left-color: var(--late-ink); background: var(--late-bg); }
+/* 事項的單：截圖 */
+.shots{display:flex;flex-wrap:wrap;gap:8px}
+.shots img{display:block;height:120px;max-width:220px;object-fit:cover;object-position:top;border:1px solid var(--line,#d8dce3);border-radius:6px}

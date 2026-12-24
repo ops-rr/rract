@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>SOP 問題回報</title>
+<style>
+  /* 26.12.16：方案 C（步驟卡片）配色 */
+  :root {
+    --bg: #F3F5F9; --surface: #FFFFFF; --input: #F8F9FC; --seg: #E4E8F0;
+    --text: #1B1F3B; --label: #3A3F5C; --muted: #646A86; --ph: #9298B0;
+    --border: #DCE1EB; --dash: #B6BDD0;
+    --accent: #000180; --accent-soft: #E6E7F5; --red: #DC1C24;
+    --ok: #15803D; --ok-bg: #E7F7EF; --ok-border: #A6E3C1;
+    --na: #9AA0B6; --na-bg: #ECEEF4;
+    --todo: #9A5B00; --todo-bg: #FFF4E0;
+  }
+  body { font-family: "Microsoft JhengHei", "Noto Sans TC", -apple-system, "Segoe UI", sans-serif; font-size: 13px; color: var(--text); margin: 0; padding: 12px; background: var(--bg); }
+  .muted { color: var(--muted); font-size: 12px; }
+  .warn { color: #B45309; }
+  .req { color: var(--red); }
+  button { font-family: inherit; font-size: 13px; border-radius: 8px; padding: 5px 10px; cursor: pointer; border: 1px solid var(--border); background: var(--surface); color: var(--label); }
+  button:disabled { opacity: 0.5; cursor: default; }
+  button.primary { background: var(--accent); color: #FFFFFF; border: 0; border-radius: 20px; padding: 9px 30px; font-size: 14px; font-weight: 700; }
+  button.link { border: 0; padding: 0; color: var(--accent); background: none; font-size: 12px; }
+  select, input[type=text], textarea { width: 100%; box-sizing: border-box; font-size: 13px; padding: 7px 9px; border: 1px solid var(--border); border-radius: 8px; font-family: inherit; background: var(--input); color: var(--text); }
+  select:focus, input:focus, textarea:focus { outline: none; border-color: var(--accent); background: var(--surface); }
+  select:disabled { opacity: 0.55; }
+  textarea { height: 56px; resize: vertical; }
+  ::placeholder { color: var(--ph); }
+  label { display: block; font-size: 12px; color: var(--label); margin: 0 0 4px; }
+
+  /* 標題列與分頁 */
+  .head { display: flex; flex-direction: column; gap: 2px; margin-bottom: 10px; }
+  .head-title { font-size: 15px; font-weight: 700; }
+  .tabs { display: flex; gap: 4px; padding: 4px; background: var(--seg); border-radius: 20px; margin-bottom: 12px; }
+  .tab { flex: 1; border: 0; border-radius: 18px; background: none; padding: 7px 4px; font-size: 13px; color: var(--muted); display: flex; justify-content: center; align-items: center; gap: 6px; }
+  .tab.active { background: var(--surface); color: var(--text); font-weight: 700; box-shadow: 0 1px 2px rgba(27,31,59,0.12); }
+  .tab-badge { min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 9px; background: var(--red); color: #FFFFFF; font-size: 11px; line-height: 18px; font-weight: 700; }
+
+  /* 回報問題：步驟卡片（隱藏的卡片不算編號） */
+  #viewReport { display: flex; flex-direction: column; gap: 12px; counter-reset: step; }
+  .step-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .step-title { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; }
+  .step-title::before { counter-increment: step; content: counter(step); width: 20px; height: 20px; border-radius: 10px; background: var(--accent); color: #FFFFFF; font-size: 11px; display: flex; align-items: center; justify-content: center; }
+  .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .count-hint { color: var(--muted); font-weight: normal; }
+
+  #paste { border: 1.5px dashed var(--dash); border-radius: 8px; padding: 14px 8px; text-align: center; color: var(--muted); background: var(--input); }
+  #paste b { color: var(--text); font-size: 13px; }
+  .card { display: flex; gap: 10px; align-items: center; border: 1px solid var(--border); border-radius: 8px; padding: 6px; margin-bottom: 6px; background: var(--surface); }
+  .card img { width: 72px; height: 40px; object-fit: cover; border-radius: 4px; flex: 0 0 72px; }
+  .card-info { flex: 1; min-width: 0; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .card button { border: 0; background: none; color: var(--red); font-size: 12px; padding: 2px 4px; }
+
+  .deck-note { display: none; padding: 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--muted); font-size: 13px; text-align: center; }
+  #viewReport.blocked .deck-note { display: block; }
+  #viewReport.blocked .step-card, #viewReport.blocked .submit-row { display: none !important; }
+  .submit-row { display: flex; justify-content: space-between; align-items: center; padding: 2px 2px 0; }
+  .submit-row b { font-size: 13px; color: var(--text); }
+
+  /* 已回報問題 */
+  .list-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .seg { flex: 1; display: flex; gap: 2px; padding: 3px; background: var(--seg); border-radius: 8px; }
+  .seg button { flex: 1; border: 0; border-radius: 6px; background: none; padding: 5px 4px; font-size: 12px; color: var(--muted); }
+  .seg button.active { background: var(--surface); color: var(--text); font-weight: 700; box-shadow: 0 1px 2px rgba(27,31,59,0.12); }
+  .status-row { display: flex; gap: 16px; margin: 0 2px 12px; border-bottom: 1px solid var(--border); }
+  .status-row button { border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; padding: 4px 0 6px; margin-bottom: -1px; font-size: 12px; color: var(--muted); }
+  .status-row button.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 700; }
+  .status-row .n { margin-left: 4px; font-weight: normal; }
+  .icon-btn { width: 32px; height: 32px; padding: 0; display: flex; align-items: center; justify-content: center; color: var(--label); }
+  .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .icon-btn.spin svg { animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  #issueList { display: flex; flex-direction: column; gap: 12px; }
+  .item { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 1px 3px rgba(27,31,59,0.08); }
+  .item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .item-core { font-size: 14px; font-weight: 700; line-height: 1.4; word-break: break-word; }
+  .item-side { display: flex; gap: 6px; align-items: center; flex: 0 0 auto; }
+  .badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; background: var(--todo-bg); color: var(--todo); white-space: nowrap; }
+  .badge.doing { background: var(--accent-soft); color: var(--accent); }
+  .badge.done { background: var(--ok-bg); color: var(--ok); }
+  .badge.no { background: var(--na-bg); color: var(--muted); }
+  .badge.local { background: var(--na-bg); color: var(--label); }
+  .badge.fail { background: #FDE8E9; color: var(--red); }
+  .plus { padding: 3px 9px; font-size: 12px; font-weight: 700; }
+  .plus.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); opacity: 1; }
+  .plus-count { font-size: 11px; color: var(--muted); white-space: nowrap; }
+
+  .item-ai summary { cursor: pointer; color: var(--accent); font-size: 12px; }
+  .item-ai-body { white-space: pre-wrap; margin-top: 4px; color: var(--label); font-size: 12px; line-height: 1.6; }
+  .reply { background: var(--ok-bg); border-radius: 6px; padding: 6px 8px; font-size: 12px; white-space: pre-wrap; }
+  .shot { display: block; width: 100%; margin-top: 6px; border: 1px solid var(--border); border-radius: 6px; cursor: zoom-in; }
+  .links { display: flex; gap: 14px; }
+
+  /* 處理進度 */
+  .steps-head { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+  .steps-head .late { color: var(--red); font-weight: 700; }
+  .line { display: grid; gap: 4px; }
+  .line-s { height: 5px; border-radius: 3px; background: var(--border); }
+  .line-s.done { background: var(--ok); }
+  .line-s.now { background: var(--accent); }
+  .turn { margin-left: 5px; padding: 0 5px; border-radius: 8px; background: var(--red); color: #FFFFFF; font-size: 11px; font-weight: 700; }
+  /* 在清單直接處理這一站 */
+  .do-btn { align-self: stretch; border-color: var(--accent); color: var(--accent); font-weight: 700; padding: 7px 10px; }
+  .act { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid var(--accent); border-radius: 8px; }
+  .act-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+  .act-pick { display: flex; flex-wrap: wrap; gap: 6px; }
+  .act-pick button { font-size: 12px; }
+  .act-pick .on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+  .act-pick .ret { color: var(--red); }
+  .act-pick .ret.on { border-color: var(--red); background: #FDE8E9; color: var(--red); }
+  .act-link { display: flex; gap: 6px; }
+  .act-link input { flex: 1; min-width: 0; }
+  .act-link button { flex: 0 0 auto; font-size: 12px; }
+  .act-ok { align-self: flex-end; border: 0; background: var(--accent); color: #FFFFFF; font-weight: 700; padding: 7px 18px; }
+  .act-ok.ret { background: var(--red); }
+  .item-meta { font-size: 12px; color: var(--label); line-height: 1.5; }
+  .item-meta2 { font-size: 11px; color: var(--muted); margin-top: -4px; }
+  details.test { margin-top: 16px; }
+  #log { font-family: Consolas, monospace; font-size: 11px; height: 150px; overflow: auto; background: var(--input); border: 1px solid var(--border); border-radius: 6px; padding: 6px; white-space: pre-wrap; margin-top: 6px; }
+</style>
+</head>
+<body>
+<div id="gate" style="padding:16px">
+  <div class="muted" id="gateMsg">載入中…</div>
+  <div style="margin-top:10px; display:flex; gap:8px">
+    <button class="primary" id="gateLogin" style="padding:7px 16px; font-size:13px; display:none">登入</button>
+    <button id="gateTab" style="display:none">在新分頁登入</button>
+  </div>
+</div>
+
+<div id="app" style="display:none">
+  <div class="head">
+    <div class="head-title">SOP 問題回報</div>
+    <div class="muted" id="who"></div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" id="tabReport">回報問題</button>
+    <button class="tab" id="tabList">已回報問題<span class="tab-badge" id="pageBadge" style="display:none"></span></button>
+  </div>
+
+  <div id="viewReport">
+    <div class="deck-note">這份簡報目前未開放回報，如需開放請洽 SOP Team</div>
+    <div class="step-card" id="sheetBox" style="display:none">
+      <div class="step-title">選擇問題表</div>
+      <select id="sheet" aria-label="問題表"></select>
+    </div>
+
+    <div class="step-card">
+      <div class="step-title">貼上截圖</div>
+      <div id="cards"></div>
+      <div id="paste"><b>截圖後按 Ctrl + V 貼上</b><br><span class="muted">會記錄貼上當下的頁面，可切換頁面再貼（最多 4 張）</span></div>
+    </div>
+
+    <div class="step-card">
+      <div class="step-title">問題分類</div>
+      <div class="grid2">
+        <div><label for="flow">問題流程 <span class="req">*</span></label><select id="flow"></select></div>
+        <div><label for="scope">修改範圍</label><select id="scope"></select></div>
+        <div><label for="issueType">問題類型 <span class="req">*</span></label><select id="issueType"></select></div>
+        <div><label for="priority">優先度 <span class="req">*</span></label><select id="priority"></select></div>
+      </div>
+    </div>
+
+    <div class="step-card">
+      <div class="step-title">描述問題</div>
+      <div>
+        <label for="coreIssue">一句話核心問題 <span class="req">*</span> <span class="count-hint"><span id="coreCount">0</span>/60</span></label>
+        <input type="text" id="coreIssue" maxlength="60" placeholder="例：與缺少發票路線衝突，優先順序不明">
+      </div>
+      <div>
+        <label for="detailContext">問題內容補充</label>
+        <textarea id="detailContext" placeholder="例：當賣家驗收照為 Weak 但買家承認部分退時"></textarea>
+      </div>
+      <div>
+        <label for="suggestion">建議更改作法/內容 <span class="req">*</span></label>
+        <textarea id="suggestion" placeholder="例：建議在 Remark 1 補充優先判定規則"></textarea>
+      </div>
+    </div>
+
+    <div class="submit-row">
+      <div style="display:flex; flex-direction:column; gap:2px">
+        <span class="muted">送交</span>
+        <b id="picInfo">—</b>
+        <span class="muted" id="draftInfo"></span>
+      </div>
+      <button class="primary" id="submitBtn">送出</button>
+    </div>
+  </div>
+
+  <div id="viewList" style="display:none">
+    <div class="list-head">
+      <div class="seg" id="scopeSeg" role="tablist" aria-label="範圍">
+        <button data-v="page" class="active">這一頁</button>
+        <button data-v="all">整份簡報</button>
+        <button data-v="mine">我的<span class="turn" id="nTurn" style="display:none"></span></button>
+      </div>
+      <button class="icon-btn" id="reloadBtn" aria-label="重新整理" title="重新整理">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 1 1-2.64-6.36"></path><path d="M21 3v6h-6"></path>
+        </svg>
+      </button>
+    </div>
+    <div class="status-row" id="statusRow" role="tablist" aria-label="狀態">
+      <button data-v="open" class="active">處理中<span class="n" id="nOpen"></span></button>
+      <button data-v="closed">已結案<span class="n" id="nClosed"></span></button>
+    </div>
+    <div id="issueList"><div class="muted">讀取中…</div></div>
+  </div>
+
+  <details class="test" id="testBox" style="display:none">
+    <summary class="muted" style="cursor:pointer">測試資訊</summary>
+    <div id="log"></div>
+  </details>
+</div>
+
+<script src="config.js?v=20261224e"></script>
+<script type="module" src="db.js?v=20261224e"></script>
+<script src="sop.js?v=20261224e"></script>
+</body>
+</html>
