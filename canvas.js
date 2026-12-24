@@ -491,12 +491,13 @@ function routeHTML(r) {
     <div class="blk"><h4>基本</h4><div class="pg"><label>名稱（中文）<input class="in" data-rp="zh" value="${esc(r.name.zh)}"></label><label>名稱（English）<input class="in" data-rp="en" value="${esc(r.name.en)}"></label>
       <label>案件類型<input class="in" value="${esc((D.caseTypes[r.type] || {}).name ? D.caseTypes[r.type].name.zh : r.type)}" disabled></label><label class="ck" style="flex-direction:row;align-self:end;color:var(--ink)"><input type="checkbox" data-rp="active" ${r.active ? 'checked' : ''}> 啟用這條路徑</label></div></div>
     <div class="blk"><h4>路徑規則</h4><div class="row" style="gap:6px 18px"><label class="ck"><input type="checkbox" data-rp="noDispute" ${r.noDispute ? 'checked' : ''}> 不開放爭議</label><label class="ck"><input type="checkbox" data-rp="noCorrection" ${r.noCorrection ? 'checked' : ''}> 不開放要求更正</label><label class="ck"><input type="checkbox" data-rp="oneRid" ${r.oneRid ? 'checked' : ''}> 一位專員、一筆 RID 開一張單</label><label class="ck"><input type="checkbox" data-rp="noAgree" ${r.noAgree ? 'checked' : ''}> 不問「是否同意 QA 判斷」</label></div>
+      ${DB().typeShow(cf.caseTypes[r.type]).rids ? `<label class="fl" style="margin-top:10px">同一個 RID<select class="in" data-rr="ridBy" style="max-width:320px"><option value="">整個 RID 一張單</option><option value="agent" ${r.ridBy === 'agent' ? 'selected' : ''}>每位專員各一張單</option></select></label><div class="sub" style="margin:4px 0 10px">只跟這條路徑進行中的單比；別條路徑有單時只提示，不會擋。</div>` : ''}
       ${!r.noDispute ? `<div class="pg"><label>爭議裁決${ruleSel('rDec', r.disputeDecider || '', '不設', 'data-rr')}</label><label>上訴仲裁${ruleSel('rArb', r.appealArbiter || '', '不設', 'data-rr')}</label><label>成績修正${ruleSel('rCor', r.correctionOwner || '', '不設', 'data-rr')}</label></div>` : ''}</div>
     ${r.type === 'QUIZ' ? `<div class="blk"><h4>什麼時候用這條路徑</h4><div class="sub" style="margin-bottom:8px">RRTP 確認立案時，依專員的單位和測驗類別自動選路徑，達標標準、成績同步也照這條路徑。啟用中的測驗路徑不能重疊。</div>
       <div class="fl">適用單位（都不勾＝不限）${ckList('units', Object.keys(UNITS).map((k) => [k, UNITS[k][0]]), r.units)}</div>
       <div class="fl" style="margin-top:10px">測驗類別（都不勾＝名稱有「晨練」的）${(CF.quizCats || []).length || (r.quizCats || []).length ? ckList('quizCats', catOpts(r), r.quizCats) : '<div class="sub">還沒有從 RRTP 讀到類別，Apps Script 執行一次 syncTest 或等下一次成績同步就會出現。</div>'}</div></div>` : ''}
     ${r.type !== 'QUIZ' && DB().typeShow(cf.caseTypes[r.type]).rids ? `<div class="blk"><h4>自動立案</h4><label class="ck"><input type="checkbox" data-rp="autoQ" ${r.auto === 'qasa' ? 'checked' : ''}> QASA 出現 WJ 時，用這條路徑自動開單</label>
-      ${r.auto === 'qasa' ? `<div class="sub" style="margin:6px 0 8px">一件 WJ 開一張，停在第 1 站等人補 L1／L2 再送出。同一個 RID 不會重複開。</div>
+      ${r.auto === 'qasa' ? `<div class="sub" style="margin:6px 0 8px">一件 WJ 開一張，停在第 1 站等人補 L1／L2 再送出。${r.ridBy === 'agent' ? '同一個 RID 每位專員各一張。' : '同一個 RID 只開一張；QASA 上的專員和單子不同時，由開單的 QA 決定要不要換人。'}</div>
       <label class="fl">誰補分類並送出<select class="in" data-rr="rAuto"><option value="qa">原本評分的 QA</option>${Object.keys(UNITS).filter((k) => !DB().unitExt(cf, k)).map((k) => `<option value="unit:${k}" ${r.autoBy === 'unit:' + k ? 'selected' : ''}>單位：${esc(UNITS[k][0])}</option>`).join('')}</select></label>
       ${wjOther ? `<div class="fl" style="margin-top:10px">哪些單位的專員出現 WJ，用這條路徑開單<div class="sub" style="margin:2px 0 6px">「${esc(cf.routes[wjOther].name.zh)}」也接 QASA，所以要分單位。都不勾＝另一條沒勾到的都走這條。</div>${ckList('units', agUnits(r).map((k) => [k, UNITS[k][0]]), r.units)}</div>` : ''}` : ''}</div>` : ''}
     ${botHTML(r)}
@@ -719,7 +720,7 @@ panel.addEventListener('change', (ev) => {
     changed(); return;
   }
   if (el.matches('input[type=text],input:not([type]),textarea')) return;
-  if (el.dataset.rr) { push(); r[{ rDec: 'disputeDecider', rArb: 'appealArbiter', rCor: 'correctionOwner', rAuto: 'autoBy' }[el.dataset.rr]] = el.value; changed(); return; }
+  if (el.dataset.rr) { push(); r[{ rDec: 'disputeDecider', rArb: 'appealArbiter', rCor: 'correctionOwner', rAuto: 'autoBy', ridBy: 'ridBy' }[el.dataset.rr]] = el.value; changed(); return; }
   if (el.dataset.sp && s) { pushOnce(); if (stepSet(s, el.dataset.sp, el.value, el) === 'redraw') { renderPanel(); return; } changed(); return; }
   if (el.dataset.rl) { push(); const [k, v] = el.dataset.rl.split('|'), l = (r[k] || []).filter((x) => x !== v); r[k] = el.checked ? l.concat(v) : l; changed(); return; }
   if (el.dataset.rp === 'autoQ') { push(); if (el.checked) { r.auto = 'qasa'; r.autoBy = r.autoBy || 'qa'; } else { delete r.auto; delete r.autoBy; } changed(); return; }

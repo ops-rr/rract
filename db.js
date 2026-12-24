@@ -136,7 +136,7 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-24v';
+const VERSION = 'RRACT-dev-2026-12-25a';
 // 2026-12-21b：RRTP 按「確認立案」直接開單（RRTP db.js 照搬 c_create／in_create，這裡改要一起改）；QUIZ_STD 範本第 5、6、8 站改 TW BPO 管理
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
 // 2026-12-13q：案件類型分錯誤改善／績效輔導；觀察項目可取消、觀察期與額外條件可調；達標方向；爭議與上訴
@@ -1530,7 +1530,7 @@ function summaryOf(c, us) {
     batch: c.batch || '', batchN: c.batchN || 0,
     // 狀態呈現（12/18）：退回重寫第幾次、延長觀察次數、是否在處置分支、終止原因
     retN: c.status === 'open' && c.retFlag === c.step ? ((c.retN || {})[c.step] || 1) : 0, extN: c.extN || 0, inBr: !!step.branch || step.tag === 'disp', termReason: c.termReason || null,
-    ...(c.ap ? { ap: c.ap.st } : {}),
+    ...(c.ap ? { ap: c.ap.st } : {}), ...(c.ridAsk ? { ridAsk: true } : {}),     // QASA 上的專員不同，等 QA 決定（12/25）
     ...(isItem(c) ? { kind: 'item', subj: c.subj || {}, pic: c.pic || '', picName: (us[c.pic] || {}).name || c.pic || '', pic2: c.pic2 || '', pic2Name: (us[c.pic2] || {}).name || c.pic2 || '', cls: c.cls || {}, plus: c.plus || [], ai: c.ai || '', shots: c.shots || [], ...(c.src && c.src.ref ? { ref: c.src.ref } : {}),
       line: mainLine(c.snap).filter((no) => no !== 1).map((no) => Object.assign({ n: no }, stepOf(c, no).name, (c.stepsAt || {})[no] ? { done: c.stepsAt[no] } : {})),   // 主線有哪些站（RR Helper 側邊欄畫進度用）
       last: c.last ? { by: (us[c.last.by] || {}).name || c.last.by || '', label: c.last.label || null, note: String(c.last.note || '').slice(0, 300) } : null } : {}),
@@ -1564,8 +1564,47 @@ function wjClash(cf, key, r) {
   const hit = (a, b) => ((a || []).length && (b || []).length ? a.some((x) => b.includes(x)) : !(a || []).length && !(b || []).length);
   return Object.keys(cf.routes || {}).find((k) => { const o = cf.routes[k]; return k !== key && o.auto === 'qasa' && o.active && hit(o.units, r.units); }) || '';
 }
+// ───────── 同一個 RID 能不能再開一張（12/25）─────────
+// 路徑設定 ridBy：沒設＝整個 RID 一張（WJ）；'agent'＝每位專員各一張（例如扣分平反）。只跟同一條路徑比，別條路徑有單只提示
+/** 要一起比對的路徑：接 QASA 的路徑（可能依單位分成幾條）算同一條，其他只看自己 */
+const ridLine = (cf, key) => { const rs = cf.routes || {}; return (rs[key] || {}).auto === 'qasa' ? Object.keys(rs).filter((k) => rs[k].auto === 'qasa') : [key]; };
+/** 摘要裡擋住這筆 RID 的單（只看進行中）；agent＝要開給誰 */
+const ridHit = (cf, key, rows, rid, agent) => rows.find((x) => x.status === 'open' && ridLine(cf, key).includes(x.route) && (x.rids || []).includes(rid) && ((cf.routes[key] || {}).ridBy !== 'agent' || (x.members || []).includes(agent)));
+/** QASA 上的專員和單子不同：通知開單的 QA 決定。用第 1 站的群組；第 1 站沒設通知，就用第一個不是交給專員或 TL 的站 */
+function askDocs(c, cf, us, t) {
+  const k = c.ridAsk, s = ((c.snap || {}).steps || []).filter((x) => x.no === 1 || !['member', 'member_tl'].includes(x.assignee)).find((x) => ntList(c, cf, x.no).length);
+  if (!k || !s || c.status !== 'open') return [];
+  const n0 = ntList(c, cf, s.no)[0], zh = (cf.seatalkGroups[n0.grp] || {}).lang === 'zh', nm = (e) => (us[e] || {}).name || String(e).replace(/@.*/, '');
+  const n = Object.assign({}, n0, { id: 'ridask', when: 'enter', who: false, sup: false, dlg: false, plus: false, ini: true, mails: [],
+    title: zh ? 'QASA 上的專員改了，請確認' : 'Agent changed in QASA, please confirm',
+    text: zh ? `{單號} {標題}\nRID ${k.rid}\n案件上的專員：${nm(k.old)}\nQASA 上的專員：${nm(k.agent)}\n請到案件頁選「改成 ${nm(k.agent)}」或「維持 ${nm(k.old)}」` : `{case} {title}\nRID ${k.rid}\nAgent on the case: ${nm(k.old)}\nAgent in QASA: ${nm(k.agent)}\nOpen the case and choose which agent is correct.` });
+  return [{ caseId: c.id, step: c.step, stepAt: c.stepAt || 0, due: c.due || 0, kind: 'enter', n, at: t, st: 'wait', tries: 0, made: t }];
+}
+/** 誰能決定：開單的 QA（啟案人）；管理員要先打開「代為處理」 */
+const canPickAgent = (c, me) => !!c.ridAsk && c.status === 'open' && !!me && (c.initiator === me.email || adm());
+/** 能不能直接換人：只有一位專員、一筆 RID 的單可以 */
+const canSwap = (c) => { const ms = activeMembers(c); return ms.length === 1 && (ms[0].rids || []).filter((r) => !r.removed).length === 1; };
+/** 改成 QASA 上的專員：原專員移出，回到第 1 站讓 QA 確認分類再送出。原專員階段填的內容收進 c.was，不留給新專員 */
+function swapAgent(c, us) {
+  const k = c.ridAsk, x = k.src, u = us[k.agent], old = activeMembers(c)[0], nm = (e) => (us[e] || {}).name || String(e).replace(/@.*/, '');
+  if (!canSwap(c)) fail('這張單有多位專員或多筆 RID，不能直接換人。請終止後分開重開 / This case has several agents or RIDs; terminate it and open separate cases');
+  if (!u || u.active === false) fail(`${k.agent} 不在使用者名單或已停用，請先到設定新增 / Agent is not on the user list or inactive`);
+  const s1 = stepOf(c, 1), keep = s1.groups || [], f1 = {};
+  keep.forEach((g) => { if ((c.fields.case || {})[g]) f1[g] = c.fields.case[g]; });
+  c.was = (c.was || []).concat({ email: old.email, mid: old.id, step: c.step, at: now(), by: ME.email, fields: c.fields.case || {}, monitor: c.monitor && c.monitor.startAt ? { startAt: c.monitor.startAt, endAt: c.monitor.endAt } : null, ap: c.ap || null, disputes: c.disputes || [] });
+  old.status = 'removed'; old.removedReason = 'agent';
+  c.members.push({ id: 'm' + (c.members.length + 1), email: k.agent, tlAtCreate: u.sup || '', status: 'active', rids: [{ rid: k.rid, dispute: '' }] });
+  c.title = String(c.title || '').split(nm(old.email)).join(nm(k.agent));
+  if (String(c.scenario || '').trim() === String((c.src || {}).cmt || '').trim() && String(x.cmt || x.cmtEn || '').trim()) c.scenario = String(x.cmt || x.cmtEn).trim();
+  c.src = x; c.fields.case = f1;
+  ['ridAsk', 'ridKeep', 'returnedFrom', 'retFlag', 'retN', 'last', 'pend', 'from', 'sent', 'bN', 'ap', 'apPast', 'disputes', 'extN', 'postponed', 'ppN', 'stepsAt', 'suggest'].forEach((f) => { delete c[f]; });
+  if (c.monitor) c.monitor = { items: c.monitor.items, days: c.monitor.days, startAt: 0, endAt: 0, small: false, autoItems: c.monitor.autoItems || [] };
+  c.step = 1; c.stepAt = now(); c.done = {}; c.viewers = [];     // 原專員的 TL 不再看得到
+  c.assignees = step1Who(c, us); c.due = s1.due ? addDue(now(), s1.due, s1) : 0;
+  c.snap.steps.filter((s) => s.no !== 1).forEach((s) => resolveStep(s, c, us, now()));     // 換人後每一站都要找得到人
+}
 /** 案件上的 QA 評分資料（c.src）：from＝qasa 系統帶入、qa 手填 */
-function qaSrc(x) { const o = { from: 'qasa', wj: x.wj !== false }; ['rid', 'flow', 'qa', 'qaAt', 'doneAt', 'close', 'score', 'cmt', 'cmtEn'].forEach((k) => { o[k] = x[k] == null ? '' : x[k]; }); return o; }
+function qaSrc(x) { const o = { from: 'qasa', wj: x.wj !== false }; ['rid', 'agent', 'flow', 'qa', 'qaAt', 'doneAt', 'close', 'score', 'cmt', 'cmtEn'].forEach((k) => { o[k] = x[k] == null ? '' : x[k]; }); return o; }
 /** 由 QASA 的一筆評分組出案件（還沒寫入）；x＝qaIn 的內容。autoBy＝誰補分類並送出：'qa' 原評分 QA、'unit:代碼' */
 function wjCase(cf, us, x, id) {
   const u = us[x.agent], key = wjRoute(cf, (u || {}).unit || ''), r = cf.routes[key];
@@ -1700,6 +1739,7 @@ function ntField(c, us, g, k, zh) {
 }
 /** 一次寫入案件、摘要、紀錄；通知另外寫，寫不進去不影響案件 */
 async function commit(c, logs, us) {
+  if (c.ridAsk && c.status !== 'open') fail('QASA 上這筆 RID 的專員改了，請開單的 QA 先在案件頁選要改成誰，再結案 / The agent changed in QASA. The QA who opened this case must choose the agent before it can be closed');
   c.updatedAt = now();
   c.viewers = viewersOf(c, us);
   const o0 = ORIG.get(c), was = o0 ? o0.who.concat(o0.dl) : [ME.email];     // 這次動作之前的處理人和代理人
@@ -1989,9 +2029,17 @@ const ACTIONS = {
     });
     // RID 已經在進行中的單（建立頁即時提示，原型 CaseCreate）
     const rids = (b.members || []).flatMap((m) => m.rids || []);
-    const ridUsed = {};
-    if (rids.length) (await S.list('caseSummaries')).filter((x) => x.status === 'open').forEach((x) => (x.rids || []).forEach((rid) => { if (rids.includes(rid)) ridUsed[rid] = x.id; }));
-    return { steps, ridUsed };
+    const ridUsed = {}, ridNote = {};     // 12/25：key＝專員|RID。ridUsed 會擋；ridNote 只提示（別條路徑有單，或同一條路徑已結案）
+    if (rids.length) {
+      const rows = await S.list('caseSummaries'), line = ridLine(cf, b.route);
+      (b.members || []).forEach((m) => (m.rids || []).forEach((rid) => {
+        const k = m.email + '|' + rid, hit = ridHit(cf, b.route, rows, rid, m.email);
+        if (hit) { ridUsed[k] = hit.id; return; }
+        const l = rows.filter((x) => (x.rids || []).includes(rid)).map((x) => ({ id: x.id, open: x.status === 'open', same: line.includes(x.route), routeName: x.routeName, names: x.memberNames || [] }));
+        if (l.length) ridNote[k] = l;
+      }));
+    }
+    return { steps, ridUsed, ridNote };
   },
 
   /** 建立案件：用 RID 查 QASA 送來的評分（qaIn/{RID}），沒有就回傳 null */
@@ -2021,14 +2069,15 @@ const ACTIONS = {
     if (!ms.length) fail('至少要有一位成員 / Add at least one member');
     const seen = new Set();
     ms.forEach((m) => { if (!us[m.email]) fail('成員不在使用者名單 / Member not on user list: ' + m.email); if (seen.has(m.email)) fail('成員重複 / Duplicate member: ' + m.email); seen.add(m.email); });
-    // 同一筆 RID 不能同時出現在兩張還沒結案的單（Spec 4.5）：摘要裡有 RID，不用讀每張單
+    // 同一筆 RID 能不能再開（Spec 4.5；12/25 改成照路徑設定 ridBy，只跟同一條路徑進行中的單比）：摘要裡有 RID，不用讀每張單
     const rids = ms.flatMap((m) => (m.rids || []).map((x) => String(x).trim()).filter(Boolean));
-    if (new Set(rids).size !== rids.length) fail('同一張單裡 RID 重複 / Duplicate RID in this case');
+    const perAgent = r.ridBy === 'agent' && (r.oneRid || (cf.caseTypes[b.type] || {}).split);     // 每位專員各一張、送出會拆單：不同專員可以填同一筆
+    const ridKeys = perAgent ? ms.flatMap((m) => (m.rids || []).map((x) => String(x).trim()).filter(Boolean).map((x) => m.email + '|' + x)) : rids;
+    if (new Set(ridKeys).size !== ridKeys.length) fail('同一張單裡 RID 重複 / Duplicate RID in this case');
     if (rids.length) {
-      const used = {};
-      (await S.list('caseSummaries')).filter((x) => x.status === 'open').forEach((x) => (x.rids || []).forEach((r) => { used[r] = x.id; }));
-      const dup = rids.filter((x) => used[x]);
-      if (dup.length) fail('這些 RID 已在進行中的單裡 / RIDs already in an open case: ' + dup.map((x) => `${x}（${used[x]}）`).join('、'));
+      const rows = await S.list('caseSummaries');
+      const dup = ms.flatMap((m) => (m.rids || []).map((x) => String(x).trim()).filter(Boolean).map((x) => [x, ridHit(cf, b.route, rows, x, m.email)])).filter((x) => x[1]);
+      if (dup.length) fail('這些 RID 已在進行中的單裡 / RIDs already in an open case: ' + dup.map(([x, o]) => `${x}（${o.id}）`).join('、'));
     }
     // 每位成員各開一張單（12/15，案件類型設定 split）：一次選多位專員，送出後拆成多張，標題和說明共用，第 1 步的成員欄位各自帶入
     // 開了平反的路徑（12/22）：一位專員、一筆 RID 開一張單，貼多筆就拆成多張
@@ -2161,7 +2210,8 @@ const ACTIONS = {
     const me = await whoAmI();
     const c = await loadCase(b.id);
     if (!me.internal && !(c.viewers || []).includes(me.email)) fail('沒有權限查看這張單 / No access to this case');
-    const log = (await S.list(`cases/${b.id}/log`)).sort((x, y) => x.at - y.at);
+    let log = (await S.list(`cases/${b.id}/log`)).sort((x, y) => x.at - y.at);
+    if (!me.internal && (c.was || []).length) { const t0 = c.was.at(-1).at; log = log.filter((l) => l.at >= t0 && l.act !== 'agent'); delete c.was; }     // 換過專員：外部只看到換人之後的紀錄（12/25）
     const mon = c.monitor ? (await S.list(`cases/${b.id}/mon`)).sort((x, y) => x.at - y.at) : [];
     // 之後每一步預計的處理人（步驟列顯示用；找不到人就空白）
     const us = await users(), plan = {};
@@ -2419,7 +2469,22 @@ const ACTIONS = {
       if (!note) fail('請輸入留言 / Write a comment');
       return commit(c, [log({ act: 'comment' })], us).then(() => ({ ok: true }));
     }
+    if (b.act === 'agent') {   // QASA 上的專員不同：改成新專員，或維持原專員（12/25）
+      if (!c.ridAsk) fail('這張單沒有要確認的專員，請重新整理 / Nothing to confirm, please refresh');
+      if (!canPickAgent(c, me)) fail('只有開單的 QA 或管理員（先打開「代為處理」）可以決定 / Only the QA who opened this case or an admin acting for others can decide');
+      if (b.agent !== c.ridAsk.agent) fail('QASA 上的專員又改了，請重新整理 / The agent changed again, please refresh');
+      const k = c.ridAsk, nm = (e) => (us[e] || {}).name || e, tail = note ? '：' + note : '', at = c.step;
+      if (b.pick === 'keep') {
+        c.ridKeep = { agent: k.agent, by: me.email, at: now() }; delete c.ridAsk;
+        return commit(c, [log({ act: 'agent', note: `維持 ${nm(k.old)}${tail}` })], us).then(() => ({ ok: true }));
+      }
+      if (b.pick !== 'new') fail('請選要改成誰 / Choose an agent');
+      swapAgent(c, us);
+      if (c.assignees.some((a) => a.email === me.email)) ORIG.set(c, Object.assign({}, ORIG.get(c), { step: 1, stepAt: c.stepAt, who: c.assignees.map((a) => a.email) }));     // 自己按的，不用再通知自己「輪到你」；期限提醒照排
+      return commit(c, [log({ act: 'agent', step: at, note: `${nm(k.old)} → ${nm(k.agent)}，回到第 1 站${tail}` })], us).then(() => ({ ok: true }));
+    }
     if (!canAct(c)) fail('現在不是你處理的步驟 / Not your step');
+    if (c.ridAsk && c.step === 1) fail('請先選這張單要開給哪一位專員，再送出 / Choose the agent before submitting');
 
     // 畫布版的單：除了下面幾個固定動作，都是按按鈕
     if (isBtn(c.snap) && !['correction', 'resubmit', 'nofill', 'postpone'].includes(b.act)) return pressBtn(c, step, b, us, await conf());
@@ -2786,6 +2851,7 @@ const ACTIONS = {
     const route = { type: r.type, name: str(r.name), version, active: r.active !== false, monitorItems, monDaysMin: dMin, monDaysMax: dMax,
       disputeDecider: r.disputeDecider || '', appealArbiter: r.appealArbiter || '', correctionOwner: r.correctionOwner || '', steps, ends,
       noDispute: !!r.noDispute, noCorrection: !!r.noCorrection, noAgree: !!r.noAgree, oneRid: !!r.oneRid };
+    if (r.ridBy === 'agent') route.ridBy = 'agent';     // 同一個 RID：每位專員各一張；沒設＝整個 RID 一張（12/25），不影響版本
     if (r.bot) route.bot = true;     // 用 SeaTalk Bot 發通知（12/24）：不影響版本，進行中的單馬上適用
     // 關注人、適用單位、測驗類別（12/23）：沒設就不存
     const watch = uniq(r.watch || []); watch.forEach((w) => { if (!rules.concat('tl_sup').includes(w)) fail('關注人的設定不正確 / invalid watcher'); }); if (watch.length) route.watch = watch;
@@ -3316,7 +3382,7 @@ async function api(action, payload) {
     preview: PREVIEW,
     pv2: PV2,
     api,
-    isItem, canSetPic, sopPic, driveToken: () => S.auth.driveToken(), FIELDS, OPT_NAME, optSync, MON_TYPES, monStatus, monGate, wjClash, NT_WHEN, NT_TOKENS, NT_QA, NT_MON, NT_REF, quizRoute, quizClash, ntDec, ntEnc, linkCfg, linksOf, driveUpload, monOwe, depOf, depWord, DEP_TYPES, monWait, monAuto, monNotes, isBtn, toBtns, mainLine, orderSteps, routeProblems, endOf, fwdBtn, btnWhy, sodOf, apCfg, apLive, apCan, fieldOff, mdOf, labelsOf, termReasons, termWhoOf, closeOptsOf, PP_DEFAULT, NOFILL_DEFAULT, addDue, missingOf, badOf, roleOf, unitExt, dayKey, typeShow, KIND_DEFAULT,
+    isItem, canSetPic, sopPic, driveToken: () => S.auth.driveToken(), FIELDS, OPT_NAME, optSync, MON_TYPES, monStatus, monGate, wjClash, canPickAgent: (c) => canPickAgent(c, ME), canSwap, NT_WHEN, NT_TOKENS, NT_QA, NT_MON, NT_REF, quizRoute, quizClash, ntDec, ntEnc, linkCfg, linksOf, driveUpload, monOwe, depOf, depWord, DEP_TYPES, monWait, monAuto, monNotes, isBtn, toBtns, mainLine, orderSteps, routeProblems, endOf, fwdBtn, btnWhy, sodOf, apCfg, apLive, apCan, fieldOff, mdOf, labelsOf, termReasons, termWhoOf, closeOptsOf, PP_DEFAULT, NOFILL_DEFAULT, addDue, missingOf, badOf, roleOf, unitExt, dayKey, typeShow, KIND_DEFAULT,
     signIn: async (email) => { try { await S.auth.signIn(email); } catch (e) { throw new Error(friendly(e)); } },
     override,
     signOut: () => { ME = null; ovrTill = 0; currentEmail = null; return S.auth.signOut(); },

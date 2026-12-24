@@ -90,7 +90,7 @@
       monSendRule: '全部目標達成就能送回 TW；觀察期滿還沒達成也可以送，但會標記「樣本不足」由 TW 決定。', minDaysV: '至少 {n} 天', minSampleV: '樣本 ≥ {n}', linkReq: '需附連結',
       itemCode: '代碼', itemName: '項目名稱', itemType: '類型', adjRange: '起案時可調整的範圍', itemExtra: '額外條件', extraTitle: '每日指標：至少幾天達標；比率：最少樣本數', noItems: '這條路徑沒有觀察項目', addItem: '＋ 觀察項目',
       monItemsNote: '類型固定在程式裡：案件監控、測驗成績、完成證據、定期回報、每日指標、比率。數值全部手動填寫，沒填的日子顯示為漏填。只有目標數字不同就用可調整範圍，項目不同才開新路徑。',
-      act_mon_update: '更新 Monitor', act_comment: '留言', act_extend: '延長觀察',
+      act_mon_update: '更新 Monitor', act_comment: '留言', act_agent: '確認專員', act_extend: '延長觀察',
       lowest: '最低', highest: '最高', xDaily: '至少幾天達標', xRate: '最少樣本數',
       adjExplain: '起案人開單時可以在這個範圍內改目標，例如目標 10 筆、範圍 8–15，嚴重的單可以調高到 15。兩格都留空＝目標固定，起案人不能改。',
       extraExplain: '只有兩種類型需要：「每日指標」要填至少幾天達標（例如觀察 10 天、至少 8 天達標）；「比率」要填最少樣本數（例如至少看 20 筆才算數）。這個數字也可以設可調整範圍，觀察期天數也一樣，起案時依案件調整，不用為了數字不同開新路徑。',
@@ -234,7 +234,7 @@
       monSendRule: 'Can send to TW when all targets are met. If the period ends first, it can still be sent but is marked "Sample too small" for TW to decide.', minDaysV: 'at least {n} days', minSampleV: 'sample ≥ {n}', linkReq: 'link required',
       itemCode: 'Code', itemName: 'Item', itemType: 'Item type', adjRange: 'Initiator can adjust', itemExtra: 'Extra rule', extraTitle: 'Daily metric: days to meet; Rate: minimum sample', noItems: 'No monitor items on this route', addItem: '+ Monitor item',
       monItemsNote: 'Item types are fixed in code: Case log, Score, Evidence, Periodic report, Daily metric, Rate. All values are entered manually; a missed day shows as missing. Use the adjustable range for different numbers; new route only when the items differ.',
-      act_mon_update: 'Monitor update', act_comment: 'Comment', act_extend: 'Monitoring extended',
+      act_mon_update: 'Monitor update', act_comment: 'Comment', act_agent: 'Agent confirmed', act_extend: 'Monitoring extended',
       lowest: 'Min', highest: 'Max', xDaily: 'Days to meet', xRate: 'Min sample',
       adjExplain: 'When opening a case, the initiator can change the target within this range (e.g. target 10, range 8–15). Leave both empty to keep the target fixed.',
       extraExplain: 'Only two types need it: Daily metric = how many days must meet the target (e.g. 8 of 10 days); Rate = minimum sample size (e.g. at least 20 cases). It can have an adjustable range too, as can the monitoring period, so different numbers never need a new route.',
@@ -368,6 +368,7 @@
   const isOverdue = (s) => s.status === 'open' && s.due && s.due < Date.now();
   const isMine = (s) => s.status === 'open' && ((s.assignees || []).includes(me.email) || (s.dWho || []).includes(me.email));   // 輪到我處理，或有爭議等我裁決／修正
   // 代理人（12/23）：處理人的代理人隨時可以代為處理；和自己的待辦分開列
+  const isAsk = (s) => s.status === 'open' && !!s.ridAsk && s.initiator === me.email;   // QASA 上的專員改了，等我（開單的 QA）決定（12/25）
   const isDep = (s) => s.status === 'open' && !isMine(s) && (s.dlg || []).includes(me.email);
   const depFor = (s) => t('actingFor', { who: (s.dlg || []).map((e, i) => (e === me.email ? s.dlgFor[i] : '')).filter(Boolean).join('、') });
   // 結果與標籤的顯示名稱（12/18）：設定頁「顯示名稱」可改，沒改用程式預設
@@ -380,6 +381,7 @@
   const U = (zh, en) => (lang === 'en' ? en : zh);
   /** 狀態標籤（照原型）：逾期、輪到我、進行中、已改善、轉處置、終止 */
   function statusPill(s) {
+    if (me && isAsk(s)) return `<span class="pill late">${esc(U('專員待確認', 'Confirm agent'))}</span>`;
     if (s.status === 'open') {
       if (isOverdue(s)) return `<span class="pill late">${esc(t('overdue'))}</span>`;
       if (isMine(s)) return `<span class="pill mine">${esc(t('myTurn'))}</span>`;
@@ -574,7 +576,7 @@
       </div>
       <div class="tbox" id="box">${spinBox()}</div>`);
     let rows = [], tab = startTab || 'mine', del = null;   // del：刪除模式，記勾選的單號（只有管理員）
-    const TABS = { mine: (s) => isMine(s), dep: (s) => isDep(s), open: (s) => s.status === 'open', done: (s) => s.status !== 'open' };
+    const TABS = { mine: (s) => isMine(s) || isAsk(s), dep: (s) => isDep(s), open: (s) => s.status === 'open', done: (s) => s.status !== 'open' };
     const draw = () => {
       const q = $('#q', main).value.trim().toLowerCase(), ty = $('#fType', main).value, l2 = $('#fL2', main).value, src = $('#fSrc', main).value;
       const n = (k) => rows.filter(TABS[k]).length;
@@ -612,7 +614,7 @@
     ['#q', '#fType', '#fL2', '#fSrc'].forEach((id) => $(id, main).addEventListener('input', draw));
     try {
       rows = await api('c_list');
-      const mine = rows.filter(isMine), late = rows.filter(isOverdue), open = rows.filter((s) => s.status === 'open');
+      const mine = rows.filter((s) => isMine(s) || isAsk(s)), late = rows.filter(isOverdue), open = rows.filter((s) => s.status === 'open');
       const m0 = new Date(); m0.setDate(1); m0.setHours(0, 0, 0, 0);
       const closedM = rows.filter((s) => s.status === 'closed' && s.closedAt >= m0.getTime());
       const tile = (k, v, sub, cls) => `<div class="stat"><div class="k">${esc(k)}</div><div class="v ${cls || ''}">${v}</div><div class="s">${esc(sub)}</div></div>`;
@@ -709,7 +711,7 @@
     const types = Object.entries(cf.caseTypes).filter(([, x]) => x.active);
     const agents = Object.entries(CF.users).filter(([, u]) => u.active && u.role === 'agent').sort((a, b) => a[1].name.localeCompare(b[1].name));
     const st = { type: types.length ? types[0][0] : '', route: '', l2: [], members: [], src: 'online', sev: 'medium' };
-    let pv = { steps: [], ridUsed: {} }, past = [], drawing = false;
+    let pv = { steps: [], ridUsed: {}, ridNote: {} }, past = [], drawing = false;
     const main = shell('cases', `<div><a href="#/cases" class="small">${esc(t('back'))}</a><h1 style="margin-top:8px">${esc(t('newCase'))}</h1></div>
       <div class="cols">
         <div class="maincol">
@@ -836,12 +838,14 @@
       $('#mcount', main).textContent = typeShowNow().rids ? t('nMembers', { a: st.members.length, r: st.members.reduce((n, m) => n + m.rids.length, 0) }) : t('nPeople', { a: st.members.length });
       drawing = true;   // 重畫時輸入框會被移除並觸發 blur，這段期間不要再加 RID
       $('#mlist', main).innerHTML = st.members.map((m, i) => {
-        const dup = m.rids.filter((r) => pv.ridUsed[r]);
+        const usedBy = (r) => pv.ridUsed[m.email + '|' + r], dup = m.rids.filter(usedBy);
+        const note = m.rids.flatMap((r) => ((pv.ridNote || {})[m.email + '|' + r] || []).map((x) => [r, x]));     // 只提示，不擋（12/25）
         return `<div class="mrow2 ${dup.length ? 'dup' : ''}" data-mi="${i}"><div class="mrow2-in">
           <div class="who2"><div class="mname">${esc(u(m.email).name || m.email)}</div><div class="sub">${esc(L(cf.units[u(m.email).unit]) || '')} · ${esc(t('sup'))} ${esc(uName(u(m.email).sup) || '—')}</div></div>
-          <div class="ridbox" ${typeShowNow().rids ? '' : 'hidden'}>${m.rids.map((r) => `<span class="rid ${pv.ridUsed[r] ? 'bad' : ''}">RID ${esc(r)}<button type="button" data-rr="${esc(r)}" aria-label="remove">×</button></span>`).join('')}<input class="ridin" placeholder="${esc(t('addRid'))}"></div>
+          <div class="ridbox" ${typeShowNow().rids ? '' : 'hidden'}>${m.rids.map((r) => `<span class="rid ${usedBy(r) ? 'bad' : ''}">RID ${esc(r)}<button type="button" data-rr="${esc(r)}" aria-label="remove">×</button></span>`).join('')}<input class="ridin" placeholder="${esc(t('addRid'))}"></div>
           <button class="btn sm ghost" type="button" data-mx>${esc(t('remove'))}</button></div>
-          ${dup.map((r) => `<div class="duptext">${esc(t('ridInOpen', { r }))} <a href="#/case/${esc(pv.ridUsed[r])}">${esc(pv.ridUsed[r])}</a>${esc(t('ridInOpen2'))}</div>`).join('')}
+          ${dup.map((r) => `<div class="duptext">${esc(t('ridInOpen', { r }))} <a href="#/case/${esc(usedBy(r))}">${esc(usedBy(r))}</a>${esc(t('ridInOpen2'))}</div>`).join('')}
+          ${note.map(([r, x]) => `<div class="sub" style="margin:6px 0 0">RID ${esc(r)} ${esc(x.same ? U('在這條路徑開過，已結案：', 'had a case on this route, now closed: ') : x.open ? U('在別條路徑有進行中的單：', 'has an open case on another route: ') : U('在別條路徑開過，已結案：', 'had a case on another route, now closed: '))}<a href="#/case/${esc(x.id)}">${esc(x.id)}</a>（${esc([L(x.routeName), x.names.join('、')].filter(Boolean).join(' · '))}）${esc(U('，仍可開單', '. You can still open this one.'))}</div>`).join('')}
           ${s1MemberGroups().length ? `<div class="mfields">${s1MemberGroups().map((g) => groupBlock(g, 'member', ((st.mvals[m.email] || {})[g]) || {}, true, 'mem:' + m.email)).join('')}</div>` : ''}</div>`;
       }).join('') || `<div class="sub" style="margin:0">${esc(t('noMembers'))}</div>`;
       const ct = cf.caseTypes[st.type] || {};
@@ -1153,7 +1157,7 @@
       <section class="box stepbar-wrap">${stepBar(c, d.log, memberCount(), d.plan)}</section>
       <div class="cols">
         <div class="maincol">
-          ${myTurn ? roleBar(c, d) : ''}${isB && open ? lastBox(c) : ''}${apC ? apChoice(c) : ''}${c.ap ? apCard(c, step, myTurn) : ''}
+          ${askBox(c)}${myTurn ? roleBar(c, d) : ''}${isB && open ? lastBox(c) : ''}${apC ? apChoice(c) : ''}${c.ap ? apCard(c, step, myTurn) : ''}
           ${apL && myTurn ? '' : fillHere ? guideBox(c, step, lastReturn) : myTurn && !(step.action === 'monitor' && c.monitor) ? yourStep(c, step, lastReturn, false, d) : open && !myTurn ? `<div class="waitbox"${tipAttr(nowWho(c))}>${esc(t('waitFor', { who: nowWho(c).txt }))}</div>` : ''}
           ${disputeSection(c)}
           ${monSection(c, d, step, myTurn)}
@@ -1164,7 +1168,7 @@
               <div class="pills">${tagPills}</div>
               ${c.sopNode ? `<div class="sub">${esc(t('sopNode'))}：${esc(c.sopNode)}</div>` : ''}
               ${caseBlock ? `<div class="case-fields">${caseBlock}</div>` : ''}</div>
-            ${c.src && ['qasa', 'qa'].includes(c.src.from) ? `<div class="cb-part"><div class="cb-h">${esc(U('QA 評分資料', 'QA result'))}</div><div class="kv">${[['RID', c.src.rid], ['Case Type', c.src.flow], ['Agent Email', (c.members[0] || {}).email], ['Agent Name', uName((c.members[0] || {}).email)], ['QA Agent', uName(c.src.qa)], ['QA Create Date', c.src.qaAt], ['QA Complete Date', c.src.doneAt]].map(([k, v]) => `<span>${esc(k)}</span><span>${esc(v || '—')}</span>`).join('')}</div>
+            ${c.src && ['qasa', 'qa'].includes(c.src.from) ? `<div class="cb-part"><div class="cb-h">${esc(U('QA 評分資料', 'QA result'))}</div><div class="kv">${[['RID', c.src.rid], ['Case Type', c.src.flow], ['Agent Email', (members[0] || c.members[0] || {}).email], ['Agent Name', uName((members[0] || c.members[0] || {}).email)], ['QA Agent', uName(c.src.qa)], ['QA Create Date', c.src.qaAt], ['QA Complete Date', c.src.doneAt]].map(([k, v]) => `<span>${esc(k)}</span><span>${esc(v || '—')}</span>`).join('')}</div>
               ${c.src.wj === false ? `<div class="banner warn">${esc(U(`QASA 上這件目前不是 WJ（${c.src.score} 分）`, `Not WJ in QASA at the moment (${c.src.score})`))}</div>` : ''}</div>` : ''}
             ${c.src && c.src.from === 'rrtp' ? `<div class="cb-part"><div class="cb-h">${esc(U('來自 RRTP 長期追蹤', 'From RRTP long-term tracking'))}</div><div class="sub" style="margin:0">${esc(U('作答明細：', 'Answer details: '))}${(c.src.links || []).map((l) => /^https?:\/\//.test(l.url) ? `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>` : esc(l.label)).join('　') || '—'}</div></div>` : ''}
             <div class="cb-part"><div class="cb-h">${esc(t(c.kind === 'perf' ? 'membersOnly' : 'members'))}</div><form id="ff" class="msec">${memberCards}</form></div></section>`}
@@ -1176,7 +1180,7 @@
           <section class="box"><h2>${esc(t('log'))}</h2>${logList(d.log, c.snap, c)}</section>
         </aside>
       </div>`;
-    bindCaseActions(main, c, step); bindFix(main); loadShots(main);
+    bindCaseActions(main, c, step); bindAsk(main, c); bindFix(main); loadShots(main);
     // 其他動作：點了才展開原因和確認
     $$('[data-side]', main).forEach((btn) => btn.addEventListener('click', () => {
       const k = btn.dataset.side, f = $('#sideForm', main);
@@ -1673,10 +1677,28 @@
       <div><b>${esc(l.label ? L(l.label) : t('act_' + l.act))}</b> · ${esc(byName(l))}${l.ovr ? `（${esc(U('管理員代為處理', 'admin, acting for others'))}）` : ''}${l.actingFor ? `（${esc(t('actingFor', { who: uName(l.actingFor) }))}）` : ''}${l.reasonName ? `：［${esc(L(l.reasonName))}］` : ''}${logNote(l) ? `${l.reasonName ? '' : COL()}${esc(logNote(l))}` : ''}${l.act === 'mon_update' ? chgText(l, c) : ''}${l.label && snap && l.to !== undefined ? `<div class="sub" style="margin:0">→ ${esc(goName(snap, l.to))}</div>` : ''}${/^https?:\/\//.test(l.link || '') ? `<div>${l.links && (l.links.length > 1 || l.links[0].rm || l.links[0].file) ? linksShow(l.links) : `<a href="${esc(gUrl(l.link))}" target="_blank" rel="noopener">${esc(U('連結', 'Link'))}</a>`}</div>` : ''}</div></div>`).join('')}</div>`;
   }
   /** 退回原因（12/16）：只在這一步是被退回來的時候顯示；紀錄裡的「→ 2：」是給處理紀錄看的，這裡拿掉 */
+  /** QASA 上的專員和單子不同（12/25）：開單的 QA 或管理員決定；其他人只看到提示，BPO 不顯示是誰 */
+  function askBox(c) {
+    const k = c.ridAsk; if (!k || c.status !== 'open') return '';
+    if (!DB().canPickAgent(c)) return `<div class="banner warn">${esc(me.internal ? U(`QASA 上這筆 RID 的專員改成 ${uName(k.agent)}，等開單的 QA（${uName(c.initiator)}）確認。`, `QASA now shows ${uName(k.agent)} for this RID. Waiting for ${uName(c.initiator)} (QA) to confirm.`) : U('QASA 上這筆 RID 的專員有變動，等 QA 確認。確認前不能結案。', 'The agent for this RID changed in QASA. Waiting for QA to confirm; the case cannot be closed yet.'))}${me.isAdmin ? ` ${esc(U('管理員要先打開「代為處理」才能決定。', 'Admins: turn on "Act for others" to decide.'))}` : ''}</div>`;
+    const sw = DB().canSwap(c), a = uName(k.old), b = uName(k.agent);
+    return `<section class="box" id="askBox"><h2>${esc(U('確認專員', 'Confirm the agent'))}</h2>
+      <div class="kv"><span>RID</span><span>${esc(k.rid)}</span><span>${esc(U('案件上的專員', 'On this case'))}</span><span>${esc(a)}</span><span>${esc(U('QASA 上的專員', 'In QASA'))}</span><span>${esc(b)}</span></div>
+      <div class="sub">${esc(sw ? U(`改成 ${b}：回到第 1 站，由你確認 L1／L2 後重新送出。${a} 階段填的內容不會帶給 ${b}，${a} 的 TL 不再看得到這張單。`, `Change to ${b}: the case returns to step 1 so you can check L1 / L2 and submit again. What was filled in for ${a} is not carried over, and ${a}'s TL loses access.`) : U('這張單有多位專員或多筆 RID，不能直接換人。要換人請先維持，再終止並分開重開。', 'This case has several agents or RIDs, so the agent cannot be changed here. Keep it, then terminate and open separate cases.'))}</div>
+      <label class="fl">Remark<input class="in" id="askNote" maxlength="200"></label>
+      <div class="row">${sw ? `<button class="btn primary" type="button" data-ask="new">${esc(U(`改成 ${b}`, `Change to ${b}`))}</button>` : ''}<button class="btn" type="button" data-ask="keep">${esc(U(`維持 ${a}`, `Keep ${a}`))}</button><span id="askErr" class="small err-text"></span></div></section>`;
+  }
+  function bindAsk(main, c) {
+    $$('[data-ask]', main).forEach((b) => { b.onclick = async () => {
+      const all = $$('[data-ask]', main); all.forEach((x) => { x.disabled = true; }); $('#askErr', main).textContent = '';
+      try { await api('c_act', { id: c.id, act: 'agent', pick: b.dataset.ask, agent: c.ridAsk.agent, note: $('#askNote', main).value }); toast(t('saved')); viewCase(c.id); }
+      catch (e) { $('#askErr', main).textContent = e.message; all.forEach((x) => { x.disabled = false; }); }
+    }; });
+  }
   /** 第 1 站：QASA 自動立案的單補分類、被要求更正的單改內容（12/24） */
   function fixForm(c) {
     const sh = DB().typeShow(CF.conf.caseTypes[c.type]), auto = c.src && c.src.from === 'qasa' && !c.returnedFrom;
-    return `<div class="fixform" id="fixForm" data-l2="${esc((c.l2 || []).join(','))}">${auto ? `<div class="banner">${esc(U('系統從 QASA 自動建立。請選 L1 / L2，確認內容後送出。', 'Created from QASA. Choose the L1 / L2 tag, check the content, then submit.'))}</div>` : ''}
+    return `<div class="fixform" id="fixForm" data-l2="${esc((c.l2 || []).join(','))}">${auto ? `<div class="banner">${esc((c.was || []).length ? U(`專員已從 ${uName(c.was.at(-1).email)} 改成 ${uName((c.members.find((m) => m.status !== 'removed') || {}).email)}。請確認 L1 / L2 和內容後重新送出。`, 'The agent was changed. Check the L1 / L2 tag and the content, then submit again.') : U('系統從 QASA 自動建立。請選 L1 / L2，確認內容後送出。', 'Created from QASA. Choose the L1 / L2 tag, check the content, then submit.'))}</div>` : ''}
       ${sh.l2 ? `<div class="fl"><span>L1 / L2${auto ? ' <b class="req">*</b>' : ''}</span><div class="tagrow" id="fixTags"></div><div class="sub" id="fixL1" style="margin:0"></div></div>` : ''}
       ${auto ? '' : `<label class="fl">${esc(U('標題', 'Title'))}<input class="in" data-fx="title" value="${esc(c.title)}"></label>`}
       <label class="fl">${esc(t(c.kind === 'perf' ? 'scenPerf' : 'scenario'))}<textarea class="in" rows="3" data-fx="scenario">${esc(c.scenario)}</textarea></label>
