@@ -132,7 +132,7 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-24g';
+const VERSION = 'RRACT-dev-2026-12-24j';
 // 2026-12-21b：RRTP 按「確認立案」直接開單（RRTP db.js 照搬 c_create／in_create，這裡改要一起改）；QUIZ_STD 範本第 5、6、8 站改 TW BPO 管理
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
 // 2026-12-13q：案件類型分錯誤改善／績效輔導；觀察項目可取消、觀察期與額外條件可調；達標方向；爭議與上訴
@@ -1206,6 +1206,12 @@ async function pressBtn(c, step, b0, us, cf) {
   if (act === 'submit' && c.monitor && c.monitor.small && step.action === 'monitor') log.note = '[Sample too small] ' + log.note;
   if (act === 'cancel' && pick) c.termReason = { k: pick.k, zh: pick.zh, en: pick.en };
   if (e) log.out = e.out;
+  if (isItem(c)) {   // 每一站什麼時候完成（RR Helper 的進度條用）；退回時，退回去的那站之後都重來。走「其他」按鈕（例如不需公告）另外記按鈕名稱
+    const at = Object.assign({}, c.stepsAt);
+    if (b.kind === 'ret') Object.keys(at).forEach((n) => { if (Number(n) >= Number(b.to)) delete at[n]; });
+    else at[from] = Object.assign({ at: now() }, b.kind === 'oth' ? { label: b.label } : {});
+    c.stepsAt = at;
+  }
   c.last = Object.assign({ by: me.email, at: now(), step: from, kind: b.kind, label: b.label, note, link, links }, pk, b0._auto ? { auto: true } : {});
   return commit(c, [log], us).then(() => ({ ok: true, advanced: true }));
 }
@@ -1474,7 +1480,7 @@ function summaryOf(c, us) {
     retN: c.status === 'open' && c.retFlag === c.step ? ((c.retN || {})[c.step] || 1) : 0, extN: c.extN || 0, inBr: !!step.branch || step.tag === 'disp', termReason: c.termReason || null,
     ...(c.ap ? { ap: c.ap.st } : {}),
     ...(isItem(c) ? { kind: 'item', subj: c.subj || {}, pic: c.pic || '', picName: (us[c.pic] || {}).name || c.pic || '', pic2: c.pic2 || '', pic2Name: (us[c.pic2] || {}).name || c.pic2 || '', cls: c.cls || {}, plus: c.plus || [], ai: c.ai || '', shots: c.shots || [], ...(c.src && c.src.ref ? { ref: c.src.ref } : {}),
-      line: mainLine(c.snap).filter((no) => no !== 1).map((no) => Object.assign({ n: no }, stepOf(c, no).name)),   // 主線有哪些站（RR Helper 側邊欄畫進度用）
+      line: mainLine(c.snap).filter((no) => no !== 1).map((no) => Object.assign({ n: no }, stepOf(c, no).name, (c.stepsAt || {})[no] ? { done: c.stepsAt[no] } : {})),   // 主線有哪些站（RR Helper 側邊欄畫進度用）
       last: c.last ? { by: (us[c.last.by] || {}).name || c.last.by || '', label: c.last.label || null, note: String(c.last.note || '').slice(0, 300) } : null } : {}),
   };
 }

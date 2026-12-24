@@ -107,7 +107,7 @@ function issueOf(r) {
     reply: last && last.note ? (last.label ? last.label.zh + "：" : "") + last.note + "（" + last.by + "）" : "",
     shots: r.shots || [], plus: (r.plus || []).length, plusMine: (r.plus || []).includes(email),
     // 主線每一站：走過 done、目前 now、還沒到空白
-    line: line.map((s, i) => ({ name: s.zh, st: !open ? (r.result === "improved" ? "done" : "") : at >= 0 && i < at ? "done" : i === at ? "now" : "" })),
+    line: line.map((s, i) => ({ name: s.zh, at: (s.done || {}).at, skip: ((s.done || {}).label || {}).zh, st: !open ? (r.result === "improved" ? "done" : "") : at >= 0 && i < at ? "done" : i === at ? "now" : "" })),
   };
 }
 
@@ -143,20 +143,20 @@ function badgeClass(it) {
 
 /** 已回報問題分頁旁的數字：這一頁還沒結案的回報筆數 */
 function updateBadge() {
-  // 紅色只用在「已回報問題」＝輪到我處理的件數；這一頁有幾筆，填表單時也提醒
-  const here = loadedPid === page.pid ? issues.filter((it) => it.pages.includes(page.pageId) && !it.closed).length : 0;
-  const n = loadedPid === page.pid ? issues.filter((it) => it.myTurn).length : 0;
-  // 三個範圍都寫處理中的件數
+  // 「已回報問題」旁的數字＝這一頁處理中的件數，提醒不要重複提問；輪到自己處理的件數只有處理人看得到，另外一行
   const cnt = (f) => (loadedPid === page.pid ? issues.filter((it) => !it.closed && f(it)).length : 0);
+  const here = cnt((it) => it.pages.includes(page.pageId)), n = here, turn = cnt((it) => it.myTurn);
   $("nHere").textContent = here;
   $("nAll").textContent = cnt(() => true);
   $("nMine").textContent = cnt((it) => it.who === email || it.myPic || it.myTurn);
+  $("turnNote").style.display = turn ? "" : "none";
+  $("turnTxt").textContent = "輪到你處理 " + turn + " 件";
   $("hereNote").style.display = here ? "" : "none";
   $("hereTxt").textContent = "這一頁已經有 " + here + " 筆處理中的回報";
   const b = $("pageBadge");
   b.textContent = n;
   b.style.display = n ? "" : "none";
-  b.title = n ? "輪到你處理 " + n + " 件" : "";
+  b.title = n ? "這一頁有 " + n + " 筆處理中的回報" : "";
 }
 
 function showTab(name) {
@@ -341,8 +341,15 @@ function buildSteps(it) {
   for (const s of it.line) {
     const d = document.createElement("div");
     d.className = "line-s" + (s.st ? " " + s.st : "");
-    d.title = s.name + (s.st === "done" ? "：完成" : s.st === "now" ? "：目前" : "");
-    row.append(d);
+    // 站名有括號時只顯示括號裡的字，例如「PIC 處理 (講義調整)」→ 講義調整；下面是完成時間，或「不需公告」這類按鈕名稱
+    const col = document.createElement("div"), nm = document.createElement("div"), tm = document.createElement("div");
+    col.title = s.name + (s.st === "done" ? "：完成" : s.st === "now" ? "：目前" : "") + (s.at ? " " + fmtTime(s.at) : "");
+    nm.className = "line-n" + (s.st ? " " + s.st : "");
+    nm.textContent = (s.name.match(/[(（]([^()（）]+)[)）]\s*$/) || [])[1] || s.name;
+    tm.className = "line-t";
+    tm.textContent = s.skip || (s.at ? fmtTime(s.at).slice(5) : "");
+    col.append(d, nm, tm);
+    row.append(col);
   }
   wrap.append(head, row);
   return wrap;
@@ -859,6 +866,7 @@ $("gateLogin").onclick = async () => {
 $("gateTab").onclick = () => openTab(new URL("./", location.href.split(/[?#]/)[0]).href);
 $("tabReport").onclick = () => showTab("report");
 $("tabList").onclick = () => showTab("list");
+$("turnGo").onclick = () => { showTab("list"); $("scopeSeg").querySelector('[data-v="mine"]').click(); $("statusRow").querySelector('[data-v="open"]').click(); };
 $("hereGo").onclick = () => { showTab("list"); $("scopeSeg").querySelector('[data-v="page"]').click(); };
 $("submitBtn").onclick = submit;
 $("reloadBtn").onclick = () => loadIssues();

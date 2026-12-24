@@ -490,7 +490,7 @@
         const who = s.status !== 'open' ? '<span class="soft">—</span>' : isMine(s) ? esc(t('me')) : (s.assignees.length > 2 ? ((w) => `<span${tipAttr(w)}>${esc(w.txt)}</span>`)(whoOf(s.assignees, s.assigneeNames)) : s.assigneeNames.map(esc).join('<br>')) + (isDep(s) ? `<div class="sub">${esc(U('你是代理人', 'You are the delegate'))}</div>` : '');
         return `<tr class="click" data-case="${esc(s.id)}">
         <td><a href="#/case/${esc(s.id)}" class="cid">${esc(s.id)}</a></td>
-        <td><div class="ttl">${esc(s.title)}</div><div class="sub">${(s.l2 || []).map((x) => esc(tagName(x))).join('、') || '—'}</div></td>
+        <td><div class="ttl">${esc(s.title)}</div><div class="sub">${s.kind === 'item' ? esc([(s.cls || {}).flow, (s.cls || {}).scope, (s.cls || {}).type].filter(Boolean).join(' · ')) : (s.l2 || []).map((x) => esc(tagName(x))).join('、') || '—'}</div></td>
         <td>${esc(L(CF.conf.caseTypes[s.type] && CF.conf.caseTypes[s.type].name))}<div class="sub">${s.source ? esc(t('src_' + s.source)) + '・' : ''}${esc(t('sev_' + s.severity))}</div></td>
         <td>${s.kind === 'item' ? `${esc(s.subj.name)}<div class="sub">${esc([s.subj.loc, s.picName ? 'PIC ' + s.picName : ''].filter(Boolean).join(' · '))}</div>` : `${esc(t('nMembers', { a: s.members.length, r: (s.rids || []).length }))}<div class="sub">${s.memberNames.map(esc).join('、')}</div>`}</td>
         <td>${s.status === 'open' ? `${s.step <= total ? esc(t('stepOf', { n: s.step, m: total })) + ' · ' : ''}${esc(L(s.stepName))}${stepTags(s)}` : '<span class="soft">—</span>'}</td>

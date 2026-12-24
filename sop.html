@@ -89,6 +89,10 @@
 
   .item-ai summary { cursor: pointer; color: var(--accent); font-size: 12px; }
   .seg .n { margin-left: 5px; font-weight: normal; }
+  .turn-note { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; padding: 8px 12px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 700; }
+  .line-n { margin-top: 4px; font-size: 11px; line-height: 1.35; color: var(--muted); }
+  .line-n.now { color: var(--accent); font-weight: 700; }
+  .line-t { font-size: 10px; color: var(--muted); }
   .here-note { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 8px; background: var(--todo-bg); color: var(--todo); font-size: 12px; }
   .sec { margin-top: 8px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
   .sec.ai { background: var(--accent-soft); border-color: transparent; }
@@ -146,6 +150,8 @@
     <button class="tab active" id="tabReport">回報問題</button>
     <button class="tab" id="tabList">已回報問題<span class="tab-badge" id="pageBadge" style="display:none"></span></button>
   </div>
+
+  <div class="turn-note" id="turnNote" style="display:none"><span id="turnTxt"></span><button class="link" id="turnGo">去處理</button></div>
 
   <div id="viewReport">
     <div class="here-note" id="hereNote" style="display:none"><span id="hereTxt"></span><button class="link" id="hereGo">先看看</button></div>
@@ -224,7 +230,7 @@
 </div>
 
 <script src="config.js?v=20261224g"></script>
-<script type="module" src="db.js?v=20261224g"></script>
-<script src="sop.js?v=20261224i"></script>
+<script type="module" src="db.js?v=20261224j"></script>
+<script src="sop.js?v=20261224j"></script>
 </body>
 </html>
