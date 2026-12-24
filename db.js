@@ -116,7 +116,11 @@ function memoryStore() {
     async query(coll, field, op, value) {
       return (await this.list(coll)).filter((d) => (op === 'array-contains' ? (d[field] || []).includes(value) : op === '==' ? field.split('.').reduce((v, k) => (v || {})[k], d) === value : true));
     },
-    async batch(ops) { ops.forEach(apply); save(); },
+    async batch(ops) {
+      // 和 firestore.rules 一樣：開單的人要是啟案人，開單後不能改啟案人
+      if (user) ops.filter((o) => /^cases\/[^/]+$/.test(o.path) && ['set', 'update'].includes(o.op) && 'initiator' in o.data).forEach((o) => { const was = data[o.path]; if (o.data.initiator !== (was ? was.initiator : user.email)) throw Object.assign(new Error('initiator'), { code: 'permission-denied' }); });
+      ops.forEach(apply); save();
+    },
     deleteField: () => DEL,
     async nextIds(kind, count) { const c = data['meta/counters'] || (data['meta/counters'] = {}); const first = Number(c[kind] || 0) + 1; c[kind] = first + count - 1; save(); return first; },
     auth: {
@@ -132,7 +136,7 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-24r';
+const VERSION = 'RRACT-dev-2026-12-24s';
 // 2026-12-21b：RRTP 按「確認立案」直接開單（RRTP db.js 照搬 c_create／in_create，這裡改要一起改）；QUIZ_STD 範本第 5、6、8 站改 TW BPO 管理
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
 // 2026-12-13q：案件類型分錯誤改善／績效輔導；觀察項目可取消、觀察期與額外條件可調；達標方向；爭議與上訴
@@ -876,6 +880,12 @@ function ruleRaw(rule, c, us) {
   if (rule.startsWith('unit:')) return Object.entries(us).filter(([, u]) => u.unit === rule.slice(5) && u.active !== false).map(([e]) => ({ email: e }));
   return [];
 }
+/** 退回第 1 站時由誰處理：啟案人；自動立案設成「單位」的，單位裡的人都可以（12/24）。啟案人固定是原評分 QA，開單後不能改（firestore.rules） */
+function step1Who(c, us) {
+  const by = (c.snap || {}).autoBy || '';
+  if (c.src && c.src.from === 'qasa' && by.startsWith('unit:')) { const l = ruleRaw(by, c, us); if (l.length) return l.map((x) => ({ email: x.email, actingFor: '', mid: '' })); }
+  return [{ email: c.initiator, actingFor: '', mid: '' }];
+}
 /** 這一站因為職責分離不能處理的人：member＝成員和成員的主管；init＝再加上啟案人；appeal＝再加上把單送來這站的人 */
 function avoidOf(step, c, us) {
   const sod = sodOf(step);
@@ -1156,7 +1166,7 @@ function goTo(c, b, us, add) {
     return '';
   }
   if (b.kind === 'ret' && !b.noRewrite) c.retN = Object.assign({}, c.retN, { [b.to]: (((c.retN || {})[b.to]) || 0) + 1 });
-  if (b.to === 1) { delete c.retFlag; c.step = 1; c.stepAt = now(); c.done = {}; c.due = 0; c.returnedFrom = from; c.assignees = [{ email: c.initiator, actingFor: '', mid: '' }]; }
+  if (b.to === 1) { delete c.retFlag; c.step = 1; c.stepAt = now(); c.done = {}; c.due = 0; c.returnedFrom = from; c.assignees = step1Who(c, us); }
   else {
     const st = stepOf(c, b.to) || fail('路徑設定有問題：找不到要去的站 / Target step not found');
     let till = '';
@@ -2421,7 +2431,7 @@ const ACTIONS = {
       if (!note) fail('請說明要更正的內容 / Describe what to correct');
       const from = c.step;
       c.step = 1; c.stepAt = now(); c.done = {}; c.due = 0; c.returnedFrom = from;
-      c.assignees = [{ email: c.initiator, actingFor: '', mid: '' }];
+      c.assignees = step1Who(c, us);
       return commit(c, [log({ act: 'correction', step: from })], us).then(() => ({ ok: true }));
     }
     if (b.act === 'resubmit') {
@@ -2434,7 +2444,6 @@ const ACTIONS = {
       if (b.patch && Array.isArray(b.patch.l2)) c.l2 = b.patch.l2.filter((k) => ((cfNow.tags || {})[k]));
       if (c.src && c.src.from === 'qasa') {
         if (typeShow(cfNow.caseTypes[c.type]).l2 && !(c.l2 || []).length) fail('請選 L1／L2 分類 / Choose the L1 / L2 tag');
-        if (!c.returnedFrom) c.initiator = ME.email;   // 自動立案的單：第一次送出的人就是啟案人
       }
       const first = !c.returnedFrom;   // 自動立案的單第一次送出，不是修正
       delete c.returnedFrom;
@@ -2450,7 +2459,7 @@ const ACTIONS = {
       if (!note) fail(rrs.length ? '請在 Remark 寫明缺什麼 / Remark required' : '請填退回原因 / Reason required');
       const from = c.step;
       c.retN = Object.assign({}, c.retN, { [to]: (((c.retN || {})[to]) || 0) + 1 });   // 退回次數（第 2 次以上要升級檢討，12/15）
-      if (to === 1) { c.step = 1; c.stepAt = now(); c.done = {}; c.due = 0; c.returnedFrom = from; c.assignees = [{ email: c.initiator, actingFor: '', mid: '' }]; }
+      if (to === 1) { c.step = 1; c.stepAt = now(); c.done = {}; c.due = 0; c.returnedFrom = from; c.assignees = step1Who(c, us); }
       else { enterStep(c, to, us); retMon(c, to); }
       c.retFlag = to;   // 清單上顯示「退回重寫」（12/18）
       return commit(c, [log(Object.assign({ act: 'return', step: from, note: `→ ${to}：${note}`, n: c.retN[to] }, rr ? { reason: rr.k, reasonName: { zh: rr.zh, en: rr.en } } : {}))], us).then(() => ({ ok: true }));

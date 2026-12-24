@@ -892,7 +892,7 @@
       else if (!x && !st.members.length) st.ridWait = rid;
       drawMembers(); refresh();
       if (er) qMsg(half2(er), true);
-      else if (!x) qMsg(/^\d{10,}$/.test(rid) ? U('QASA 沒有這筆評分，請自己填，再到下面選專員。', 'No QASA result. Fill in the fields and choose the agent below.') : U('這看起來不是 Return ID（應該是一串數字），請再確認。', 'This does not look like a Return ID (digits only).'), true);
+      else if (!x) qMsg(/^\d{10,}$/.test(rid) ? U('RRACT 還沒收到這筆 QASA 評分。可以先自己填，再到下面選專員；之後收到會自動補上。', 'RRACT has not received this QASA result yet. Fill in the fields and choose the agent below; it is updated once received.') : U('這看起來不是 Return ID（應該是一串數字），請再確認。', 'This does not look like a Return ID (digits only).'), true);
       else if (!known) qMsg(U(`專員 ${x.agent} 不在使用者名單，請先到設定新增。`, `Agent ${x.agent} is not on the user list.`), true);
       else if (x.wj === false) qMsg(U(`已帶入，但 QASA 上這件不是 WJ（${x.score} 分）。`, `Filled in, but this case is not WJ in QASA (${x.score}).`), true);
       else qMsg(U('已從 QASA 帶入，請選 L2 錯誤分類。', 'Filled in from QASA. Choose the L2 tag.'));
