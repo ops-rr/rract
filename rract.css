@@ -511,3 +511,12 @@ details.pp .row { margin-top: 8px; }
 .cls-l b{font-weight:600}
 .in-text{white-space:pre-wrap;word-break:break-word;line-height:1.7}
 .in-v details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-bottom:4px}
+
+/* SeaTalk 討論（12/24） */
+.stlist { max-height: 460px; overflow: auto; margin-top: 8px; }
+.stm { padding: 8px 0; border-top: 1px solid var(--line, #e5e7eb); font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.stm:first-child { border-top: 0; }
+.stm .h, .stm.bot { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.stm time { flex: none; font-size: 12px; opacity: .65; }
+.stm.bot { font-size: 12px; opacity: .75; }
+.stm select { margin-top: 6px; }

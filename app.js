@@ -1079,6 +1079,28 @@
     document.querySelectorAll(`[data-sif="${CSS.escape(n)}"]`).forEach((r) => { const sin = r.dataset.sin.split(','); r.hidden = !cur.some((x) => sin.includes(x)); });
   });
 
+  /** SeaTalk 討論（12/24）：Apps Script 讀回來的討論串。TW 用 email 認人，BPO 用 SeaTalk 編號，管理員選一次之後都認得 */
+  function stBox(d) {
+    const s = d.st; if (!s || !Object.keys(s.groups || {}).length) return '';
+    const ms = (s.old || []).concat(s.msgs || []), gs = Object.keys(s.groups), real = ms.filter((m) => !m.bot), asked = new Set();
+    const ppl = me.isAdmin && real.some((m) => !m.e && m.s && !d.people[m.s]) ? Object.entries(CF.users).filter(([, u]) => u.active !== false).sort((a, b) => a[1].name.localeCompare(b[1].name)) : [];
+    const row = (m) => {
+      if (m.bot) return `<div class="stm bot"><span>${esc(m.t || U('系統通知', 'Notification'))}</span><time>${esc(fmtDT(m.at))}</time></div>`;
+      const e = m.e || d.people[m.s], first = !e && m.s && !asked.has(m.s); if (first) asked.add(m.s);
+      const nm = e ? uName(e) : U(`未辨識的成員 ${m.s.slice(-4)}`, `Unknown member ${m.s.slice(-4)}`);
+      return `<div class="stm"><div class="h"><b>${esc(nm)}</b><time>${esc(fmtDT(m.at))}</time></div><div class="t">${m.t ? esc(m.t).replace(/\n/g, '<br>') : `<span class="soft">${esc(U('圖片或檔案，請到 SeaTalk 看', 'Image or file, see SeaTalk'))}</span>`}</div>
+        ${first && ppl.length ? `<select class="in" data-stp="${esc(m.s)}"><option value="">${esc(U('這是誰？選一次之後都認得', 'Who is this?'))}</option>${ppl.map(([k, u]) => `<option value="${esc(k)}">${esc(u.name)}</option>`).join('')}</select>` : ''}</div>`;
+    };
+    return `<section class="box" id="stBox"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(U('SeaTalk 討論', 'SeaTalk discussion'))}</h2><button class="btn sm" type="button" id="stRead">${esc(U('重新讀取', 'Refresh'))}</button></div>
+      <div class="sub">${esc(s.readAt ? U(`最近讀取 ${fmtDT(s.readAt)}`, `Last read ${fmtDT(s.readAt)}`) : U('還沒讀取', 'Not read yet'))}</div>${s.err ? `<div class="small err-text">${esc(s.err)}</div>` : ''}
+      ${gs.map((k) => `${gs.length > 1 ? `<div class="cb-h">${esc(L((CF.conf.seatalkGroups || {})[k] || { zh: k, en: k }))}</div>` : ''}<div class="stlist">${ms.filter((m) => m.g === k).map(row).join('') || `<div class="soft small">${esc(U('還沒有討論', 'No messages yet'))}</div>`}</div>`).join('')}</section>`;
+  }
+  function bindSt(main, c, d) {
+    const b = $('#stRead', main); if (!b) return;
+    b.onclick = async () => { b.disabled = true; try { await api('st_read', { id: c.id }); toast(U('已送出，大約一分鐘後重新整理就看得到', 'Requested. Reload the page in about a minute.')); } catch (e) { b.disabled = false; toast(half2(e.message)); } };
+    $$('[data-stp]', main).forEach((x) => { x.onchange = async () => { if (!x.value) return; x.disabled = true; try { d.people = (await api('st_person', { sid: x.dataset.stp, email: x.value })).items; $('#stBox', main).outerHTML = stBox(d); bindSt(main, c, d); toast(t('saved')); } catch (e) { x.disabled = false; toast(half2(e.message)); } }; });
+  }
+
   async function viewCase(id) {
     const main = shell('cases', spinBox());
     let d;
@@ -1150,6 +1172,7 @@
         </div>
         <aside class="sidecol">
           ${open ? sideActions(c, step) : ''}
+          ${stBox(d)}
           <section class="box"><h2>${esc(t('log'))}</h2>${logList(d.log, c.snap, c)}</section>
         </aside>
       </div>`;
@@ -1165,7 +1188,7 @@
     if ($('#goFill', main)) $('#goFill', main).onclick = () => { const f = $('#ff', main); f.scrollIntoView({ behavior: 'smooth', block: 'start' }); const x = $('textarea, select, input', f); if (x) setTimeout(() => x.focus({ preventScroll: true }), 400); };
     bindMon(main, c, d);
     bindDisputes(main, c);
-    bindAppeal(main, c);
+    bindAppeal(main, c); bindSt(main, c, d);
   }
   // ───────── Monitor（原型 MonitorUpdate：BPO 多次儲存；MonitorTW：TW 唯讀＋留言）─────────
   const MT = () => DB().MON_TYPES;
@@ -2599,22 +2622,23 @@
       <div>${x.err ? `<span class="err-text">${esc(half2(x.err))}</span>` : !x.beat ? esc(U('發送程式還沒跑過，請先照設定步驟安裝。', 'The sender has not run yet.')) : `<span class="${old ? 'err-text' : ''}">${esc(U(`發送程式最近執行：${fmtDT(x.beat)}${old ? '，已經停了一段時間，請檢查 Apps Script 觸發器' : ''}`, `Last run: ${fmtDT(x.beat)}${old ? '. It seems to have stopped; check the Apps Script trigger' : ''}`))}</span>`}</div>
       ${x.sync || x.syncErr ? `<div style="margin-top:8px"><span class="${x.syncErr || Date.now() - x.sync > 3 * 3600000 ? 'err-text' : ''}">${esc(U(`成績同步最近執行：${fmtDT(x.sync)}`, `Quiz score sync last run: ${fmtDT(x.sync)}`))}${x.sync && Date.now() - x.sync > 3 * 3600000 ? esc(U('，已經停了一段時間，請檢查 Apps Script 觸發器', '. It seems to have stopped; check the Apps Script trigger')) : ''}</span>${x.syncErr ? `<div class="small err-text">${esc(x.syncErr)}</div>` : ''}</div>` : ''}
       ${x.dailyErr ? `<div class="small err-text" style="margin-top:8px">${esc(x.dailyErr)}</div>` : ''}
+      ${x.botErr && Date.now() - x.botErrAt < 7 * 86400e3 ? `<div class="small err-text" style="margin-top:8px">${esc(`Bot · ${fmtDT(x.botErrAt)} · ${x.botErr}`)}</div>` : ''}
       ${(x.fails || []).length ? `<div style="margin-top:8px"><b class="err-text">${esc(U('最近發送失敗', 'Recent failures'))}</b>${x.fails.map((f) => `<div class="small">${esc(f.caseId)} · ${esc(U('第 ' + f.step + ' 站', 'Step ' + f.step))} · ${esc((f.n || {}).grp || '')} · ${esc(f.err || '')}</div>`).join('')}</div>` : ''}</div>`;
   };
   async function cfgGroups(body) {
     const hooks = me.isAdmin ? (await api('cfg_hooks', {})).groups : {};
     const nst = await api('nt_status', {}).catch((e) => ({ err: e.message }));
-    const list = Object.entries(CF.conf.seatalkGroups || {}).map(([code, g]) => ({ code, zh: g.zh, en: g.en, lang: g.lang, hook: hooks[code] || '' }));
+    const list = Object.entries(CF.conf.seatalkGroups || {}).map(([code, g]) => ({ code, zh: g.zh, en: g.en, lang: g.lang, gid: g.gid || '', hook: hooks[code] || '' }));
     const draw = () => {
       body.innerHTML = `<p class="note2">${esc(U('公告發布和提醒時可以選這些群組，發布後由瀏覽器直接送到 SeaTalk。webhook 只有管理員在這頁看得到，BPO 讀不到；外流時到 SeaTalk 重新產生一組，貼回這裡儲存即可。', 'Groups to pick when publishing or reminding; messages are sent from the browser. Only admins see webhooks here and BPO cannot read them. If one leaks, regenerate it in SeaTalk and paste it here.'))}</p>
-        <div class="tbox"><table class="t" style="min-width:0"><thead><tr><th style="width:16%">${esc(U('代碼', 'Code'))}</th><th style="width:16%">${esc(U('名稱（中文）', 'Name (zh)'))}</th><th style="width:16%">${esc(U('名稱（英文）', 'Name (en)'))}</th><th style="width:10%">${esc(U('語言', 'Language'))}</th>${me.isAdmin ? `<th>Webhook</th><th style="width:8%"></th>` : ''}</tr></thead><tbody>
-        ${list.map((g, i) => me.isAdmin ? `<tr data-gi="${i}"><td><input class="in" data-g="code" value="${esc(g.code)}"></td><td><input class="in" data-g="zh" value="${esc(g.zh)}"></td><td><input class="in" data-g="en" value="${esc(g.en)}"></td><td><select class="in" data-g="lang"><option value="en" ${g.lang !== 'zh' ? 'selected' : ''}>English</option><option value="zh" ${g.lang === 'zh' ? 'selected' : ''}>中文</option></select></td><td><input class="in mono" data-g="hook" value="${esc(g.hook)}" placeholder="https://openapi.seatalk.io/webhook/group/…"></td><td><button class="btn sm ghost danger" type="button" data-gx>${esc(t('remove'))}</button></td></tr>`
-          : `<tr><td class="mono">${esc(g.code)}</td><td>${esc(g.zh)}</td><td>${esc(g.en)}</td><td>${g.lang === 'zh' ? '中文' : 'English'}</td></tr>`).join('') || `<tr><td colspan="6" class="soft">${esc(U('還沒有群組', 'No groups yet'))}</td></tr>`}</tbody></table></div>
+        <div class="tbox"><table class="t" style="min-width:0"><thead><tr><th style="width:16%">${esc(U('代碼', 'Code'))}</th><th style="width:16%">${esc(U('名稱（中文）', 'Name (zh)'))}</th><th style="width:16%">${esc(U('名稱（英文）', 'Name (en)'))}</th><th style="width:10%">${esc(U('語言', 'Language'))}</th>${me.isAdmin ? `<th>Webhook</th><th style="width:16%">${esc(U('群組 ID（Bot）', 'Group ID (bot)'))}</th><th style="width:8%"></th>` : ''}</tr></thead><tbody>
+        ${list.map((g, i) => me.isAdmin ? `<tr data-gi="${i}"><td><input class="in" data-g="code" value="${esc(g.code)}"></td><td><input class="in" data-g="zh" value="${esc(g.zh)}"></td><td><input class="in" data-g="en" value="${esc(g.en)}"></td><td><select class="in" data-g="lang"><option value="en" ${g.lang !== 'zh' ? 'selected' : ''}>English</option><option value="zh" ${g.lang === 'zh' ? 'selected' : ''}>中文</option></select></td><td><input class="in mono" data-g="hook" value="${esc(g.hook)}" placeholder="https://openapi.seatalk.io/webhook/group/…"></td><td><input class="in mono" data-g="gid" value="${esc(g.gid)}" placeholder="${esc(U('選填', 'Optional'))}"></td><td><button class="btn sm ghost danger" type="button" data-gx>${esc(t('remove'))}</button></td></tr>`
+          : `<tr><td class="mono">${esc(g.code)}</td><td>${esc(g.zh)}</td><td>${esc(g.en)}</td><td>${g.lang === 'zh' ? '中文' : 'English'}</td></tr>`).join('') || `<tr><td colspan="7" class="soft">${esc(U('還沒有群組', 'No groups yet'))}</td></tr>`}</tbody></table></div>
         ${me.isAdmin ? `<div class="row"><button class="btn sm" type="button" id="gAdd">${esc(U('＋ 群組', '+ Group'))}</button><span class="spacer"></span><span id="gErr" class="small err-text"></span><button class="btn primary" type="button" id="gSave">${esc(t('save'))}</button></div>` : ''}${ntState(nst)}`;
       if (!me.isAdmin) return;
-      const read = () => $$('[data-gi]', body).forEach((tr) => { const g = list[Number(tr.dataset.gi)]; ['code', 'zh', 'en', 'lang', 'hook'].forEach((k) => { g[k] = $(`[data-g=${k}]`, tr).value; }); });
+      const read = () => $$('[data-gi]', body).forEach((tr) => { const g = list[Number(tr.dataset.gi)]; ['code', 'zh', 'en', 'lang', 'hook', 'gid'].forEach((k) => { g[k] = $(`[data-g=${k}]`, tr).value; }); });
       $$('[data-gx]', body).forEach((b) => { b.onclick = () => { read(); list.splice(Number(b.closest('[data-gi]').dataset.gi), 1); draw(); }; });
-      $('#gAdd', body).onclick = () => { read(); list.push({ code: '', zh: '', en: '', lang: 'en', hook: '' }); draw(); };
+      $('#gAdd', body).onclick = () => { read(); list.push({ code: '', zh: '', en: '', lang: 'en', hook: '', gid: '' }); draw(); };
       $('#gSave', body).onclick = async () => { read(); try { await api('cfg_groups_save', { groups: list }); await reloadCfg(); toast(t('saved')); } catch (e) { $('#gErr', body).textContent = e.message; } };
     };
     draw();

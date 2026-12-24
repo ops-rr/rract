@@ -136,7 +136,7 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-24u';
+const VERSION = 'RRACT-dev-2026-12-24v';
 // 2026-12-21b：RRTP 按「確認立案」直接開單（RRTP db.js 照搬 c_create／in_create，這裡改要一起改）；QUIZ_STD 範本第 5、6、8 站改 TW BPO 管理
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
 // 2026-12-13q：案件類型分錯誤改善／績效輔導；觀察項目可取消、觀察期與額外條件可調；達標方向；爭議與上訴
@@ -2137,6 +2137,26 @@ const ACTIONS = {
     return r;
   },
 
+  /** 請 Apps Script 馬上重讀這張單的 SeaTalk 討論（大約一分鐘） */
+  st_read: async (b) => {
+    const me = await whoAmI();
+    if (me.role === 'agent') fail('沒有權限 / No access');
+    const t = now();
+    if (!PREVIEW) await S.batch([{ op: 'set', path: `notifyQ/${b.id}_${logId()}`, data: { kind: 'thread', caseId: b.id, step: 0, stepAt: 0, due: 0, n: {}, at: t, st: 'wait', tries: 0, made: t, by: me.email } }]);
+    return { ok: true };
+  },
+  /** SeaTalk 編號對到哪一位使用者：BPO 的訊息沒有 email，選一次之後都認得；email 空白＝取消 */
+  st_person: async (b) => {
+    const me = await whoAmI(), sid = String(b.sid || ''), email = String(b.email || '').toLowerCase();
+    if (!me.isAdmin) fail('只有管理員可以設定 / Admins only');
+    if (!/^\d{1,20}$/.test(sid)) fail('SeaTalk 編號不正確 / Invalid SeaTalk ID');
+    if (email && !(await users())[email]) fail('不在使用者名單 / Not on the user list');
+    const items = Object.assign({}, ((await S.get('config/stPeople')) || {}).items);
+    if (email) items[sid] = email; else delete items[sid];
+    await S.batch([{ op: 'set', path: 'config/stPeople', data: { items, by: me.email, at: now() } }]);
+    return { items };
+  },
+
   c_get: async (b) => {
     const me = await whoAmI();
     const c = await loadCase(b.id);
@@ -2146,7 +2166,10 @@ const ACTIONS = {
     // 之後每一步預計的處理人（步驟列顯示用；找不到人就空白）
     const us = await users(), plan = {};
     if (c.status === 'open') c.snap.steps.filter((s) => (isBtn(c.snap) ? s.no !== c.step && s.no !== 1 : s.no > c.step)).forEach((s) => { try { plan[s.no] = resolveStep(s, c, us, now()).map((a) => a.email); } catch (_) { plan[s.no] = []; } });
-    return { c, log, mon, plan, mine: myAssign(c).map((a) => a.mid || '*'), canAct: canAct(c), actAs: (c.assignees || []).some((a) => a.email === me.email) ? 'own' : myAssign(c).length ? 'dep' : adm() ? 'adm' : '', actFor: (myAssign(c)[0] || {}).actingFor || '' };
+    // SeaTalk 討論串（12/24）：由 Apps Script 讀回來；專員看不到。規則還沒更新時讀不到，不影響案件頁
+    const st = me.role === 'agent' ? null : await S.get('stThreads/' + b.id).catch(() => null);
+    const people = st && (st.old || []).concat(st.msgs || []).some((x) => !x.bot && !x.e) ? ((await S.get('config/stPeople').catch(() => null)) || {}).items || {} : {};
+    return { c, log, mon, plan, st, people, mine: myAssign(c).map((a) => a.mid || '*'), canAct: canAct(c), actAs: (c.assignees || []).some((a) => a.email === me.email) ? 'own' : myAssign(c).length ? 'dep' : adm() ? 'adm' : '', actFor: (myAssign(c)[0] || {}).actingFor || '' };
   },
 
   /** 儲存回覆欄位（可以多次儲存，不會進到下一步）；vals＝{ case: {group:{k:v}}, m: { m1: {group:{k:v}} } } */
@@ -2258,11 +2281,12 @@ const ACTIONS = {
     for (const id of uniq(b.ids || []).slice(0, 100)) {
       try {
         const [sm, mon, log, nq] = await Promise.all([S.get('caseSummaries/' + id), S.list(`cases/${id}/mon`), S.list(`cases/${id}/log`), S.query('notifyQ', 'caseId', '==', id)]);
+        const th = await S.get('stThreads/' + id).catch(() => null);
         const shots = sm && sm.kind === 'item' && (sm.shots || []).length ? await S.list(`cases/${id}/shots`).catch(() => []) : [];
         // 案件和摘要排最後：中途斷線時單還在清單上，可以再刪一次
         await S.batch([{ op: 'set', path: 'delLog/' + logId(), data: { caseId: id, title: (sm || {}).title || '', by: me.email, at: now() } }]
           .concat(shots.map((x) => ({ op: 'del', path: `cases/${id}/shots/${x.id}` })), mon.map((x) => ({ op: 'del', path: `cases/${id}/mon/${x.id}` })), log.map((x) => ({ op: 'del', path: `cases/${id}/log/${x.id}` })), nq.map((x) => ({ op: 'del', path: 'notifyQ/' + x.id })),
-            [{ op: 'del', path: 'cases/' + id }, { op: 'del', path: 'caseSummaries/' + id }]));
+            th ? [{ op: 'del', path: 'stThreads/' + id }] : [], [{ op: 'del', path: 'cases/' + id }, { op: 'del', path: 'caseSummaries/' + id }]));
         ok.push(id);
       } catch (e) { bad.push({ id, msg: friendly(e) }); }
     }
@@ -2709,7 +2733,7 @@ const ACTIONS = {
           return o;
         }) };
       if (s.tag === 'disp') x.tag = 'disp';
-      if ((s.notify || []).length) x.notify = s.notify.map((n) => Object.assign({ id: String(n.id), when: n.when, grp: String(n.grp || ''), who: !!n.who, sup: !!n.sup, dlg: !!n.dlg, ini: !!n.ini, ...(n.plus ? { plus: true } : {}), mails: uniq((n.mails || []).map((e) => String(e).trim().toLowerCase()).filter(Boolean)), type: n.type === 'text' ? 'text' : 'card' },
+      if ((s.notify || []).length) x.notify = s.notify.map((n) => Object.assign({ id: String(n.id), when: n.when, grp: String(n.grp || ''), who: !!n.who, sup: !!n.sup, dlg: !!n.dlg, ini: !!n.ini, ...(n.plus ? { plus: true } : {}), ...(r.bot && ['both', 'dm'].includes(n.how) && n.when !== 'daily' ? { how: n.how } : {}), mails: uniq((n.mails || []).map((e) => String(e).trim().toLowerCase()).filter(Boolean)), type: n.type === 'text' ? 'text' : 'card' },
         String(n.nm || '').trim() ? { nm: String(n.nm).trim().slice(0, 40) } : {}, String(n.title || '').trim() ? { title: String(n.title).trim().slice(0, 100) } : {}, String(n.text || '').trim() ? { text: String(n.text).trim().slice(0, 1000) } : {},
         n.when === 'before' ? { days: int(n.days, 1) || 1 } : {}, n.when === 'overdue' ? { repeat: !!n.repeat, from: int(n.from, 1) || 1 } : {}, n.when === 'daily' ? { time: /^([01]\d|2[0-3]):[0-5]\d$/.test(n.time || '') ? n.time : '11:30' } : {}));
       if (s.pos) x.pos = { x: Math.round(Number(s.pos.x) || 0), y: Math.round(Number(s.pos.y) || 0) };
@@ -2762,6 +2786,7 @@ const ACTIONS = {
     const route = { type: r.type, name: str(r.name), version, active: r.active !== false, monitorItems, monDaysMin: dMin, monDaysMax: dMax,
       disputeDecider: r.disputeDecider || '', appealArbiter: r.appealArbiter || '', correctionOwner: r.correctionOwner || '', steps, ends,
       noDispute: !!r.noDispute, noCorrection: !!r.noCorrection, noAgree: !!r.noAgree, oneRid: !!r.oneRid };
+    if (r.bot) route.bot = true;     // 用 SeaTalk Bot 發通知（12/24）：不影響版本，進行中的單馬上適用
     // 關注人、適用單位、測驗類別（12/23）：沒設就不存
     const watch = uniq(r.watch || []); watch.forEach((w) => { if (!rules.concat('tl_sup').includes(w)) fail('關注人的設定不正確 / invalid watcher'); }); if (watch.length) route.watch = watch;
     if (r.type === 'QUIZ') {
@@ -2912,7 +2937,7 @@ const ACTIONS = {
     const me = await whoAmI();
     if (!me.internal) return { beat: 0, fails: [] };
     const [m, f] = await Promise.all([S.get('meta/notify'), S.query('notifyQ', 'st', '==', 'fail')]);
-    return { beat: (m || {}).at || 0, sync: (m || {}).syncAt || 0, syncErr: (m || {}).syncErr || '', dailyErr: (m || {}).dailyErr || '', fails: f.sort((a, b) => b.made - a.made).slice(0, 5) };
+    return { beat: (m || {}).at || 0, sync: (m || {}).syncAt || 0, syncErr: (m || {}).syncErr || '', dailyErr: (m || {}).dailyErr || '', botErr: (m || {}).botErr || '', botErrAt: (m || {}).botErrAt || 0, fails: f.sort((a, b) => b.made - a.made).slice(0, 5) };
   },
   /** SeaTalk 群組清單：名稱和代碼在 config/main（大家讀得到）；webhook 另存 hooks/seatalk（只有 TW 讀得到） */
   cfg_groups_save: async (b) => {
@@ -2926,7 +2951,9 @@ const ACTIONS = {
       if (!filled(x.zh) || !filled(x.en)) fail(`${code}：請填中英名稱 / name required`);
       const url = String(x.hook || '').trim();
       if (!/^https:\/\/openapi\.seatalk\.io\/webhook\/group\/[\w-]+$/.test(url)) fail(`${code}：webhook 要是 https://openapi.seatalk.io/webhook/group/… / Invalid webhook`);
-      g[code] = { zh: x.zh.trim(), en: x.en.trim(), lang: x.lang === 'zh' ? 'zh' : 'en' };
+      const gid = String(x.gid || '').trim();
+      if (gid && !/^[\w=+/-]{6,80}$/.test(gid)) fail(`${code}：群組 ID 格式不對，請用 botTest 列出來的 / Invalid group ID`);
+      g[code] = Object.assign({ zh: x.zh.trim(), en: x.en.trim(), lang: x.lang === 'zh' ? 'zh' : 'en' }, gid ? { gid } : {});
       h[code] = url;
     });
     Object.values((await conf()).routes || {}).forEach((r) => (r.steps || []).forEach((s) => (s.notify || []).forEach((n) => { if (!g[n.grp]) fail(`「${r.name.zh}」第 ${s.no} 站的通知還在用群組 ${n.grp}，要先改掉 / Group ${n.grp} is still used by a route notification`); })));

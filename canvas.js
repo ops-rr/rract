@@ -426,7 +426,7 @@ function ntPreview(r, s, n) {
 function ntSum(n) {
   const g = (cf.seatalkGroups || {})[n.grp], end = n.when === 'close', w = (DB().NT_WHEN[n.when] || ['還沒選時機'])[0];
   const at = [!end && n.who ? '處理人' : '', !end && n.sup ? '主管' : '', !end && n.dlg ? '代理人' : '', n.ini ? '啟案人' : '', n.plus ? '+1 的人' : '', (n.mails || []).length ? `${n.mails.length} 個 Email` : ''].filter(Boolean);
-  return [n.when === 'before' ? `期限前 ${n.days || 1} 天` : n.when === 'overdue' ? `逾期第 ${n.from || 1} 天${n.repeat ? '起，每天' : ''}` : w, [g ? g.zh : '還沒選群組', n.when === 'daily' ? n.time || '11:30' : at.length ? '@' + at.join('、') : ''].filter(Boolean).join(' · ')];
+  return [n.when === 'before' ? `期限前 ${n.days || 1} 天` : n.when === 'overdue' ? `逾期第 ${n.from || 1} 天${n.repeat ? '起，每天' : ''}` : w, [g ? g.zh : '還沒選群組', n.when === 'daily' ? n.time || '11:30' : at.length ? '@' + at.join('、') : '', R().bot && n.how === 'both' ? '另外私訊 TW' : R().bot && n.how === 'dm' ? 'TW 只私訊' : ''].filter(Boolean).join(' · ')];
 }
 function notifyHTML(r, s) {
   const er = probs(), gs = Object.entries(cf.seatalkGroups || {}), l = s.notify || [];
@@ -438,6 +438,7 @@ function notifyHTML(r, s) {
       ${n.when === 'before' ? `<label>期限前幾天<input class="in" type="number" min="1" data-nf="days" value="${n.days || 1}"></label>` : n.when === 'overdue' ? `<label>發幾次<select class="in" data-nf="repeat"><option value="">只發一次</option><option value="1" ${n.repeat ? 'selected' : ''}>每天一次，直到處理完</option></select></label><label>逾期第幾天開始發<input class="in" type="number" min="1" data-nf="from" value="${n.from || 1}"></label><span class="sub" style="align-self:end">例如第 1 天提醒處理人，另外加一則第 3 天提醒主管。${s.dueUnit === 'work' ? '這一站期限是工作天：假日不算也不發，到期後的第 1 個上班日是第 1 天。' : '這一站期限是日曆天：假日照樣算、照樣發。'}</span>` : day ? `<label>每天幾點發<input class="in" type="time" data-nf="time" value="${esc(n.time || '11:30')}"></label><span class="sub wide" style="grid-column:1/-1">這條路徑追蹤中的單整理成一則，只在台灣上班日發；沒有追蹤中的單就不發。改時間大約 10 分鐘後生效。</span>` : '<span></span>'}
       <label>發到哪個群組<select class="in" data-nf="grp"><option value="">請選</option>${gs.map(([k, g]) => `<option value="${esc(k)}" ${n.grp === k ? 'selected' : ''}>${esc(g.zh)}</option>`).join('')}</select></label>
       ${day ? '' : `<label>類型<select class="in" data-nf="type"><option value="card">卡片</option><option value="text" ${n.type === 'text' ? 'selected' : ''}>文字</option></select></label>`}
+      ${day || !r.bot ? '' : `<label class="wide">怎麼通知<select class="in" data-nf="how"><option value="grp">只發群組</option><option value="both" ${n.how === 'both' ? 'selected' : ''}>發群組，另外私訊要提醒的 TW 同仁</option><option value="dm" ${n.how === 'dm' ? 'selected' : ''}>只私訊，私訊不到的人改在群組 @</option></select><span class="sub">私訊對象是下面勾的人裡的 TW 同仁。BPO 不能私訊，一律在群組 @。</span></label>`}
       ${day ? '' : `<div class="fl wide">提醒誰（@）<div class="row" style="gap:6px 16px">${end ? '' : ck('who', '這一站的處理人') + ck('sup', '處理人的主管') + ck('dlg', itemR() ? '處理人的代理人、副 PIC' : '處理人的代理人')}${ck('ini', '啟案人')}${itemR() ? ck('plus', '按過 +1 的人') : ''}</div>${end ? '' : `<div class="sub">${String(s.assignee).startsWith('unit:') ? '處理人是單位時，會提醒該單位目前所有能處理這張單的人。' : ''}代理人隨時可以代為處理這一站，要提醒他就勾「處理人的代理人」。</div>`}</div>`}
       <label class="wide">其他人的 Email（可以多個，用逗號或換行分開）<textarea class="in" rows="2" data-nf="mails">${esc((n.mails || []).join('\n'))}</textarea></label>
       ${day ? '' : `<label class="wide">標題（留空用預設）<input class="in" type="text" maxlength="100" data-nf="title" value="${esc(DB().ntDec(n.title, S.fields))}" placeholder="${esc((NTT[n.when] || [''])[(cf.seatalkGroups || {})[n.grp] && cf.seatalkGroups[n.grp].lang !== 'zh' ? 1 : 0] || '')}"></label>
@@ -473,6 +474,13 @@ const ckList = (key, opts, on) => `<div class="row" style="gap:6px 18px">${opts.
 const catOpts = (r) => { const l = (CF.quizCats || []).map((x) => [x.id, x.name]); return l.concat((r.quizCats || []).filter((k) => !l.some(([y]) => y === k)).map((k) => [k, `${k}（RRTP 已經沒有）`])); };
 /** 有專員的單位；已經勾的也列出來，才能取消 */
 const agUnits = (r) => { const has = new Set(Object.values(CF.users || {}).filter((u) => u.role === 'agent').map((u) => u.unit).concat(r.units || [])); return Object.keys(UNITS).filter((k) => has.has(k)); };
+/** 用 Bot 發通知（12/24）：同一張單收在同一個討論串 */
+function botHTML(r) {
+  const used = [...new Set((r.steps || []).flatMap((s) => (s.notify || []).map((n) => n.grp)))].filter((k) => (cf.seatalkGroups || {})[k] && !cf.seatalkGroups[k].gid);
+  return `<div class="blk"><h4>SeaTalk 通知</h4><label class="ck"><input type="checkbox" data-rp="bot" ${r.bot ? 'checked' : ''}> 用 Bot 發通知</label>
+    <div class="sub" style="margin-top:6px">${r.bot ? '同一張單發到同一個群組的通知，都收在同一個討論串；大家在串裡的討論會帶回案件頁。各則通知可以另外選要不要私訊 TW 處理人。' : '沒勾：照舊用 webhook，每則通知各自一則訊息。'}</div>
+    ${r.bot && used.length ? `<div class="warnbox" style="margin-top:8px">「${esc(used.map((k) => cf.seatalkGroups[k].zh).join('、'))}」還沒填群組 ID，會先用 webhook 發，不會收在討論串。到「設定 → SeaTalk 群組」填。</div>` : ''}</div>`;
+}
 function routeHTML(r) {
   // 只有一條路徑接 QASA 時不用分單位，欄位不顯示（12/24）
   const wjOther = r.auto === 'qasa' ? Object.keys(cf.routes).find((k) => k !== X.key && cf.routes[k].active && cf.routes[k].auto === 'qasa') : '', wc = wjOther ? DB().wjClash(cf, X.key, r) : '';
@@ -491,6 +499,7 @@ function routeHTML(r) {
       ${r.auto === 'qasa' ? `<div class="sub" style="margin:6px 0 8px">一件 WJ 開一張，停在第 1 站等人補 L1／L2 再送出。同一個 RID 不會重複開。</div>
       <label class="fl">誰補分類並送出<select class="in" data-rr="rAuto"><option value="qa">原本評分的 QA</option>${Object.keys(UNITS).filter((k) => !DB().unitExt(cf, k)).map((k) => `<option value="unit:${k}" ${r.autoBy === 'unit:' + k ? 'selected' : ''}>單位：${esc(UNITS[k][0])}</option>`).join('')}</select></label>
       ${wjOther ? `<div class="fl" style="margin-top:10px">哪些單位的專員出現 WJ，用這條路徑開單<div class="sub" style="margin:2px 0 6px">「${esc(cf.routes[wjOther].name.zh)}」也接 QASA，所以要分單位。都不勾＝另一條沒勾到的都走這條。</div>${ckList('units', agUnits(r).map((k) => [k, UNITS[k][0]]), r.units)}</div>` : ''}` : ''}</div>` : ''}
+    ${botHTML(r)}
     <div class="blk"><h4>關注人</h4><div class="sub" style="margin-bottom:8px">不用處理、但開單起就能看這條路徑所有單的人。TW 單位、啟案人、成員的 TL、處理過的人本來就看得到，不用勾。</div>
       ${ckList('watch', [['tl_sup', '成員 TL 的主管']].concat(Object.keys(UNITS).filter((k) => DB().unitExt(cf, k)).map((k) => ['unit:' + k, `單位：${UNITS[k][0]}`])), r.watch)}</div>
     <div class="blk"><h4>畫布怎麼用</h4><ul class="help">
@@ -714,7 +723,7 @@ panel.addEventListener('change', (ev) => {
   if (el.dataset.sp && s) { pushOnce(); if (stepSet(s, el.dataset.sp, el.value, el) === 'redraw') { renderPanel(); return; } changed(); return; }
   if (el.dataset.rl) { push(); const [k, v] = el.dataset.rl.split('|'), l = (r[k] || []).filter((x) => x !== v); r[k] = el.checked ? l.concat(v) : l; changed(); return; }
   if (el.dataset.rp === 'autoQ') { push(); if (el.checked) { r.auto = 'qasa'; r.autoBy = r.autoBy || 'qa'; } else { delete r.auto; delete r.autoBy; } changed(); return; }
-  if (el.dataset.rp) { push(); if (['active', 'noDispute', 'noCorrection', 'oneRid', 'noAgree'].includes(el.dataset.rp)) r[el.dataset.rp] = el.checked; changed(); return; }
+  if (el.dataset.rp) { push(); if (['active', 'noDispute', 'noCorrection', 'oneRid', 'noAgree', 'bot'].includes(el.dataset.rp)) r[el.dataset.rp] = el.checked; changed(); return; }
   if (el.dataset.ep) { push(); eOf(U.sel.id).out = el.value; changed(); return; }
   if (el.dataset.lo && s) { push(); const [k, j] = el.dataset.lo.split('|'); listRef(s, k)[j].off = el.checked; changed(); return; }
   if (el.dataset.bf) {
