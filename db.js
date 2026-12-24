@@ -136,7 +136,7 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-24t';
+const VERSION = 'RRACT-dev-2026-12-24u';
 // 2026-12-21b：RRTP 按「確認立案」直接開單（RRTP db.js 照搬 c_create／in_create，這裡改要一起改）；QUIZ_STD 範本第 5、6、8 站改 TW BPO 管理
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
 // 2026-12-13q：案件類型分錯誤改善／績效輔導；觀察項目可取消、觀察期與額外條件可調；達標方向；爭議與上訴
@@ -1088,7 +1088,7 @@ function routeProblems(r, fields, cf) {
   });
   st.forEach((s) => (s.notify || []).forEach((n, i) => {   // 通知（12/23）
     const Q = (zh, en) => P(s, `通知 ${i + 1}：${zh}`, `Notification ${i + 1}: ${en}`, 'n:' + n.id);
-    if (!NT_WHEN[n.when] || (s.action === 'create' && !['return', 'close'].includes(n.when)) || (NT_MON.includes(n.when) && s.action !== 'monitor')) Q('請選什麼時候發', 'choose when to send');
+    if (!NT_WHEN[n.when] || (s.action === 'create' && !['return', 'close'].concat(r.auto === 'qasa' ? ['enter', 'before', 'overdue'] : []).includes(n.when)) || (NT_MON.includes(n.when) && s.action !== 'monitor')) Q('請選什麼時候發', 'choose when to send');
     if (!(cf.seatalkGroups || {})[n.grp]) Q('請選 SeaTalk 群組', 'choose a SeaTalk group');
     const badTk = [...`${n.title || ''} ${n.text || ''}`.matchAll(/\{([^{}]*)\}/g)].map((m) => m[1]).find((k) => { const m = k.match(NT_REF); return m ? !(((fields[m[1]] || {}).fields || []).some((f) => f.key === m[2] && !f.off) && st.some((x) => (x.groups || []).includes(m[1]))) : !NT_TOKENS.some((x) => x.includes(k.trim().toLowerCase())); }); if (badTk != null) Q(`「{${badTk}}」不是這條路徑的案件資料或欄位（可能已刪除），請重新插入`, `unknown field {${badTk}}`);
     const badMail = (n.mails || []).find((e) => !/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(e)); if (badMail) Q(`Email 不正確：${badMail}`, `invalid email: ${badMail}`);
@@ -1587,6 +1587,7 @@ function wjCase(cf, us, x, id) {
   };
   c.assignees = resolveStep(Object.assign({}, stepOf(c, 1), { assignee: by === 'qa' ? 'initiator' : by }), c, us, t);
   if (!c.initiator) c.initiator = c.assignees[0].email;
+  const s1 = stepOf(c, 1); if (s1.due) c.due = addDue(t, s1.due, s1);   // 第 1 站也可以設期限：等人補 L1／L2
   r.steps.filter((st) => st.no !== 1).forEach((st) => resolveStep(st, c, us, t));   // 後面每一站都要找得到人，不要開到一半才卡住
   c.viewers = viewersOf(c, us);
   return c;
@@ -1628,7 +1629,9 @@ function viewersOf(c, us) {
 const NT_WHEN = { enter: ['進到這一站', 'Enters this step'], before: ['期限前', 'Before due'], overdue: ['逾期', 'Overdue'], return: ['被退回到這一站', 'Returned to this step'], close: ['從這一站結案', 'Closed from this step'],
   owe: ['有項目要補', 'Something to add'], daily: ['每日彙總', 'Daily summary'] };     // owe、daily 只有追蹤站能用；daily 由 Apps Script 每天整理一次，不排進 notifyQ
 // 自訂標題、內文可以插入的案件資料（12/23）：[中文, 英文]，兩種寫法都認得；實際代入在 RRACT_Notify.gs 的 fill
-const NT_TOKENS = [['單號', 'case'], ['標題', 'title'], ['專員', 'agent'], ['站名', 'step'], ['期限', 'due'], ['剩幾天', 'days left'], ['逾期幾天', 'days overdue'], ['退回原因', 'reason'], ['要補的項目', 'missing items'], ['退回說明', 'remark'], ['對象', 'subject'], ['PIC', 'pic']];
+const NT_TOKENS = [['單號', 'case'], ['標題', 'title'], ['專員', 'agent'], ['站名', 'step'], ['期限', 'due'], ['剩幾天', 'days left'], ['逾期幾天', 'days overdue'], ['退回原因', 'reason'], ['要補的項目', 'missing items'], ['退回說明', 'remark'], ['對象', 'subject'], ['PIC', 'pic'],
+  ['RID', 'rid'], ['Case Type', 'case type'], ['QA', 'qa'], ['QA 完成時間', 'qa time', 'qa 完成時間'], ['扣分內容', 'qa comment']];     // 12/24：QASA 帶入的資料，Apps Script 的 message 也要一起改
+const NT_QA = ['Case Type', 'QA', 'QA 完成時間', '扣分內容'];     // 只有接 QASA 的路徑才有
 const NT_MON = ['owe', 'daily'];
 const ORIG = new WeakMap();   // 案件讀進來時的樣子，存檔時拿來比
 const ntSnap = (c) => ({ status: c.status, step: c.step, stepAt: c.stepAt || 0, due: c.due || 0, who: (c.assignees || []).map((a) => a.email), dl: (c.dlg || []).map((a) => a.email) });
@@ -2750,7 +2753,7 @@ const ACTIONS = {
     const dMin = r.monDaysMin === '' || r.monDaysMin == null ? null : Number(r.monDaysMin), dMax = r.monDaysMax === '' || r.monDaysMax == null ? null : Number(r.monDaysMax);
     if (monStep && ((dMin == null) !== (dMax == null) || (dMin != null && !(dMin <= monStep.due && monStep.due <= dMax)))) fail('觀察期的可調整範圍要包含 Monitor 步驟的期限 / period range must include the monitor step due days');
     monitorItems.filter((x) => x.type === 'daily').forEach((x) => { const top = dMax != null ? dMax : (monStep ? monStep.due : 0); if ((x.extraMax != null ? x.extraMax : x.minDays) > top && monStep) fail(`觀察項目 ${x.id}：至少達標天數不能超過觀察期 / days to meet exceed the period`); });
-    const bad = routeProblems({ type: r.type, steps, ends, monitorItems }, fs, cf);
+    const bad = routeProblems({ type: r.type, auto: r.auto, steps, ends, monitorItems }, fs, cf);
     if (bad.length) fail(`${bad.slice(0, 3).map((x) => x.zh).join('；')}${bad.length > 3 ? `，還有 ${bad.length - 3} 個` : ''} / ${bad.slice(0, 3).map((x) => x.en).join('; ')}`);
     const old = cf.routes[key];
     // 站別、按鈕或觀察項目有改才升版；只改名稱、規則、畫布位置不升版
@@ -3286,7 +3289,7 @@ async function api(action, payload) {
     preview: PREVIEW,
     pv2: PV2,
     api,
-    isItem, canSetPic, sopPic, driveToken: () => S.auth.driveToken(), FIELDS, OPT_NAME, optSync, MON_TYPES, monStatus, monGate, wjClash, NT_WHEN, NT_TOKENS, NT_MON, NT_REF, quizRoute, quizClash, ntDec, ntEnc, linkCfg, linksOf, driveUpload, monOwe, depOf, depWord, DEP_TYPES, monWait, monAuto, monNotes, isBtn, toBtns, mainLine, orderSteps, routeProblems, endOf, fwdBtn, btnWhy, sodOf, apCfg, apLive, apCan, fieldOff, mdOf, labelsOf, termReasons, termWhoOf, closeOptsOf, PP_DEFAULT, NOFILL_DEFAULT, addDue, missingOf, badOf, roleOf, unitExt, dayKey, typeShow, KIND_DEFAULT,
+    isItem, canSetPic, sopPic, driveToken: () => S.auth.driveToken(), FIELDS, OPT_NAME, optSync, MON_TYPES, monStatus, monGate, wjClash, NT_WHEN, NT_TOKENS, NT_QA, NT_MON, NT_REF, quizRoute, quizClash, ntDec, ntEnc, linkCfg, linksOf, driveUpload, monOwe, depOf, depWord, DEP_TYPES, monWait, monAuto, monNotes, isBtn, toBtns, mainLine, orderSteps, routeProblems, endOf, fwdBtn, btnWhy, sodOf, apCfg, apLive, apCan, fieldOff, mdOf, labelsOf, termReasons, termWhoOf, closeOptsOf, PP_DEFAULT, NOFILL_DEFAULT, addDue, missingOf, badOf, roleOf, unitExt, dayKey, typeShow, KIND_DEFAULT,
     signIn: async (email) => { try { await S.auth.signIn(email); } catch (e) { throw new Error(friendly(e)); } },
     override,
     signOut: () => { ME = null; ovrTill = 0; currentEmail = null; return S.auth.signOut(); },
