@@ -482,6 +482,10 @@ function routeHTML(r) {
     ${r.type === 'QUIZ' ? `<div class="blk"><h4>什麼時候用這條路徑</h4><div class="sub" style="margin-bottom:8px">RRTP 確認立案時，依專員的單位和測驗類別自動選路徑，達標標準、成績同步也照這條路徑。啟用中的測驗路徑不能重疊。</div>
       <div class="fl">適用單位（都不勾＝不限）${ckList('units', Object.keys(UNITS).map((k) => [k, UNITS[k][0]]), r.units)}</div>
       <div class="fl" style="margin-top:10px">測驗類別（都不勾＝名稱有「晨練」的）${(CF.quizCats || []).length || (r.quizCats || []).length ? ckList('quizCats', catOpts(r), r.quizCats) : '<div class="sub">還沒有從 RRTP 讀到類別，Apps Script 執行一次 syncTest 或等下一次成績同步就會出現。</div>'}</div></div>` : ''}
+    ${r.type !== 'QUIZ' && DB().typeShow(cf.caseTypes[r.type]).rids ? `<div class="blk"><h4>自動立案</h4><label class="ck"><input type="checkbox" data-rp="autoQ" ${r.auto === 'qasa' ? 'checked' : ''}> QASA 出現 WJ 時，用這條路徑自動開單</label>
+      ${r.auto === 'qasa' ? `<div class="sub" style="margin:6px 0 8px">一件 WJ 開一張，停在第 1 站等人補 L1／L2 再送出。同一個 RID 不會重複開。</div>
+      <label class="fl">誰補分類並送出<select class="in" data-rr="rAuto"><option value="qa">原本評分的 QA</option>${Object.keys(UNITS).filter((k) => !DB().unitExt(cf, k)).map((k) => `<option value="unit:${k}" ${r.autoBy === 'unit:' + k ? 'selected' : ''}>單位：${esc(UNITS[k][0])}</option>`).join('')}</select></label>
+      <div class="fl" style="margin-top:10px">適用單位（都不勾＝不限）${ckList('units', Object.keys(UNITS).map((k) => [k, UNITS[k][0]]), r.units)}</div>` : ''}</div>` : ''}
     <div class="blk"><h4>關注人</h4><div class="sub" style="margin-bottom:8px">不用處理、但開單起就能看這條路徑所有單的人。TW 單位、啟案人、成員的 TL、處理過的人本來就看得到，不用勾。</div>
       ${ckList('watch', [['tl_sup', '成員 TL 的主管']].concat(Object.keys(UNITS).filter((k) => DB().unitExt(cf, k)).map((k) => ['unit:' + k, `單位：${UNITS[k][0]}`])), r.watch)}</div>
     <div class="blk"><h4>畫布怎麼用</h4><ul class="help">
@@ -701,9 +705,10 @@ panel.addEventListener('change', (ev) => {
     changed(); return;
   }
   if (el.matches('input[type=text],input:not([type]),textarea')) return;
-  if (el.dataset.rr) { push(); r[{ rDec: 'disputeDecider', rArb: 'appealArbiter', rCor: 'correctionOwner' }[el.dataset.rr]] = el.value; changed(); return; }
+  if (el.dataset.rr) { push(); r[{ rDec: 'disputeDecider', rArb: 'appealArbiter', rCor: 'correctionOwner', rAuto: 'autoBy' }[el.dataset.rr]] = el.value; changed(); return; }
   if (el.dataset.sp && s) { pushOnce(); if (stepSet(s, el.dataset.sp, el.value, el) === 'redraw') { renderPanel(); return; } changed(); return; }
   if (el.dataset.rl) { push(); const [k, v] = el.dataset.rl.split('|'), l = (r[k] || []).filter((x) => x !== v); r[k] = el.checked ? l.concat(v) : l; changed(); return; }
+  if (el.dataset.rp === 'autoQ') { push(); if (el.checked) { r.auto = 'qasa'; r.autoBy = r.autoBy || 'qa'; } else { delete r.auto; delete r.autoBy; } changed(); return; }
   if (el.dataset.rp) { push(); if (['active', 'noDispute', 'noCorrection', 'oneRid', 'noAgree'].includes(el.dataset.rp)) r[el.dataset.rp] = el.checked; changed(); return; }
   if (el.dataset.ep) { push(); eOf(U.sel.id).out = el.value; changed(); return; }
   if (el.dataset.lo && s) { push(); const [k, j] = el.dataset.lo.split('|'); listRef(s, k)[j].off = el.checked; changed(); return; }

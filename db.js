@@ -132,7 +132,7 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-24m';
+const VERSION = 'RRACT-dev-2026-12-24n';
 // 2026-12-21b：RRTP 按「確認立案」直接開單（RRTP db.js 照搬 c_create／in_create，這裡改要一起改）；QUIZ_STD 範本第 5、6、8 站改 TW BPO 管理
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
 // 2026-12-13q：案件類型分錯誤改善／績效輔導；觀察項目可取消、觀察期與額外條件可調；達標方向；爭議與上訴
@@ -281,18 +281,23 @@ function monItemStatus(it, entries, mon, t0) {
   const es = entries.filter((e) => e.item === it.id && (e.at || 0) >= from0).sort((a, b) => a.at - b.at);
   const last = es.at(-1);
   if (it.type === 'caselog') {
-    // maxWj（12/24）＝最多容許幾件 WJ，沒設就只看有沒有登記滿；有設的話延長觀察後重新登記一輪
-    const ls = it.maxWj == null || !(mon && mon.roundAt) ? es : es.filter((e) => (e.at || 0) >= mon.roundAt), wj = ls.filter((e) => e.result === 'wj').length, met = ls.length >= it.target;
-    return { met, ok: met && (it.maxWj == null || wj <= it.maxWj), value: ls.length, wj, label: `${ls.length} / ${it.target}` };
+    // rec＝'rid'（12/24）：BPO Support 看過就登記 RID，不判斷對錯；延長觀察後重新登記一輪。hits＝登記過、之後卻被 QA 評為 WJ 的（系統從 QASA 帶入，item '_hit'）
+    if (it.rec === 'rid') {
+      const ls = mon && mon.roundAt ? es.filter((e) => (e.at || 0) >= mon.roundAt) : es, n = new Set(ls.map((e) => e.rid)).size, all = new Set(es.map((e) => e.rid)), by = {};
+      entries.forEach((e) => { if (e.item === '_hit' && (!e.mid || !es.length || e.mid === es[0].mid) && all.has(e.rid)) by[e.rid] = e; });
+      return { met: n >= it.target, value: n, wj: 0, hits: Object.values(by).filter((e) => !e.off), label: `${n} / ${it.target}` };
+    }
+    const wj = es.filter((e) => e.result === 'wj').length;
+    return { met: es.length >= it.target, value: es.length, wj, label: `${es.length} / ${it.target}` };
   }
   if (it.type === 'wjcount') {
     // 一筆＝一個 RID 的 QA 評分：date 專員處理案件的日期、result＝ok／wj／void（平反成立，不算）；同一個 RID 以最後一筆為準
-    // 只算追蹤期內處理的案件，改善前處理、後來才評到的不算；期滿再等 QA_WAIT 天才判定，超過次數可以提早判定；一件都沒抽到不算達標
+    // 只算追蹤期內處理的案件，改善前處理、後來才評到的不算；期滿再等 QA_WAIT 天才判定，超過次數可以提早判定；一件都沒抽到＝0 次
     const by = {}; es.forEach((e) => { by[e.rid] = e; });
     const from = mon && mon.roundAt ? dayKey(mon.roundAt + DAY) : mon && mon.startAt ? dayKey(mon.startAt) : '', to = mon && mon.endAt ? dayKey(mon.endAt - 1) : '9999';
     const ls = Object.values(by).filter((e) => e.result !== 'void' && e.date >= from && e.date <= to), rows = ls.filter((e) => e.result === 'wj');
     const over = rows.length > it.target, end = !!(mon && mon.endAt) && t0 >= wjReadyAt(mon);
-    return { met: over || end, ok: end && !over && ls.length > 0, none: end && !ls.length, over, value: rows.length, sample: ls.length, wj: rows.length, rows, label: `${rows.length}` };
+    return { met: over || end, ok: end && !over, over, value: rows.length, sample: ls.length, wj: rows.length, rows, label: `${rows.length}` };
   }
   if (it.type === 'report') return { met: es.length >= it.target, value: es.length, label: `${es.length} / ${it.target}` };
   if (it.type === 'evidence') return { met: !!(last && (last.link || last.note)), value: last ? 1 : 0, label: last ? 'done' : '', links: last ? linksOf(last.links || last.link) : [], note: (last && last.note) || '' };
@@ -1537,6 +1542,38 @@ function quizClash(cf, key, r) {
   const hit = (a, b) => !(a || []).length || !(b || []).length || a.some((x) => b.includes(x));
   return Object.keys(cf.routes || {}).find((k) => { const o = cf.routes[k]; return k !== key && o.type === 'QUIZ' && o.active && hit(o.units, r.units) && hit(o.quizCats, r.quizCats); }) || '';
 }
+// ───────── QASA 自動立案（12/24）─────────
+// QASA 每小時把評分寫進 qaIn/{RID}；RRACT_QASync.gs 看到新的 WJ 就照這裡的規則開單，停在第 1 站等人補 L1／L2 再送出
+/** 哪一條路徑接 QASA 的 WJ：啟用中、有勾「QASA 自動立案」、適用單位有這位專員的單位 */
+const wjRoute = (cf, unit) => Object.keys(cf.routes || {}).find((k) => { const r = cf.routes[k]; return r.active && r.auto === 'qasa' && (!(r.units || []).length || r.units.includes(unit)); }) || '';
+/** 啟用中的自動立案路徑，適用單位不能重疊 */
+function wjClash(cf, key, r) {
+  if (r.auto !== 'qasa' || !r.active) return '';
+  const hit = (a, b) => !(a || []).length || !(b || []).length || a.some((x) => b.includes(x));
+  return Object.keys(cf.routes || {}).find((k) => { const o = cf.routes[k]; return k !== key && o.auto === 'qasa' && o.active && hit(o.units, r.units); }) || '';
+}
+/** 由 QASA 的一筆評分組出案件（還沒寫入）；x＝qaIn 的內容。autoBy＝誰補分類並送出：'qa' 原評分 QA、'unit:代碼' */
+function wjCase(cf, us, x, id) {
+  const u = us[x.agent], key = wjRoute(cf, (u || {}).unit || ''), r = cf.routes[key];
+  if (!u) fail(`專員 ${x.agent} 不在 RRACT 使用者名單 / Agent not in user list`);
+  if (!r) fail(`沒有接 QASA 而且適用 ${x.agent} 單位的路徑 / No route takes QASA cases for this agent`);
+  const by = r.autoBy || 'qa', q = us[x.qa] && us[x.qa].active !== false ? x.qa : '';
+  if (by === 'qa' && !q) fail(`QA ${x.qa || '（空白）'} 不在 RRACT 使用者名單 / QA not in user list`);
+  const t = now(), qa = {}; ['rid', 'flow', 'qa', 'qaAt', 'doneAt', 'close', 'score', 'cmt', 'cmtEn'].forEach((k) => { qa[k] = x[k] == null ? '' : x[k]; });
+  const c = {
+    id, type: r.type, route: key, routeName: r.name, snap: JSON.parse(JSON.stringify(r)),
+    title: `WJ · ${u.name || x.agent.replace(/@.*/, '')} · ${x.rid}`, scenario: String(x.cmt || x.cmtEn || '').trim() || 'WJ', kind: (cf.caseTypes[r.type] || {}).kind || 'error', l2: [], severity: 'medium',
+    source: typeShow(cf.caseTypes[r.type]).source ? 'online' : '', sopNode: typeShow(cf.caseTypes[r.type]).sopNode ? String(x.node || '') : '',
+    initiator: q, createdAt: t, status: 'open', result: '', src: Object.assign({ from: 'qasa', wj: true }, qa),
+    members: [{ id: 'm1', email: x.agent, tlAtCreate: u.sup || '', status: 'active', rids: [{ rid: x.rid, dispute: '' }] }],
+    fields: { case: {}, m: {} }, done: {}, viewers: [], monitor: monSnapshot(r), step: 1, stepAt: t, due: 0,
+  };
+  c.assignees = resolveStep(Object.assign({}, stepOf(c, 1), { assignee: by === 'qa' ? 'initiator' : by }), c, us, t);
+  if (!c.initiator) c.initiator = c.assignees[0].email;
+  r.steps.filter((st) => st.no !== 1).forEach((st) => resolveStep(st, c, us, t));   // 後面每一站都要找得到人，不要開到一半才卡住
+  c.viewers = viewersOf(c, us);
+  return c;
+}
 /** 達標標準的文字（12/21）：跟著路線的判定方式；平均以外都是每次都要達標 */
 function intakeStd(x, r) {
   const it = ((r && r.monitorItems) || []).find((m) => m.type === 'score');
@@ -1608,7 +1645,7 @@ function notifyDocs(p, c, cf, t) {
   return out;
 }
 /** 一筆追蹤紀錄有沒有達標：true／false；證據、回報、比率這類沒有單筆標準的回傳 null */
-const monResult = (it, e) => (e.absent ? false : it.type === 'caselog' || it.type === 'wjcount' ? (e.result === 'void' ? null : e.result !== 'wj') : it.type === 'score' || it.type === 'daily' ? (it.type === 'score' ? Number(e.value) >= it.target : passes(Number(e.value), it)) : null);
+const monResult = (it, e) => (e.absent ? false : it.type === 'caselog' || it.type === 'wjcount' ? (e.result === 'void' || !e.result ? null : e.result !== 'wj') : it.type === 'score' || it.type === 'daily' ? (it.type === 'score' ? Number(e.value) >= it.target : passes(Number(e.value), it)) : null);
 /** 要補的項目（例如沒達標要補證據）：[{ e 成員, nm 項目名稱, k }] */
 const oweList = (c, ents, t) => (c.monitor ? activeMembers(c).flatMap((m) => monOwe(c.monitor, ents, m.id, t).map((x) => ({ e: m.email, nm: x.it.name, k: `${m.id}|${x.it.id}` }))) : []);
 /** 存了追蹤資料後，多出要補的項目就通知。p＝存檔前的樣子，was／ents＝存檔前、後的紀錄（cases/{id}/mon） */
@@ -2116,7 +2153,7 @@ const ACTIONS = {
       if (!it || !mids.has(e.mid) || !okMid(e.mid)) return;
       if (it.auto && !PREVIEW) fail(it.type === 'wjcount' ? `${it.name.zh}：由系統從 QASA 帶入，不能手動填 / WJ count comes from QASA automatically` : `${it.name.zh}：分數由系統從 RRTP 帶入，不能手動填 / Scores come from RRTP automatically`);   // 12/21（預覽可以填，模擬排程帶入）
       const x = { mid: e.mid, item: e.item, date: String(e.date || dayKey(now())).slice(0, 10), by: me.email, at: now() };
-      if (it.type === 'caselog') { if (!filled(e.rid)) fail('案件監控要填 RID / RID required'); Object.assign(x, { rid: String(e.rid).trim(), result: e.result === 'wj' ? 'wj' : 'ok', note: String(e.note || '').trim() }); }
+      if (it.type === 'caselog') { if (!filled(e.rid)) fail('案件監控要填 RID / RID required'); Object.assign(x, { rid: String(e.rid).trim(), result: e.result === 'wj' ? 'wj' : 'ok', note: String(e.note || '').trim() }); if (it.rec === 'rid') delete x.result; }
       else if (it.type === 'wjcount') { if (!filled(e.rid)) fail('要有 RID / RID required'); Object.assign(x, { rid: String(e.rid).trim(), result: ['wj', 'void'].includes(e.result) ? e.result : 'ok' }); }
       else if (it.type === 'score' || it.type === 'daily') { const v = Number(e.value); if (!Number.isFinite(v)) fail(`${it.name.zh}：請填數字 / number required`); x.value = v; }
       if (it.type === 'score') x.slot = Math.min(Math.max(Number(e.slot) || 1, 1), it.times || 1);
@@ -2126,6 +2163,12 @@ const ACTIONS = {
       if (e.link && !x.link) x.link = String(e.link).trim();
       ops.push({ op: 'set', path: `cases/${c.id}/mon/${logId()}`, data: x });
     });
+    const rl = c.monitor.items.filter((it) => it.type === 'caselog' && it.rec === 'rid').map((it) => it.id);
+    if (rl.length && ops.some((o) => rl.includes(o.data.item))) {   // 只登記 RID 的項目：同一輪不能重複登記
+      const key = (e) => `${e.mid}|${e.item}|${e.rid}`, had = new Set((await S.list(`cases/${c.id}/mon`)).filter((e) => rl.includes(e.item) && (e.at || 0) >= (c.monitor.roundAt || 0)).map(key));
+      const dup = ops.filter((o) => rl.includes(o.data.item)).filter((o) => { const k = key(o.data), d = had.has(k); had.add(k); return d; }).map((o) => o.data.rid);
+      if (dup.length) fail(`這些 RID 已經登記過：${dup.join('、')} / RIDs already logged: ${dup.join(', ')}`);
+    }
     const note = String(b.note || '').trim();
     if (!ops.length && !note) fail('沒有要儲存的內容 / Nothing to save');
     await S.batch(ops);
@@ -2363,12 +2406,18 @@ const ACTIONS = {
       if (c.step !== 1) fail('不是啟案人修正的步驟 / Not at the initiator step');
       const miss1 = missingOf(c, stepOf(c, 1));
       if (miss1.length) fail(`還有 ${miss1.length} 個必填欄位沒填 / ${miss1.length} required field(s) missing`);
+      const cfNow = await conf();
       const back = c.returnedFrom || (isBtn(c.snap) ? fwdBtn(stepOf(c, 1)).to : 2);
       ['title', 'scenario', 'sopNode', 'severity', 'source'].forEach((k) => { if (b.patch && filled(b.patch[k])) c[k] = String(b.patch[k]).trim(); });
-      if (b.patch && Array.isArray(b.patch.l2)) c.l2 = b.patch.l2;
+      if (b.patch && Array.isArray(b.patch.l2)) c.l2 = b.patch.l2.filter((k) => ((cfNow.tags || {})[k]));
+      if (c.src && c.src.from === 'qasa') {
+        if (typeShow(cfNow.caseTypes[c.type]).l2 && !(c.l2 || []).length) fail('請選 L1／L2 分類 / Choose the L1 / L2 tag');
+        if (!c.returnedFrom) c.initiator = ME.email;   // 自動立案的單：第一次送出的人就是啟案人
+      }
+      const first = !c.returnedFrom;   // 自動立案的單第一次送出，不是修正
       delete c.returnedFrom;
       enterStep(c, back, us);
-      return commit(c, [log({ act: 'resubmit', step: 1 })], us).then(() => ({ ok: true }));
+      return commit(c, [log({ act: first ? 'create' : 'resubmit', step: 1 })], us).then(() => ({ ok: true }));
     }
     if (b.act === 'return') {
       const to = Number(b.to);
@@ -2644,7 +2693,7 @@ const ACTIONS = {
       const x = { id, type: it.type, name: { zh: it.name.zh.trim(), en: it.name.en.trim() }, target: Number(it.target) || 0, min: num(it.min), max: num(it.max), required: it.required !== false };
       if ((x.min == null) !== (x.max == null) || (x.min != null && !(x.min <= x.target && x.target <= x.max))) fail(`觀察項目 ${id}：可調整範圍要包含目標值 / range must include target`);
       if (['daily', 'rate'].includes(it.type)) x.dir = it.dir === 'le' ? 'le' : 'ge';
-      if (it.type === 'caselog' && num(it.maxWj) != null) { x.maxWj = Math.max(0, Math.floor(num(it.maxWj)) || 0); if (x.maxWj >= x.target) fail(`觀察項目 ${id}：容許的 WJ 件數要比登記件數少 / max WJ must be below the number of cases`); }
+      if (it.type === 'caselog' && it.rec === 'rid') x.rec = 'rid';
       if (it.type === 'wjcount') { x.auto = true; x.target = Math.max(0, Math.floor(x.target)); }
       if (it.type === 'daily') x.minDays = Math.max(1, Number(it.minDays) || 1);
       if (it.type === 'rate') x.minSample = Math.max(0, Number(it.minSample) || 0);
@@ -2682,6 +2731,13 @@ const ACTIONS = {
       if (un.length) route.units = un; if (qc.length) route.quizCats = qc;
       const cl = quizClash(cf, key, route);
       if (cl) fail(`和「${cf.routes[cl].name.zh}」的適用單位、測驗類別重疊，RRTP 開單會不知道用哪一條。請把兩條路徑分開，或停用其中一條 / Overlaps with "${cf.routes[cl].name.en}" (units and quiz categories)`);
+    }
+    if (r.auto === 'qasa') {   // QASA 自動立案（12/24）
+      route.auto = 'qasa'; route.autoBy = r.autoBy || 'qa';
+      if (route.autoBy !== 'qa' && !cf.units[String(route.autoBy).replace(/^unit:/, '')]) fail('自動立案：誰補分類的設定不正確 / invalid intake handler');
+      if (!typeShow(cf.caseTypes[r.type]).rids) fail('自動立案的案件類型要有 RID / This case type must use RIDs');
+      const un = uniq(r.units || []); un.forEach((u) => { if (!cf.units[u]) fail('適用單位不正確 / invalid unit'); }); if (un.length) route.units = un;
+      const cl = wjClash(cf, key, route); if (cl) fail(`和「${cf.routes[cl].name.zh}」都接 QASA 而且適用單位重疊，請分開或停用其中一條 / Overlaps with "${cf.routes[cl].name.en}"`);
     }
     data['routes.' + key] = route;
     await S.batch([{ op: 'update', path: 'config/main', data }]);
