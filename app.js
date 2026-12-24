@@ -674,11 +674,18 @@
 
   /** RR Helper 帶進來的資料（12/24）：分類、+1、截圖、AI 摘要；手動開的單沒有就不顯示 */
   function itemMore(c) {
-    const k = c.cls || {}, row = (n, v) => (v ? `<div class="in-row"><div class="in-k">${esc(n)}</div><div class="in-v">${v}</div></div>` : ''), id = (x) => encodeURIComponent(x);
-    const cell = (n, v) => `<div><div class="cls-k">${esc(n)}</div><div class="cls-v">${v || '—'}</div></div>`, url = /^https:\/\//.test(c.subj.url || '') ? c.subj.url : '';
-    return (k.flow || k.type ? row(t('clsL'), `<div class="cls-g">${cell(U('問題流程', 'Flow'), esc(k.flow))}${cell(U('修改範圍', 'Scope'), esc(k.scope))}${cell(U('問題類型', 'Issue type'), esc(k.type))}${cell(U('優先度', 'Priority'), esc(k.prio))}${cell(U('頁數', 'Page'), esc(c.subj.loc) + (url ? ` <a href="${esc(url)}" target="_blank" rel="noopener">${esc(U('前往該頁', 'Open slide'))}</a>` : ''))}</div>`) : '') + row(t('plusL'), esc((c.plus || []).map(uName).join('、')))
+    const k = c.cls || {}, rep = !!k.flow, row = (n, v) => (v ? `<div class="in-row"><div class="in-k">${esc(n)}</div><div class="in-v">${v}</div></div>` : ''), id = (x) => encodeURIComponent(x), text = (v) => (v ? `<div class="in-text">${esc(v)}</div>` : '');
+    const url = /^https:\/\//.test(c.subj.url || '') ? c.subj.url : '', line = (n, v) => (v ? `<div class="cls-l"><span>${esc(n)}</span><b>${esc(v)}</b></div>` : '');
+    const prio = k.prio ? `<span class="pill ${{ P1: 'red', P2: 'warn' }[k.prio] || ''}">${esc(k.prio)}</span>` : '';
+    return `<section class="box"><h2>${esc(rep ? U('待修改內容', 'Change request') : t('subj'))} ${prio}</h2>`
+      + row(rep ? U('講義名稱', 'Deck') : t('subjName'), (url ? `<a href="${esc(url)}" target="_blank" rel="noopener" style="white-space:normal">${esc(c.subj.name)}</a>` : esc(c.subj.name)) + (rep && c.subj.loc ? `<div class="sub" style="margin:2px 0 0">${esc(c.subj.loc)}${url ? `　<a href="${esc(url)}" target="_blank" rel="noopener">${esc(U('前往該頁', 'Open slide'))}</a>` : ''}</div>` : ''))
+      + (rep ? '' : row(t('subjLoc'), esc(c.subj.loc)))
+      + row(U('主要 PIC', 'Main PIC'), `${esc(uName(c.pic) || '—')}${c.pic2 ? `<span class="soft">（${esc(t('pic2'))} ${esc(uName(c.pic2))}）</span>` : ''}`)
+      + (rep ? row(t('clsL'), line(U('問題流程', 'Flow'), k.flow) + line(U('修改範圍', 'Scope'), k.scope) + line(U('問題類型', 'Issue type'), k.type)) : '')
+      + row(rep ? U('問題說明', 'Issue') : t('scenItem'), text(c.scenario)) + row(t('suggestL'), text(c.suggest))
       + row(t('shotsL'), (c.shots || []).length ? `<div class="shots" data-shots="${esc(c.id)}">${c.shots.map((x, i) => `<a href="https://drive.google.com/file/d/${id(x)}/view" target="_blank" rel="noopener" data-n="${i + 1}"><span class="shot-ph">${esc(U('讀取中…', 'Loading…'))}</span></a>`).join('')}</div>` : '')
-      + (c.ai ? row(t('aiL'), `<details><summary>${esc(U('展開', 'Show'))}</summary><div style="white-space:pre-wrap">${esc(c.ai)}</div></details>`) : '');
+      + (c.ai ? row(t('aiL'), `<details open><summary>${esc(U('收起／展開', 'Hide / show'))}</summary><div class="in-text">${esc(c.ai)}</div></details>`) : '')
+      + row(t('plusL'), esc((c.plus || []).map(uName).join('、'))) + '</section>';
   }
   /** 截圖縮圖：滑過（或用鍵盤移到）放大到畫面的 80%，點一下開 Drive 原圖；沒有小圖的舊單改成文字連結 */
   async function loadShots(main) {
@@ -1082,15 +1089,15 @@
           ${apL && myTurn ? '' : fillHere ? guideBox(c, step, lastReturn) : myTurn && !(step.action === 'monitor' && c.monitor) ? yourStep(c, step, lastReturn, false, d) : open && !myTurn ? `<div class="waitbox"${tipAttr(nowWho(c))}>${esc(t('waitFor', { who: nowWho(c).txt }))}</div>` : ''}
           ${disputeSection(c)}
           ${monSection(c, d, step, myTurn)}
-          ${item ? `<section class="box"><h2>${esc(t('subj'))}</h2><div class="in-row"><div class="in-k">${esc(t('subjName'))}</div><div class="in-v">${/^https:\/\//.test(c.subj.url || '') ? `<a href="${esc(c.subj.url)}" target="_blank" rel="noopener">${esc(c.subj.name)}</a>` : esc(c.subj.name)}</div></div>${c.subj.loc && !c.subj.pid ? `<div class="in-row"><div class="in-k">${esc(t('subjLoc'))}</div><div class="in-v">${esc(c.subj.loc)}</div></div>` : ''}<div class="in-row"><div class="in-k">PIC</div><div class="in-v">${esc(uName(c.pic) || '—')}${c.pic2 ? `<span class="soft">（${esc(t('pic2'))} ${esc(uName(c.pic2))}）</span>` : ''}</div></div>${itemMore(c)}</section>` : ''}
-          <section class="box casebox"><h2>${esc(t('facts'))}</h2>
-            <div class="cb-part"><div class="cb-h">${esc(t(item ? 'scenItem' : c.kind === 'perf' ? 'scenPerf' : 'scenario'))}</div>
-              <p class="scen">${esc(c.scenario).replace(/\n/g, '<br>')}</p>${c.suggest ? `<div class="cb-h">${esc(t('suggestL'))}</div><p class="scen">${esc(c.suggest).replace(/\n/g, '<br>')}</p>` : ''}
+          ${item ? itemMore(c) : ''}
+          ${item ? (caseBlock ? `<section class="box casebox"><h2>${esc(t('facts'))}</h2><div class="cb-part"><div class="case-fields" id="ff">${caseBlock}</div></div></section>` : '') : `<section class="box casebox"><h2>${esc(t('facts'))}</h2>
+            <div class="cb-part"><div class="cb-h">${esc(t(c.kind === 'perf' ? 'scenPerf' : 'scenario'))}</div>
+              <p class="scen">${esc(c.scenario).replace(/\n/g, '<br>')}</p>
               <div class="pills">${tagPills}</div>
               ${c.sopNode ? `<div class="sub">${esc(t('sopNode'))}：${esc(c.sopNode)}</div>` : ''}
-              ${caseBlock ? `<div class="case-fields"${item ? ' id="ff"' : ''}>${caseBlock}</div>` : ''}</div>
+              ${caseBlock ? `<div class="case-fields">${caseBlock}</div>` : ''}</div>
             ${c.src && c.src.from === 'rrtp' ? `<div class="cb-part"><div class="cb-h">${esc(U('來自 RRTP 長期追蹤', 'From RRTP long-term tracking'))}</div><div class="sub" style="margin:0">${esc(U('作答明細：', 'Answer details: '))}${(c.src.links || []).map((l) => /^https?:\/\//.test(l.url) ? `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>` : esc(l.label)).join('　') || '—'}</div></div>` : ''}
-            ${item ? '' : `<div class="cb-part"><div class="cb-h">${esc(t(c.kind === 'perf' ? 'membersOnly' : 'members'))}</div><form id="ff" class="msec">${memberCards}</form></div>`}</section>
+            <div class="cb-part"><div class="cb-h">${esc(t(c.kind === 'perf' ? 'membersOnly' : 'members'))}</div><form id="ff" class="msec">${memberCards}</form></div></section>`}
           ${fillHere ? yourStep(c, step, lastReturn, true, d) : ''}
         </div>
         <aside class="sidecol">
