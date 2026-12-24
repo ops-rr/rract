@@ -143,10 +143,14 @@ function badgeClass(it) {
 
 /** 已回報問題分頁旁的數字：這一頁還沒結案的回報筆數 */
 function updateBadge() {
-  // 紅色＝輪到我處理；這一頁有幾筆寫在「這一頁」旁邊，填表單時也提醒
+  // 紅色只用在「已回報問題」＝輪到我處理的件數；這一頁有幾筆，填表單時也提醒
   const here = loadedPid === page.pid ? issues.filter((it) => it.pages.includes(page.pageId) && !it.closed).length : 0;
   const n = loadedPid === page.pid ? issues.filter((it) => it.myTurn).length : 0;
-  $("nHere").textContent = here || "";
+  // 三個範圍都寫處理中的件數
+  const cnt = (f) => (loadedPid === page.pid ? issues.filter((it) => !it.closed && f(it)).length : 0);
+  $("nHere").textContent = here;
+  $("nAll").textContent = cnt(() => true);
+  $("nMine").textContent = cnt((it) => it.who === email || it.myPic || it.myTurn);
   $("hereNote").style.display = here ? "" : "none";
   $("hereTxt").textContent = "這一頁已經有 " + here + " 筆處理中的回報";
   const b = $("pageBadge");
@@ -185,10 +189,6 @@ function renderIssues() {
     if (mode === "all") return true;
     return it.pages.includes(page.pageId);
   });
-  const turn = issues.filter((it) => it.myTurn).length;
-  $("nTurn").textContent = turn || "";
-  $("nTurn").style.display = turn ? "" : "none";
-  $("nTurn").title = "輪到你處理 " + turn + " 件";
   const nOpen = scoped.filter(isOpen).length;
   $("nOpen").textContent = nOpen;
   $("nClosed").textContent = scoped.length - nOpen;
