@@ -16,10 +16,10 @@ const ACT = { create: ['建立', 'Create'], reply: ['回覆', 'Reply'], review: 
 const FT = { line: '單行文字', text: '多行文字', select: '下拉選單', multi: '下拉複選', date: '日期', int: '整數', person: '人員', link: '連結' };
 const TAGC = { create: ['#F1F2F4', '#16191D'], reply: ['#E5E6F5', '#000184'], review: ['#E5E6F5', '#000184'], check: ['#E5E6F5', '#000184'], monitor: ['#E3F3E8', '#14632F'], close: ['#E3F3E8', '#14632F'] };
 const KIND = { fwd: ['送出（藍框）', '#000184'], ret: ['退回（紅框）', '#e51d25'], oth: ['其他（橘框）', '#B4410A'] };
-const OUT = { improved: ['已改善', 'Improved', '#14632F'], notimp: ['未改善', 'Not improved', '#B42318'], disp: ['轉處置', 'Referred for action', '#B42318'], cancel: ['終止', 'Terminated', '#5A6270'], withdraw: ['平反成立，撤案', 'Withdrawn after appeal', '#B4410A'] };
+const OUT = { improved: ['已改善', 'Improved', '#14632F'], notimp: ['未改善', 'Not improved', '#B42318'], disp: ['已處置', 'Action taken', '#B42318'], cancel: ['終止', 'Terminated', '#5A6270'], withdraw: ['平反成立', 'Appeal upheld', '#B4410A'] };
 const COND = { '': '一直可以按', allMet: '每位成員都達標才能按', extend: '近 3 次平均夠高且有進步才能按', first: '這一站送出過就不能按（被退回重寫時）' };
 const SOD = { '': '不限制', member: '成員和成員的主管不能處理', init: '再加上啟案人不能處理', appeal: '再加上把單送來的人也不能處理' };
-const MTYPE = { caselog: '案件監控', score: '測驗成績', evidence: '完成證據', report: '定期回報', daily: '每日指標', rate: '比率' };
+const MTYPE = { caselog: '案件監控', wjcount: 'QA 評分的 WJ 次數', score: '測驗成績', evidence: '完成證據', report: '定期回報', daily: '每日指標', rate: '比率' };
 const JUDGE = { count: '達標次數', each: '每次都要達標', avg: '近 N 次平均' };
 const clone = (x) => JSON.parse(JSON.stringify(x)), N = (o) => (o ? TR(o.zh, o.en || o.zh) : '');
 const NW = 220, RH = 26, COLW = 290, ROW0 = 102;
@@ -608,7 +608,7 @@ $('bTidy').onclick = () => { push(); layout(R()); changed(); fit(); toast('照�
 $('bRoute').onclick = () => { const on = U.route && !U.sel; U.sel = null; U.route = !on; renderCanvas(); renderPanel(); };
 $('bChk').onclick = () => { U.sel = null; U.route = true; renderCanvas(); renderPanel(); };
 const addm = $('addm');
-const NEWST = [['reply', '回覆站', '處理人填欄位後送出'], ['review', '審核站', '通過或退回'], ['check', '複核站', '獨立的人確認'], ['monitor', '追蹤站', '觀察成績或指標一段時間'], ['close', '結案判定站', '決定案件結果'], ['end:improved', '結束點：已改善', ''], ['end:notimp', '結束點：未改善', ''], ['end:disp', '結束點：轉處置', ''], ['end:cancel', '結束點：終止', ''], ['end:withdraw', '結束點：平反成立，撤案', '']];
+const NEWST = [['reply', '回覆站', '處理人填欄位後送出'], ['review', '審核站', '通過或退回'], ['check', '複核站', '獨立的人確認'], ['monitor', '追蹤站', '觀察成績或指標一段時間'], ['close', '結案判定站', '決定案件結果'], ['end:improved', '結束點：已改善', ''], ['end:notimp', '結束點：未改善', ''], ['end:disp', '結束點：已處置', ''], ['end:cancel', '結束點：終止', ''], ['end:withdraw', '結束點：平反成立', '']];
 /** 事項的單：不列追蹤站和平反結案，結束點用自己的名稱 */
 const newList = () => NEWST.filter(([k]) => !(itemR() && ['monitor', 'end:withdraw'].includes(k))).map(([k, n, d]) => (itemR() && k.startsWith('end:') ? [k, '結束點：' + outOf(k.slice(4))[0], d] : [k, n, d]));
 const drawAdd = () => { addm.innerHTML = `<div class="sub">新的站會放在畫面中間，再拉線接起來</div>` + newList().map(([k, n, d]) => `<button type="button" data-new="${k}"><b>${n}</b>${d ? `　<span class="sub" style="padding:0">${d}</span>` : ''}</button>`).join(''); };
@@ -897,12 +897,13 @@ function monNow() {
   all.forEach((it) => {
     const v = val(it), n = Math.max(1, Number(it.target) || 1);
     if (it.type === 'score' && v) for (let k = 0; k < (it.times || 1); k++) add(it, { slot: k + 1, value: it.target + off[k % 3] });
+    if (v !== 'ok' && it.type === 'wjcount' && v) { for (let k = 0; k <= it.target; k++) add(it, { rid: 'R' + k, result: 'wj', date: DB().dayKey(now - 10 * DAY) }); return; }
     if (v !== 'ok') return;
-    if (it.type === 'evidence') add(it); else if (it.type === 'rate') add(it, { value: it.target, sample: it.minSample || 1 });
-    else for (let k = 0; k < (it.type === 'daily' ? it.minDays || 1 : n); k++) add(it, { value: it.target, date: 'd' + k });
+    if (it.type === 'evidence') add(it); else if (it.type === 'rate') add(it, { value: it.target, sample: it.minSample || 1 }); else if (it.type === 'wjcount') add(it, { rid: 'R1', result: 'ok', date: DB().dayKey(now - 10 * DAY) });
+    else for (let k = 0; k < (it.type === 'daily' ? it.minDays || 1 : n); k++) add(it, { value: it.target, date: 'd' + k, rid: 'R' + k });
   });
   const picked = all.length > 0 && all.every((it) => DB().depOf(it, all) || val(it));
-  const st = DB().monStatus({ items: all, startAt: now - 30 * DAY, endAt: picked ? now - 1 : now + DAY }, ents, 't', now);
+  const st = DB().monStatus({ items: all, startAt: now - 30 * DAY, endAt: picked ? now - (all.some((it) => it.type === 'wjcount') ? 5 * DAY : 1) : now + DAY }, ents, 't', now);
   return { st, val, picked, owe: st.items.filter((x) => x.up && !x.skip && !x.wait && !x.st.met), done: picked && st.items.every((x) => x.res) };
 }
 /** 這顆按鈕現在能不能按；不能就回傳原因 */

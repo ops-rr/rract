@@ -85,7 +85,7 @@
       date: '日期', result: '結果', correct: '正確', moreEarlier: '還有 {n} 筆較早的紀錄', addCase: '加入', sampleN: '樣本數', value: '數值', missedDays: '漏填的日子', reportPh: '今天為這位專員做了什麼', lastReport: '上次回報',
       metOf: '{a} / {b} 項達標', targets: '達標', metShort: '達標', staleN: '{n} 天沒更新', comments: '留言', commentsSub: '留言不會改變流程', writeComment: '寫留言給負責的人', postComment: '送出留言',
       mUpdates: '更新紀錄', updNote: '這次更新的摘要（選填）', saveUpdate: '儲存更新', sendTW: '完成並送回 TW', monTitle: 'Monitor 進度', monRO: '唯讀，BPO 每次儲存都會即時更新',
-      smallSampleNote: '觀察期滿但目標未全部達成（樣本不足），請決定結案、延長觀察或退回。', allMet: '所有成員都達標了，可以送回 TW。', sendLocked: '全部目標達成才能送回 TW。還差：', afterEnd: '。{d} 觀察期滿後也可以送出，會標記「樣本不足」。',
+      smallSampleNote: '觀察期滿但目標未全部達成（樣本不足），請決定結案、延長觀察或退回。', allMet: '所有成員都達標了，可以送回 TW。', sendLocked: '全部目標達成才能送回 TW。還差：', afterEnd: '。{d} 觀察期滿後也可以送出，會標記「樣本不足」。', afterQa: '。觀察期滿後要等 QA 評完最後幾天的案件，{d} 起可以送出。',
       ridReq: '請填 RID', unsaved: '未儲存', extendBtn: '延長觀察到', monItemsRoute: '這條路徑的 Monitor 觀察項目', monItemsSub: '每位成員分開計算，目標可在範圍內調整', optional: '選填', target: '目標', fixed: '固定',
       monSendRule: '全部目標達成就能送回 TW；觀察期滿還沒達成也可以送，但會標記「樣本不足」由 TW 決定。', minDaysV: '至少 {n} 天', minSampleV: '樣本 ≥ {n}', linkReq: '需附連結',
       itemCode: '代碼', itemName: '項目名稱', itemType: '類型', adjRange: '起案時可調整的範圍', itemExtra: '額外條件', extraTitle: '每日指標：至少幾天達標；比率：最少樣本數', noItems: '這條路徑沒有觀察項目', addItem: '＋ 觀察項目',
@@ -96,7 +96,7 @@
       extraExplain: '只有兩種類型需要：「每日指標」要填至少幾天達標（例如觀察 10 天、至少 8 天達標）；「比率」要填最少樣本數（例如至少看 20 筆才算數）。這個數字也可以設可調整範圍，觀察期天數也一樣，起案時依案件調整，不用為了數字不同開新路徑。',
       xRange: '起案時可調整', adjShort: '可調', periodL: '觀察期', periodDef: '預設為 Monitor 步驟的期限', dayUnit: '天',
       dirGe: '≥ 越高越好', dirLe: '≤ 越低越好',
-      th_caselog: '之後的案件逐筆登記 RID、對或錯，達到 N 筆', th_score: '之後 X 次測驗照實填分數，填滿才能送出，結案時看達標幾次', th_evidence: '做完一件事附連結，例如輔導紀錄', th_report: '主管寫文字回報，達到 N 次',
+      th_caselog: '抽看之後的案件，逐筆登記 RID、對或錯，達到 N 筆；可以設最多容許幾件 WJ', th_wjcount: '追蹤期內 QA 評為 WJ 的次數，由系統從 QASA 帶入；期滿後等 3 天讓 QA 評完再判定', th_score: '之後 X 次測驗照實填分數，填滿才能送出，結案時看達標幾次', th_evidence: '做完一件事附連結，例如輔導紀錄', th_report: '主管寫文字回報，達到 N 次',
       th_daily: '每天填一個數字，N 天中有 M 天達標', th_rate: '整段期間一個百分比，例如正確率',
       typeGuide: '怎麼選類型：要逐筆看後續案件對錯 → 案件監控；考一次試 → 測驗成績；做完某件事附證明 → 完成證據；主管寫進度文字 → 定期回報；每天一個數字（產能、當天 WJ 筆數）→ 每日指標；整段期間一個百分比（正確率）→ 比率。',
       opGe: '≥ 以上', opLe: '≤ 以下', itemN: '項目 {n}', nameZh: '名稱（中文）', nameEn: 'Name (English)', r_rule: '達標條件', r_adj: '起案時可調整', to: '到',
@@ -115,7 +115,7 @@
       ds_open: '待裁決', ds_appeal: '上訴中', ds_rejected: '不成立', ds_upheld: '成立', ds_correcting: '待修正成績', ds_done: '成立，已移除', ds_appealed: '已上訴',
       decResult: '裁決', arbResult: '仲裁', dec_upheld: '爭議成立', dec_rejected: '爭議不成立', decNotePh: '裁決說明（必填）', waitDecide: '等待 {who} 裁決', waitCorrect: '等待 {who} 修正成績',
       corHint: '請先到原系統（例如 QA 系統）修正成績，再回來確認。', corNotePh: '修正說明或證據連結（必填）', corBtn: '已修正成績', corDone: '成績已修正',
-      appealPh: '上訴理由（必填），上訴只能一次', appealBtn: '提出上訴', res_withdrawn: '撤案',
+      appealPh: '上訴理由（必填），上訴只能一次', appealBtn: '提出上訴', res_withdrawn: '平反成立',
       act_d_raise: '提出爭議', act_d_decide: '裁決爭議', act_d_arbitrate: '仲裁上訴', act_d_appeal: '提出上訴', act_d_correct: '確認成績已修正', act_d_remove: '移除 RID', act_d_member_out: '成員退出',
       ct_groups: 'SeaTalk 群組',
       appSub: 'RR 輔導追蹤平台', signIn: '請使用公司 Google 帳號登入', signInGoogle: '使用 Google 帳號登入', signOut: '登出', loading: '載入中…',
@@ -156,7 +156,7 @@
       approve: '通過', returnTo: '退回到', returnBtn: '退回', note: 'Remark', reasonReq: 'Remark（必填）', correction: '要求更正', correctionHint: '判斷沒問題、但單子內容錯了（算錯人、RID 貼錯、情境寫錯），退回啟案人修正',
       resubmit: '修正後重新送出', closeAs: '結案結果', closeBtn: '結案', cancelCase: '終止案件', reassign: '改派', reassignTo: '改派給',
       cancelAsk: '確定終止 {id}？', submittedPart: '已送出，等其他成員完成後才會進到下一步', advanced: '已送出，進到下一步',
-      act_ap_raise: '提出平反', act_ap_ok: '平反成立', act_ap_no: '駁回平反', act_ap_fix: '確認成績已修正，撤案',
+      act_ap_raise: '提出平反', act_ap_ok: '平反成立', act_ap_no: '駁回平反', act_ap_fix: '確認成績已修正，平反結案',
       act_create: '建立', act_approve: '通過', act_return: '退回', act_submit: '送出', act_close: '結案', act_cancel: '終止', act_correction: '要求更正', act_resubmit: '修正後重送', act_reassign: '改派',
       actingFor: '代理 {who}', returnedNote: '退回原因：', missingN: '還有 {n} 個必填欄位', doneTag: '已送出', sod: '職責分離',
       monitorSoon: 'Monitor 的觀察項目（案件監控、成績、每日指標等）下一輪做，現在先用文字回報追蹤結果。',
@@ -229,7 +229,7 @@
       date: 'Date', result: 'Result', correct: 'Correct', moreEarlier: '{n} earlier cases', addCase: 'Add case', sampleN: 'Sample size', value: 'Value', missedDays: 'Missing days', reportPh: 'What was done today for this agent', lastReport: 'Last report',
       metOf: '{a} of {b} items met', targets: 'Targets', metShort: 'met', staleN: 'no update for {n} days', comments: 'Comments', commentsSub: 'Comments do not change the step', writeComment: 'Write a comment', postComment: 'Post comment',
       mUpdates: 'Update history', updNote: 'Summary of this update (optional)', saveUpdate: 'Save update', sendTW: 'Complete and send to TW', monTitle: 'Monitor progress', monRO: 'Read only. Updates as BPO saves',
-      smallSampleNote: 'The period ended before all targets were met (sample too small). Close, extend or return.', allMet: 'All members are on target. You can send to TW.', sendLocked: 'Send to TW unlocks when every target is met. Still needed: ', afterEnd: '. After {d} it can be sent and is marked "Sample too small".',
+      smallSampleNote: 'The period ended before all targets were met (sample too small). Close, extend or return.', allMet: 'All members are on target. You can send to TW.', sendLocked: 'Send to TW unlocks when every target is met. Still needed: ', afterEnd: '. After {d} it can be sent and is marked "Sample too small".', afterQa: '. QA needs a few days to finish scoring; you can submit from {d}.',
       ridReq: 'RID required', unsaved: 'unsaved', extendBtn: 'Extend monitoring to', monItemsRoute: 'Monitor items for this route', monItemsSub: 'per member, targets adjustable within range', optional: 'Optional', target: 'Target', fixed: 'fixed',
       monSendRule: 'Can send to TW when all targets are met. If the period ends first, it can still be sent but is marked "Sample too small" for TW to decide.', minDaysV: 'at least {n} days', minSampleV: 'sample ≥ {n}', linkReq: 'link required',
       itemCode: 'Code', itemName: 'Item', itemType: 'Item type', adjRange: 'Initiator can adjust', itemExtra: 'Extra rule', extraTitle: 'Daily metric: days to meet; Rate: minimum sample', noItems: 'No monitor items on this route', addItem: '+ Monitor item',
@@ -240,7 +240,7 @@
       extraExplain: 'Only two types need it: Daily metric = how many days must meet the target (e.g. 8 of 10 days); Rate = minimum sample size (e.g. at least 20 cases). It can have an adjustable range too, as can the monitoring period, so different numbers never need a new route.',
       xRange: 'Initiator can adjust', adjShort: 'adjustable', periodL: 'Monitoring period', periodDef: 'defaults to the Monitor step due days', dayUnit: 'days',
       dirGe: '≥ higher', dirLe: '≤ lower',
-      th_caselog: 'Log each later case (RID, correct or WJ) until N cases', th_score: 'Enter the next X test scores as taken; send when all are filled, TW judges at close', th_evidence: 'Attach a link once done, e.g. coaching record', th_report: 'Supervisor writes a text update, N times',
+      th_caselog: 'Log each later case (RID, correct or WJ) until N cases; a WJ limit can be set', th_wjcount: 'WJ given by QA within the period, from QASA; judged 3 days after the period ends', th_score: 'Enter the next X test scores as taken; send when all are filled, TW judges at close', th_evidence: 'Attach a link once done, e.g. coaching record', th_report: 'Supervisor writes a text update, N times',
       th_daily: 'One number per day; met on at least M days', th_rate: 'One percentage for the period, e.g. accuracy',
       typeGuide: 'Which type: check each later case → Case log; one test → Score; proof that something was done → Evidence; supervisor progress notes → Periodic report; one number per day (output, WJ count that day) → Daily metric; one percentage for the period (accuracy) → Rate.',
       opGe: '≥ at least', opLe: '≤ at most', itemN: 'Item {n}', nameZh: '名稱（中文）', nameEn: 'Name (English)', r_rule: 'Met when', r_adj: 'Initiator can adjust', to: 'to',
@@ -259,7 +259,7 @@
       ds_open: 'Awaiting decision', ds_appeal: 'Under appeal', ds_rejected: 'Rejected', ds_upheld: 'Upheld', ds_correcting: 'Score correction pending', ds_done: 'Upheld, removed', ds_appealed: 'Appealed',
       decResult: 'Decision', arbResult: 'Arbitration', dec_upheld: 'Uphold dispute', dec_rejected: 'Reject dispute', decNotePh: 'Decision note (required)', waitDecide: 'Waiting for {who} to decide', waitCorrect: 'Waiting for {who} to correct the score',
       corHint: 'Fix the score in the source system (e.g. the QA system) first, then confirm here.', corNotePh: 'Correction note or evidence link (required)', corBtn: 'Score corrected', corDone: 'Score corrected',
-      appealPh: 'Appeal reason (required). One appeal only', appealBtn: 'Appeal', res_withdrawn: 'Withdrawn',
+      appealPh: 'Appeal reason (required). One appeal only', appealBtn: 'Appeal', res_withdrawn: 'Appeal upheld',
       act_d_raise: 'Dispute raised', act_d_decide: 'Dispute decided', act_d_arbitrate: 'Appeal decided', act_d_appeal: 'Appeal raised', act_d_correct: 'Score correction confirmed', act_d_remove: 'RID removed', act_d_member_out: 'Member left the case',
       ct_groups: 'SeaTalk groups',
       appSub: 'RR Coaching & Tracking', signIn: 'Sign in with your company Google account', signInGoogle: 'Sign in with Google', signOut: 'Sign out', loading: 'Loading…',
@@ -298,7 +298,7 @@
       approve: 'Approve', returnTo: 'Return to', returnBtn: 'Return', note: 'Remark', reasonReq: 'Remark (required)', correction: 'Request correction', correctionHint: 'The judgement stands but the case details are wrong (wrong agent, RID or scenario): send back to the initiator',
       resubmit: 'Resubmit', closeAs: 'Result', closeBtn: 'Close case', cancelCase: 'Terminate case', reassign: 'Reassign', reassignTo: 'Reassign to',
       cancelAsk: 'Terminate {id}?', submittedPart: 'Submitted. The case moves on when all members are done', advanced: 'Submitted, moved to the next step',
-      act_ap_raise: 'Appeal submitted', act_ap_ok: 'Appeal upheld', act_ap_no: 'Appeal rejected', act_ap_fix: 'Score fixed, case withdrawn',
+      act_ap_raise: 'Appeal submitted', act_ap_ok: 'Appeal upheld', act_ap_no: 'Appeal rejected', act_ap_fix: 'Score fixed, appeal case closed',
       act_create: 'Created', act_approve: 'Approved', act_return: 'Returned', act_submit: 'Submitted', act_close: 'Closed', act_cancel: 'Terminated', act_correction: 'Correction requested', act_resubmit: 'Resubmitted', act_reassign: 'Reassigned',
       actingFor: 'on behalf of {who}', returnedNote: 'Reason for return: ', missingN: '{n} required field(s) left', doneTag: 'Submitted', sod: 'Separation of duties',
       monitorSoon: 'Monitor items (case log, scores, daily metrics, etc.) come next round. For now, report the result as text.',
@@ -1140,9 +1140,12 @@
     const ext = Math.max(...ws.map((w) => w.ext));
     return `<div><span class="pill warn">${esc(t('waitTest'))}${ext ? ' · ' + esc(t('extN', { n: ext })) : ''}</span></div>`;
   }
+  /** QA 評分的 WJ 次數：標準、抽到幾件、目前能不能判定 */
+  const wjText = (it, st) => `${esc(U(`最多 ${it.target} 次 · 已抽 ${st.sample} 件`, `max ${it.target} · ${st.sample} sampled`))}${st.none ? ` · <span class="late-text">${esc(U('沒有抽到案件，無法判定', 'no case sampled, cannot be judged'))}</span>` : st.over ? ` · <span class="late-text">${esc(U('超過次數', 'over the limit'))}</span>` : st.met ? '' : ` · ${esc(U('期滿後才判定', 'judged after the period'))}`}`;
   function tile(it, st) {
     let v = st.label || '—', sub = '';
-    if (it.type === 'caselog') sub = st.wj ? `<span class="late-text">${esc(t('wjN', { n: st.wj }))}</span>` : esc(t('wj0'));
+    if (it.type === 'caselog') sub = (st.wj ? `<span class="late-text">${esc(t('wjN', { n: st.wj }))}</span>` : esc(t('wj0'))) + (it.maxWj != null ? ` · ${esc(U(`最多容許 ${it.maxWj} 件`, `max ${it.maxWj}`))}` : '');
+    else if (it.type === 'wjcount') { v = U(`${st.value} 次`, `${st.value}`); sub = wjText(it, st); }
     else if (it.type === 'score') {
       v = it.judge === 'avg' ? (st.avg == null ? '—' : String(st.avg)) : `${st.pass || 0} / ${st.need || it.times || 1}`;
       sub = esc(`${it.judge === 'avg' ? U(`近 ${it.n || 3} 次平均`, `last ${it.n || 3} avg`) : U('次達標', 'passed')} · ${U(`已考 ${st.value || 0} / ${it.times || 1}`, `${st.value || 0} / ${it.times || 1} taken`)}`);
@@ -1152,7 +1155,7 @@
     else if (it.type === 'daily') sub = esc(t('dailyRule', { op: it.dir === 'le' ? '≤' : '≥', n: it.target, m: it.minDays || 1 })) + (st.missed && st.missed.length ? ` · <span class="late-text">${esc(t('missedN', { n: st.missed.length }))}</span>` : '');
     else if (it.type === 'report') sub = esc(t('timesTarget', { n: it.target }));
     const pct = it.type === 'caselog' || it.type === 'report' ? Math.min(100, Math.round((st.value || 0) / Math.max(1, it.target) * 100)) : null;
-    const green = it.type === 'score' ? st.ok : st.met;   // 測驗成績：填滿不等於達標，達標次數夠才標綠
+    const green = st.ok != null || it.type === 'score' ? st.ok : st.met;   // 測驗成績：填滿不等於達標，達標次數夠才標綠
     return `<div class="tile ${green ? 'met' : ''}"><div class="k">${esc(L(it.name))}</div><div class="v">${esc(v)}</div>${pct != null ? `<div class="bar"><i style="width:${pct}%"></i></div>` : ''}<div class="s">${sub}</div></div>`;
   }
   // ───────── 錯誤註記（12/22）：RRTP 講師註記的錯誤主因，排程帶進來，畫面只顯示 ─────────
@@ -1210,6 +1213,7 @@
               ${e ? `<span class="sv">${esc(e.date.slice(5).replace('-', '/'))} · ${e.absent ? esc(t('slotAbs')) : `${esc(e.value)}%`}</span><span class="pill ${ok ? 'done' : 'late'}">${esc(t(ok ? 'slotPass' : e.absent ? 'slotAbs' : 'slotFail'))}</span>` : ''}
               ${ro ? '' : `<input class="in" type="date" data-mv="${k}|${i + 1}" data-f="date" value="${e ? e.date : today}" style="max-width:170px"><input class="in num" type="number" min="0" max="100" data-mv="${k}|${i + 1}" data-f="value" placeholder="${esc(e ? t('scoreFix') : t('scorePh'))}" style="width:110px">`}${noteRows(d, m.id, e)}</div>`; }).join('')}</div>${ro ? `<div class="sub">${esc(t('autoNote'))}</div>` : ''}</div>`;
       }
+      if (it.type === 'wjcount') { const s2 = st.items.find((x) => x.it.id === it.id).st; return `<div class="mblk"><div class="fl">${esc(L(it.name))}</div>${s2.rows.length ? `<div>${s2.rows.map((e) => `<div class="small"><span class="mono">${esc(e.rid)}</span> · ${esc(e.date.slice(5).replace('-', '/'))} · <span class="late-text">WJ</span></div>`).join('')}</div>` : ''}<div class="sub" style="margin:0">${esc(U('由系統從 QASA 帶入，這裡不用填。只算追蹤期內處理的案件，平反成立的不算。', 'Comes from QASA; nothing to fill in. Only cases handled within the period count; upheld appeals are excluded.'))}</div></div>`; }
       if (it.type === 'rate') return `<div class="mblk"><div class="fl">${esc(L(it.name))} <span class="h-sub">${esc(t('passAt', { op: it.dir === 'le' ? '≤' : '≥', n: it.target }))}${it.minSample ? ` · n ≥ ${it.minSample}` : ''}</span></div><div class="row"><input class="in" type="number" data-mv="${k}" data-f="value" style="max-width:140px" placeholder="%"><input class="in" type="number" data-mv="${k}" data-f="sample" style="max-width:140px" placeholder="${esc(t('sampleN'))}"></div></div>`;
       if (it.type === 'evidence') return `<div class="mblk"><div class="fl">${esc(L(it.name))}${st.items.find((x) => x.it.id === it.id).st.met ? ` <span class="pill done" style="align-self:flex-start">${esc(t('done'))}</span>` : ''}${missNote(it, st)}</div>${(() => { const s2 = st.items.find((x) => x.it.id === it.id).st; return `${linkBox(s2.links, it, `data-ev="${k}" data-f="links"`, m.id)}<input class="in" data-ev="${k}" data-f="note" data-orig="${esc(s2.note)}" value="${esc(s2.note)}" placeholder="${esc(U('整體說明（選填）', 'Overall note (optional)'))}">`; })()}</div>`;
       if (it.type === 'daily') return `<div class="mblk"><div class="fl">${esc(L(it.name))} <span class="h-sub">${esc(t('dailyRule', { op: it.dir === 'le' ? '≤' : '≥', n: it.target, m: it.minDays || 1 }))}</span></div>
@@ -1254,7 +1258,7 @@
     return `<div class="tbox"><table class="t" style="min-width:0"><thead><tr><th>${esc(t('member'))}</th>${c.monitor.items.map((it) => `<th>${esc(L(it.name))}</th>`).join('')}${showPlan ? `<th>${esc(t('planSt'))}</th>` : ''}<th>${esc(t('mLast'))}</th><th>${esc(t('targets'))}</th></tr></thead><tbody>
       ${ms.map((m) => { const st = monSt(c, d.mon, m.id); const lu = lastBy(m.id); const old = lu && (Date.now() - lu) / 86400e3 > stale;
         return `<tr><td><b>${esc(uName(m.email))}</b><div class="sub">${esc(t('sup'))} ${esc(uName((CF.users[m.email] || {}).sup))}</div></td>
-        ${st.items.map((x) => `<td>${x.skip && !x.st.met ? `<span class="soft">${esc(U('不用填', 'Not needed'))}</span>` : x.it.type === 'evidence' ? (x.st.met ? esc(t('done')) : '—') : x.it.type === 'score' ? esc(scoreText(x.it, x.st)) : esc(x.st.label || '—')}${x.it.type === 'caselog' && x.st.wj ? `<div class="late-text small">${esc(t('wjN', { n: x.st.wj }))}</div>` : ''}${x.st.met ? (x.it.type === 'score' ? ` <span class="pill ${x.st.ok ? 'done' : 'warn'}">${esc(t(x.st.ok ? 'metShort' : 'filledShort'))}</span>` : ` <span class="pill done">${esc(t('metShort'))}</span>`) : ''}</td>`).join('')}
+        ${st.items.map((x) => `<td>${x.skip && !x.st.met ? `<span class="soft">${esc(U('不用填', 'Not needed'))}</span>` : x.it.type === 'evidence' ? (x.st.met ? esc(t('done')) : '—') : x.it.type === 'score' ? esc(scoreText(x.it, x.st)) : x.it.type === 'wjcount' ? `${esc(U(`${x.st.value} 次`, `${x.st.value}`))}<div class="small">${wjText(x.it, x.st)}</div>` : esc(x.st.label || '—')}${x.it.type === 'caselog' && x.st.wj ? `<div class="late-text small">${esc(t('wjN', { n: x.st.wj }))}</div>` : ''}${x.st.met ? (x.it.type === 'score' || x.st.ok === false ? ` <span class="pill ${x.st.ok ? 'done' : 'warn'}">${esc(t(x.st.ok ? 'metShort' : 'filledShort'))}</span>` : ` <span class="pill done">${esc(t('metShort'))}</span>`) : ''}</td>`).join('')}
         ${showPlan ? (() => { const [k, cls] = planOf(m); return `<td><span class="pill ${cls}">${esc(t('plan_' + k))}</span></td>`; })() : ''}
         <td class="${old ? 'late-text' : ''}">${lu ? esc(fmtDT(lu)) : '—'}${old ? `<div class="small">${esc(t('staleN', { n: Math.floor((Date.now() - lu) / 86400e3) }))}</div>` : ''}</td><td>${esc(t('metOf', { a: st.okN, b: st.total }))}</td></tr>`; }).join('')}
       </tbody></table></div>`;
@@ -1305,10 +1309,10 @@
     if (owe.length) return esc(U('補完才能送出：', 'Add before submitting: ') + owe.map((x) => `${uName(x.m.email)}${COL()}${L(x.it.name)}（${L(DB().depWord(x.x))}）`).join('；'));
     const short = c.members.filter((m) => m.status !== 'removed').map((m) => ({ m, st: monSt(c, d.mon, m.id) })).filter((x) => !x.st.met);
     if (!short.length) return esc(t('allMet'));
-    return esc(t('sendLocked')) + short.map((x) => `${esc(uName(x.m.email))}${COL()}${x.st.items.filter((y) => (!y.st.met || y.wait) && !y.skip && y.it.required !== false).map((y) => esc(L(y.it.name))).join('、')}`).join('；') + esc(t('afterEnd', { d: fmtD(c.monitor.endAt) }));
+    return esc(t('sendLocked')) + short.map((x) => `${esc(uName(x.m.email))}${COL()}${x.st.items.filter((y) => (!y.st.met || y.wait) && !y.skip && y.it.required !== false).map((y) => esc(L(y.it.name))).join('、')}`).join('；') + esc(t(DB().monGate(c.monitor) === c.monitor.endAt ? 'afterEnd' : 'afterQa', { d: fmtD(DB().monGate(c.monitor)) }));
   }
   // 測驗成績有空格一律不能送（期限到了會自動展延）；其他項目照舊：全部達標，或觀察期滿
-  const monCanSend = (c, d) => !scoreBlanks(c, d).length && !oweOf(c, d).length && (Date.now() >= c.monitor.endAt || c.members.filter((m) => m.status !== 'removed').every((m) => monSt(c, d.mon, m.id).met));
+  const monCanSend = (c, d) => !scoreBlanks(c, d).length && !oweOf(c, d).length && (Date.now() >= DB().monGate(c.monitor) || c.members.filter((m) => m.status !== 'removed').every((m) => monSt(c, d.mon, m.id).met));
   function bindMon(main, c, d) {
     const pend = {};   // 還沒儲存的案件監控（按「儲存更新」才寫入）
     $$('[data-cl]', main).forEach((row) => {
@@ -1365,7 +1369,7 @@
 
   // ───────── 平反（12/22）─────────
   const AP_T = {
-    open: ['平反審核中', 'Appeal under review'], fix: ['平反成立，待改成績', 'Appeal upheld, score to be fixed'], rejected: ['平反已駁回', 'Appeal rejected'], done: ['平反成立，已撤案', 'Appeal upheld, case withdrawn'],
+    open: ['平反審核中', 'Appeal under review'], fix: ['平反成立，待改成績', 'Appeal upheld, score to be fixed'], rejected: ['平反已駁回', 'Appeal rejected'], done: ['平反成立，已結案', 'Appeal upheld, case withdrawn'],
   };
   const apT = (st) => U(...(AP_T[st] || ['', '']));
   /** 開平反的那一站：先選照常回覆或提出平反。文字跟著站名和欄位組走，不寫死 RCA */
@@ -1392,7 +1396,7 @@
       : `<div class="ap-act"><label class="fl2"><span>${esc(U('修正說明或證據連結', 'Fix note or evidence link'))} <b class="req">*</b></span><textarea id="apNote" class="in" rows="2" placeholder="${esc(U('在原系統改好分數後填寫', 'Fill in after fixing the score in the source system'))}"></textarea></label>
           <label class="fl2"><span>${esc(U('公告連結（選填）', 'Announcement link (optional)'))}</span><input id="apAnn" class="in" placeholder="https://"></label>
           <div class="sub" style="margin:0">${esc(U('RRACT 不會改原系統的分數，要先到原系統改好再按。', 'RRACT does not change the source system. Fix the score there first.'))}</div>
-          <div class="row"><span class="err-text small" id="apErr"></span><span class="spacer"></span><button class="btn primary" type="button" data-ap="ap_fix">${esc(U('成績已修正，撤案', 'Score fixed, withdraw the case'))}</button></div></div>`;
+          <div class="row"><span class="err-text small" id="apErr"></span><span class="spacer"></span><button class="btn primary" type="button" data-ap="ap_fix">${esc(U('成績已修正，結案', 'Score fixed, close the case'))}</button></div></div>`;
     return `<section class="box"><h2>${esc(U('平反', 'Appeal'))} <span class="pill ${live ? 'warn' : a.st === 'done' ? 'done' : ''}">${esc(apT(a.st))}</span></h2>
       ${a.st === 'rejected' && myTurn && c.step === (DB().apCfg(c.snap) || {}).no && !c.apPast ? `<div class="banner warn"><b>${esc(U('平反已駁回，請填寫這一站的內容', 'Appeal rejected. Please fill in this step'))}</b><br>${txt(a.decNote)}</div>` : ''}
       ${row(U('平反理由', 'Reason'), txt(a.reason) + (a.link ? `<br>${lk(a.link)}` : ''))}${row(U('提出', 'By'), by(a.by, a.at))}
@@ -1564,7 +1568,7 @@
     const items = (c && c.monitor && c.monitor.items) || [], many = c && c.members.filter((m) => m.status !== 'removed').length > 1;
     const one = (x) => {
       const it = items.find((y) => y.id === x.item), m = many && c.members.find((y) => y.id === x.mid), d = x.date ? x.date.slice(5).replace('-', '/') : '';
-      const v = x.item === '_skip' ? `${d} ${t('skip_' + x.skip)}` : !it ? '' : it.type === 'score' ? `${t('slotN', { n: x.slot })} ${x.value}%（${d}）` : it.type === 'caselog' ? `RID ${x.rid} ${x.result === 'wj' ? 'WJ' : t('correct')}` : it.type === 'daily' ? `${d} ${x.value}` : it.type === 'rate' ? `${x.value}%（n=${x.sample}）` : x.nl ? U(`${x.nl} 個連結`, `${x.nl} link(s)`) : U('已填', 'filled in');
+      const v = x.item === '_skip' ? `${d} ${t('skip_' + x.skip)}` : !it ? '' : it.type === 'score' ? `${t('slotN', { n: x.slot })} ${x.value}%（${d}）` : it.type === 'caselog' || it.type === 'wjcount' ? `RID ${x.rid} ${x.result === 'wj' ? 'WJ' : x.result === 'void' ? U('平反成立，不算', 'appeal upheld, excluded') : t('correct')}` : it.type === 'daily' ? `${d} ${x.value}` : it.type === 'rate' ? `${x.value}%（n=${x.sample}）` : x.nl ? U(`${x.nl} 個連結`, `${x.nl} link(s)`) : U('已填', 'filled in');
       return `<div class="sub" style="margin:0">${esc((m ? uName(m.email) + COL() : '') + (it ? L(it.name) + ' ' : '') + v)}</div>`;
     };
     if (l.chg) return l.chg.map(one).join('');
@@ -2250,7 +2254,8 @@
     const dirSel = (it) => `<select class="in dir" data-k="dir"><option value="ge" ${it.dir !== 'le' ? 'selected' : ''}>${esc(t('opGe'))}</option><option value="le" ${it.dir === 'le' ? 'selected' : ''}>${esc(t('opLe'))}</option></select>`;
     const ruleLine = (it) => {
       const u = L(MT()[it.type].unit);
-      if (it.type === 'caselog') return `${esc(t('r_case1'))} ${nIn('target', it.target)} ${esc(u)}${esc(t('r_case2'))}`;
+      if (it.type === 'caselog') return `${esc(t('r_case1'))} ${nIn('target', it.target)} ${esc(u)}<span class="gap"></span>${U('最多容許', 'at most')} ${nIn('maxWj', it.maxWj, U('不限', 'any'))} ${U('件 WJ（空白＝不看對錯，登記滿就算達標）', 'WJ (blank = any, filled counts as met)')}`;
+      if (it.type === 'wjcount') return `${U('追蹤期間，QA 評為 WJ 最多', 'At most')} ${nIn('target', it.target)} ${U('次', 'WJ from QA in the period')}`;
       if (it.type === 'score') return `${esc(t('r_score'))} ≥ ${nIn('target', it.target)} %，${esc(t('xScore'))} ${nIn('extra', it.times || 1)} ${esc(t('r_times'))}
         <span class="gap"></span>${esc(t('judgeL'))} <select class="in" data-k="judge" style="width:auto">${['count', 'each', 'avg'].map((j) => `<option value="${j}" ${(it.judge || 'count') === j ? 'selected' : ''}>${esc(t('judge_' + j))}</option>`).join('')}</select>
         ${it.judge === 'avg' ? `${esc(t('judgeN'))} ${nIn('n', it.n || 3)} ${esc(t('judgeNU'))}` : ''}
@@ -2296,6 +2301,8 @@
       const x = { id: g('id').value.trim(), type, evidenceReq: g('evreq') ? g('evreq').checked : undefined, name: { zh: g('zh').value, en: g('en').value }, target: g('target') ? Number(g('target').value) || 0 : 1, dir: g('dir') ? g('dir').value : 'ge', min: !g('min') || g('min').value === '' ? null : Number(g('min').value), max: !g('max') || g('max').value === '' ? null : Number(g('max').value), required: g('req').checked };
       if (type === 'evidence' && g('many')) Object.assign(x, linkSetRead(g));
       if (g('dep') && g('dep').value) { const [item, when] = g('dep').value.split('|'); x.dep = { item, when, days: g('depDays') && g('depDays').value !== '' ? Number(g('depDays').value) : 2 }; }
+      if (type === 'caselog') x.maxWj = g('maxWj') && g('maxWj').value !== '' ? Number(g('maxWj').value) : null;
+      if (type === 'wjcount') x.auto = true;
       if (type === 'daily') x.minDays = g('extra') ? Number(g('extra').value) || 1 : 1;
       if (type === 'rate') x.minSample = g('extra') ? Number(g('extra').value) || 0 : 0;
       if (type === 'score') { x.times = g('extra') ? Number(g('extra').value) || 1 : 1; x.judge = g('judge') ? g('judge').value : 'count'; if (g('n')) x.n = Number(g('n').value) || 3; else if (x.judge === 'avg') x.n = 3; x.auto = !!(g('auto') && g('auto').checked); }
