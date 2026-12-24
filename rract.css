@@ -502,4 +502,11 @@ details.pp .row { margin-top: 8px; }
 .rolebar.dep { border-left-color: var(--late-ink); background: var(--late-bg); }
 /* 事項的單：截圖 */
 .shots{display:flex;flex-wrap:wrap;gap:8px}
-.shots img{display:block;height:120px;max-width:220px;object-fit:cover;object-position:top;border:1px solid var(--line,#d8dce3);border-radius:6px}
+.shots img{display:block;height:120px;max-width:220px;object-fit:cover;object-position:top;border:1px solid var(--line);border-radius:6px}
+.shot-ph{display:flex;align-items:center;justify-content:center;width:180px;height:120px;border:1px solid var(--line);border-radius:6px;color:var(--muted);font-size:13px}
+.shot-big{position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;pointer-events:none;background:rgba(17,20,28,.35)}
+.shot-big img{width:80vw;height:80vh;object-fit:contain;filter:drop-shadow(0 12px 32px rgba(0,0,0,.35))}
+.cls-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 20px}
+.cls-k{font-size:12px;color:var(--muted);margin-bottom:2px}
+.cls-v{font-weight:600}
+.cls-v a{font-weight:400;margin-left:6px}

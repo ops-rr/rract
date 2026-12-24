@@ -132,7 +132,7 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-24e';
+const VERSION = 'RRACT-dev-2026-12-24g';
 // 2026-12-21b：RRTP 按「確認立案」直接開單（RRTP db.js 照搬 c_create／in_create，這裡改要一起改）；QUIZ_STD 範本第 5、6、8 站改 TW BPO 管理
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
 // 2026-12-13q：案件類型分錯誤改善／績效輔導；觀察項目可取消、觀察期與額外條件可調；達標方向；爭議與上訴
@@ -1801,7 +1801,7 @@ const ACTIONS = {
     if (!p || !p.pic) fail('這個組合還沒設定 PIC，請洽 SOP Team / No PIC is set for this combination');
     const deck = (sop.decks || []).find((x) => x.id === b.pid) || {}, d = {
       type: sop.type, route, title: b.core, scenario: S1(b.detail) || b.core, suggest: b.suggest, severity: { P1: 'high', P3: 'low' }[b.prio] || 'medium',
-      subj: { name: S1(b.deckTitle) || deck.name || 'SOP 講義', loc: '', url: `https://docs.google.com/presentation/d/${b.pid}/edit#slide=id.${b.pages[0]}`, pid: b.pid, pages: b.pages },
+      subj: { name: S1(b.deckTitle) || deck.name || 'SOP 講義', loc: S1(b.loc), url: `https://docs.google.com/presentation/d/${b.pid}/edit#slide=id.${b.pages[0]}`, pid: b.pid, pages: b.pages },
       pic: p.pic, pic2: p.pic2 || '', cls: { sheet: sh.name, flow: b.flow, scope: b.scope, type: b.type, prio: b.prio }, shots: b.shots, src: { from: 'rrh', ref: b.ref || '' } };
     itemCase(cf, us, d, me.email, 'ACT-CHECK');
     if (b.check) return { ok: true };
@@ -1809,6 +1809,13 @@ const ACTIONS = {
     await commit(c, [{ act: 'create', step: 1 }], us);
     return { row: Object.assign({ id: c.id }, summaryOf(c, us)) };
   },
+  /** 截圖的顯示用小圖：原圖在 Drive，但看的人的瀏覽器不一定能直接顯示 Drive 的圖，所以另外存一份在案件底下 */
+  s_shots_save: async (b) => {
+    const me = await whoAmI(), imgs = (b.imgs || []).filter((x) => /^data:image\/(webp|jpeg);base64,/.test(x) && x.length < 900000).slice(0, 4);
+    for (let i = 0; i < imgs.length; i++) await S.batch([{ op: 'set', path: `cases/${b.id}/shots/s${i + 1}`, data: { by: me.email, at: now(), n: i + 1, img: imgs[i] } }]);   // 一張一張寫，單次不會太大
+    return { n: imgs.length };
+  },
+  s_shots: async (b) => { await whoAmI(); return { imgs: Object.fromEntries((await S.list(`cases/${b.id}/shots`)).map((x) => [x.n, x.img])) }; },
   s_plus: async (b) => {
     const me = await whoAmI(), r = await sopSum(b.id);
     if (!me.internal) fail('這個功能只開放 TW 同仁 / TW only');
@@ -2124,9 +2131,10 @@ const ACTIONS = {
     for (const id of uniq(b.ids || []).slice(0, 100)) {
       try {
         const [sm, mon, log, nq] = await Promise.all([S.get('caseSummaries/' + id), S.list(`cases/${id}/mon`), S.list(`cases/${id}/log`), S.query('notifyQ', 'caseId', '==', id)]);
+        const shots = sm && sm.kind === 'item' && (sm.shots || []).length ? await S.list(`cases/${id}/shots`).catch(() => []) : [];
         // 案件和摘要排最後：中途斷線時單還在清單上，可以再刪一次
         await S.batch([{ op: 'set', path: 'delLog/' + logId(), data: { caseId: id, title: (sm || {}).title || '', by: me.email, at: now() } }]
-          .concat(mon.map((x) => ({ op: 'del', path: `cases/${id}/mon/${x.id}` })), log.map((x) => ({ op: 'del', path: `cases/${id}/log/${x.id}` })), nq.map((x) => ({ op: 'del', path: 'notifyQ/' + x.id })),
+          .concat(shots.map((x) => ({ op: 'del', path: `cases/${id}/shots/${x.id}` })), mon.map((x) => ({ op: 'del', path: `cases/${id}/mon/${x.id}` })), log.map((x) => ({ op: 'del', path: `cases/${id}/log/${x.id}` })), nq.map((x) => ({ op: 'del', path: 'notifyQ/' + x.id })),
             [{ op: 'del', path: 'cases/' + id }, { op: 'del', path: 'caseSummaries/' + id }]));
         ok.push(id);
       } catch (e) { bad.push({ id, msg: friendly(e) }); }

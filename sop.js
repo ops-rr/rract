@@ -5,7 +5,7 @@
 //   輪到自己的單可以直接在清單處理這一站（按鈕照 RRACT 路徑的設定），在 RRACT 處理也一樣，是同一張單
 //   改選項、PIC：RRACT 設定 → SOP 回報　　改流程、期限、通知：RRACT 設定 → 路徑
 // 和插件溝通（postMessage，都帶 rrh: 1）：
-//   插件 → 這裡  { t: "page", url, title } 目前頁面、{ t: "ai", id, text／error } AI 摘要結果
+//   插件 → 這裡  { t: "page", url, title, no } 目前頁面（no＝第幾頁）、{ t: "ai", id, text／error } AI 摘要結果
 //   這裡 → 插件  { t: "ready" }、{ t: "me", email }、{ t: "open", url } 開新分頁、{ t: "go", url } 切換簡報頁面、{ t: "ai", id, cfg, desc } 請插件呼叫 Smart（只有內網連得到）
 // =================================================================
 const SOP = {
@@ -24,6 +24,7 @@ let page = { pid: "", pageId: "", url: "", title: "" }; // 目前頁面（插件
 let issues = [];      // 這份簡報的所有回報（含送出中的）
 let loadedPid = "";
 let sheetCfg = {};    // { 問題表名稱: { name, combos } }
+let pageNo = {};      // 頁面 ID → 第幾頁（插件從簡報左邊的縮圖列讀到的）
 let cards = [];       // 草稿：[{ pageId, url, img }]，同一頁可以有好幾張
 let combos = [];      // 目前問題表的組合 [{ flow, scope, type, pic, pic2 }]
 let allTypes = [];
@@ -61,7 +62,7 @@ const openTab = (url) => { if (inShell) toShell({ t: "open", url }); else window
 const aiWait = {};
 window.addEventListener("message", (e) => {
   if (!inShell || e.source !== window.parent || e.origin !== shellOrigin || !e.data || e.data.rrh !== 1) return;
-  if (e.data.t === "page") onPage(e.data.url, e.data.title);
+  if (e.data.t === "page") onPage(e.data.url, e.data.title, Number(e.data.no) || 0);
   if (e.data.t === "ai" && aiWait[e.data.id]) { aiWait[e.data.id](e.data); delete aiWait[e.data.id]; }
 });
 
@@ -71,13 +72,14 @@ window.addEventListener("message", (e) => {
 function parseSlidesUrl(url) {
   const m = String(url || "").match(/docs\.google\.com\/presentation\/(?:u\/\d+\/)?d\/([\w-]+)/);   // 登入多個帳號時網址會多一段 /u/1/
   if (!m) return null;
-  const s = String(url).match(/[#?&]slide=id\.([\w-]+)/);
+  const s = String(url).match(/#slide=id\.([\w-]+)/) || String(url).match(/[?&]slide=id\.([\w-]+)/);   // 網址有兩個時，# 後面的才是目前這一頁
   return { pid: m[1], pageId: s ? s[1] : "" };
 }
 
-function onPage(url, title) {
+function onPage(url, title, no) {
   const p = parseSlidesUrl(url);
   if (!p) return;   // 切到別的分頁，維持原本的頁面
+  if (no > 0 && pageNo[p.pageId] !== no) { pageNo[p.pageId] = no; renderCards(); }
   const deck = p.pid !== page.pid, moved = p.pageId !== page.pageId;
   page = { ...p, url, title: String(title || "").replace(/ - Google (簡報|Slides)$/, "") };
   if (!CF || (!deck && !moved)) return;
@@ -141,13 +143,16 @@ function badgeClass(it) {
 
 /** 已回報問題分頁旁的數字：這一頁還沒結案的回報筆數 */
 function updateBadge() {
-  const n = loadedPid === page.pid
-    ? issues.filter((it) => it.pages.includes(page.pageId) && !it.closed).length
-    : 0;
+  // 紅色＝輪到我處理；這一頁有幾筆寫在「這一頁」旁邊，填表單時也提醒
+  const here = loadedPid === page.pid ? issues.filter((it) => it.pages.includes(page.pageId) && !it.closed).length : 0;
+  const n = loadedPid === page.pid ? issues.filter((it) => it.myTurn).length : 0;
+  $("nHere").textContent = here || "";
+  $("hereNote").style.display = here ? "" : "none";
+  $("hereTxt").textContent = "這一頁已經有 " + here + " 筆處理中的回報";
   const b = $("pageBadge");
   b.textContent = n;
   b.style.display = n ? "" : "none";
-  b.title = n ? "這一頁有 " + n + " 筆處理中的回報" : "";
+  b.title = n ? "輪到你處理 " + n + " 件" : "";
 }
 
 function showTab(name) {
@@ -263,9 +268,15 @@ function buildItem(it, mode) {
     const a = document.createElement("button");
     a.className = "link";
     a.textContent = it.open ? "收起截圖" : "看截圖（" + it.shots.length + "）";
-    a.onclick = () => { it.open = !it.open; renderIssues(); };
+    a.onclick = async () => {
+      it.open = !it.open;
+      renderIssues();
+      if (!it.open || it.imgsSm) return;
+      it.imgsSm = (await DB().api("s_shots", { id: it.id }).catch(() => ({ imgs: {} }))).imgs;
+      renderIssues();
+    };
     links.append(a);
-    if (it.open) it.shots.forEach((id) => shots.append(buildShot(id)));
+    if (it.open) it.shots.forEach((id, i) => shots.append(buildShot(it, id, i)));
   }
   if (mode !== "page" && it.pages.length && it.pid) {
     // 跳到那一頁：在目前的 Slides 分頁換網址，側邊欄會跟著切到那一頁
@@ -345,23 +356,36 @@ function buildDetail(it) {
   sum.textContent = "詳細內容";
   body.className = "item-ai-body";
   box.append(sum, body);
-  const add = (title, text) => {
+  // 每一段一個區塊：標題粗體，AI 摘要底色不同
+  const add = (title, text, cls) => {
     if (!text) return;
-    const h = document.createElement("b"), t = document.createElement("div");
+    const sec = document.createElement("div"), h = document.createElement("div"), t = document.createElement("div");
+    sec.className = "sec " + (cls || "");
+    h.className = "sec-h";
     h.textContent = title;
-    t.textContent = text;
-    t.style.marginBottom = "8px";
-    body.append(h, t);
+    if (typeof text === "string") t.textContent = text; else t.append(...text);
+    t.className = "sec-t";
+    sec.append(h, t);
+    body.append(sec);
   };
   const draw = () => {
     body.innerHTML = "";
     const d = it.data, c = v.c;
     if (d) { add("問題內容", d.detail || d.core); add("建議更改作法", d.suggest); return; }   // 送出中的
-    if (it.ai && !/^[=#（]|^Loading/i.test(it.ai)) add("AI 摘要", it.ai);
+    if (it.ai && !/^[=#（]|^Loading/i.test(it.ai)) add("AI 摘要", it.ai, "ai");
     if (!c) { body.append(v.error || "讀取中…"); return; }
     add("問題內容", c.scenario);
     add("建議更改作法", c.suggest);
-    add("處理說明", v.log.filter((l) => l.note).map((l) => userName(l.by) + "・" + (l.label ? l.label.zh : { resubmit: "補充說明", comment: "留言", setpic: "更換 PIC", reassign: "改派" }[l.act] || "紀錄") + "：" + l.note).join("\n"));
+    const notes = v.log.filter((l) => l.note).map((l) => {
+      const r = document.createElement("div"), w = document.createElement("div"), x = document.createElement("div");
+      r.className = "note-r";
+      w.className = "note-w";
+      w.textContent = userName(l.by) + " · " + (l.label ? l.label.zh : { resubmit: "補充說明", comment: "留言", setpic: "更換 PIC", reassign: "改派" }[l.act] || "紀錄");
+      x.textContent = l.note;
+      r.append(w, x);
+      return r;
+    });
+    if (notes.length) add("處理說明", notes);
   };
   const read = async () => {
     if (it.data || (v.c && v.at === it.updatedAt) || v.busy) return;
@@ -488,22 +512,40 @@ async function sendAct(it, b) {
 }
 
 /** 截圖：直接從 Google Drive 顯示；沒有權限或被擋住時改成文字連結 */
-function buildShot(id) {
-  const url = "https://drive.google.com/file/d/" + encodeURIComponent(id) + "/view";
-  const img = document.createElement("img");
-  img.src = "https://drive.google.com/thumbnail?id=" + encodeURIComponent(id) + "&sz=w1000";
-  img.className = "shot";
-  img.alt = "截圖";
-  img.title = "點一下用新分頁開大圖";
-  img.onclick = () => openTab(url);
-  img.onerror = () => {
+function buildShot(it, id, i) {
+  const url = "https://drive.google.com/file/d/" + encodeURIComponent(id) + "/view", src = (it.imgsSm || {})[i + 1];
+  if (!src) {
     const b = document.createElement("button");
     b.className = "link";
-    b.textContent = "圖片打不開，用新分頁看";
+    b.textContent = it.imgsSm ? "第 " + (i + 1) + " 張（在 Google Drive 看）" : "讀取中…";
+    b.style.display = "block";
     b.onclick = () => openTab(url);
-    img.replaceWith(b);
-  };
+    return b;
+  }
+  const img = document.createElement("img");
+  img.src = src;
+  img.className = "shot";
+  img.alt = "截圖 " + (i + 1);
+  img.title = "點一下用新分頁開原圖";
+  img.onclick = () => openTab(url);
   return img;
+}
+
+/** 顯示用的小圖：最長邊 1600，存在 RRACT（原圖在 Drive） */
+function smallImage(b64) {
+  return new Promise((ok) => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement("canvas");
+      c.width = img.width; c.height = img.height;
+      c.getContext("2d").drawImage(img, 0, 0);
+      let out = "";
+      for (const q of [0.8, 0.6, 0.4]) { out = c.toDataURL("image/webp", q); if (out.length < 600000) break; }
+      ok(out);
+    };
+    img.onerror = () => ok("");
+    img.src = "data:image/jpeg;base64," + b64;
+  });
 }
 
 // ---------- 草稿：貼上截圖，貼上當下綁定頁面 ----------
@@ -560,7 +602,7 @@ function renderCards() {
     const firstOfPage = cards.findIndex((x) => x.pageId === c.pageId) === i;
     const info = document.createElement("div");
     info.className = "card-info";
-    info.textContent = "第 " + (i + 1) + " 張 · " + (firstOfPage ? "快照" : "附圖") + (cards.some((x) => x.pageId !== c.pageId) ? " · 頁面 " + c.pageId : "");
+    info.textContent = "第 " + (i + 1) + " 張 · " + (firstOfPage ? "快照" : "附圖") + (pageNo[c.pageId] ? " · P." + pageNo[c.pageId] : "");
     info.title = info.textContent;
     const del = document.createElement("button");
     del.textContent = "刪除";
@@ -585,10 +627,12 @@ function submit() {
   if (!cards.length && !page.pageId) { alert("請先點選投影片，或貼上截圖"); return; }
 
   const shots = cards.slice(), pages = uniq(shots.length ? shots.map((c) => c.pageId) : [page.pageId]);   // 沒有截圖＝目前這一頁
+  const nos = pages.map((x) => pageNo[x]).filter(Boolean).sort((x, y) => x - y);
   const it = {
     local: true, pid: page.pid, id: "", who: email, time: Date.now(), page: "", pages, shots: [],
     type: $("issueType").value, flow: $("flow").value, sheet: $("sheet").value, core, status: "送出中", imgs: shots,
     data: {
+      loc: nos.length ? "P." + nos.join("、") : "",
       ref: crypto.randomUUID(),   // 這次送出的編號：按「重新送出」也不會開成兩張
       pid: page.pid, pages, deckTitle: page.title, sheet: $("sheet").value, flow: $("flow").value, scope: curScope(), type: $("issueType").value,
       prio: ($("priority").value.match(/^P\d/) || [""])[0], core, detail: $("detailContext").value.trim(), suggest,
@@ -625,12 +669,13 @@ async function sendIssue(it) {
     }));
     const t2 = Date.now();
     const r = await DB().api("s_submit", { ...it.data, retry, shots: it.imgs.map((c) => c.fileId) });
-    const { data } = it;
+    const { data, imgs } = it;
     delete details[data.ref];
     delete it.data;
     delete it.imgs;
     Object.assign(it, issueOf(r.row), { local: false });
     log("送出完成 " + it.id + "：上傳 " + (t2 - t1) + " ms、開單 " + (Date.now() - t2) + " ms，全部 " + (Date.now() - t) + " ms");
+    if (imgs.length) Promise.all(imgs.map((c) => smallImage(c.img))).then((x) => DB().api("s_shots_save", { id: it.id, imgs: x })).catch((e) => log("截圖小圖沒存到：" + e.message, true));
     summarize(it, data);   // 背景產生 AI 摘要，不影響這筆已經送出
   } catch (e) {
     it.failed = true;
@@ -814,6 +859,7 @@ $("gateLogin").onclick = async () => {
 $("gateTab").onclick = () => openTab(new URL("./", location.href.split(/[?#]/)[0]).href);
 $("tabReport").onclick = () => showTab("report");
 $("tabList").onclick = () => showTab("list");
+$("hereGo").onclick = () => { showTab("list"); $("scopeSeg").querySelector('[data-v="page"]').click(); };
 $("submitBtn").onclick = submit;
 $("reloadBtn").onclick = () => loadIssues();
 function bindSeg(boxId, set) {

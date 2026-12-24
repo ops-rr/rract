@@ -27,7 +27,7 @@
       role_admin: '管理員', role_staff: '非專員', role_lead: '非專員', role_tl: '非專員', role_mgmt: '非專員', role_agent: '專員',
       replyDone: '已完成回覆', yourReply: '待你回覆', waiting: '等待回覆', opened: '{d} 由 {who} 建立', routeLocked: '路徑 v{v} 已鎖定',
       factsSub: '整張單共用', membersSub: '每位成員分開填寫', membersOnly: '成員', sbLater: '之後', sbDone: '完成', sbNow: '目前', sbNext: '下一步', dueOn: '期限 {d}', mDone: '{a} / {b} 位成員完成',
-      rule_initiator: '啟案人', rule_initiator_sup: '啟案人的主管', rule_member: '成員本人', rule_member_tl: '成員的 TL', rule_pic: '這張單的 PIC', kind_item: '事項（文件、工具等，沒有專員）', act_setpic: '更換 PIC', setpic: '更換 PIC', setpicHint: '改由其他人負責；期限不重算，要寫原因', setpicTo: '新的 PIC', pic2: '副 PIC', clsL: '分類', suggestL: '建議更改作法', shotsL: '截圖', shotErr: '圖片打不開，點這裡看', plusL: '也遇到的人', aiL: 'AI 摘要', subj: '對象', subjName: '名稱', subjNamePh: '例如 Flow B 講義', subjLoc: '位置', subjLocPh: '例如 第 12 頁', subjUrl: '連結', afterPic: '選 PIC 後顯示', secItem: '要處理的事', scenItem: '說明',
+      rule_initiator: '啟案人', rule_initiator_sup: '啟案人的主管', rule_member: '成員本人', rule_member_tl: '成員的 TL', rule_pic: '這張單的 PIC', kind_item: '事項（文件、工具等，沒有專員）', act_setpic: '更換 PIC', setpic: '更換 PIC', setpicHint: '改由其他人負責；期限不重算，要寫原因', setpicTo: '新的 PIC', pic2: '副 PIC', clsL: '分類', suggestL: '建議更改作法', shotsL: '截圖', plusL: '也遇到的人', aiL: 'AI 摘要', subj: '對象', subjName: '名稱', subjNamePh: '例如 Flow B 講義', subjLoc: '位置', subjLocPh: '例如 第 12 頁', subjUrl: '連結', afterPic: '選 PIC 後顯示', secItem: '要處理的事', scenItem: '說明',
       saveDraft: '儲存草稿', replyHint: '可以先儲存草稿，之後再回來填；按送出後才算完成。', actions: '其他動作', cancelHint: '專員離職、異動或立案誤判時，整張單不再處理；要選原因',
       cfgLead: '路徑、L1/L2 由管理員維護；使用者基本資料來自 TW、BPO 名單同步。', cfgLeadAdmin: '路徑、L1/L2 可以直接修改，改了只影響新開的單；使用者基本資料來自 TW、BPO 名單同步，RRACT 角色、代理人、休假在這裡設定。',
       ct_routes: '路徑', ct_fields: '欄位組', ct_tags: 'L1 / L2', ct_users: '使用者與角色', ct_units: '單位', ct_sop: 'SOP 回報', typeRoute: '案件類型與路徑', inactive: '停用', none: '無',
@@ -171,7 +171,7 @@
       role_admin: 'Admin', role_staff: 'Non-agent', role_lead: 'Non-agent', role_tl: 'Non-agent', role_mgmt: 'Non-agent', role_agent: 'Agent',
       replyDone: 'Reply complete', yourReply: 'Your reply', waiting: 'Waiting', opened: 'Opened {d} by {who}', routeLocked: 'Route v{v} locked',
       factsSub: 'filled once for the whole case', membersSub: 'each member is filled separately', membersOnly: 'Members', sbLater: 'LATER', sbDone: 'DONE', sbNow: 'NOW', sbNext: 'NEXT', dueOn: 'due {d}', mDone: '{a} of {b} members done',
-      rule_initiator: 'Initiator', rule_initiator_sup: "Initiator's supervisor", rule_member: 'Member', rule_member_tl: "Member's TL", rule_pic: 'PIC of this case', kind_item: 'Item (document, tool; no agent)', act_setpic: 'PIC changed', setpic: 'Change PIC', setpicHint: 'Hand over to someone else. The due date stays; a reason is required', setpicTo: 'New PIC', pic2: 'Second PIC', clsL: 'Category', suggestL: 'Suggested change', shotsL: 'Screenshots', shotErr: 'Image not available, open it here', plusL: 'Also affected', aiL: 'AI summary', subj: 'Subject', subjName: 'Name', subjNamePh: 'e.g. Flow B handout', subjLoc: 'Location', subjLocPh: 'e.g. slide 12', subjUrl: 'Link', afterPic: 'shown after choosing a PIC', secItem: 'What needs to be done', scenItem: 'Details',
+      rule_initiator: 'Initiator', rule_initiator_sup: "Initiator's supervisor", rule_member: 'Member', rule_member_tl: "Member's TL", rule_pic: 'PIC of this case', kind_item: 'Item (document, tool; no agent)', act_setpic: 'PIC changed', setpic: 'Change PIC', setpicHint: 'Hand over to someone else. The due date stays; a reason is required', setpicTo: 'New PIC', pic2: 'Second PIC', clsL: 'Category', suggestL: 'Suggested change', shotsL: 'Screenshots', plusL: 'Also affected', aiL: 'AI summary', subj: 'Subject', subjName: 'Name', subjNamePh: 'e.g. Flow B handout', subjLoc: 'Location', subjLocPh: 'e.g. slide 12', subjUrl: 'Link', afterPic: 'shown after choosing a PIC', secItem: 'What needs to be done', scenItem: 'Details',
       saveDraft: 'Save draft', replyHint: 'You can save a draft and come back later. It only counts once you submit.', actions: 'Actions', cancelHint: 'Stop the case when the agent left, moved or it was filed in error. Pick a reason',
       cfgLead: 'Routes and L1/L2 are maintained by admins; user basics are synced from the TW and BPO rosters.', cfgLeadAdmin: 'Edit routes and L1/L2 here; changes apply to new cases only. User basics are synced from the TW and BPO rosters; set RRACT roles, delegates and leave here.',
       ct_routes: 'Routes', ct_fields: 'Field groups', ct_tags: 'Tags (L1 / L2)', ct_users: 'Users and roles', ct_units: 'Units', ct_sop: 'SOP reports', typeRoute: 'Case type and route', inactive: 'inactive', none: 'None',
@@ -675,12 +675,26 @@
   /** RR Helper 帶進來的資料（12/24）：分類、+1、截圖、AI 摘要；手動開的單沒有就不顯示 */
   function itemMore(c) {
     const k = c.cls || {}, row = (n, v) => (v ? `<div class="in-row"><div class="in-k">${esc(n)}</div><div class="in-v">${v}</div></div>` : ''), id = (x) => encodeURIComponent(x);
-    return row(t('clsL'), esc([k.flow, k.scope, k.type, k.prio].filter(Boolean).join(' · '))) + row(t('plusL'), esc((c.plus || []).map(uName).join('、')))
-      + row(t('shotsL'), (c.shots || []).length ? `<div class="shots">${c.shots.map((x, i) => `<a href="https://drive.google.com/file/d/${id(x)}/view" target="_blank" rel="noopener"><img src="https://drive.google.com/thumbnail?id=${id(x)}&sz=w800" alt="${esc(t('shotsL'))} ${i + 1}" loading="lazy" data-shot></a>`).join('')}</div>` : '')
+    const cell = (n, v) => `<div><div class="cls-k">${esc(n)}</div><div class="cls-v">${v || '—'}</div></div>`, url = /^https:\/\//.test(c.subj.url || '') ? c.subj.url : '';
+    return (k.flow || k.type ? row(t('clsL'), `<div class="cls-g">${cell(U('問題流程', 'Flow'), esc(k.flow))}${cell(U('修改範圍', 'Scope'), esc(k.scope))}${cell(U('問題類型', 'Issue type'), esc(k.type))}${cell(U('優先度', 'Priority'), esc(k.prio))}${cell(U('頁數', 'Page'), esc(c.subj.loc) + (url ? ` <a href="${esc(url)}" target="_blank" rel="noopener">${esc(U('前往該頁', 'Open slide'))}</a>` : ''))}</div>`) : '') + row(t('plusL'), esc((c.plus || []).map(uName).join('、')))
+      + row(t('shotsL'), (c.shots || []).length ? `<div class="shots" data-shots="${esc(c.id)}">${c.shots.map((x, i) => `<a href="https://drive.google.com/file/d/${id(x)}/view" target="_blank" rel="noopener" data-n="${i + 1}"><span class="shot-ph">${esc(U('讀取中…', 'Loading…'))}</span></a>`).join('')}</div>` : '')
       + (c.ai ? row(t('aiL'), `<details><summary>${esc(U('展開', 'Show'))}</summary><div style="white-space:pre-wrap">${esc(c.ai)}</div></details>`) : '');
   }
-  // 截圖沒有權限或被瀏覽器擋住：改成文字連結
-  document.addEventListener('error', (e) => { const i = e.target; if (i && i.dataset && i.dataset.shot !== undefined) i.replaceWith(Object.assign(document.createElement('span'), { textContent: t('shotErr') })); }, true);
+  /** 截圖縮圖：滑過（或用鍵盤移到）放大到畫面的 80%，點一下開 Drive 原圖；沒有小圖的舊單改成文字連結 */
+  async function loadShots(main) {
+    const box = $('[data-shots]', main); if (!box) return;
+    const imgs = (await api('s_shots', { id: box.dataset.shots }).catch(() => ({ imgs: {} }))).imgs;
+    const hide = () => $$('.shot-big').forEach((x) => x.remove());
+    $$('[data-n]', box).forEach((a) => {
+      const src = imgs[a.dataset.n]; let wait = 0;
+      if (!src) { a.textContent = U(`第 ${a.dataset.n} 張（在 Google Drive 看）`, `Image ${a.dataset.n} (open in Google Drive)`); return; }
+      a.innerHTML = ''; a.append(Object.assign(new Image(), { src, alt: `${t('shotsL')} ${a.dataset.n}` }));
+      const show = () => { hide(); const d = document.createElement('div'); d.className = 'shot-big'; d.append(Object.assign(new Image(), { src, alt: '' })); document.body.append(d); };
+      a.onmouseenter = () => { wait = setTimeout(show, 150); }; a.onfocus = () => { if (a.matches(':focus-visible')) show(); };
+      a.onmouseleave = a.onblur = a.onclick = () => { clearTimeout(wait); hide(); };
+    });
+  }
+  window.addEventListener('hashchange', () => document.querySelectorAll('.shot-big').forEach((x) => x.remove()));
   /** 可以當 PIC 的人：在職、不是專員 */
   const picOpts = (not) => Object.entries(CF.users).filter(([e, u]) => u.active && u.role !== 'agent' && e !== not).sort((a, b) => a[1].name.localeCompare(b[1].name)).map(([e, u]) => `<option value="${esc(e)}">${esc(u.name)}（${esc(L(CF.conf.units[u.unit]) || u.unit)}）</option>`).join('');
   async function viewNew() {
@@ -1068,7 +1082,7 @@
           ${apL && myTurn ? '' : fillHere ? guideBox(c, step, lastReturn) : myTurn && !(step.action === 'monitor' && c.monitor) ? yourStep(c, step, lastReturn, false, d) : open && !myTurn ? `<div class="waitbox"${tipAttr(nowWho(c))}>${esc(t('waitFor', { who: nowWho(c).txt }))}</div>` : ''}
           ${disputeSection(c)}
           ${monSection(c, d, step, myTurn)}
-          ${item ? `<section class="box"><h2>${esc(t('subj'))}</h2><div class="in-row"><div class="in-k">${esc(t('subjName'))}</div><div class="in-v">${/^https:\/\//.test(c.subj.url || '') ? `<a href="${esc(c.subj.url)}" target="_blank" rel="noopener">${esc(c.subj.name)}</a>` : esc(c.subj.name)}</div></div>${c.subj.loc ? `<div class="in-row"><div class="in-k">${esc(t('subjLoc'))}</div><div class="in-v">${esc(c.subj.loc)}</div></div>` : ''}<div class="in-row"><div class="in-k">PIC</div><div class="in-v">${esc(uName(c.pic) || '—')}${c.pic2 ? `<span class="soft">（${esc(t('pic2'))} ${esc(uName(c.pic2))}）</span>` : ''}</div></div>${itemMore(c)}</section>` : ''}
+          ${item ? `<section class="box"><h2>${esc(t('subj'))}</h2><div class="in-row"><div class="in-k">${esc(t('subjName'))}</div><div class="in-v">${/^https:\/\//.test(c.subj.url || '') ? `<a href="${esc(c.subj.url)}" target="_blank" rel="noopener">${esc(c.subj.name)}</a>` : esc(c.subj.name)}</div></div>${c.subj.loc && !c.subj.pid ? `<div class="in-row"><div class="in-k">${esc(t('subjLoc'))}</div><div class="in-v">${esc(c.subj.loc)}</div></div>` : ''}<div class="in-row"><div class="in-k">PIC</div><div class="in-v">${esc(uName(c.pic) || '—')}${c.pic2 ? `<span class="soft">（${esc(t('pic2'))} ${esc(uName(c.pic2))}）</span>` : ''}</div></div>${itemMore(c)}</section>` : ''}
           <section class="box casebox"><h2>${esc(t('facts'))}</h2>
             <div class="cb-part"><div class="cb-h">${esc(t(item ? 'scenItem' : c.kind === 'perf' ? 'scenPerf' : 'scenario'))}</div>
               <p class="scen">${esc(c.scenario).replace(/\n/g, '<br>')}</p>${c.suggest ? `<div class="cb-h">${esc(t('suggestL'))}</div><p class="scen">${esc(c.suggest).replace(/\n/g, '<br>')}</p>` : ''}
@@ -1084,7 +1098,7 @@
           <section class="box"><h2>${esc(t('log'))}</h2>${logList(d.log, c.snap, c)}</section>
         </aside>
       </div>`;
-    bindCaseActions(main, c, step);
+    bindCaseActions(main, c, step); loadShots(main);
     // 其他動作：點了才展開原因和確認
     $$('[data-side]', main).forEach((btn) => btn.addEventListener('click', () => {
       const k = btn.dataset.side, f = $('#sideForm', main);
@@ -2402,7 +2416,7 @@
         <div class="g2"><label class="fl">${esc(U('問題類型：一行一個', 'Issue types: one per line'))}${area('types', s.types.join('\n'), '', 6)}</label><label class="fl">${esc(U('優先度：一行一個，開頭寫 P1、P2、P3', 'Priority: one per line, starting with P1, P2, P3'))}${area('prios', s.prios.join('\n'), '', 6)}</label></div></section>
       <section class="box"><div class="row"><h2>${esc(U('PIC 組合表', 'PIC table'))}</h2><span class="spacer"></span>${ro ? '' : `<label class="btn sm" style="display:inline-flex;align-items:center">${esc(U('匯入檔案', 'Import file'))}<input type="file" id="soImp" accept=".json,application/json" hidden></label>`}</div>
         <div class="utabs">${s.sheets.map((x, i) => `<button type="button" data-so="${i}" class="${x === sh ? 'on' : ''}">${esc(x.name || '—')}（${x.combos.length}）</button>`).join('')}${ro ? '' : `<button type="button" data-soadd>＋ ${esc(U('問題表', 'Table'))}</button>`}</div>
-        <div class="row"><label class="fl" style="width:420px;max-width:100%">${esc(U('問題表名稱', 'Table name'))}<input class="in" data-sn value="${esc(sh.name)}" ${ro}></label>${ro || s.sheets.length < 2 ? '' : `<button class="btn sm ghost danger" type="button" data-sodel>${esc(U('刪除這張問題表', 'Delete this table'))}</button>`}</div>
+        <div class="row"><label class="fl" style="width:420px;max-width:100%">${esc(U('問題表名稱', 'Table name'))}<input class="in" style="flex:none" data-sn value="${esc(sh.name)}" ${ro}></label>${ro || s.sheets.length < 2 ? '' : `<button class="btn sm ghost danger" type="button" data-sodel>${esc(U('刪除這張問題表', 'Delete this table'))}</button>`}</div>
         <p class="note2">${esc(U('範圍、類型空白＝都適用。同時符合好幾列時，填得越完整的越優先。副 PIC 可以代為處理，期限和責任算主 PIC 的。', 'Blank scope or type means any. The most specific row wins. The second PIC can act on the case; the main PIC stays responsible.'))}</p>
         <div class="tbox"><table class="t" style="min-width:0"><thead><tr><th style="width:20%">${esc(U('問題流程', 'Flow'))}</th><th style="width:26%">${esc(U('修改範圍', 'Scope'))}</th><th style="width:16%">${esc(U('問題類型', 'Type'))}</th><th style="width:15%">PIC</th><th style="width:15%">${esc(t('pic2'))}</th><th style="width:8%"></th></tr></thead><tbody>
           ${sh.combos.map((c, i) => `<tr data-sr="${i}"><td><input class="in" data-sc="flow" value="${esc(c.flow)}" ${ro}></td><td><input class="in" data-sc="scope" value="${esc(c.scope)}" ${ro}></td><td><select class="in" data-sc="type" ${ro}><option value="">${esc(U('全部', 'Any'))}</option>${uniq(s.types.concat(c.type || [])).map((x) => `<option ${x === c.type ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></td>

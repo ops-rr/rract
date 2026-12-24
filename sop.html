@@ -88,6 +88,14 @@
   .plus-count { font-size: 11px; color: var(--muted); white-space: nowrap; }
 
   .item-ai summary { cursor: pointer; color: var(--accent); font-size: 12px; }
+  .seg .n { margin-left: 5px; font-weight: normal; }
+  .here-note { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 8px; background: var(--todo-bg); color: var(--todo); font-size: 12px; }
+  .sec { margin-top: 8px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+  .sec.ai { background: var(--accent-soft); border-color: transparent; }
+  .sec-h { font-size: 12px; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+  .sec-t { font-size: 13px; color: var(--text); line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
+  .note-r + .note-r { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border); }
+  .note-w { font-size: 11px; color: var(--muted); }
   .item-ai-body { white-space: pre-wrap; margin-top: 4px; color: var(--label); font-size: 12px; line-height: 1.6; }
   .reply { background: var(--ok-bg); border-radius: 6px; padding: 6px 8px; font-size: 12px; white-space: pre-wrap; }
   .shot { display: block; width: 100%; margin-top: 6px; border: 1px solid var(--border); border-radius: 6px; cursor: zoom-in; }
@@ -141,6 +149,7 @@
   </div>
 
   <div id="viewReport">
+    <div class="here-note" id="hereNote" style="display:none"><span id="hereTxt"></span><button class="link" id="hereGo">先看看</button></div>
     <div class="deck-note">這份簡報目前未開放回報，如需開放請洽 SOP Team</div>
     <div class="step-card" id="sheetBox" style="display:none">
       <div class="step-title">選擇問題表</div>
@@ -192,7 +201,7 @@
   <div id="viewList" style="display:none">
     <div class="list-head">
       <div class="seg" id="scopeSeg" role="tablist" aria-label="範圍">
-        <button data-v="page" class="active">這一頁</button>
+        <button data-v="page" class="active">這一頁<span class="n" id="nHere"></span></button>
         <button data-v="all">整份簡報</button>
         <button data-v="mine">我的<span class="turn" id="nTurn" style="display:none"></span></button>
       </div>
@@ -215,8 +224,8 @@
   </details>
 </div>
 
-<script src="config.js?v=20261224e"></script>
-<script type="module" src="db.js?v=20261224e"></script>
-<script src="sop.js?v=20261224e"></script>
+<script src="config.js?v=20261224g"></script>
+<script type="module" src="db.js?v=20261224g"></script>
+<script src="sop.js?v=20261224g"></script>
 </body>
 </html>
