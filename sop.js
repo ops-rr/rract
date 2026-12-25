@@ -413,14 +413,16 @@ function buildDetail(it) {
   return box;
 }
 
-/** 處理時附的連結：同一份簡報直接切到那一頁，其他的開新分頁 */
+/** 處理時附的連結：這一份簡報的某一頁直接切過去，其他的開新分頁。用一般的超連結，不用等插件放行網址 */
 function linkBtn(it, o) {
-  const b = document.createElement("button"), id = (String(o.url).match(/\/presentation\/d\/([\w-]+)/) || [])[1];
-  b.className = "link";
-  b.textContent = o.rm || o.file || (id && /slide=id\./.test(o.url) ? "看修改的那一頁" : "開啟連結");
-  b.title = o.url;
-  b.onclick = () => { if (inShell && id && id === it.pid && page.pid === it.pid) toShell({ t: "go", url: o.url }); else openTab(o.url); };
-  return b;
+  const url = String(o.url || ""), id = (url.match(/\/presentation\/d\/([\w-]+)/) || [])[1], here = !!id && id === it.pid && /slide=id\./.test(url);
+  const a = document.createElement("a");
+  a.className = "link";
+  a.textContent = o.rm || o.file || (here ? "看修改的那一頁" : "開啟連結");
+  a.title = url;
+  if (/^https?:\/\//.test(url)) { a.href = url; a.target = "_blank"; a.rel = "noopener"; }
+  a.onclick = (e) => { if (inShell && here && page.pid === it.pid) { e.preventDefault(); toShell({ t: "go", url }); } };
+  return a;
 }
 /** 處理時附的截圖：縮圖，點一下放大；沒有小圖就到 Drive 看 */
 function noteShot(o, i, imgs) {
