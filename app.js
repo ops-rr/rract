@@ -30,7 +30,7 @@
       rule_initiator: '啟案人', rule_initiator_sup: '啟案人的主管', rule_member: '成員本人', rule_member_tl: '成員的 TL', rule_pic: '這張單的 PIC', kind_item: '事項（文件、工具等，沒有專員）', act_setpic: '更換 PIC', setpic: '更換 PIC', setpicHint: '改由其他人負責；期限不重算，要寫原因', setpicTo: '新的 PIC', pic2: '副 PIC', clsL: '分類', suggestL: '建議更改作法', shotsL: '截圖', plusL: '也遇到的人', aiL: 'AI 摘要', subj: '對象', subjName: '名稱', subjNamePh: '例如 Flow B 講義', subjLoc: '位置', subjLocPh: '例如 第 12 頁', subjUrl: '連結', afterPic: '選 PIC 後顯示', secItem: '要處理的事', scenItem: '說明',
       saveDraft: '儲存草稿', replyHint: '可以先儲存草稿，之後再回來填；按送出後才算完成。', actions: '其他動作', cancelHint: '專員離職、異動或立案誤判時，整張單不再處理；要選原因',
       cfgLead: '路徑、L1/L2 由管理員維護；使用者基本資料來自 TW、BPO 名單同步。', cfgLeadAdmin: '路徑、L1/L2 可以直接修改，改了只影響新開的單；使用者基本資料來自 TW、BPO 名單同步，RRACT 角色、代理人、休假在這裡設定。',
-      ct_routes: '路徑', ct_fields: '欄位組', ct_tags: 'L1 / L2', ct_users: '使用者與角色', ct_units: '單位', ct_sop: 'SOP 回報', typeRoute: '案件類型與路徑', inactive: '停用', none: '無',
+      ct_routes: '路徑', ct_fields: '欄位組', ct_tags: 'L1 / L2', ct_users: '使用者與權限', ct_units: '單位', ct_sop: 'SOP 回報', typeRoute: '案件類型與路徑', inactive: '停用', none: '無',
       a_create: '建立', a_review: '審核', a_reply: '回覆', a_check: '複核', a_monitor: '追蹤', a_close: '結案', lvCase: '整張單', lvMember: '每位成員', lvBoth: '整張單＋成員',
       dueDays: '期限（天）', level: '填寫層級', stepN: '步驟 {n}', or: ' 或 ', routeCode: '路徑代碼', routeName: '路徑名稱', activeRoute: '啟用（建立案件時可選）',
       disputesTitle: '各路徑的爭議設定', decidedBy: '爭議裁決', arbiter: '上訴仲裁（選填）', correctionOwner: '成績修正（選填）',
@@ -46,7 +46,7 @@
       postponeBtn: '申請延期', ppDays: '延幾天', ppReason: '原因', pp_leave: '專員休假', pp_other: '其他（寫在備註）', ppLeft: '這一步還可以延 {n} 天', act_postpone: '延期', retN: '已退回 {n} 次',
       fl_noDisp: '這條路徑不開放爭議。', fl_corr: '要求更正不在流程線上：第 2 步以後的處理人發現單子本身寫錯（開錯人、資料填錯），都可以退回啟案人修正，修好後回到原本那一步。', fl_noCorr: '這條路徑不開放要求更正。', noCorrection: '不開放要求更正（單子寫錯只能由啟案人撤銷重開）', correctionOff: '不開放要求更正',
       filledShort: '未達標', monSendRuleScore: '測驗成績要填滿才能送回 TW（沒達標也照實填，結案時判定）；觀察期滿還沒填滿會自動展延，每天要填分數或勾沒考試的原因。', chainDisp: '｜未達標轉處置：',
-      unitsLead: '流程每一步由誰處理，是用「單位」或「成員的 TL」決定；角色只分專員、非專員、管理員。外部（BPO）單位的人只看得到跟自己有關的單。', unitCode: '單位代碼', unitKind: '類型', unitInt: '內部（TW）', unitExt: '外部（BPO）', unitUsers: '人數', unitAdd: '新增單位', unitSaved: '已儲存單位', unitMoved: '已儲存，{n} 位使用者的內外部一起更新', unitDelAsk: '確定刪除單位「{n}」？', unitDelDone: '已刪除單位', unitExtWarn: '改成內部，這個單位的人就看得到所有案件。確定嗎？', roleHint: '專員：可以被加進案件；非專員：TL、主管、TW 人員；管理員：可以改設定',
+      unitsLead: '流程每一步由誰處理，是用「單位」或「成員的 TL」決定；角色只分專員、非專員、管理員。新增的內部單位預設沒有任何權限，要到「使用者與權限」開；外部（BPO）單位的人只看得到跟自己有關的單。', unitCode: '單位代碼', unitKind: '類型', unitInt: '內部（TW）', unitExt: '外部（BPO）', unitUsers: '人數', unitAdd: '新增單位', unitSaved: '已儲存單位', unitMoved: '已儲存，{n} 位使用者的內外部一起更新', unitDelAsk: '確定刪除單位「{n}」？', unitDelDone: '已刪除單位', unitExtWarn: '改成內部後，這個單位會照「使用者與權限」的名單看得到案件。確定嗎？', roleHint: '專員：可以被加進案件；非專員：TL、主管、TW 人員；管理員：看得到全部，可以改設定',
       monInCell: '觀察項目在下方設定（目前 {n} 項）', monInCellV: '觀察項目 {n} 項', monOfStep: '步驟 {n}「{name}」', monNoStep: '這條路徑沒有追蹤步驟。要設定觀察項目，請把某一步的動作改成「追蹤」。',
       delRoute: '刪除路徑', delRouteAsk: '確定刪除路徑「{n}」？已結案的單不受影響；有進行中的單時不能刪。', delRouteDone: '已刪除路徑',
       timesV: '測驗 {n} 次', tplAdd: '加入範本路徑', tplDone: '已加入範本路徑',
@@ -174,7 +174,7 @@
       rule_initiator: 'Initiator', rule_initiator_sup: "Initiator's supervisor", rule_member: 'Member', rule_member_tl: "Member's TL", rule_pic: 'PIC of this case', kind_item: 'Item (document, tool; no agent)', act_setpic: 'PIC changed', setpic: 'Change PIC', setpicHint: 'Hand over to someone else. The due date stays; a reason is required', setpicTo: 'New PIC', pic2: 'Second PIC', clsL: 'Category', suggestL: 'Suggested change', shotsL: 'Screenshots', plusL: 'Also affected', aiL: 'AI summary', subj: 'Subject', subjName: 'Name', subjNamePh: 'e.g. Flow B handout', subjLoc: 'Location', subjLocPh: 'e.g. slide 12', subjUrl: 'Link', afterPic: 'shown after choosing a PIC', secItem: 'What needs to be done', scenItem: 'Details',
       saveDraft: 'Save draft', replyHint: 'You can save a draft and come back later. It only counts once you submit.', actions: 'Actions', cancelHint: 'Stop the case when the agent left, moved or it was filed in error. Pick a reason',
       cfgLead: 'Routes and L1/L2 are maintained by admins; user basics are synced from the TW and BPO rosters.', cfgLeadAdmin: 'Edit routes and L1/L2 here; changes apply to new cases only. User basics are synced from the TW and BPO rosters; set RRACT roles, delegates and leave here.',
-      ct_routes: 'Routes', ct_fields: 'Field groups', ct_tags: 'Tags (L1 / L2)', ct_users: 'Users and roles', ct_units: 'Units', ct_sop: 'SOP reports', typeRoute: 'Case type and route', inactive: 'inactive', none: 'None',
+      ct_routes: 'Routes', ct_fields: 'Field groups', ct_tags: 'Tags (L1 / L2)', ct_users: 'Users and access', ct_units: 'Units', ct_sop: 'SOP reports', typeRoute: 'Case type and route', inactive: 'inactive', none: 'None',
       a_create: 'Create', a_review: 'Review', a_reply: 'Reply', a_check: 'Check', a_monitor: 'Monitor', a_close: 'Close', lvCase: 'Case', lvMember: 'Member', lvBoth: 'Case + member',
       dueDays: 'Due days', level: 'Level', stepN: 'Step {n}', or: ' or ', routeCode: 'Route code', routeName: 'Route name', activeRoute: 'Active (selectable when creating cases)',
       disputesTitle: 'Disputes by route', decidedBy: 'Decided by', arbiter: 'Appeal arbiter (optional)', correctionOwner: 'Score correction (optional)',
@@ -190,7 +190,7 @@
       postponeBtn: 'Postpone', ppDays: 'Days', ppReason: 'Reason', pp_leave: 'Agent on leave', pp_other: 'Other (explain in note)', ppLeft: 'Up to {n} more day(s) for this step', act_postpone: 'Postponed', retN: 'Returned {n} time(s)',
       fl_noDisp: 'Disputes are not open on this route.', fl_corr: 'Correction requests are not on the flow lines: from step 2 on, whoever handles a step can send the case back to the initiator if the case itself is wrong (wrong agent, wrong details); it then returns to that step.', fl_noCorr: 'Correction requests are off on this route.', noCorrection: 'No correction requests (a wrong case can only be cancelled and reopened by the initiator)', correctionOff: 'No correction requests',
       filledShort: 'not met', monSendRuleScore: 'All score slots must be filled before sending to TW (enter every score as taken; TW judges at close). If the period ends first it extends automatically: each day needs a score or a reason for no test.', chainDisp: '| if not met, dispose: ',
-      unitsLead: 'Who handles each step is set by unit or by the member\'s TL; roles are only Agent, Non-agent and Admin. People in external (BPO) units only see cases related to them.', unitCode: 'Unit code', unitKind: 'Type', unitInt: 'Internal (TW)', unitExt: 'External (BPO)', unitUsers: 'Users', unitAdd: 'Add unit', unitSaved: 'Unit saved', unitMoved: 'Saved; {n} user(s) updated', unitDelAsk: 'Delete unit "{n}"?', unitDelDone: 'Unit deleted', unitExtWarn: 'Making this unit internal lets its people see all cases. Continue?', roleHint: 'Agent: can be added to cases; Non-agent: TL, leads, TW staff; Admin: can change settings',
+      unitsLead: 'Who handles each step is set by unit or by the member\'s TL; roles are only Agent, Non-agent and Admin. A new internal unit has no access until you add it in Users and access; people in external (BPO) units only see cases related to them.', unitCode: 'Unit code', unitKind: 'Type', unitInt: 'Internal (TW)', unitExt: 'External (BPO)', unitUsers: 'Users', unitAdd: 'Add unit', unitSaved: 'Unit saved', unitMoved: 'Saved; {n} user(s) updated', unitDelAsk: 'Delete unit "{n}"?', unitDelDone: 'Unit deleted', unitExtWarn: 'Once internal, this unit gets whatever Users and access lists allow. Continue?', roleHint: 'Agent: can be added to cases; Non-agent: TL, leads, TW staff; Admin: can change settings',
       monInCell: 'Set monitor items below ({n} now)', monInCellV: '{n} monitor item(s)', monOfStep: 'Step {n} "{name}"', monNoStep: 'This route has no Monitor step. To set monitor items, change a step\'s action to Monitor.',
       delRoute: 'Delete route', delRouteAsk: 'Delete route "{n}"? Closed cases are not affected. Routes with open cases cannot be deleted.', delRouteDone: 'Route deleted',
       timesV: '{n} tests', tplAdd: 'Add template route', tplDone: 'Template route added',
@@ -350,7 +350,7 @@
   }, 15000);
   function shell(active, inner) {
     const a = (k, href, label) => `<a href="${href}" class="${active === k ? 'on' : ''}">${esc(label)}</a>`;
-    const nav = `<nav class="nav">${a('cases', '#/cases', t('navCases'))}${a('ann', '#/ann', t('navAnn'))}<span title="${esc(t('soon'))}">${esc(t('navDash'))}</span>${me.internal ? a('config', '#/config', t('navConfig')) : ''}</nav>`;
+    const nav = `<nav class="nav">${seeCases() ? a('cases', '#/cases', t('navCases')) : ''}${a('ann', '#/ann', t('navAnn'))}${myTools().length ? a('tools', '#/tools', U('工具', 'Tools')) : ''}<span title="${esc(t('soon'))}">${esc(t('navDash'))}</span>${me.can.cfg_view ? a('config', '#/config', t('navConfig')) : ''}</nav>`;
     const unit = CF && CF.conf.units[me.unit] ? L(CF.conf.units[me.unit]) : me.unit;
     app().innerHTML = `<header class="top">
         <div class="brandmark">RRACT${DB().preview ? `<span class="pill warn">${esc(t('previewTag'))}</span>` : ''}</div>
@@ -438,6 +438,7 @@
     try {
       me = await api('me');
       CF = await api('cfg');
+      if (noRoute()) me.hasCase = (await api('c_list')).length > 0;
       if (!lang) { lang = me.lang === 'en' ? 'en' : 'zh'; document.documentElement.lang = lang === 'en' ? 'en' : 'zh-Hant'; }
       route();
     } catch (e) {
@@ -472,16 +473,31 @@
     const h = location.hash.replace(/^#\/?/, '').split('?')[0];
     const [page, arg] = h.split('/');
     if (page === 'case' && arg) return viewCase(decodeURIComponent(arg));
-    if (page === 'new' && me.internal) return viewNew();
+    if (page === 'new' && me.open.length) return viewNew();
     if (page === 'intake' && arg && me.internal) return viewIntake(decodeURIComponent(arg));
     if (page === 'ann' && arg) return viewAnn(decodeURIComponent(arg));
     if (page === 'ann') return viewAnnList();
-    if (page === 'ann-edit' && arg && me.internal) return viewAnnEdit(decodeURIComponent(arg));
-    if (page === 'config' && me.internal) return viewConfig();
+    if (page === 'ann-edit' && arg && me.can.ann_edit) return viewAnnEdit(decodeURIComponent(arg));
+    if (page === 'config' && me.can.cfg_view) return viewConfig();
     if (page === 'batch' && arg) return viewBatch(decodeURIComponent(arg));
+    if (page === 'tools' || !seeCases()) return viewTools();
     return viewCases(page === 'todo' ? 'mine' : '');
   }
   window.addEventListener('hashchange', route);
+
+  // ───────── 工具（12/25）：TW 同仁沒有任何路徑的權限、也沒有相關的單，就不顯示「案件」─────────
+  const noRoute = () => me.role !== 'agent' && !CF.users[me.email]?.isExt && !me.seeAll && !me.see.length && !me.open.length;
+  const seeCases = () => !noRoute() || me.hasCase;
+  const TOOLS = [
+    { k: 'qa_tag', name: { zh: 'QA 標籤', en: 'QA tags' }, text: { zh: '選 L1／L2 標籤、輸入評語，複製後貼到 DMS 的 Overall comment。', en: 'Pick L1/L2 tags, write the comment, then paste it into the DMS overall comment.' }, url: 'qatag.html' },
+    { k: 'sop_report', name: { zh: 'SOP 回報', en: 'SOP report' }, text: { zh: '在 Google 簡報打開 RR Helper 側邊欄，就能回報 SOP 問題。', en: 'Open the RR Helper side panel in Google Slides to report an SOP issue.' } },
+  ];
+  const myTools = () => TOOLS.filter((x) => me.can[x.k]);
+  function viewTools() {
+    const l = myTools();
+    shell('tools', `<div class="pagehead"><div><h1>${esc(U('工具', 'Tools'))}</h1></div></div>
+      ${l.map((x) => `<section class="box toolrow"><div><b>${esc(L(x.name))}</b><div class="sub">${esc(L(x.text))}</div></div>${x.url ? `<a class="btn primary" href="${x.url}" target="_blank" rel="noopener">${esc(U('打開', 'Open'))}</a>` : ''}</section>`).join('') || `<div class="empty-state">${esc(U('目前沒有開放任何功能，請聯絡管理員。', 'No features are open to you yet. Please contact the admin.'))}</div>`}`);
+  }
 
   // ───────── 案件清單（原型 Main：統計卡、分頁、篩選、表格）─────────
   function caseRows(rows) {
@@ -565,7 +581,7 @@
   async function viewCases(startTab) {
     const cf = CF.conf;
     const main = shell('cases', `<div class="pagehead"><div><h1>${esc(t('cases'))}</h1><p class="lead">${esc(t('casesLead'))}</p></div>
-        <div class="row">${adm() ? `<button class="btn" type="button" id="delMode">${esc(U('刪除案件', 'Delete cases'))}</button>` : ''}${me.internal ? `<a class="btn primary" href="#/new">${esc(t('newCase'))}</a>` : ''}</div></div>
+        <div class="row">${adm() ? `<button class="btn" type="button" id="delMode">${esc(U('刪除案件', 'Delete cases'))}</button>` : ''}${me.open.length ? `<a class="btn primary" href="#/new">${esc(t('newCase'))}</a>` : ''}</div></div>
       <div class="stats4" id="stats">${spinBox()}</div>
       <div class="utabs" id="tabs"></div>
       <div class="filters">
@@ -708,7 +724,7 @@
   const picOpts = (not) => Object.entries(CF.users).filter(([e, u]) => u.active && u.role !== 'agent' && e !== not).sort((a, b) => a[1].name.localeCompare(b[1].name)).map(([e, u]) => `<option value="${esc(e)}">${esc(u.name)}（${esc(L(CF.conf.units[u.unit]) || u.unit)}）</option>`).join('');
   async function viewNew() {
     const cf = CF.conf;
-    const types = Object.entries(cf.caseTypes).filter(([, x]) => x.active);
+    const types = Object.entries(cf.caseTypes).filter(([k, x]) => x.active && (me.isAdmin || me.open.some((r) => cf.routes[r].type === k)));     // 只列可以開單的
     const agents = Object.entries(CF.users).filter(([, u]) => u.active && u.role === 'agent').sort((a, b) => a[1].name.localeCompare(b[1].name));
     const st = { type: types.length ? types[0][0] : '', route: '', l2: [], members: [], src: 'online', sev: 'medium' };
     let pv = { steps: [], ridUsed: {}, ridNote: {} }, past = [], drawing = false;
@@ -769,7 +785,7 @@
       drawMembers();
     };
     const fillRoutes = () => {
-      const rs = Object.entries(cf.routes).filter(([, r]) => r.active && r.type === st.type);
+      const rs = Object.entries(cf.routes).filter(([k, r]) => r.active && r.type === st.type && me.open.includes(k));
       $('#nRoute', main).innerHTML = rs.map(([k, r]) => `<option value="${esc(k)}">${esc(L(r.name))} · v${r.version}</option>`).join('');
       st.route = rs.length ? rs[0][0] : '';
       drawChain(); drawMon(); refresh();
@@ -2008,7 +2024,7 @@
     const main = shell('ann', spinBox());
     let d; try { d = await api('a_list'); } catch (e) { showError(e, main); return; }
     const anns = d.anns.sort((a, b) => (b.publishedAt || b.updatedAt || 0) - (a.publishedAt || a.updatedAt || 0));
-    if (!me.internal) {
+    if (!me.internal && !me.can.ann_edit) {
       // 專員：自己要確認的公告，未完成的排前面
       const rows = anns.map((a) => ({ a, st: myAnnState(a, d.mine) })).sort((x, y) => (x.st === 'done') - (y.st === 'done'));
       main.innerHTML = `<div class="pagehead"><div><h1>${esc(U('公告', 'Announcements'))}</h1><p class="lead">${esc(U('讀完並答對確認題，才算讀過。', 'An announcement counts as read once you answer its questions correctly.'))}</p></div></div>
@@ -2017,12 +2033,12 @@
           <td><span class="pill ${st === 'done' ? 'done' : st === 'reack' || (a.due && st !== 'done' && new Date(a.due + 'T23:59:59') < new Date()) ? 'late' : 'mine'}">${esc(stName[st])}</span></td></tr>`).join('') || `<tr><td colspan="4" class="soft">${esc(U('目前沒有公告', 'No announcements'))}</td></tr>`}</tbody></table></div>`;
     } else {
       const stPill = (a) => (a.status === 'draft' ? `<span class="pill">${esc(U('草稿', 'Draft'))}</span>` : a.status === 'archived' ? `<span class="pill">${esc(U('已下架', 'Unpublished'))}</span>` : `<span class="pill done">${esc(U('已發布', 'Published'))}</span>${a.hasDraft ? ` <span class="pill warn">${esc(U('有未發布的修改', 'Unpublished edits'))}</span>` : ''}`);
-      main.innerHTML = `<div class="pagehead"><div><h1>${esc(U('公告', 'Announcements'))}</h1><p class="lead">${esc(U('專員讀完並答對確認題才算讀過。點進公告可以看每個人的閱讀狀況。', 'An agent counts as read only after answering correctly. Open an announcement to see read status.'))}</p></div><a class="btn primary" href="#/ann-edit/new">${esc(U('新增公告', 'New announcement'))}</a></div>
+      main.innerHTML = `<div class="pagehead"><div><h1>${esc(U('公告', 'Announcements'))}</h1><p class="lead">${esc(U('專員讀完並答對確認題才算讀過。點進公告可以看每個人的閱讀狀況。', 'An agent counts as read only after answering correctly. Open an announcement to see read status.'))}</p></div>${me.can.ann_edit ? `<a class="btn primary" href="#/ann-edit/new">${esc(U('新增公告', 'New announcement'))}</a>` : ''}</div>
         <div class="tbox"><table class="t"><thead><tr><th style="width:36%">${esc(U('公告', 'Announcement'))}</th><th style="width:12%">${esc(U('性質', 'Type'))}</th><th style="width:14%">L2</th><th style="width:10%">${esc(U('對象', 'Audience'))}</th><th style="width:10%">${esc(U('確認期限', 'Due'))}</th><th>${esc(U('狀態', 'Status'))}</th></tr></thead><tbody>
         ${anns.map((a) => `<tr class="click" data-ann="${esc(a.id)}"><td><div class="ttl">${esc(annTitle(a, lang))}</div><div class="sub">${esc(a.id)}${a.ver ? ' · v' + esc(a.ver) : ''} · ${esc(uName(a.publisher))}</div></td><td>${esc(natureName(a.nature))}</td><td>${(a.l2 || []).map(esc).join('、') || '—'}</td>
           <td>${a.targets.length ? esc(U(`${a.targets.length} 人`, `${a.targets.length} people`)) : '—'}</td><td>${esc(a.due || '—')}</td><td>${stPill(a)}</td></tr>`).join('') || `<tr><td colspan="6" class="soft">${esc(U('還沒有公告', 'No announcements yet'))}</td></tr>`}</tbody></table></div>`;
     }
-    $$('[data-ann]', main).forEach((tr) => tr.addEventListener('click', () => { const a = anns.find((x) => x.id === tr.dataset.ann); location.hash = (a.status === 'draft' ? '#/ann-edit/' : '#/ann/') + a.id; }));
+    $$('[data-ann]', main).forEach((tr) => tr.addEventListener('click', () => { const a = anns.find((x) => x.id === tr.dataset.ann); if (a.status === 'draft' && !me.can.ann_edit) { toast(U('這是草稿，還沒發布', 'This draft is not published yet')); return; } location.hash = (a.status === 'draft' ? '#/ann-edit/' : '#/ann/') + a.id; }));
   }
 
   // 選項順序隨機（同一個人看同一題順序固定，重新整理也一樣）
@@ -2032,7 +2048,7 @@
     const main = shell('ann', spinBox());
     let d; try { await needPurify(); d = await api('a_get', { id }); } catch (e) { showError(e, main); return; }
     const a = d.a;
-    if (!a.cur) { location.hash = '#/ann-edit/' + id; return; }
+    if (!a.cur) { if (me.can.ann_edit) location.hash = '#/ann-edit/' + id; else showError(U('這是草稿，還沒發布', 'This draft is not published yet'), main); return; }
     const isTarget = (a.targets || []).includes(me.email);
     if (isTarget && a.status === 'published') api('a_open', { id }).catch(() => {});
     let L2 = pickLang(a.cur.langs);
@@ -2049,7 +2065,7 @@
           <div class="sub" style="margin:0">${esc(a.id)} · v${esc(a.ver)} · ${esc(U('發布', 'Published'))} ${esc(fmtD(a.publishedAt))}${a.effective ? ` · ${esc(U('生效', 'Effective'))} ${esc(a.effective)}` : ''}${a.due ? ` · ${esc(U('確認期限', 'Acknowledge by'))} ${esc(a.due)}` : ''}</div></div>`;
       const langBtns = c.langs.length > 1 ? `<div class="seg">${c.langs.map((l) => `<button type="button" data-al="${l}" class="${L2 === l ? 'on' : ''}">${l === 'zh' ? '中文' : 'English'}</button>`).join('')}</div>` : '';
       const adminBar = me.internal ? `<div class="utabs" id="atabs"><button type="button" data-at="content" class="${tab === 'content' ? 'on' : ''}">${esc(U('內容', 'Content'))}</button><button type="button" data-at="stats" class="${tab === 'stats' ? 'on' : ''}">${esc(U('閱讀狀況', 'Read status'))}</button>
-        <span class="spacer"></span><a class="btn sm" href="#/ann-edit/${esc(a.id)}">${esc(U('修改（建立新版本）', 'Edit (new version)'))}</a>${a.status === 'published' ? `<button class="btn sm ghost danger" type="button" id="unpub">${esc(U('下架', 'Unpublish'))}</button>` : ''}</div>` : '';
+        <span class="spacer"></span>${me.can.ann_edit ? `<a class="btn sm" href="#/ann-edit/${esc(a.id)}">${esc(U('修改（建立新版本）', 'Edit (new version)'))}</a>${a.status === 'published' ? `<button class="btn sm ghost danger" type="button" id="unpub">${esc(U('下架', 'Unpublish'))}</button>` : ''}` : ''}</div>` : '';
       if (tab === 'stats' && me.internal) { main.innerHTML = head + adminBar + `<div id="stats">${spinBox()}</div>`; bindTop(); annStats(a, $('#stats', main)); return; }
       const changed = vers.length > 1 && c.changeNote ? `<div class="changes"><b>${esc(U(`v${vers[vers.length - 2].v} 之後的修改`, `Changes from v${vers[vers.length - 2].v}`))}</b>${c.type === 'major' ? ` <span class="pill late">${esc(U('需要重新確認', 'Re-acknowledge required'))}</span>` : ''}<div>${esc(c.changeNote)}</div></div>` : '';
       const seed = me.email + a.id + a.major;
@@ -2456,7 +2472,9 @@
       <div class="rpills"><span class="sub" style="margin:0">${esc(t('typeRoute'))}</span>${keys.map((k) => { const x = cf.routes[k]; return `<button type="button" class="rpill ${k === cfgRoute ? 'on' : ''}" data-rk="${esc(k)}">${esc(full(x))} · v${x.version}${x.active ? '' : ` · ${esc(t('inactive'))}`}</button>`; }).join('')}</div>
       ${me.isAdmin ? `<div class="row"><span id="tplBox" class="row"></span><span class="spacer"></span>${r ? `<button class="btn danger" type="button" id="rDel">${esc(t('delRoute'))}</button>` : ''}<button class="btn" type="button" id="rNew">${esc(U('新增路徑', 'New route'))}</button>${r ? `<button class="btn primary" type="button" id="rEdit">${esc(U('打開畫布編輯', 'Open canvas editor'))}</button>` : ''}</div>` : ''}
       ${r ? '<div id="flowView"></div>' : `<div class="empty-state">${esc(U('還沒有路徑', 'No routes yet'))}</div>`}
+      ${r ? `<section class="box" id="rPerm"></section>` : ''}
       <div id="newBox"></div>`;
+    if (r) permUI($('#rPerm', body), [permRoute(cfgRoute)], () => cfgRoutes(body), U('案件權限', 'Case access'));
     bindTypes($('#typesBox', body), () => cfgRoutes(body));
     if (r) window.RRACT_CANVAS.view($('#flowView', body), cvCtx(cfgRoute, r));
     $$('[data-rk]', body).forEach((b) => b.addEventListener('click', () => { cfgRoute = b.dataset.rk; cfgRoutes(body); }));
@@ -2474,6 +2492,7 @@
           <label>${esc(t('routeName'))}（中文）<input class="in" id="nZh" placeholder="${esc(U('例如：WJ 複訓追蹤', 'e.g. WJ 複訓追蹤'))}"></label><label>${esc(t('routeName'))}（English）<input class="in" id="nEn" placeholder="e.g. WJ retraining"></label>
           <label>${esc(t('type'))}<select class="in" id="nType">${Object.entries(cf.caseTypes).map(([k, x]) => `<option value="${esc(k)}" ${r && r.type === k ? 'selected' : ''}>${esc(L(x.name))}</option>`).join('')}</select></label>
           <label>${esc(U('從哪裡開始', 'Start from'))}<select class="in" id="nSrc"><option value="">${esc(U('空白：只有「建立」一站', 'Blank: only the Create step'))}</option>${keys.map((k) => `<option value="${esc(k)}">${esc(U('複製：', 'Copy: ') + full(cf.routes[k]))}</option>`).join('')}</select></label></div>
+        <div class="sub" style="margin:0">${esc(U('從空白開始的路徑，案件權限預設只有管理員；複製來的會帶原本那條的名單。', 'A blank route starts with admins only; a copy keeps the lists of the original route.'))}</div>
         <div class="row"><span id="nErr" class="small err-text"></span><span class="spacer"></span><button class="btn" type="button" id="nNo">${esc(t('cancel'))}</button><button class="btn primary" type="button" id="nGo">${esc(U('開始畫', 'Start drawing'))}</button></div></section>`;
       $('#nZh', body).focus();
       $('#nNo', body).onclick = () => { $('#newBox', body).innerHTML = ''; };
@@ -2484,7 +2503,7 @@
         const base = src ? JSON.parse(JSON.stringify(cf.routes[src])) : { monitorItems: [], ends: [], disputeDecider: '', appealArbiter: '', correctionOwner: '', noDispute: true,
           steps: [{ no: 1, name: { zh: '建立', en: 'Create' }, action: 'create', assignee: 'initiator', groups: [], due: 0, sod: '', postpone: null, noFill: [], btns: [{ id: 'b1_1', kind: 'fwd', label: { zh: '送出', en: 'Submit' }, to: '' }] }] };
         const key = `${type.slice(0, 18)}_${Date.now().toString(36).slice(-5)}`.toUpperCase();
-        window.RRACT_CANVAS.edit(cvCtx(key, Object.assign(base, { type, name: { zh, en }, version: 1, active: true }), { isNew: true, onSaved: saved }));
+        window.RRACT_CANVAS.edit(cvCtx(key, Object.assign(base, { type, name: { zh, en }, version: 1, active: true }), { isNew: true, from: src, onSaved: saved }));
       };
     };
     // 範本路徑（12/15）：正式設定還沒有的示範路徑，一鍵加入
@@ -2824,21 +2843,91 @@
     };
   }
 
+  // ───────── 權限名單（12/25）：案件權限照路徑、功能權限照功能，存 config/perms ─────────
+  const permOpen = { r: false, f: false };     // 平常摺起來，打開後換頁回來還是打開
+  const permLab = (x) => {
+    if (x === 'admin') return t('role_admin');
+    if (!x.includes('|')) return uName(x);
+    const [n, r] = x.split('|'), un = L(CF.conf.units[n]) || n, rn = r === '*' ? '' : t('role_' + r);
+    return n === '*' ? (rn ? U(`TW 所有${rn}`, `All TW ${rn}s`) : U('TW 所有人', 'Everyone in TW')) : rn ? `${un}＋${rn}` : un;
+  };
+  /** 處理：路徑裡每一站是誰，這裡只顯示 */
+  const permSteps = (r) => r.steps.slice(1).map((s) => `${L(s.name)}${COL()}${rulePlain(s.assignee)}`).join(U('；', '; ')) || '—';
+  const permRoute = (k) => {
+    const r = CF.conf.routes[k], sop = (CF.conf.sop || {}).type === r.type;
+    return { id: k, name: `${L((CF.conf.caseTypes[r.type] || {}).name)} · ${L(r.name)}`, off: !r.active, parts: [['see:' + k, U('看全部', 'See all')], ['open:' + k, U('可以開單', 'Can create')]], steps: permSteps(r),
+      note: sop ? U('可以開單的人就能用 SOP 回報側邊欄，也看得到同一份簡報的其他回報，避免重複。', 'People who can create can use the SOP report side panel and see other reports on the same deck.') : '', open: r.active };
+  };
+  const permFeat = (f) => ({ id: f.k, name: L(f.name), desc: L(f.desc), parts: [[f.k, U('誰可以用', 'Who can use it')]] });
+  /** 畫名單。rows＝permRoute／permFeat；一次改一塊，存檔前列出誰會多、誰會少 */
+  function permUI(box, rows, done, title) {
+    const cf = CF.conf, ppl = Object.entries(CF.users).filter(([, u]) => u.active && !u.isExt && DB().roleOf(u.role) !== 'admin').sort((a, b) => a[1].name.localeCompare(b[1].name));
+    const cur = (k) => CF.perms.items[k] || [], units = Object.entries(cf.units).filter(([k]) => !DB().unitExt(cf, k));
+    const draw = (ed, d, keep) => {
+      const chips = (l, k) => `<div class="pchips">${l.map((x) => `<span class="pill ${x.includes('|') ? 'mine' : ''}">${esc(permLab(x))}${k ? `<button type="button" data-prm="${esc(k)}" data-v="${esc(x)}" aria-label="${esc(U('移除', 'Remove'))} ${esc(permLab(x))}">×</button>` : ''}</span>`).join('') || `<span class="soft">${esc(U('只有管理員', 'Admins only'))}</span>`}</div>`;
+      const can = (l) => ppl.filter(([e, u]) => DB().permHit(l, e, u)).map(([e]) => e), ns = (l) => l.slice(0, 12).map(uName).join('、') + (l.length > 12 ? U(` 等 ${l.length} 人`, ` and ${l.length - 12} more`) : '');
+      const diff = (k) => { const a = can(cur(k)), b = can(d[k]), add = b.filter((e) => !a.includes(e)), del = a.filter((e) => !b.includes(e));
+        return (add.length ? `<div class="ok-text">${esc(U('存檔後可以：', 'Will gain access: ') + ns(add))}</div>` : '') + (del.length ? `<div class="err-text">${esc(U('存檔後不行：', 'Will lose access: ') + ns(del))}</div>` : ''); };
+      const edit = (k) => `${chips(d[k], k)}<div class="padd" data-pk="${esc(k)}"><select class="in" data-pu aria-label="${esc(t('unit'))}"><option value="*">${esc(U('全部 TW 單位', 'All TW units'))}</option>${units.map(([n, x]) => `<option value="${esc(n)}">${esc(L(x))}</option>`).join('')}</select><select class="in" data-pr aria-label="${esc(t('role'))}"><option value="*">${esc(U('全部角色', 'All roles'))}</option>${['staff', 'agent'].map((r) => `<option value="${r}">${esc(t('role_' + r))}</option>`).join('')}</select><button class="btn sm" type="button" data-pg>${esc(U('加單位', 'Add unit'))}</button></div>
+        <div class="padd" data-pk="${esc(k)}"><select class="in" data-pp aria-label="${esc(U('個人', 'Person'))}"><option value="">${esc(U('選一個人', 'Choose a person'))}</option>${ppl.filter(([e]) => !d[k].includes(e)).map(([e, u]) => `<option value="${esc(e)}">${esc(`${u.name}（${L(cf.units[u.unit]) || u.unit}，${t('role_' + DB().roleOf(u.role))}）`)}</option>`).join('')}</select><button class="btn sm" type="button" data-pi>${esc(U('加個人', 'Add person'))}</button></div><div class="small">${diff(k)}</div>`;
+      box.innerHTML = (title ? `<h2>${esc(title)}</h2>` : '') + rows.map((x) => { const e = ed === x.id; return `<div class="prow ${e ? 'on' : ''}" data-row="${esc(x.id)}"><div class="phead"><b>${esc(title ? '' : x.name)}</b>${x.off ? ` <span class="pill">${esc(U('已停用', 'Inactive'))}</span>` : ''}${x.desc ? `<span class="sub">${esc(x.desc)}</span>` : ''}<span class="spacer"></span>${me.isAdmin && !ed ? `<button class="btn sm" type="button" data-ped="${esc(x.id)}">${esc(t('edit'))}</button>` : ''}</div>
+        <div class="pkv">${x.parts.map(([k, n]) => `<span>${esc(n)}</span><div>${e ? edit(k) : chips(cur(k))}${k.startsWith('open:') && x.open && !(e ? d[k] : cur(k)).length ? `<div class="err-text small">${esc(U('沒有人可以開單，只有管理員能開。', 'Nobody can create cases here except admins.'))}</div>` : ''}</div>`).join('')}${x.steps ? `<span>${esc(U('處理', 'Handled by'))}</span><div>${esc(x.steps)}<div class="sub">${esc(U('在路徑裡設定，這裡只顯示', 'Set in the route; shown here for reference'))}</div></div>` : ''}</div>
+        ${x.note ? `<div class="sub">${esc(x.note)}</div>` : ''}${e ? `<div class="row"><button class="btn sm primary" type="button" data-pok>${esc(t('save'))}</button><button class="btn sm" type="button" data-pno>${esc(t('cancel'))}</button><span class="small err-text" data-perr></span></div>` : ''}</div>`; }).join('')
+        + (rows.some((x) => x.steps) ? `<p class="note2">${esc(U('符合其中一項就算。不在「看全部」的人，只看得到跟自己有關的單：自己開的、處理的、被設成關注人的。管理員看得到全部，外部（BPO）單位不開放。', 'Matching any one entry is enough. People not in See all only see cases they created, handle or watch. Admins see everything; external (BPO) units cannot be added.'))}</p>` : `<p class="note2">${esc(U('符合其中一項就能用。管理員一律可以用，外部（BPO）單位不開放。', 'Matching any one entry is enough. Admins always have access; external (BPO) units cannot be added.'))}</p>`);
+      // 先讀最新的，不要蓋掉別人剛改的
+      $$('[data-ped]', box).forEach((b) => { b.onclick = async () => { b.disabled = true; try { await reloadCfg(); } catch (_) { /* 讀不到就用畫面上的 */ } const x = rows.find((y) => y.id === b.dataset.ped); draw(x.id, Object.fromEntries(x.parts.map(([k]) => [k, [...(CF.perms.items[k] || [])]]))); }; });
+      if (!ed) return;
+      const put = (k, l) => { const sel = {}; $$('.padd', box).forEach((g) => { const u = $('[data-pu]', g); if (u) sel[g.dataset.pk] = [u.value, $('[data-pr]', g).value]; }); draw(ed, Object.assign({}, d, { [k]: l }), sel); };
+      // 選好的單位、角色留著，連按兩次「加單位」才不會變成加「全部」
+      if (keep) $$('.padd', box).forEach((g) => { const u = $('[data-pu]', g), v = keep[g.dataset.pk]; if (u && v) { u.value = v[0]; $('[data-pr]', g).value = v[1]; } });
+      const err = (m) => { $('[data-perr]', box).textContent = m; };
+      const add = (k, x) => { if (d[k].includes(x)) err(U('名單裡已經有了', 'Already in the list')); else put(k, d[k].concat(x)); };
+      $$('[data-prm]', box).forEach((b) => { b.onclick = () => put(b.dataset.prm, d[b.dataset.prm].filter((x) => x !== b.dataset.v)); });
+      $$('[data-pg]', box).forEach((b) => { const g = b.closest('.padd'); b.onclick = () => add(g.dataset.pk, `${$('[data-pu]', g).value}|${$('[data-pr]', g).value}`); });
+      $$('[data-pi]', box).forEach((b) => { const g = b.closest('.padd'); b.onclick = () => { const v = $('[data-pp]', g).value; if (v) add(g.dataset.pk, v); }; });
+      $('[data-pno]', box).onclick = () => draw();
+      $('[data-pok]', box).onclick = async () => {
+        $('[data-pok]', box).disabled = true;
+        try { await api('cfg_perm_save', { items: d }); me = Object.assign(await api('me'), { hasCase: me.hasCase }); await reloadCfg(); toast(t('saved')); done(); }
+        catch (e) { err(half2(e.message)); $('[data-pok]', box).disabled = false; }
+      };
+    };
+    draw();
+  }
+  /** 這個人在每條路徑看得到什麼、能不能開單、處理哪幾站（照選的單位、角色算） */
+  function permResult(email, x) {
+    const cf = CF.conf, P = CF.perms.items, hit = (k) => DB().permHit(P[k], email, x), role = DB().roleOf(x.role), hasTeam = Object.values(CF.users).some((u) => u.active && u.sup === email && email);
+    const when = (rule) => (rule === 'unit:' + x.unit ? ' ' : rule === 'member' && role === 'agent' ? U('（自己是成員時）', ' (as the member)') : rule === 'member_tl' && hasTeam ? U('（成員是自己帶的）', ' (own team)') : rule === 'pic' && role !== 'agent' ? U('（被指定為 PIC 時）', ' (when chosen as PIC)') : '');
+    const rows = Object.entries(cf.routes).filter(([, r]) => r.active).map(([k, r]) => {
+      const s = hit('see:' + k), o = hit('open:' + k), st = r.steps.slice(1).map((y) => { const w = when(y.assignee); return w && L(y.name) + w.trim(); }).filter(Boolean), it = (cf.caseTypes[r.type] || {}).kind === 'item';
+      const see = s ? `${esc(U('全部', 'All'))}<div class="sub">${esc(permLab(s))}</div>` : `${esc(U('跟自己有關的', 'Related to them'))}${it && o ? `<div class="sub">${esc(U('側邊欄另外看得到同一份簡報的回報', 'Side panel also shows reports on the same deck'))}</div>` : ''}`;
+      return `<tr><td>${esc(permRoute(k).name)}</td><td>${see}</td><td>${o ? `${esc(U('可以', 'Yes'))}<div class="sub">${esc(permLab(o))}</div>` : `<span class="soft">${esc(U('不行', 'No'))}</span>`}</td><td>${st.map(esc).join('、') || '<span class="soft">—</span>'}</td></tr>`;
+    });
+    const fs = DB().FEATS.filter((f) => hit(f.k)).map((f) => L(f.name));
+    if (x.active === false) return `<b>${esc(U('停用，不能登入', 'Inactive, cannot sign in'))}</b>`;
+    return `<b>${esc(U('這個人的權限', 'What this person can do'))}</b><div class="tbox"><table class="t" style="min-width:0"><thead><tr><th style="width:32%">${esc(t('route'))}</th><th>${esc(U('看得到', 'Sees'))}</th><th style="width:18%">${esc(U('開單', 'Create'))}</th><th style="width:26%">${esc(U('處理', 'Handles'))}</th></tr></thead><tbody>${rows.join('')}</tbody></table></div><div><b>${esc(U('功能：', 'Features: '))}</b>${esc(fs.join('、') || U('沒有', 'None'))}</div>`;
+  }
   function cfgUsers(body) {
     const cf = CF.conf;
     const list = Object.entries(CF.users).sort((a, b) => (a[1].unit + a[1].name).localeCompare(b[1].unit + b[1].name));
     const fmtLeave = (lv) => (lv && lv.from ? `${fmtD(lv.from)}–${fmtD(lv.to)}` : '—');
-    body.innerHTML = `<p class="note2">${esc(t('usersNote'))}</p>
+    const rk = Object.keys(cf.routes).sort((a, b) => !!cf.routes[b].active - !!cf.routes[a].active);
+    body.innerHTML = `<details class="box perm" data-po="r" ${permOpen.r ? 'open' : ''}><summary><b>${esc(U('案件權限', 'Case access'))}</b><span class="sub">${esc(U('每條路徑各自設定', 'Set for each route'))}</span></summary><div class="pbody" id="pR"></div></details>
+      <details class="box perm" data-po="f" ${permOpen.f ? 'open' : ''}><summary><b>${esc(U('功能權限', 'Feature access'))}</b><span class="sub">${esc(U('跟案件無關的功能', 'Features not tied to cases'))}</span></summary><div class="pbody" id="pF"></div></details>
+      <p class="note2">${esc(t('usersNote'))}</p>
       <div class="row"><input type="search" id="uq" class="in" style="width:280px" placeholder="${esc(t('searchUser'))}"><span class="spacer"></span>${me.isAdmin ? `<button class="btn" type="button" id="uImp">${esc(U('匯入名單', 'Import list'))}</button><button class="btn" type="button" id="uNew">${esc(t('addUser'))}</button>` : ''}</div>
       <div id="uEdit"></div>
-      <div class="tbox"><table class="t"><thead><tr><th style="width:24%">${esc(t('users'))}</th><th style="width:12%">${esc(t('unit'))}</th><th style="width:10%">${esc(t('role'))}</th><th style="width:15%">${esc(t('sup'))}</th><th style="width:19%">${esc(t('delegates'))}</th><th style="width:10%">${esc(t('leave'))}</th><th>${esc(t('source'))}</th></tr></thead><tbody id="ub"></tbody></table></div>`;
+      <div class="tbox"><table class="t"><thead><tr><th style="width:24%">${esc(t('users'))}</th><th style="width:12%">${esc(t('unit'))}</th><th style="width:10%">${esc(t('role'))}</th><th style="width:15%">${esc(t('sup'))}</th><th style="width:19%">${esc(t('delegates'))}</th><th style="width:10%">${esc(t('leave'))}</th><th>${esc(t('source'))}</th>${me.isAdmin ? '<th style="width:8%"></th>' : ''}</tr></thead><tbody id="ub"></tbody></table></div>`;
+    permUI($('#pR', body), rk.map(permRoute), () => cfgUsers(body));
+    permUI($('#pF', body), DB().FEATS.map(permFeat), () => cfgUsers(body));
+    $$('[data-po]', body).forEach((d) => { d.ontoggle = () => { permOpen[d.dataset.po] = d.open; }; });
     const draw = () => {
       const q = $('#uq', body).value.trim().toLowerCase();
       $('#ub', body).innerHTML = list.filter(([e, u]) => !q || (e + ' ' + u.name).toLowerCase().includes(q)).map(([e, u]) => `<tr class="${me.isAdmin ? 'click' : ''}" data-u="${esc(e)}">
         <td><div class="ttl">${esc(u.name)}${u.active ? '' : ` <span class="pill">${esc(t('inactiveU'))}</span>`}</div><div class="sub">${esc(e)}</div></td>
         <td>${esc(L(cf.units[u.unit]) || u.unit)}</td><td>${esc(t('role_' + DB().roleOf(u.role)))}</td><td>${esc(uName(u.sup) || '—')}</td>
         <td>${(u.delegates || []).map((x, i) => `${i + 1}. ${esc(uName(x))}`).join('<br>') || '<span class="soft">—</span>'}</td><td>${esc(fmtLeave(u.leave))}</td>
-        <td><span class="pill">${esc(t('src_' + (u.src || 'manual')))}</span></td></tr>`).join('');
+        <td><span class="pill">${esc(t('src_' + (u.src || 'manual')))}</span></td>${me.isAdmin ? `<td><button class="btn sm" type="button">${esc(t('edit'))}</button></td>` : ''}</tr>`).join('');
       if (me.isAdmin) $$('[data-u]', body).forEach((tr) => tr.addEventListener('click', () => editUser(tr.dataset.u)));
     };
     $('#uq', body).addEventListener('input', draw);
@@ -2855,7 +2944,7 @@
       const KN = { name: t('name'), unit: t('unit'), role: t('role'), sup: t('sup'), delegates: t('delegates'), lang: t('langL'), active: U('在職', 'Active') };
       box.innerHTML = `<section class="box uedit"><h2>${esc(U('匯入名單', 'Import list'))}</h2>
         <div class="sub" style="margin:0">${esc(U('在試算表整理好，連同欄位名稱一起複製，貼到下面。按「檢查」會先列出每個人會怎麼變，確認後才寫入。', 'Prepare the list in a spreadsheet, copy it with the header row and paste below. Check shows every change before anything is saved.'))}</div>
-        <div class="imphelp">${[[U('新的人一定要填', 'Required for new people'), U('Email、姓名、單位、角色', 'Email, name, unit, role')], [U('單位', 'Unit'), Object.entries(cf.units).map(([k, x]) => `${L(x)}（${k}）`).join('、')], [U('角色', 'Role'), U('專員、非專員、管理員', 'Agent, Non-agent, Admin')], [U('主管、代理人', 'Supervisor, delegates'), U('填 Email 或姓名，可以是同一份名單裡的人', 'Email or name; can be someone in the same list')], [U('語言、在職', 'Language, active'), U('可以不填。語言：中文、English；在職：是、否', 'Optional. Chinese or English; Y or N')], [U('已經在系統裡的人', 'People already in RRACT'), U('空白＝不改，填 - ＝清空。名單上沒列到的人不會動', 'Blank = keep, - = clear. People not listed are not touched')]].map(([a, x]) => `<b>${esc(a)}</b><span>${esc(x)}</span>`).join('')}</div>
+        <div class="imphelp">${[[U('新的人一定要填', 'Required for new people'), U('Email、姓名、單位、角色', 'Email, name, unit, role')], [U('單位', 'Unit'), Object.entries(cf.units).map(([k, x]) => `${L(x)}（${k}）`).join('、')], [U('角色', 'Role'), U('專員、非專員、管理員', 'Agent, Non-agent, Admin')], [U('權限', 'Access'), U('不用填。照單位和角色套用上面的名單，檢查時會列出每個人的權限怎麼變；要單獨開放某個人，到上面的名單「加個人」', 'Not in the list. Access follows unit and role; Check shows what changes for each person. To allow one person, add them in the lists above')], [U('主管、代理人', 'Supervisor, delegates'), U('填 Email 或姓名，可以是同一份名單裡的人', 'Email or name; can be someone in the same list')], [U('語言、在職', 'Language, active'), U('可以不填。語言：中文、English；在職：是、否', 'Optional. Chinese or English; Y or N')], [U('已經在系統裡的人', 'People already in RRACT'), U('空白＝不改，填 - ＝清空。名單上沒列到的人不會動', 'Blank = keep, - = clear. People not listed are not touched')]].map(([a, x]) => `<b>${esc(a)}</b><span>${esc(x)}</span>`).join('')}</div>
         <div class="row"><button class="btn sm" type="button" id="imHead">${esc(U('複製欄位名稱', 'Copy header row'))}</button><button class="btn sm" type="button" id="imCur">${esc(U('複製目前名單', 'Copy current list'))}</button><button class="btn sm" type="button" id="imFile">${esc(U('選 CSV 檔', 'Choose CSV'))}</button><input type="file" accept=".csv,.tsv,.txt,text/csv" hidden></div>
         <textarea class="in" id="imTxt" rows="8" spellcheck="false" style="white-space:pre;overflow:auto;font-size:13px" placeholder="${esc(head)}"></textarea>
         <div id="imPlan"></div>
@@ -2900,7 +2989,9 @@
         try {
           const p = parse(txt.value), plan = (await api('user_import', { rows: p.rows, dry: true })).plan, names = Object.fromEntries(Object.entries(CF.users).map(([e, u]) => [e, u.name]).concat(plan.map((x) => [x.email, x.u.name || x.email])));
           const n = (k) => plan.filter((x) => x.state === k).length, ST = { err: U('有錯', 'Error'), new: U('新增', 'New'), upd: U('修改', 'Changed'), same: U('沒有變', 'Unchanged') }, OR = { err: 0, new: 1, upd: 2, same: 3 };
-          const what = (x) => (x.state === 'err' ? `<div class="err-text">${x.err.map((m) => esc(half2(m))).join('<br>')}</div>` : x.state === 'new' ? ['unit', 'role', 'sup', 'delegates', 'lang'].filter((k) => !['sup', 'delegates'].includes(k) || (x.u[k] || []).length).map((k) => `${esc(KN[k])}${COL()}${esc(nm(k, x.u[k], names))}`).join('　') + (x.u.active === false ? '　' + esc(U('不在職', 'Inactive')) : '') : x.diff.map((d) => `<div>${esc(KN[d.k])}${COL()}${esc(nm(d.k, d.from, names))} → <b>${esc(nm(d.k, d.to, names))}</b></div>`).join('')) + x.warn.map((m) => `<div class="err-text small">${esc(half2(m))}</div>`).join('');
+          const pn = (k) => { const [a, r] = k.split(':'); return r ? `${L(cf.routes[r].name)}（${a === 'see' ? U('看全部', 'see all') : U('開單', 'create')}）` : L(DB().FEATS.find((f) => f.k === k).name); };
+          const fd = (l, h, c) => (l.length ? `<div class="small ${c}">${esc(h + l.map(pn).join('、'))}</div>` : '');
+          const what = (x) => (x.state === 'err' ? `<div class="err-text">${x.err.map((m) => esc(half2(m))).join('<br>')}</div>` : x.state === 'new' ? ['unit', 'role', 'sup', 'delegates', 'lang'].filter((k) => !['sup', 'delegates'].includes(k) || (x.u[k] || []).length).map((k) => `${esc(KN[k])}${COL()}${esc(nm(k, x.u[k], names))}`).join('　') + (x.u.active === false ? '　' + esc(U('不在職', 'Inactive')) : '') : x.diff.map((d) => `<div>${esc(KN[d.k])}${COL()}${esc(nm(d.k, d.from, names))} → <b>${esc(nm(d.k, d.to, names))}</b></div>`).join('')) + (x.state === 'err' ? '' : fd(x.perm.add, U('多了：', 'Gains: '), 'ok-text') + fd(x.perm.del, U('少了：', 'Loses: '), 'err-text')) + x.warn.map((m) => `<div class="err-text small">${esc(half2(m))}</div>`).join('');
           $('#imPlan', box).innerHTML = `<div><b>${esc(U(`新增 ${n('new')} 人、修改 ${n('upd')} 人、沒有變 ${n('same')} 人${n('err') ? `、有錯 ${n('err')} 人` : ''}`, `${n('new')} new, ${n('upd')} changed, ${n('same')} unchanged${n('err') ? `, ${n('err')} with errors` : ''}`))}</b>${p.bad.length ? `<div class="sub" style="margin:0">${esc(U('這些欄位用不到，已略過：', 'Ignored columns: ') + p.bad.join('、'))}</div>` : ''}</div>
             ${plan.some((x) => x.state !== 'same' || x.warn.length) ? `<div class="tbox" style="max-height:420px;overflow:auto"><table class="t" style="min-width:0"><thead><tr><th style="width:60px">${esc(U('第幾列', 'Row'))}</th><th style="width:70px">${esc(U('結果', 'Result'))}</th><th style="width:34%">${esc(t('users'))}</th><th>${esc(U('內容', 'Details'))}</th></tr></thead><tbody>${plan.filter((x) => x.state !== 'same' || x.warn.length).sort((a, b2) => OR[a.state] - OR[b2.state]).map((x) => `<tr><td>${x.line}</td><td class="${x.state === 'err' ? 'err-text' : ''}">${ST[x.state]}</td><td><div>${esc(x.u.name || '—')}</div><div class="sub">${esc(x.email)}</div></td><td>${what(x)}</td></tr>`).join('')}</tbody></table></div>` : ''}`;
           if (n('err')) errB.textContent = U('修正有錯的列，再貼一次', 'Fix the rows with errors and paste again');
@@ -2938,7 +3029,12 @@
           <label>${esc(t('leaveTo'))}<input class="in" type="date" id="ueLt" value="${dIso(u.leave && u.leave.to)}"></label>
           ${synced ? '' : `<label class="ck"><input type="checkbox" id="ueAct" ${u.active ? 'checked' : ''}> ${esc(t('activeU'))}</label>`}
         </div>
+        <div class="ures" id="ueRes"></div>
         <div class="row"><span class="spacer"></span><span id="uerr" class="small err-text"></span><button class="btn" type="button" id="ueCancel">${esc(t('cancel'))}</button><button class="btn primary" type="button" id="ueSave">${esc(t('save'))}</button></div></section>`;
+      // 照畫面上選的單位、角色試算，還沒存
+      const showRes = () => { const un = $('#ueUnit', box).value; $('#ueRes', box).innerHTML = permResult(email, { unit: un, isExt: DB().unitExt(cf, un), role: $('#ueRole', box).value, active: $('#ueAct', box) ? $('#ueAct', box).checked : u.active }); };
+      ['#ueRole', '#ueUnit', '#ueAct'].forEach((id) => { if ($(id, box)) $(id, box).addEventListener('change', showRes); });
+      showRes();
       box.scrollIntoView({ block: 'nearest' });
       $('#ueCancel', box).onclick = () => { box.innerHTML = ''; };
       $('#ueSave', box).onclick = async () => {

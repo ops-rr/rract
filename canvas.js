@@ -646,7 +646,7 @@ $('bUndo').onclick = doUndo;
 $('bSave').onclick = async () => {
   const n = checks(R()); if (n.length) { U.sel = null; U.route = true; renderCanvas(); renderPanel(); toast(`還有 ${n.length} 個問題要處理，才能儲存。`); return; }
   $('bSave').disabled = true;
-  try { const res = await api('cfg_route_save', { key: X.key, isNew: X.isNew, route: outRoute(), fields: outFields() }); close(); X.onSaved(res); }
+  try { const res = await api('cfg_route_save', { key: X.key, isNew: X.isNew, from: X.from || '', route: outRoute(), fields: outFields() }); close(); X.onSaved(res); }
   catch (e) { toast(e.message.split(' / ')[0]); $('bSave').disabled = false; }
 };
 $('bClose').onclick = () => { if (!dirty || confirm('還沒儲存，確定要離開嗎？改過的內容不會保留。')) close(); };

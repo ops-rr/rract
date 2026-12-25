@@ -520,3 +520,19 @@ details.pp .row { margin-top: 8px; }
 .stm time { flex: none; font-size: 12px; opacity: .65; }
 .stm.bot { font-size: 12px; opacity: .75; }
 .stm select { margin-top: 6px; }
+
+/* 使用者與權限（12/25） */
+.perm{padding:0;gap:0}.perm>summary{cursor:pointer;padding:14px 20px}.perm>summary .sub{display:inline;margin-left:10px}
+.pbody{padding:0 20px 8px}.pbody .note2{margin:10px 0}
+.prow{padding:12px 0;border-top:1px solid var(--line);font-size:14px;display:flex;flex-direction:column;gap:8px}
+#rPerm .prow{border-top:0;padding:0}
+.prow.on,#rPerm .prow.on{background:var(--brand-soft);margin:0 -20px;padding:14px 20px}
+.phead{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.phead .sub{margin:0}#rPerm .phead:not(:has(button,.pill)){display:none}
+.pkv{display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px 14px}.pkv>span{color:var(--muted);font-size:13px}.pkv .sub{margin:0}
+.pchips{display:flex;flex-wrap:wrap;gap:6px}.prow.on .pill{background:#fff;border:1px solid var(--line2)}
+.pchips .pill button{border:0;background:none;padding:0 0 0 8px;font-size:15px;line-height:1;color:inherit}
+.padd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:600px;margin:8px 0 0}.padd .in{flex:1 1 150px;width:auto;min-width:0}
+.ok-text{color:var(--ok)}
+.ures{background:#F8F9FB;border-radius:8px;padding:12px 14px;font-size:13.5px;display:flex;flex-direction:column;gap:8px}.ures .sub{margin:0}
+.toolrow{flex-direction:row;align-items:center;justify-content:space-between;gap:16px}
+@media(max-width:700px){.pkv{grid-template-columns:minmax(0,1fr);gap:4px}.pkv>div{margin-bottom:6px}}

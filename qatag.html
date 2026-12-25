@@ -66,7 +66,7 @@ textarea.in{min-height:84px;resize:vertical;display:block}
   </div>
 </main>
 <script src="config.js?v=20261224g"></script>
-<script type="module" src="db.js?v=20261225b"></script>
+<script type="module" src="db.js?v=20261225d"></script>
 <script>
 // =================================================================
 // QA 標籤（2026-12-25）：選 L1／L2、寫評語，組成「02-01︿03-01︿評語」，複製後貼到 DMS 的 Overall comment
@@ -166,7 +166,7 @@ async function onUser(u) {
   gate('載入中…');
   try {
     const me = await DB().api('me');
-    if (!me.internal) { gate(`這個功能只開放 TW 同仁（${u.email}）`, true); return; }
+    if (!me.can.qa_tag) { gate(`你還沒有 QA 標籤的權限，請聯絡管理員（${u.email}）`, true); return; }
     const { conf, users } = await DB().api('cfg');
     L1 = Object.fromEntries(Object.entries(conf.l1 || {}).map(([k, v]) => [k, v.zh]));
     TAGS = Object.fromEntries(Object.entries(conf.tags || {}).filter(([, v]) => v.active !== false).map(([k, v]) => [k, v.zh]));

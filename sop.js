@@ -844,7 +844,7 @@ async function onUser(u) {
   gate("載入中…");
   try {
     const me = await DB().api("me");
-    if (!me.internal) { gate("這個功能只開放 TW 同仁（" + email + "）", true); return; }
+    if (!me.can.sop_report) { gate("你還沒有 SOP 回報的權限，請聯絡管理員（" + email + "）", true); return; }
     CF = await DB().api("cfg");
     if (!CF.conf.sop) { gate("SOP 回報還沒設定，請管理員到 RRACT 設定 → SOP 回報", false); return; }
     $("testBox").style.display = me.isAdmin ? "" : "none";

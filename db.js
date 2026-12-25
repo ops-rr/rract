@@ -42,7 +42,7 @@ async function firestoreStore() {
   return {
     async get(path) { const s = await F.getDoc(ref(path)); return s.exists() ? norm(s.data()) : null; },
     async list(coll) { const s = await F.getDocs(F.collection(db, coll)); return s.docs.map((d) => Object.assign({ id: d.id }, norm(d.data()))); },
-    async query(coll, field, op, value) { const s = await F.getDocs(F.query(F.collection(db, coll), F.where(field, op, value))); return s.docs.map((d) => Object.assign({ id: d.id }, norm(d.data()))); },
+    async query(coll, field, op, value, eq) { const s = await F.getDocs(F.query(F.collection(db, coll), F.where(field, op, value), ...Object.entries(eq || {}).map(([k, v]) => F.where(k, '==', v)))); return s.docs.map((d) => Object.assign({ id: d.id }, norm(d.data()))); },
     async batch(ops) { for (let i = 0; i < ops.length; i += 450) { const b = F.writeBatch(db); toOps(b, ops.slice(i, i + 450)); await b.commit(); } },
     deleteField: () => F.deleteField(),
     /** 流水號：用交易保證兩個人同時建單也不會拿到同一個號碼 */
@@ -113,8 +113,8 @@ function memoryStore() {
       const pre = coll + '/';
       return Object.keys(data).filter((p) => p.startsWith(pre) && !p.slice(pre.length).includes('/')).map((p) => Object.assign({ id: p.slice(pre.length) }, clone(data[p])));
     },
-    async query(coll, field, op, value) {
-      return (await this.list(coll)).filter((d) => (op === 'array-contains' ? (d[field] || []).includes(value) : op === '==' ? field.split('.').reduce((v, k) => (v || {})[k], d) === value : true));
+    async query(coll, field, op, value, eq) {
+      return (await this.list(coll)).filter((d) => Object.entries(eq || {}).every(([k, v]) => d[k] === v)).filter((d) => (op === 'array-contains' ? (d[field] || []).includes(value) : op === '==' ? field.split('.').reduce((v, k) => (v || {})[k], d) === value : true));
     },
     async batch(ops) {
       // 和 firestore.rules 一樣：開單的人要是啟案人，開單後不能改啟案人
@@ -136,7 +136,8 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-25b';
+const VERSION = 'RRACT-dev-2026-12-25d';
+// 2026-12-25d：案件權限照路徑設定（看全部、可以開單），功能權限照功能設定；存 config/perms
 // 2026-12-21b：RRTP 按「確認立案」直接開單（RRTP db.js 照搬 c_create／in_create，這裡改要一起改）；QUIZ_STD 範本第 5、6、8 站改 TW BPO 管理
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
 // 2026-12-13q：案件類型分錯誤改善／績效輔導；觀察項目可取消、觀察期與額外條件可調；達標方向；爭議與上訴
@@ -145,6 +146,7 @@ const VERSION = 'RRACT-dev-2026-12-25b';
 // 2026-12-13c：接上正式 Firebase；身分改讀 users/{email}；管理員第一次登入可以初始化設定
 // 2026-12-13b：成員記下起單當時的主管（tlAtCreate），Dashboard「錯誤發生在哪組」用它；待辦跟著現任主管
 let S = null, ME = null, currentEmail = null, CONF = null, USERS = null;
+let PERMS = null;     // config/perms，見「權限」
 const now = () => Date.now();
 const DAY = 86400e3;
 const fail = (msg) => { throw new Error(msg); };
@@ -594,6 +596,7 @@ function demoUsers() {
     'sop.ivy@shopee.com': u('Ivy（SOP）', 'SOP', 'staff', '', 'zh'),
     'tw.bpo@shopee.com': u('Tina（TW BPO 管理）', 'TWBPO', 'staff', '', 'zh'),
     'tw.agent@shopee.com': u('Wei（TW 專員）', 'TWOPS', 'agent', 'qa.lead@shopee.com', 'zh'),
+    'rep.wu@shopee.com': u('Wu（TW OPS）', 'TWOPS', 'staff', 'qa.lead@shopee.com', 'zh'),
     'rommel.tl@shopeemobile-external.com': u('Rommel（BPO TL）', 'BPO', 'staff', 'bpo.mgr@shopeemobile-external.com', 'en'),
     'jane.tl@shopeemobile-external.com': u('Jane（BPO TL）', 'BPO', 'staff', 'bpo.mgr@shopeemobile-external.com', 'en'),
     'bpo.mgr@shopeemobile-external.com': u('Mark（BPO Mgmt）', 'BPO_MGMT', 'staff', '', 'en'),
@@ -659,6 +662,7 @@ async function seedItem() {
       step(2, 'PIC 確認', 'PIC confirms', 'review', 'pic', [], 2, [btn('b2', 'fwd', '接手處理', 'Take it', 3), btn('b3', 'oth', '不需要改', 'No change needed', 'e2', 'req')]),
       step(3, 'PIC 處理', 'PIC works on it', 'reply', 'pic', ['SOPDO'], 5, [btn('b4', 'fwd', '處理完成', 'Done', 4)]),
       step(4, '另一人審核', 'Second review', 'check', 'unit:SOP', [], 2, [btn('b5', 'fwd', '審核通過', 'Approve', 'e1'), btn('b6', 'ret', '退回 PIC', 'Return to PIC', 3, 'req')])] } });
+  await S.batch([{ op: 'del', path: 'config/perms' }]); PERMS = null;     // 示範資料當成還沒設定過權限，和正式站剛上線時一樣
 }
 
 // 站別測試（preview=2）的示範案件：每一站都有等著處理的單，各站的人登入後待辦裡就有東西可以測
@@ -813,6 +817,52 @@ async function users() { if (!USERS) USERS = ((await S.get('config/users')) || {
 const ROLES = ['agent', 'staff', 'admin'];
 const roleOf = (r) => (r === 'admin' || r === 'agent' ? r : 'staff');
 // 外部單位（BPO）：只看得到跟自己有關的單。單位設定沒有 ext 的舊資料，代碼 BPO 開頭當外部
+const extOf = (u) => (u.isExt != null ? u.isExt : u.ext != null ? !!u.ext : /^BPO/.test(u.unit || ''));
+
+// ───────── 權限（12/25）：同一個人在不同路徑可以不一樣 ─────────
+// 名單：每條路徑「看全部」see:路徑、「可以開單」open:路徑，再加跟案件無關的功能。每一項是「單位|角色」（* 是不限）或 email，符合一項就算
+// 不在「看全部」的人，只看得到 viewers 有自己的單；誰處理哪一站照舊看路徑設定。管理員一律可以；外部（BPO）單位不開放
+// config/perms＝{ items 名單, idx／see／ty 反過來的索引 }。索引給 firestore.rules 用：規則不能跑迴圈，只能查「這個單位有哪些權限」
+// 還沒存過 config/perms 時照以前的規則（TW 非專員全部可以）；第一次改權限、加單位或加路徑時，會先把當時的內部單位填進去，之後新增的單位和路徑預設都沒有
+const FEATS = [
+  { k: 'ann_edit', name: { zh: '編輯公告', en: 'Edit announcements' }, desc: { zh: '新增、修改、發布、下架', en: 'Create, edit, publish, unpublish' } },
+  { k: 'cfg_view', name: { zh: '看設定頁', en: 'View settings' }, desc: { zh: '只能看，要改還是管理員才可以', en: 'View only; changes need an admin' } },
+  { k: 'qa_tag', name: { zh: 'QA 標籤', en: 'QA tags' }, desc: { zh: '選 L1／L2 標籤、組成評語', en: 'Pick L1/L2 tags and build the comment' } },
+];
+const NO_ACCESS = '沒有權限，請聯絡管理員 / You do not have access, please contact the admin';
+const permKeys = (cf) => Object.keys(cf.routes || {}).flatMap((k) => ['see:' + k, 'open:' + k]).concat(FEATS.map((f) => f.k));
+function legacyPerms(cf) {
+  const tw = Object.keys(cf.units || {}).filter((u) => !unitExt(cf, u)).map((u) => u + '|staff');
+  return Object.fromEntries(permKeys(cf).map((k) => [k, k === 'qa_tag' ? ['TWQA|staff', 'QA_TAG|*'] : tw]));
+}
+async function perms() {
+  if (!PERMS) { const d = await S.get('config/perms'); PERMS = { saved: !!d, items: (d && d.items) || legacyPerms(await conf()) }; }
+  return PERMS;
+}
+/** 這個人符合名單的哪一項；沒有就是空字串 */
+function permHit(list, email, u) {
+  const r = roleOf(u.role), n = u.unit || '-';
+  if (r === 'admin') return 'admin';
+  if (u.active === false || extOf(u)) return '';
+  return [email, `${n}|${r}`, `${n}|*`, `*|${r}`, '*|*'].find((x) => (list || []).includes(x)) || '';
+}
+/** 存整份名單：沒有的路徑拿掉，順便重算索引。整份取代，不用 merge，拿掉的人才會真的不見 */
+function permOp(items, cf, by) {
+  const keep = {}, idx = {}, see = {}, ty = {}, put = (o, w, v) => { o[w] = o[w] || []; if (!o[w].includes(v)) o[w].push(v); };
+  permKeys(cf).forEach((k) => { keep[k] = uniq(items[k] || []); keep[k].forEach((w) => {
+    put(idx, w, k);
+    if (k.startsWith('see:')) put(see, w, k.slice(4));
+    if (k.startsWith('open:')) put(ty, w, cf.routes[k.slice(5)].type);     // 能開單的人讀得到同類型的摘要，才能檢查重複（RRTP 立案也靠這個）
+  }); });
+  return { op: 'set', path: 'config/perms', data: { items: keep, idx, see, ty, by, at: now() } };
+}
+/** 路徑、單位有變動時，名單要一起存的動作。cf＝改完的設定；edit＝再改名單；force＝還沒存過也要存（新增單位、路徑時，先把現有的固定下來） */
+async function permSync(cf, by, edit, force) {
+  PERMS = null; const p = await perms();
+  if (!p.saved && !force) return [];
+  const items = JSON.parse(JSON.stringify(p.items)); if (edit) edit(items);
+  return [permOp(items, cf, by)];
+}
 const unitExt = (cf, code) => { const x = ((cf && cf.units) || {})[code]; return x && x.ext != null ? !!x.ext : /^BPO/.test(code || ''); };
 
 async function whoAmI() {
@@ -828,8 +878,32 @@ async function whoAmI() {
   // 12/22：專員不管在哪個單位都不算內部，只看得到輪到自己處理的單（安全規則 internal() 也一樣）
   const internal = role === 'admin' || (role !== 'agent' && !(x.ext != null ? x.ext : /^BPO/.test(x.unit || '')));
   ME = { email, isOwner, name: x.name || email, unit: x.unit || '', role, lang: x.lang || 'zh', isAdmin: role === 'admin', internal, version: VERSION };
+  // 權限：seeAll＝看得到全部；see、open＝路徑代碼；can＝功能
+  const cf = await conf().catch(() => null) || { routes: {}, units: {} }, ps = CONF ? await perms() : { saved: false, items: {} }, w = { unit: ME.unit, role, ext: x.ext, active: true }, hit = (k) => !!permHit(ps.items[k], email, w), rs = Object.keys(cf.routes || {});
+  const old = !ps.saved && internal, sop = (cf.sop || {}).type;
+  ME.seeAll = ME.isAdmin || old;
+  ME.see = rs.filter((k) => ME.seeAll || hit('see:' + k)); ME.open = rs.filter((k) => ME.isAdmin || old || hit('open:' + k));
+  ME.can = Object.fromEntries(FEATS.map((f) => [f.k, hit(f.k)]));
+  ME.can.sop_report = !sop ? internal && ME.open.length > 0 : ME.open.some((k) => cf.routes[k].type === sop && cf.routes[k].active);
   return ME;
 }
+/** 看得到這張單：看全部、跟自己有關，或是可以開這種事項的單（SOP 回報，避免重複回報） */
+const canSeeCase = (me, c, cf) => me.seeAll || me.see.includes(c.route) || (c.viewers || []).includes(me.email) || (isItem(c) && openType(me, cf, c.type));
+const openType = (me, cf, type) => me.isAdmin || me.open.some((k) => cf.routes[k].type === type);
+/** 看得到的案件摘要。一條路徑查一次：資料庫規則要看得懂查詢條件才會放行，不能一次讀全部再過濾 */
+async function mySums(me) {
+  if (me.seeAll) return S.list('caseSummaries');
+  const l = await Promise.all(me.see.map((k) => S.query('caseSummaries', 'route', '==', k)).concat(S.query('caseSummaries', 'viewers', 'array-contains', me.email)));
+  return Object.values(Object.fromEntries(l.flat().map((r) => [r.id, r])));
+}
+/** 檢查重複用：看得到的，加上同類型的全部。沒有開單權限的類型讀不到，直接擋下，不能當成沒有重複 */
+async function sumsOf(me, cf, types) {
+  if (me.seeAll) return S.list('caseSummaries');
+  if (types.some((x) => !openType(me, cf, x))) fail(NO_ACCESS);
+  const l = await Promise.all(types.map((x) => S.query('caseSummaries', 'type', '==', x)).concat(mySums(me)));
+  return Object.values(Object.fromEntries(l.flat().map((r) => [r.id, r])));
+}
+const lineTypes = (cf, route) => uniq(ridLine(cf, route).map((k) => cf.routes[k].type));
 
 // ───────── 執行者規則 → 實際的人（Spec 4.4）─────────
 // initiator＝啟案人；initiator_sup＝啟案人的主管；member＝成員本人；member_tl＝成員的主管；unit:XXX＝該單位所有人
@@ -1652,7 +1726,7 @@ const intakeTitle = (x, u) => `測驗成績改善 · ${(u && u.name) || String(x
 const intakeScenario = (x, r) => `${intakeQinfo(x, r).trigger}。期望${intakeStd(x, r)}。（由 RRTP 長期追蹤建議立案）`;
 /** 這位專員進行中的測驗改善單（含處置分支）；沒有回傳空字串 */
 async function openQuizCase(email) {
-  const rows = await S.list('caseSummaries');
+  const rows = await sumsOf(await whoAmI(), await conf(), ['QUIZ']);
   const o = rows.find((r) => r.type === 'QUIZ' && r.status === 'open' && (r.members || []).includes(email));
   return o ? o.id : '';
 }
@@ -1921,23 +1995,23 @@ function notifyLogOp(me, data, r) {
 }
 
 const ACTIONS = {
-  me: async () => whoAmI(),
+  me: async () => { PERMS = null; ME = null; return whoAmI(); },
 
   /** SOP 回報：這份簡報的所有回報 */
   s_list: async (b) => {
     const me = await whoAmI(), sop = (await conf()).sop || {};
-    if (!me.internal) fail('這個功能只開放 TW 同仁 / TW only');
+    if (!me.can.sop_report) fail(NO_ACCESS);
     if (!sopDeckOk(sop, b.pid)) return { allowed: false, list: [] };
-    return { allowed: true, list: (await S.query('caseSummaries', 'subj.pid', '==', String(b.pid || ''))).filter((r) => r.kind === 'item').sort((x, y) => y.createdAt - x.createdAt) };
+    return { allowed: true, list: (await S.query('caseSummaries', 'subj.pid', '==', String(b.pid || ''), { type: sop.type })).filter((r) => r.kind === 'item').sort((x, y) => y.createdAt - x.createdAt) };
   },
   /** SOP 回報：算出 PIC 開單。b.check＝只檢查不開單（先檢查，沒問題才上傳截圖）；b.ref＝這次送出的編號，b.retry＝重送，已經開好就回傳那一張 */
   s_submit: async (b) => {
     const me = await whoAmI(), S1 = (v) => String(v || '').trim();
-    if (!me.internal) fail('這個功能只開放 TW 同仁 / TW only');
+    if (!me.can.sop_report) fail(NO_ACCESS);
     const [cf, us] = await Promise.all([conf(), users()]), sop = cf.sop || {}, ty = cf.caseTypes[sop.type];
-    if (b.retry && b.ref) { const old = (await S.query('caseSummaries', 'ref', '==', b.ref)).find((x) => x.initiator === me.email); if (old) return { row: old }; }
+    if (b.retry && b.ref) { const old = (await S.query('caseSummaries', 'ref', '==', b.ref, { type: sop.type })).find((x) => x.initiator === me.email); if (old) return { row: old }; }
     if (!ty || ty.kind !== 'item' || ty.active === false) fail('SOP 回報的案件類型還沒啟用，請洽 SOP Team / The case type is not active');
-    const route = Object.keys(cf.routes).find((k) => cf.routes[k].type === sop.type && cf.routes[k].active) || fail('沒有啟用中的 SOP 路徑，請洽 SOP Team / No active SOP route');
+    const route = Object.keys(cf.routes).find((k) => cf.routes[k].type === sop.type && cf.routes[k].active && me.open.includes(k)) || fail('沒有啟用中的 SOP 路徑，請洽 SOP Team / No active SOP route');
     if (!filled(b.core)) fail('請填寫「一句話核心問題」 / Core issue is required');
     if (!filled(b.suggest)) fail('請填寫「建議更改作法/內容」 / Suggested change is required');
     if (!filled(b.pid) || !(b.pages || []).length) fail('缺少簡報或頁面資訊 / Slide info is missing');
@@ -1963,7 +2037,7 @@ const ACTIONS = {
   s_shots: async (b) => { await whoAmI(); return { imgs: Object.fromEntries((await S.list(`cases/${b.id}/shots`)).map((x) => [x.n, x.img])) }; },
   s_plus: async (b) => {
     const me = await whoAmI(), r = await sopSum(b.id);
-    if (!me.internal) fail('這個功能只開放 TW 同仁 / TW only');
+    if (!me.can.sop_report) fail(NO_ACCESS);
     if (r.status !== 'open') fail('這筆已經結案 / Already closed');
     if (r.initiator === me.email) fail('自己的回報不用 +1 / This is your own report');
     await S.batch(['cases/', 'caseSummaries/'].map((p) => ({ op: 'union', path: p + b.id, field: 'plus', value: me.email })));
@@ -1976,7 +2050,7 @@ const ACTIONS = {
     return { ok: true };
   },
   /** AI 摘要的連線設定：和 webhook 一樣放 hooks（只有 TW 讀得到、管理員能改）；沒設定就不產生摘要 */
-  s_smart: async () => { const me = await whoAmI(); return me.internal && !PREVIEW ? (await S.get('hooks/smart')) || {} : {}; },
+  s_smart: async () => { const me = await whoAmI(); return me.can.sop_report && !PREVIEW ? (await S.get('hooks/smart').catch(() => null)) || {} : {}; },
   cfg_sop_save: async (b) => {
     const me = await whoAmI(); if (!me.isAdmin) fail('只有管理員可以修改設定 / Admins only');
     const cf = await conf(), us = await users(), x = b.sop || {}, S1 = (v) => String(v || '').trim(), id = (v, re) => (S1(v).match(re) || S1(v).match(/^([\w-]{10,})$/) || [])[1] || '';
@@ -2000,23 +2074,23 @@ const ACTIONS = {
 
   /** 設定和使用者（畫面共用）；使用者只給畫面需要的欄位 */
   cfg: async () => {
+    PERMS = null;
     // RRTP 的測驗類別：成績同步每小時抄一份到 config/quizCats（RRACT 網頁讀不到 RRTP）
     const quizCatList = async () => (ME.isAdmin ? ((await S.get('config/quizCats')) || {}).items || (PREVIEW ? [{ id: 'newbie', name: '新人訓練' }, { id: 'morning', name: '晨練' }, { id: 'monthly', name: '月考' }] : []) : []);
     await whoAmI();
     const [c, us] = await Promise.all([conf(), users()]);
     const people = {};
     Object.entries(us).forEach(([e, u]) => {
-      people[e] = { name: u.name, unit: u.unit, role: u.role, sup: u.sup || '', active: u.active !== false };
+      people[e] = { name: u.name, unit: u.unit, role: u.role, sup: u.sup || '', active: u.active !== false, isExt: extOf(u) };
       if (ME.internal) Object.assign(people[e], { src: u.src || 'manual', delegates: u.delegates || [], leave: u.leave || null, lang: u.lang || 'zh' });
     });
-    return { conf: c, users: people, quizCats: await quizCatList(), fields: FIELDS, opts: OPT_NAME, fieldsBase: Object.keys(BASE_FIELDS) };
+    return { conf: c, users: people, perms: await perms(), quizCats: await quizCatList(), fields: FIELDS, opts: OPT_NAME, fieldsBase: Object.keys(BASE_FIELDS) };
   },
 
-  /** 案件清單：內部看全部摘要；BPO 只查 viewers 有自己的 */
+  /** 案件清單：看得到全部的路徑，加上跟自己有關的 */
   c_list: async () => {
     const me = await whoAmI();
-    const rows = me.internal ? await S.list('caseSummaries') : await S.query('caseSummaries', 'viewers', 'array-contains', me.email);
-    return rows.sort((a, b) => b.id.localeCompare(a.id));
+    return (await mySums(me)).sort((a, b) => b.id.localeCompare(a.id));
   },
 
   /** 建立前預覽：各步驟會交給誰、有沒有違反職責分離 */
@@ -2036,7 +2110,7 @@ const ACTIONS = {
     const rids = (b.members || []).flatMap((m) => m.rids || []);
     const ridUsed = {}, ridNote = {};     // 12/25：key＝專員|RID。ridUsed 會擋；ridNote 只提示（別條路徑有單，或同一條路徑已結案）
     if (rids.length) {
-      const rows = await S.list('caseSummaries'), line = ridLine(cf, b.route);
+      const rows = await sumsOf(ME, cf, lineTypes(cf, b.route)), line = ridLine(cf, b.route);
       (b.members || []).forEach((m) => (m.rids || []).forEach((rid) => {
         const k = m.email + '|' + rid, hit = ridHit(cf, b.route, rows, rid, m.email);
         if (hit) { ridUsed[k] = hit.id; return; }
@@ -2055,10 +2129,11 @@ const ACTIONS = {
   },
   c_create: async (b) => {
     const me = await whoAmI();
-    if (!me.internal) fail('只有 TW 可以建立案件 / Only TW can create cases');
+    if (!me.open.length) fail(NO_ACCESS);
     const [cf, us] = await Promise.all([conf(), users()]);
     const r = cf.routes[b.route];
     if (!r || !r.active || r.type !== b.type) fail('請選擇案件類型和路徑 / Choose a case type and route');
+    if (!me.open.includes(b.route)) fail(`你沒有「${r.name.zh}」的開單權限，請聯絡管理員 / You cannot create cases on this route`);
     if (!filled(b.title)) fail('請填標題 / Title is required');
     const show = typeShow(cf.caseTypes[b.type]);
     if (!filled(b.scenario)) fail('請填內容說明 / Description is required');
@@ -2080,7 +2155,7 @@ const ACTIONS = {
     const ridKeys = perAgent ? ms.flatMap((m) => (m.rids || []).map((x) => String(x).trim()).filter(Boolean).map((x) => m.email + '|' + x)) : rids;
     if (new Set(ridKeys).size !== ridKeys.length) fail('同一張單裡 RID 重複 / Duplicate RID in this case');
     if (rids.length) {
-      const rows = await S.list('caseSummaries');
+      const rows = await sumsOf(me, cf, lineTypes(cf, b.route));
       const dup = ms.flatMap((m) => (m.rids || []).map((x) => String(x).trim()).filter(Boolean).map((x) => [x, ridHit(cf, b.route, rows, x, m.email)])).filter((x) => x[1]);
       if (dup.length) fail('這些 RID 已在進行中的單裡 / RIDs already in an open case: ' + dup.map(([x, o]) => `${x}（${o.id}）`).join('、'));
     }
@@ -2214,7 +2289,7 @@ const ACTIONS = {
   c_get: async (b) => {
     const me = await whoAmI();
     const c = await loadCase(b.id);
-    if (!me.internal && !(c.viewers || []).includes(me.email)) fail('沒有權限查看這張單 / No access to this case');
+    if (!canSeeCase(me, c, await conf())) fail('沒有權限查看這張單 / No access to this case');
     let log = (await S.list(`cases/${b.id}/log`)).sort((x, y) => x.at - y.at);
     if (!me.internal && (c.was || []).length) { const t0 = c.was.at(-1).at; log = log.filter((l) => l.at >= t0 && l.act !== 'agent'); delete c.was; }     // 換過專員：外部只看到換人之後的紀錄（12/25）
     const mon = c.monitor ? (await S.list(`cases/${b.id}/mon`)).sort((x, y) => x.at - y.at) : [];
@@ -2874,11 +2949,36 @@ const ACTIONS = {
       const cl = wjClash(cf, key, route); if (cl) fail(`和「${cf.routes[cl].name.zh}」都接 QASA，但勾到同一個單位（或兩條都沒勾單位）。請分開，或停用其中一條 / Overlaps with "${cf.routes[cl].name.en}"`);
     }
     data['routes.' + key] = route;
-    await S.batch([{ op: 'update', path: 'config/main', data }]);
-    CONF = null;
+    // 新路徑：複製來的帶原本那條的名單，空白的只有管理員（12/25）
+    const from = b.isNew && cf.routes[b.from] ? b.from : '';
+    const pops = await permSync(Object.assign({}, cf, { routes: Object.assign({}, cf.routes, { [key]: route }) }), me.email, (l) => { if (b.isNew) ['see:', 'open:'].forEach((x) => { l[x + key] = from ? l[x + from] || [] : []; }); }, !!b.isNew);
+    await S.batch([{ op: 'update', path: 'config/main', data }].concat(pops));
+    CONF = null; PERMS = null; ME = null;
     return { key, version };
   },
 
+  /** 權限名單：items＝{ 名單代碼: ['單位|角色', email…] }，一次可以存好幾份；空的＝只有管理員 */
+  cfg_perm_save: async (b) => {
+    const me = await whoAmI();
+    if (!me.isAdmin) fail('只有管理員可以修改設定 / Admins only');
+    CONF = null; const cf = await conf(), us = await users(), ok = permKeys(cf), set = {};
+    Object.entries(b.items || {}).forEach(([k, l]) => {
+      if (!ok.includes(k)) fail('沒有這個權限項目，請重新整理 / Unknown permission: ' + k);
+      set[k] = uniq((l || []).map((x) => String(x || '').trim()).filter(Boolean));
+      set[k].forEach((x) => {
+        if (x.includes('|')) {
+          const [n, r] = x.split('|');
+          if (n !== '*' && cf.units[n] && unitExt(cf, n)) fail(`${cf.units[n].zh} 是外部單位，不能開放 / External units cannot be added`);
+          if (n !== '*' && !cf.units[n] && n !== 'QA_TAG') fail('找不到這個單位 / Unit not found: ' + n);
+          if (!['*', 'agent', 'staff'].includes(r)) fail('角色不正確 / Invalid role: ' + r);
+        } else if (!us[x]) fail('不在使用者名單 / Not on the user list: ' + x);
+        else if (extOf(us[x])) fail(`${us[x].name} 是外部人員，不能開放 / External users cannot be added`);
+      });
+    });
+    await S.batch(await permSync(cf, me.email, (items) => Object.assign(items, set), true));     // 先讀最新的再改，不會蓋掉別人剛改的其他名單
+    PERMS = null; ME = null;
+    return { ok: true };
+  },
   /** 刪除路徑（12/15）：已開的單用自己的路徑快照，不受影響；還有進行中的單就不能刪（請改成停用） */
   cfg_route_delete: async (b) => {
     const me = await whoAmI();
@@ -2887,8 +2987,8 @@ const ACTIONS = {
     if (!cf.routes[key]) fail('找不到這條路徑 / Route not found');
     const open = (await S.list('caseSummaries')).filter((x) => x.route === key && x.status === 'open');
     if (open.length) fail(`還有 ${open.length} 張進行中的單用這條路徑（${open.slice(0, 3).map((x) => x.id).join('、')}），不能刪除，可以先改成停用 / ${open.length} open case(s) use this route; deactivate it instead`);
-    await S.batch([{ op: 'update', path: 'config/main', data: { ['routes.' + key]: S.deleteField() } }]);
-    CONF = null;
+    await S.batch([{ op: 'update', path: 'config/main', data: { ['routes.' + key]: S.deleteField() } }].concat(await permSync(Object.assign({}, cf, { routes: Object.fromEntries(Object.entries(cf.routes).filter(([k]) => k !== key)) }), me.email)));
+    CONF = null; PERMS = null; ME = null;
     return { ok: true };
   },
   /** 台灣工作天的假日表（12/18）：一行一個日期，後面寫「放假」或「補班」；整份取代 */
@@ -2975,8 +3075,8 @@ const ACTIONS = {
     routeRules(r).filter((x) => String(x || '').startsWith('unit:')).forEach((x) => {
       const u = x.slice(5); if (!cf.units[u] && demo.units[u]) data['units.' + u] = demo.units[u];
     });
-    await S.batch([{ op: 'update', path: 'config/main', data }]);
-    CONF = null;
+    await S.batch([{ op: 'update', path: 'config/main', data }].concat(await permSync(Object.assign({}, cf, { routes: Object.assign({}, cf.routes, { [key]: data['routes.' + key] }) }), me.email, null, true)));
+    CONF = null; PERMS = null; ME = null;
     return { key };
   },
 
@@ -3082,8 +3182,9 @@ const ACTIONS = {
       ops.push({ op: 'set', path: 'users/' + e, data: nu }); items[e] = nu;
     });
     if (Object.keys(items).length) ops.push({ op: 'set', path: 'config/users', data: { items }, merge: true });
+    if (b.isNew) ops.push(...await permSync(cf, me.email, null, true));     // 新單位預設什麼都看不到（12/25）
     await S.batch(ops);
-    CONF = null; USERS = null; ME = null;
+    CONF = null; USERS = null; ME = null; PERMS = null;
     return { key, moved: Object.keys(items).length };
   },
   cfg_unit_delete: async (b) => {
@@ -3096,8 +3197,8 @@ const ACTIONS = {
     const rule = 'unit:' + key;
     const rs = Object.entries(cf.routes).filter(([, r]) => routeRules(r).includes(rule)).map(([k]) => k);
     if (rs.length) fail(`路徑 ${rs.join('、')} 還用到這個單位，不能刪除 / Used by route(s) ${rs.join(', ')}`);
-    await S.batch([{ op: 'update', path: 'config/main', data: { ['units.' + key]: S.deleteField() } }]);
-    CONF = null;
+    await S.batch([{ op: 'update', path: 'config/main', data: { ['units.' + key]: S.deleteField() } }].concat(await permSync(cf, me.email, (l) => Object.keys(l).forEach((k) => { l[k] = l[k].filter((x) => !x.startsWith(key + '|')); }))));
+    CONF = null; PERMS = null; ME = null;
     return { ok: true };
   },
 
@@ -3141,8 +3242,8 @@ const ACTIONS = {
   user_import: async (b) => {
     const me = await whoAmI();
     if (!me.isAdmin) fail('只有管理員可以修改使用者 / Admins only');
-    USERS = null;   // 重新讀最新名單，不要蓋掉別人剛改的
-    const cf = await conf(), us = await users(), S1 = (v) => String(v == null ? '' : v).trim(), low = (v) => S1(v).toLowerCase();
+    USERS = null; PERMS = null;   // 重新讀最新名單，不要蓋掉別人剛改的
+    const cf = await conf(), us = await users(), ps = await perms(), S1 = (v) => String(v == null ? '' : v).trim(), low = (v) => S1(v).toLowerCase();
     const rows = (b.rows || []).slice(0, 1000).map((r) => Object.assign({}, r, { email: low(r.email) }));
     if (!rows.length) fail('名單是空的 / The list is empty');
     const count = {}; rows.forEach((r) => { count[r.email] = (count[r.email] || 0) + 1; });
@@ -3181,10 +3282,13 @@ const ACTIONS = {
       if (r.email === me.email && (roleOf(u.role) !== 'admin' || !u.active)) E('不能把自己的管理員權限拿掉', 'you cannot remove your own admin access');
       if (synced && [r.name, r.unit, r.sup, r.active].some((v, i) => { const x = low(v), now1 = [old.name, old.unit, old.sup, old.active === false ? '否' : '是'][i]; return x && x !== low(now1) && !(i === 1 && unitOf(v) === old.unit) && !(i === 2 && x === low(names[old.sup])) && !(i === 3 && (pickOf(v, ACT) === 'y') === (old.active !== false)); })) warn.push('姓名、單位、主管、在職由名單同步，這裡不會改 / Name, unit, supervisor and status come from the roster and are not changed here');
       if (u.unit) { u.ext = unitExt(cf, u.unit); if (!u.lang) u.lang = u.ext ? 'en' : 'zh'; }
-      if (/external/.test(r.email) && u.unit && !u.ext) warn.push('外部帳號放在內部單位，會看得到所有案件 / External account in an internal unit can see all cases');
+      if (/external/.test(r.email) && u.unit && !u.ext) warn.push('外部帳號放在內部單位，會照這個單位的權限看得到案件 / External account in an internal unit gets that unit\'s access');
       const diff = old ? ['name', 'unit', 'role', 'sup', 'delegates', 'lang', 'active'].filter((k) => (k === 'role' ? roleOf(old.role) !== roleOf(u.role) : JSON.stringify(old[k] == null ? '' : old[k]) !== JSON.stringify(u[k] == null ? '' : u[k])) && !(k === 'delegates' && !(old.delegates || []).length && !u.delegates.length)).map((k) => ({ k, from: old[k] == null ? '' : old[k], to: u[k] })) : [];
       if (diff.some((d) => d.k === 'role') === false && old) u.role = old.role;   // 舊的角色代碼（lead、tl…）沒改就留著
-      return { email: r.email, line: r.line, state: err.length ? 'err' : !old ? 'new' : diff.length ? 'upd' : 'same', err, warn, diff, u };
+      // 匯入後的權限和現在差在哪（名單代碼）
+      const has = (x) => (x && x.role ? permKeys(cf).filter((k) => permHit(ps.items[k], r.email, x)) : []), was = has(old), will = err.length ? was : has(u);
+      const perm = { add: will.filter((k) => !was.includes(k)), del: was.filter((k) => !will.includes(k)) };
+      return { email: r.email, line: r.line, perm, state: err.length ? 'err' : !old ? 'new' : diff.length ? 'upd' : 'same', err, warn, diff, u };
     });
     if (b.dry) return { plan };
     if (plan.some((p) => p.state === 'err')) fail('名單有錯誤，沒有匯入，請重新檢查 / The list has errors, nothing was imported');
@@ -3201,14 +3305,14 @@ const ACTIONS = {
   // 確認題的答案放在公告裡，前端判斷對錯（免費方案沒有後端，懂技術的人看得到答案；屬於讀後確認，不是考試）
   a_list: async () => {
     const me = await whoAmI();
-    if (me.internal) return { anns: (await S.list('anns')).map(annBrief), mine: (await S.get('annMe/' + me.email)) || { items: {} } };
+    if (me.internal || me.can.ann_edit) return { anns: (await S.list('anns')).map(annBrief), mine: (await S.get('annMe/' + me.email)) || { items: {} } };
     const rows = (await S.query('anns', 'targets', 'array-contains', me.email)).filter((a) => a.status === 'published');
     return { anns: rows.map(annBrief), mine: (await S.get('annMe/' + me.email)) || { items: {} } };
   },
   a_get: async (b) => {
     const me = await whoAmI();
     const a = (await S.get('anns/' + b.id)) || fail('找不到公告 / Announcement not found');
-    if (!me.internal && !(a.targets || []).includes(me.email)) fail('這則公告不是發給你的 / Not in the audience');
+    if (!me.internal && !me.can.ann_edit && !(a.targets || []).includes(me.email)) fail('這則公告不是發給你的 / Not in the audience');
     const read = await S.get(`anns/${b.id}/reads/${me.email}`);
     return { a: Object.assign({ id: b.id }, a), read };
   },
@@ -3221,7 +3325,7 @@ const ACTIONS = {
   /** 儲存草稿：還沒發布的公告直接存；已發布的公告存在 draft，發布時才產生新版本 */
   a_save: async (b) => {
     const me = await whoAmI();
-    if (!me.internal) fail('只有 TW 可以編輯公告 / TW only');
+    if (!me.can.ann_edit) fail(NO_ACCESS);
     const x = b.ann || {};
     let id = b.id;
     const old = id ? await S.get('anns/' + id) : null;
@@ -3237,7 +3341,7 @@ const ACTIONS = {
   /** 發布：第一次＝v1；之後 minor（錯字、排版，v1.1，不用重新答題）或 major（實質修改，v2，所有人重新答題、重發 SeaTalk） */
   a_publish: async (b) => {
     const me = await whoAmI();
-    if (!me.internal) fail('只有 TW 可以發布公告 / TW only');
+    if (!me.can.ann_edit) fail(NO_ACCESS);
     const us = await users(); await conf();
     const a = (await S.get('anns/' + b.id)) || fail('找不到公告 / Announcement not found');
     const d = a.draft || fail('沒有草稿 / No draft');
@@ -3278,7 +3382,7 @@ const ACTIONS = {
   /** 刪除草稿：只有從沒發布過的公告可以刪；發布過的只能下架（閱讀紀錄要保留） */
   a_delete: async (b) => {
     const me = await whoAmI();
-    if (!me.internal) fail('TW only');
+    if (!me.can.ann_edit) fail(NO_ACCESS);
     const a = (await S.get('anns/' + b.id)) || fail('找不到公告 / Announcement not found');
     if (a.status !== 'draft' || (a.versions || []).length) fail('發布過的公告不能刪除，只能下架 / Published announcements can only be unpublished');
     await S.batch([{ op: 'del', path: 'anns/' + b.id }]);
@@ -3286,14 +3390,14 @@ const ACTIONS = {
   },
   a_unpublish: async (b) => {
     const me = await whoAmI();
-    if (!me.internal) fail('TW only');
+    if (!me.can.ann_edit) fail(NO_ACCESS);
     await S.batch([{ op: 'update', path: 'anns/' + b.id, data: { status: 'archived', unpublishedAt: now(), updatedAt: now() } }]);
     return { ok: true };
   },
   /** 手動發 SeaTalk 提醒（給還沒通過的人，瀏覽器直接送） */
   a_remind: async (b) => {
     const me = await whoAmI();
-    if (!me.internal) fail('TW only');
+    if (!me.can.ann_edit) fail(NO_ACCESS);
     await conf();
     const groups = (b.groups || []).filter((g) => (cf0().seatalkGroups || {})[g] && ntVia(cf0().seatalkGroups[g]) === 'hook');     // 公告只用系統帳號發
     if (!groups.length) fail('請選擇 SeaTalk 群組 / Choose a group');
@@ -3354,14 +3458,15 @@ const ACTIONS = {
     const x = (b && b.data && b.data.conf) || (b && b.data) || {};
     ['routes', 'caseTypes', 'units', 'l1', 'tags'].forEach((k) => { if (!x[k] || typeof x[k] !== 'object') fail('這不是 RRACT 匯出的設定檔（缺少 ' + k + '） / Not an RRACT config export'); });
     await S.batch([{ op: 'set', path: 'config/main', data: x }]);
-    CONF = null; ME = null;
+    await S.batch([{ op: 'del', path: 'config/perms' }]);
+    CONF = null; ME = null; PERMS = null;
     // 示範使用者沒有的單位，列出來提醒（那些步驟會找不到處理人）
     const us = await users();
     const used = new Set(Object.values(x.routes).flatMap(routeRules).filter((v) => String(v || '').startsWith('unit:')).map((v) => v.slice(5)));
     const missing = [...used].filter((u) => !Object.values(us).some((p) => p.unit === u && p.active !== false));
     return { routes: Object.keys(x.routes).length, missing };
   },
-  dev_reset: async () => { if (!PREVIEW) fail('Preview only'); S.reset(); CONF = null; USERS = null; const keep = currentEmail; await seedPreview(); currentEmail = keep; ME = null; return { ok: true }; },
+  dev_reset: async () => { if (!PREVIEW) fail('Preview only'); S.reset(); CONF = null; USERS = null; PERMS = null; const keep = currentEmail; await seedPreview(); currentEmail = keep; ME = null; return { ok: true }; },
 };
 
 async function api(action, payload) {
@@ -3386,7 +3491,7 @@ async function api(action, payload) {
     preview: PREVIEW,
     pv2: PV2,
     api,
-    isItem, canSetPic, sopPic, driveToken: () => S.auth.driveToken(), FIELDS, OPT_NAME, optSync, MON_TYPES, monStatus, monGate, wjClash, ntVia, isIni: (c) => isIni(c, ME), canPickAgent: (c) => canPickAgent(c, ME), canSwap, NT_WHEN, NT_TOKENS, NT_QA, NT_MON, NT_REF, quizRoute, quizClash, ntDec, ntEnc, linkCfg, linksOf, driveUpload, monOwe, depOf, depWord, DEP_TYPES, monWait, monAuto, monNotes, isBtn, toBtns, mainLine, orderSteps, routeProblems, endOf, fwdBtn, btnWhy, sodOf, apCfg, apLive, apCan, fieldOff, mdOf, labelsOf, termReasons, termWhoOf, closeOptsOf, PP_DEFAULT, NOFILL_DEFAULT, addDue, missingOf, badOf, roleOf, unitExt, dayKey, typeShow, KIND_DEFAULT,
+    isItem, FEATS, permHit, canSetPic, sopPic, driveToken: () => S.auth.driveToken(), FIELDS, OPT_NAME, optSync, MON_TYPES, monStatus, monGate, wjClash, ntVia, isIni: (c) => isIni(c, ME), canPickAgent: (c) => canPickAgent(c, ME), canSwap, NT_WHEN, NT_TOKENS, NT_QA, NT_MON, NT_REF, quizRoute, quizClash, ntDec, ntEnc, linkCfg, linksOf, driveUpload, monOwe, depOf, depWord, DEP_TYPES, monWait, monAuto, monNotes, isBtn, toBtns, mainLine, orderSteps, routeProblems, endOf, fwdBtn, btnWhy, sodOf, apCfg, apLive, apCan, fieldOff, mdOf, labelsOf, termReasons, termWhoOf, closeOptsOf, PP_DEFAULT, NOFILL_DEFAULT, addDue, missingOf, badOf, roleOf, unitExt, dayKey, typeShow, KIND_DEFAULT,
     signIn: async (email) => { try { await S.auth.signIn(email); } catch (e) { throw new Error(friendly(e)); } },
     override,
     signOut: () => { ME = null; ovrTill = 0; currentEmail = null; return S.auth.signOut(); },
