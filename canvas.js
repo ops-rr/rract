@@ -476,6 +476,17 @@ const ckList = (key, opts, on) => `<div class="row" style="gap:6px 18px">${opts.
 const catOpts = (r) => { const l = (CF.quizCats || []).map((x) => [x.id, x.name]); return l.concat((r.quizCats || []).filter((k) => !l.some(([y]) => y === k)).map((k) => [k, `${k}（RRTP 已經沒有）`])); };
 /** 有專員的單位；已經勾的也列出來，才能取消 */
 const agUnits = (r) => { const has = new Set(Object.values(CF.users || {}).filter((u) => u.role === 'agent').map((u) => u.unit).concat(r.units || [])); return Object.keys(UNITS).filter((k) => has.has(k)); };
+/** 案件清單（12/26）：這條路徑的單在清單上顯示什麼，下面用一張假的單預覽 */
+function listHTML(r) {
+  const ct = cf.caseTypes[r.type], p = DB().listCfg(r, ct), F = DB().LIST_F;
+  const s = { id: 'ACT-0000-001', type: r.type, route: X.key, kind: itemR() ? 'item' : '', title: '案件標題', members: ['a'], memberNames: ['專員姓名'], rids: ['250000000000001'], source: 'online', cls: { flow: '流程', scope: '適用範圍', type: '問題類型' }, subj: { name: '文件名稱', loc: 'P.1' }, picName: '姓名' };
+  const [a, b] = DB().listCells(s, r, { a: { name: '專員姓名', unit: 'x', sup: 'b' }, b: { name: '主管姓名' } }, Object.assign({}, cf, { units: { x: { zh: '單位', en: 'Unit' } }, routes: Object.assign({}, cf.routes, { [X.key]: r }) }), false);
+  const sel = (i, n) => `<label>${n}<select class="in" data-rr="list${i}"><option value="">不顯示</option>${DB().listOpts(ct).map((k) => `<option value="${k}" ${p[i] === k ? 'selected' : ''}>${esc(F[k][0])}</option>`).join('')}</select></label>`;
+  const cell = (l) => `<td>${l.map((x, i) => `<div class="${i ? 'sub' : 'ttl'}">${esc(x)}</div>`).join('')}</td>`;
+  return `<div class="blk"><h4>案件清單</h4><div class="sub" style="margin-bottom:8px">這條路徑的單在清單上要顯示什麼。存檔後舊單也會一起變；沒有資料的那一行不顯示。</div>
+      <div class="pg">${sel(0, '標題 第一行')}${sel(1, '標題 第二行')}${sel(2, '對象 第一行')}${sel(3, '對象 第二行')}</div>
+      <table class="t" style="min-width:0;margin-top:10px"><thead><tr><th style="width:55%">標題</th><th>對象</th></tr></thead><tbody><tr>${cell(a)}${cell(b)}</tr></tbody></table></div>`;
+}
 function routeHTML(r) {
   // 只有一條路徑接 QASA 時不用分單位，欄位不顯示（12/24）
   const wjOther = r.auto === 'qasa' ? Object.keys(cf.routes).find((k) => k !== X.key && cf.routes[k].active && cf.routes[k].auto === 'qasa') : '', wc = wjOther ? DB().wjClash(cf, X.key, r) : '';
@@ -496,6 +507,7 @@ function routeHTML(r) {
       <label class="fl">誰補分類並送出<select class="in" data-rr="rAuto"><option value="qa">原本評分的 QA</option>${Object.keys(UNITS).filter((k) => !DB().unitExt(cf, k)).map((k) => `<option value="unit:${k}" ${r.autoBy === 'unit:' + k ? 'selected' : ''}>單位：${esc(UNITS[k][0])}</option>`).join('')}</select></label>
       <div class="sub" style="margin-top:6px">${String(r.autoBy || '').startsWith('unit:') ? '啟案人記成這個單位，單位裡的人都能處理；原評分 QA 另外記在案件的「QA 評分資料」。' : '啟案人就是原評分的 QA。'}</div>
       ${wjOther ? `<div class="fl" style="margin-top:10px">哪些單位的專員出現 WJ，用這條路徑開單<div class="sub" style="margin:2px 0 6px">「${esc(cf.routes[wjOther].name.zh)}」也接 QASA，所以要分單位。都不勾＝另一條沒勾到的都走這條。</div>${ckList('units', agUnits(r).map((k) => [k, UNITS[k][0]]), r.units)}</div>` : ''}` : ''}</div>` : ''}
+    ${listHTML(r)}
     <div class="blk"><h4>關注人</h4><div class="sub" style="margin-bottom:8px">不用處理、但開單起就能看這條路徑所有單的人。TW 單位、啟案人、成員的 TL、處理過的人本來就看得到，不用勾。</div>
       ${ckList('watch', [['tl_sup', '成員 TL 的主管']].concat(Object.keys(UNITS).filter((k) => DB().unitExt(cf, k)).map((k) => ['unit:' + k, `單位：${UNITS[k][0]}`])), r.watch)}</div>
     <div class="blk"><h4>畫布怎麼用</h4><ul class="help">
@@ -715,6 +727,7 @@ panel.addEventListener('change', (ev) => {
     changed(); return;
   }
   if (el.matches('input[type=text],input:not([type]),textarea')) return;
+  if (/^list\d$/.test(el.dataset.rr || '')) { push(); r.list = DB().listCfg(r, cf.caseTypes[r.type]).slice(); r.list[Number(el.dataset.rr.slice(4))] = el.value; changed(); return; }
   if (el.dataset.rr) { push(); r[{ rDec: 'disputeDecider', rArb: 'appealArbiter', rCor: 'correctionOwner', rAuto: 'autoBy', ridBy: 'ridBy' }[el.dataset.rr]] = el.value; changed(); return; }
   if (el.dataset.sp && s) { pushOnce(); if (stepSet(s, el.dataset.sp, el.value, el) === 'redraw') { renderPanel(); return; } changed(); return; }
   if (el.dataset.rl) { push(); const [k, v] = el.dataset.rl.split('|'), l = (r[k] || []).filter((x) => x !== v); r[k] = el.checked ? l.concat(v) : l; changed(); return; }

@@ -136,7 +136,7 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-26c';
+const VERSION = 'RRACT-dev-2026-12-26d';
 // 2026-12-25d：案件權限照路徑設定（看全部、可以開單），功能權限照功能設定；存 config/perms
 // 2026-12-21b：RRTP 按「確認立案」直接開單（RRTP db.js 照搬 c_create／in_create，這裡改要一起改）；QUIZ_STD 範本第 5、6、8 站改 TW BPO 管理
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
@@ -261,6 +261,42 @@ const OPT_NAME = {
 const KIND_DEFAULT = { error: { source: true, sopNode: true, l2: true, rids: true }, perf: { source: false, sopNode: false, l2: false, rids: false }, item: { source: false, sopNode: false, l2: false, rids: false } };
 const isItem = (c) => (c || {}).kind === 'item';
 const typeShow = (ct) => Object.assign({}, KIND_DEFAULT[(ct && ct.kind) || 'error'], (ct && ct.show) || {});
+
+// ───────── 案件清單要顯示什麼（12/26）：每條路徑自己選「標題」「對象」兩欄各兩行 ─────────
+// 路徑設定 list：[標題第一行, 標題第二行, 對象第一行, 對象第二行]；''＝不顯示；沒設＝用預設。清單讀最新的路徑設定，不看案件鎖住的那一份
+const LIST_F = { title: ['標題', 'Title'], name: ['人名', 'Name'], rid: ['RID', 'RID'], cnt: ['人數／RID 筆數', 'Agents / RIDs'], unit: ['單位', 'Unit'], sup: ['直屬主管', 'Supervisor'], src: ['來源', 'Source'],
+  cls: ['分類', 'Category'], doc: ['文件名稱', 'File name'], loc: ['頁碼 · PIC', 'Page · PIC'], route: ['路徑名稱', 'Route'] };
+/** 這種案件類型可以選哪些 */
+const listOpts = (ct) => { const w = typeShow(ct); return isItem(ct) ? ['title', 'cls', 'doc', 'loc', 'route'] : ['title', 'name'].concat(w.rids ? ['rid', 'cnt'] : [], ['unit', 'sup'], w.source ? ['src'] : [], ['route']); };
+/** 預設：QASA 自動開的單標題是系統組的，用 RID 比較好認；人自己寫標題的留著標題 */
+const listDef = (r, ct) => (isItem(ct) ? ['title', 'cls', 'doc', 'loc'] : (r || {}).auto === 'qasa' && typeShow(ct).rids ? ['rid', 'name', 'unit', 'sup'] : (r || {}).type === 'QUIZ' ? ['name', 'title', 'unit', 'sup'] : ['title', 'name', 'unit', 'sup']);
+const listCfg = (r, ct) => { const d = listDef(r, ct), ok = listOpts(ct), l = (r || {}).list; return Array.isArray(l) && l.length === 4 ? l.map((k, i) => (!k || ok.includes(k) ? k : d[i])) : d; };
+/** 一格的文字；s＝案件摘要，us＝使用者，pick＝這條路徑選了哪些 */
+function listVal(s, k, us, cf, en, pick) {
+  const l = (n) => (n && typeof n === 'object' ? (en ? n.en || n.zh : n.zh || n.en) || '' : String(n || '')), un = (f) => uniq((s.members || []).map(f).filter(Boolean)).join('、');
+  const few = (a, zh, e) => (a.length > 2 ? (en ? `${a[0]} +${a.length - 1} ${e}` : `${a[0]} 等 ${a.length} ${zh}`) : a.join('、')), u = (e) => (us || {})[e] || {}, nR = (s.rids || []).length, nM = (s.members || []).length;
+  if (k === 'title') {     // 人名已經放在別格，就從標題拿掉（系統組的標題用 · 隔開）
+    const p = String(s.title || '').split(' · '), q = p.filter((x) => !(s.memberNames || []).includes(x));
+    return (pick || []).includes('name') && q.length ? q.join(' · ') : s.title || '';
+  }
+  if (k === 'name') return few(s.memberNames || [], '人', 'more');
+  if (k === 'rid') return few(s.rids || [], '筆', 'more');
+  if (k === 'cnt') return en ? `${nM} agent(s) / ${nR} RID(s)` : `${nM} 人 / ${nR} 筆 RID`;
+  if (k === 'unit') return un((e) => l((cf.units || {})[u(e).unit]) || u(e).unit);
+  if (k === 'sup') return un((e) => (u(e).sup ? u(u(e).sup).name || u(e).sup : ''));
+  if (k === 'src') return s.source ? (en ? { online: 'Online', offline: 'Offline' } : { online: '線上', offline: '線下' })[s.source] || s.source : '';
+  if (k === 'cls') { const c = s.cls || {}; return [c.flow, c.scope, c.type].filter(Boolean).join(' · '); }
+  if (k === 'doc') return (s.subj || {}).name || '';
+  if (k === 'loc') return [(s.subj || {}).loc, s.picName ? 'PIC ' + s.picName : ''].filter(Boolean).join(' · ');
+  if (k === 'route') return l(((cf.routes || {})[s.route] || {}).name || s.routeName);
+  return '';
+}
+/** 清單的「標題」「對象」：各回傳要顯示的行（空的不留）；標題整格都空時放標題，才認得出是哪張單 */
+function listCells(s, r, us, cf, en) {
+  const ct = Object.assign({}, (cf.caseTypes || {})[s.type], s.kind === 'item' ? { kind: 'item' } : {}), p = listCfg(r, ct), v = p.map((k) => listVal(s, k, us, cf, en, p));
+  const a = v.slice(0, 2).filter(Boolean), b = v.slice(2).filter(Boolean);
+  return [a.length ? a : [s.title || s.id || ''], b];
+}
 
 // ───────── Monitor 觀察項目（Spec 4.6）─────────
 // 類型寫在程式裡；每條路徑在設定頁選要哪些項目、目標值、起案人可以調整的範圍
@@ -2995,6 +3031,11 @@ const ACTIONS = {
       disputeDecider: r.disputeDecider || '', appealArbiter: r.appealArbiter || '', correctionOwner: r.correctionOwner || '', steps, ends,
       noDispute: !!r.noDispute, noCorrection: !!r.noCorrection, noAgree: !!r.noAgree, oneRid: !!r.oneRid };
     if (r.ridBy === 'agent') route.ridBy = 'agent';     // 同一個 RID：每位專員各一張；沒設＝整個 RID 一張（12/25），不影響版本
+    if (Array.isArray(r.list)) {     // 案件清單顯示什麼（12/26）：和預設一樣就不存，不影響版本
+      const ct = cf.caseTypes[r.type], ok = listOpts(ct), l = r.list.map((x) => String(x || ''));
+      if (l.length !== 4 || l.some((k) => k && !ok.includes(k))) fail('案件清單的設定不正確 / invalid case list setting');
+      if (l.join() !== listDef({ type: r.type, auto: r.auto }, ct).join()) route.list = l;
+    }
     // 關注人、適用單位、測驗類別（12/23）：沒設就不存
     const watch = uniq(r.watch || []); watch.forEach((w) => { if (!rules.concat('tl_sup').includes(w)) fail('關注人的設定不正確 / invalid watcher'); }); if (watch.length) route.watch = watch;
     if (r.type === 'QUIZ') {
@@ -3554,7 +3595,7 @@ async function api(action, payload) {
     preview: PREVIEW,
     pv2: PV2,
     api,
-    isItem, FEATS, MENUS, permHit, SHOT_MAX, shotFrom, shotSend, canSetPic, sopPic, driveToken: () => S.auth.driveToken(), FIELDS, OPT_NAME, optSync, MON_TYPES, monStatus, monGate, wjClash, ntVia, isIni: (c) => isIni(c, ME), canPickAgent: (c) => canPickAgent(c, ME), canSwap, NT_WHEN, NT_TOKENS, NT_QA, NT_MON, NT_REF, quizRoute, quizClash, ntDec, ntEnc, linkCfg, linksOf, driveUpload, monOwe, depOf, depWord, DEP_TYPES, monWait, monAuto, monNotes, isBtn, toBtns, mainLine, orderSteps, routeProblems, endOf, fwdBtn, btnWhy, sodOf, apCfg, apLive, apCan, fieldOff, mdOf, labelsOf, termReasons, termWhoOf, closeOptsOf, PP_DEFAULT, NOFILL_DEFAULT, addDue, missingOf, badOf, roleOf, unitExt, dayKey, typeShow, KIND_DEFAULT,
+    isItem, FEATS, MENUS, permHit, SHOT_MAX, shotFrom, shotSend, canSetPic, sopPic, driveToken: () => S.auth.driveToken(), FIELDS, OPT_NAME, optSync, MON_TYPES, monStatus, monGate, wjClash, ntVia, isIni: (c) => isIni(c, ME), canPickAgent: (c) => canPickAgent(c, ME), canSwap, NT_WHEN, NT_TOKENS, NT_QA, NT_MON, NT_REF, quizRoute, quizClash, ntDec, ntEnc, linkCfg, linksOf, driveUpload, monOwe, depOf, depWord, DEP_TYPES, monWait, monAuto, monNotes, isBtn, toBtns, mainLine, orderSteps, routeProblems, endOf, fwdBtn, btnWhy, sodOf, apCfg, apLive, apCan, fieldOff, mdOf, labelsOf, termReasons, termWhoOf, closeOptsOf, PP_DEFAULT, NOFILL_DEFAULT, addDue, missingOf, badOf, roleOf, unitExt, dayKey, typeShow, KIND_DEFAULT, LIST_F, listOpts, listCfg, listCells,
     signIn: async (email) => { try { await S.auth.signIn(email); } catch (e) { throw new Error(friendly(e)); } },
     override,
     signOut: () => { ME = null; ovrTill = 0; currentEmail = null; return S.auth.signOut(); },

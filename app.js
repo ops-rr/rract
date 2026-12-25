@@ -141,8 +141,8 @@
       previewPick: '預覽模式：選一位示範使用者登入', previewReset: '重設示範資料', previewTag: '預覽',
       navTodo: '我的待辦', navCases: '案件', navNew: '建立案件', navAnn: '公告', navDash: 'Dashboard', navConfig: '設定', soon: '下一輪',
       errTitle: '發生錯誤', reLogin: '登入已失效，請重新登入',
-      todoEmpty: '目前沒有輪到你處理的案件', cases: '案件', tabOpen: '進行中', tabClosed: '已結束', tabAll: '全部', search: '搜尋單號、標題、成員、RID',
-      colCase: '案件', colStep: '目前步驟', colWho: '處理人', colDue: '期限', colMembers: '成員', colStatus: '狀態', empty: '沒有案件',
+      todoEmpty: '目前沒有輪到你處理的案件', cases: '案件', tabOpen: '進行中', tabClosed: '已結束', tabAll: '全部', search: '單號、RID、人名或任何關鍵字',
+      colCase: '案件', colStep: '目前步驟', colWho: '處理人', colDue: '期限', colMembers: '成員', colSubj: '對象', colStatus: '狀態', empty: '沒有案件',
       overdue: '逾期',
       st_open: '進行中', st_closed: '已結案', st_cancelled: '終止', res_improved: '已改善', res_not_improved: '未改善',
       sev_high: '高', sev_medium: '中', sev_low: '低', src_online: '線上', src_offline: '線下',
@@ -285,8 +285,8 @@
       previewPick: 'Preview: pick a demo user', previewReset: 'Reset demo data', previewTag: 'Preview',
       navTodo: 'My tasks', navCases: 'Cases', navNew: 'New case', navAnn: 'Announcements', navDash: 'Dashboard', navConfig: 'Settings', soon: 'Next round',
       errTitle: 'Something went wrong', reLogin: 'Session expired, please sign in again',
-      todoEmpty: 'Nothing is waiting for you', cases: 'Cases', tabOpen: 'Open', tabClosed: 'Finished', tabAll: 'All', search: 'Search ID, title, member, RID',
-      colCase: 'Case', colStep: 'Current step', colWho: 'With', colDue: 'Due', colMembers: 'Members', colStatus: 'Status', empty: 'No cases',
+      todoEmpty: 'Nothing is waiting for you', cases: 'Cases', tabOpen: 'Open', tabClosed: 'Finished', tabAll: 'All', search: 'Case no., RID, name or any keyword',
+      colCase: 'Case', colStep: 'Current step', colWho: 'With', colDue: 'Due', colMembers: 'Members', colSubj: 'Subject', colStatus: 'Status', empty: 'No cases',
       overdue: 'Overdue',
       st_open: 'Open', st_closed: 'Closed', st_cancelled: 'Terminated', res_improved: 'Improved', res_not_improved: 'Not improved',
       sev_high: 'High', sev_medium: 'Medium', sev_low: 'Low', src_online: 'Online', src_offline: 'Offline',
@@ -509,15 +509,16 @@
   // ───────── 案件清單（原型 Main：統計卡、分頁、篩選、表格）─────────
   function caseRows(rows) {
     if (!rows.length) return `<div class="empty-state">${esc(t('empty'))}</div>`;
-    return `<table class="t"><thead><tr><th style="width:11%">${esc(t('colCase'))}</th><th style="width:27%">${esc(t('title'))}</th><th style="width:12%">${esc(t('type'))}</th><th style="width:11%">${esc(t('colMembers'))}</th><th style="width:16%">${esc(t('colStep'))}</th><th style="width:11%">${esc(t('colWho'))}</th><th style="width:6%">${esc(t('colDue'))}</th><th style="width:6%">${esc(t('colStatus'))}</th></tr></thead><tbody>
+    return `<table class="t"><thead><tr><th style="width:11%">${esc(t('colCase'))}</th><th style="width:25%">${esc(t('title'))}</th><th style="width:11%">${esc(t('type'))}</th><th style="width:15%">${esc(t('colSubj'))}</th><th style="width:15%">${esc(t('colStep'))}</th><th style="width:11%">${esc(t('colWho'))}</th><th style="width:6%">${esc(t('colDue'))}</th><th style="width:6%">${esc(t('colStatus'))}</th></tr></thead><tbody>
       ${rows.map((s) => {
         const total = DB().mainLine(CF.conf.routes[s.route] || { steps: [] }).length || '?';
+        const [tt, sb] = DB().listCells(s, CF.conf.routes[s.route], CF.users, CF.conf, lang === 'en'), lines = (l, c) => l.map((x, i) => `<div class="${i ? 'sub' : c}">${esc(x)}</div>`).join('');   // 顯示什麼照路徑設定（12/26）
         const who = s.status !== 'open' ? '<span class="soft">—</span>' : isMine(s) ? esc(t('me')) : (s.assignees.length > 2 ? ((w) => `<span${tipAttr(w)}>${esc(w.txt)}</span>`)(whoOf(s.assignees, s.assigneeNames)) : s.assigneeNames.map(esc).join('<br>')) + (isDep(s) ? `<div class="sub">${esc(U('你是代理人', 'You are the delegate'))}</div>` : '');
         return `<tr class="click" data-case="${esc(s.id)}">
         <td><a href="#/case/${esc(s.id)}" class="cid">${esc(s.id)}</a></td>
-        <td><div class="ttl">${esc(s.title)}</div><div class="sub">${s.kind === 'item' ? esc([(s.cls || {}).flow, (s.cls || {}).scope, (s.cls || {}).type].filter(Boolean).join(' · ')) : (s.l2 || []).map((x) => esc(tagName(x))).join('、') || '—'}</div></td>
+        <td>${lines(tt, 'ttl')}</td>
         <td>${esc(L(CF.conf.caseTypes[s.type] && CF.conf.caseTypes[s.type].name))}<div class="sub">${s.source ? esc(t('src_' + s.source)) + '・' : ''}${esc(t('sev_' + s.severity))}</div></td>
-        <td>${s.kind === 'item' ? `${esc(s.subj.name)}<div class="sub">${esc([s.subj.loc, s.picName ? 'PIC ' + s.picName : ''].filter(Boolean).join(' · '))}</div>` : `${esc(t('nMembers', { a: s.members.length, r: (s.rids || []).length }))}<div class="sub">${s.memberNames.map(esc).join('、')}</div>`}</td>
+        <td>${lines(sb, '')}</td>
         <td>${s.status === 'open' ? `${s.step <= total ? esc(t('stepOf', { n: s.step, m: total })) + ' · ' : ''}${esc(L(s.stepName))}${stepTags(s)}` : '<span class="soft">—</span>'}</td>
         <td>${who}</td><td>${dueText(s)}</td><td>${statusPill(s)}</td></tr>`;
       }).join('')}</tbody></table>`;
@@ -594,22 +595,38 @@
       <div class="filters">
         <label>${esc(t('searchL'))}<input type="search" id="q" placeholder="${esc(t('search'))}"></label>
         <label>${esc(t('type'))}<select id="fType"><option value="">${esc(t('allTypes'))}</option>${Object.entries(cf.caseTypes).map(([k, x]) => `<option value="${esc(k)}">${esc(L(x.name))}</option>`).join('')}</select></label>
-        <label>${esc(t('l2'))}<select id="fL2"><option value="">${esc(t('allTags'))}</option>${Object.entries(cf.tags).map(([k, x]) => `<option value="${esc(k)}">${esc(k)} ${esc(L(x))}</option>`).join('')}</select></label>
-        <label>${esc(t('source'))}<select id="fSrc"><option value="">${esc(t('allSrc'))}</option><option value="online">${esc(t('src_online'))}</option><option value="offline">${esc(t('src_offline'))}</option></select></label>
+        <span id="fMore"></span>
       </div>
       <div class="tbox" id="box">${spinBox()}</div>`);
     let rows = [], tab = startTab || 'mine', del = null;   // del：刪除模式，記勾選的單號（只有管理員）
     const TABS = { mine: (s) => isMine(s) || isAsk(s), dep: (s) => isDep(s), open: (s) => s.status === 'open', done: (s) => s.status !== 'open' };
+    // 搜尋（12/26）：清單上看得到的字都找得到，加上沒顯示的標題、成員、RID、L1／L2；空格隔開＝都要符合
+    const hay = new Map(), textOf = (s) => {
+      if (!hay.has(s.id)) {
+        const x = document.createElement('template'), tag = (c) => { const g = CF.conf.tags[c] || {}, g1 = CF.conf.l1[g.l1] || {}; return [c, g.zh, g.en, g.l1, g1.zh, g1.en]; };
+        x.innerHTML = caseRows([s]).replace(/^[\s\S]*<\/thead>/, '').replace(/</g, ' <');
+        hay.set(s.id, [x.content.textContent, s.title].concat(s.memberNames, s.members, s.rids || [], (s.l2 || []).flatMap(tag), s.assigneeNames, s.kind === 'item' ? [s.subj.name, s.subj.loc, s.picName, s.cls.flow, s.cls.scope, s.cls.type] : []).join(' ').toLowerCase());
+      }
+      return hay.get(s.id);
+    };
+    // 篩選（12/26）：選了案件類型，才出現這個類型用得到的
+    const drawMore = () => {
+      const ty = $('#fType', main).value, ct = ty && cf.caseTypes[ty], sel = (k, n, all, os) => `<label>${esc(n)}<select data-fk="${k}"><option value="">${esc(all)}</option>${os.map(([v, x]) => `<option value="${esc(v)}">${esc(x)}</option>`).join('')}</select></label>`;
+      const vals = (k) => [...new Set(rows.filter((s) => s.type === ty).map((s) => (s.cls || {})[k]).filter(Boolean))].sort().map((x) => [x, x]);
+      $('#fMore', main).innerHTML = !ct ? '' : DB().isItem(ct) ? [['flow', U('流程', 'Flow')], ['scope', U('適用範圍', 'Scope')], ['type', U('問題類型', 'Issue type')]].map(([k, n]) => [k, n, vals(k)]).filter((x) => x[2].length).map(([k, n, o]) => sel(k, n, U('全部', 'All'), o)).join('')
+        : DB().typeShow(ct).source ? sel('source', t('source'), t('allSrc'), ['online', 'offline'].map((x) => [x, t('src_' + x)])) : '';
+      $$('[data-fk]', main).forEach((el) => el.addEventListener('input', draw));
+    };
     const draw = () => {
-      const q = $('#q', main).value.trim().toLowerCase(), ty = $('#fType', main).value, l2 = $('#fL2', main).value, src = $('#fSrc', main).value;
+      const q = $('#q', main).value.trim().toLowerCase().split(/\s+/).filter(Boolean), ty = $('#fType', main).value, more = $$('[data-fk]', main).filter((el) => el.value).map((el) => [el.dataset.fk, el.value]);
       const n = (k) => rows.filter(TABS[k]).length;
       $('#tabs', main).innerHTML = ['mine'].concat(n('dep') || tab === 'dep' ? ['dep'] : [], 'open', 'done').map((k) => `<button type="button" data-tab="${k}" class="${tab === k ? 'on' : ''}">${esc(t('tab_' + k))}${k === 'done' ? '' : ` (${n(k)})`}</button>`).join('');
       $$('#tabs button', main).forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab; draw(); }));
-      const list = rows.filter(TABS[tab]).filter((s) => (!ty || s.type === ty) && (!l2 || (s.l2 || []).includes(l2)) && (!src || s.source === src))
-        .filter((s) => !q || [s.id, s.title].concat(s.memberNames, s.members, s.rids || [], s.kind === 'item' ? [s.subj.name, s.subj.loc, s.picName] : []).join(' ').toLowerCase().includes(q));
+      const list = rows.filter(TABS[tab]).filter((s) => (!ty || s.type === ty) && more.every(([k, v]) => (k === 'source' ? s.source : (s.cls || {})[k]) === v))
+        .filter((s) => { const x = q.length ? textOf(s) : ''; return q.every((k) => x.includes(k)); });
       if (['mine', 'dep'].includes(tab)) list.sort((a, b) => (a.due || 9e15) - (b.due || 9e15));
       if (del) { drawDel(list); return; }
-      $('#box', main).innerHTML = (tab === 'mine' ? batchBanner(rows.filter(isMine)) : '') + (tab === 'mine' && !list.length && !q ? `<div class="empty-state">${esc(t('todoEmpty'))}</div>` : caseRows(list));
+      $('#box', main).innerHTML = (tab === 'mine' ? batchBanner(rows.filter(isMine)) : '') + (tab === 'mine' && !list.length && !q.length && !more.length && !ty ? `<div class="empty-state">${esc(t('todoEmpty'))}</div>` : caseRows(list));
       bindRows(main);
     };
     /** 刪除模式：勾選、輸入 DELETE 才能刪；刪了救不回來 */
@@ -634,9 +651,9 @@
       upd();
     };
     if ($('#delMode', main)) $('#delMode', main).onclick = () => { del = del ? null : new Set(); draw(); };
-    ['#q', '#fType', '#fL2', '#fSrc'].forEach((id) => $(id, main).addEventListener('input', draw));
+    $('#q', main).addEventListener('input', draw); $('#fType', main).addEventListener('input', () => { drawMore(); draw(); });
     try {
-      rows = await api('c_list');
+      rows = await api('c_list'); hay.clear(); drawMore();
       const mine = rows.filter((s) => isMine(s) || isAsk(s)), late = rows.filter(isOverdue), open = rows.filter((s) => s.status === 'open');
       const m0 = new Date(); m0.setDate(1); m0.setHours(0, 0, 0, 0);
       const closedM = rows.filter((s) => s.status === 'closed' && s.closedAt >= m0.getTime());
