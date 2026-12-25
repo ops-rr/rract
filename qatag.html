@@ -27,21 +27,27 @@ textarea.in{min-height:84px;resize:vertical;display:block}
 .foot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
 .out{background:var(--input);border:1px solid var(--border);border-radius:8px;padding:10px;white-space:pre-wrap;word-break:break-word;min-height:42px}
 .out mark{background:var(--soft);color:var(--accent)}
-.sel{position:relative}
-.bx{display:flex;flex-wrap:wrap;gap:5px;align-items:center;border:1px solid var(--border);border-radius:8px;padding:4px 30px 4px 6px;min-height:39px;background:var(--input);cursor:text;position:relative}
-.bx::after{content:"";position:absolute;right:12px;top:14px;width:7px;height:7px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);pointer-events:none}
-.sel.open .bx{border-color:var(--accent);background:#fff}
-.bx input{flex:1 1 60px;min-width:60px;border:0;background:none;outline:0;padding:4px}
+/* 標籤下拉：照 DMS 的多選（橘框、灰底小標籤、選到的整列變色、右邊打勾） */
+.sel{position:relative;--o:#EE4D2D}
+.bx{display:flex;flex-wrap:wrap;gap:4px;align-items:center;border:1px solid #D9D9D9;border-radius:4px;padding:3px 32px 3px 4px;min-height:36px;background:#fff;cursor:text;position:relative}
+.bx:hover,.sel.open .bx{border-color:var(--o)}
+.sel.open .bx{box-shadow:0 0 0 2px rgba(238,77,45,.12)}
+.bx::before{content:"";position:absolute;right:13px;top:11px;width:10px;height:10px;border:1.5px solid #B0B0B0;border-radius:50%;pointer-events:none}
+.bx::after{content:"";position:absolute;right:10px;top:22px;width:6px;height:1.5px;background:#B0B0B0;transform:rotate(45deg);pointer-events:none}
+.bx input{flex:1 1 60px;min-width:60px;border:0;background:none;outline:0;padding:3px 6px}
 .sel:not(.open) .chip~input{flex:0 0 1px;min-width:1px;width:1px;padding:0}
-.chip{background:var(--soft);color:var(--accent);border-radius:5px;padding:1px 2px 1px 8px;display:flex;align-items:center;max-width:100%}
+.chip{background:#F5F5F5;border:1px solid #EDEDED;border-radius:3px;padding:0 2px 0 8px;display:flex;align-items:center;max-width:100%;color:#333}
 .chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.chip button{border:0;background:none;cursor:pointer;font-size:16px;line-height:1;padding:4px 7px}
-.ls{position:absolute;z-index:9;left:0;right:0;top:calc(100% + 4px);max-height:290px;overflow:auto;border:1px solid var(--border);border-radius:8px;background:#fff;box-shadow:0 8px 24px rgba(20,24,40,.18)}
-.gr{position:sticky;top:0;background:#eef0f4;padding:5px 10px;font-size:12px;font-weight:700}
-.op{display:flex;gap:9px;padding:7px 10px;cursor:pointer;align-items:flex-start}
-.op:hover,.op.cur{background:#f1f2f7}
-.op input{accent-color:var(--accent);margin:4px 0 0;pointer-events:none;flex:none}
-.op[aria-selected=true]{color:var(--accent);font-weight:700}
+.chip button{border:0;background:none;cursor:pointer;font-size:15px;line-height:1;padding:4px 6px;color:#8C8C8C}
+.chip button:hover{color:#333}
+.ls{position:absolute;z-index:9;left:0;right:0;top:calc(100% + 4px);max-height:290px;overflow:auto;border-radius:4px;background:#fff;padding:4px 0;box-shadow:0 6px 20px rgba(0,0,0,.16)}
+.gr{padding:8px 12px 3px;font-size:12px;color:#8C8C8C}
+.op{display:flex;gap:10px;padding:7px 12px;cursor:pointer;align-items:center;color:#333}
+.op span{flex:1}
+.op:hover,.op.cur{background:#F5F5F5}
+.op[aria-selected=true]{background:#FFF4F0;font-weight:700}
+.op[aria-selected=true]:hover,.op[aria-selected=true].cur{background:#FFE9E2}
+.op[aria-selected=true]::after{content:"";flex:none;width:5px;height:10px;margin:0 5px 3px 0;border:solid var(--o);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
 </style>
 </head>
 <body>
@@ -66,7 +72,7 @@ textarea.in{min-height:84px;resize:vertical;display:block}
   </div>
 </main>
 <script src="config.js?v=20261224g"></script>
-<script type="module" src="db.js?v=20261225d"></script>
+<script type="module" src="db.js?v=20261225e"></script>
 <script>
 // =================================================================
 // QA 標籤（2026-12-25）：選 L1／L2、寫評語，組成「02-01︿03-01︿評語」，複製後貼到 DMS 的 Overall comment
@@ -96,7 +102,7 @@ function draw() {
   const w = $('q').value.trim().replace(/[-－]/g, '').toLowerCase();
   $('ls').innerHTML = Object.keys(L1).sort().map((a) => {
     const l = Object.keys(TAGS).sort().filter((k) => k.startsWith(a) && (!w || (k + TAGS[k] + L1[a]).toLowerCase().includes(w)));
-    return l.length ? `<div class="gr">${esc(a)} ${esc(L1[a])}</div>` + l.map((k) => `<div class="op" role="option" data-k="${k}" aria-selected="${on.includes(k)}"><input type="checkbox" tabindex="-1" aria-hidden="true" ${on.includes(k) ? 'checked' : ''}><span>${show(k)}　${esc(TAGS[k])}</span></div>`).join('') : '';
+    return l.length ? `<div class="gr">${esc(a)} ${esc(L1[a])}</div>` + l.map((k) => `<div class="op" role="option" data-k="${k}" aria-selected="${on.includes(k)}"><span>${show(k)}　${esc(TAGS[k])}</span></div>`).join('') : '';
   }).join('') || '<div class="mut" style="padding:12px">找不到符合的標籤</div>';
   drawCur(); drawOut();
 }
@@ -159,7 +165,7 @@ $('clear').onclick = () => { on = []; $('txt').value = ''; $('bad').hidden = tru
 
 function gate(msg, login) {
   $('app').hidden = !!msg; $('gate').hidden = !msg; $('gateMsg').textContent = msg || '';
-  $('gateLogin').hidden = !login; $('gateTab').hidden = !(login && inShell);
+  $('gateLogin').hidden = !login; $('gateTab').hidden = true;     // 登入視窗開不起來時才出現
 }
 async function onUser(u) {
   if (!u) { gate('請先登入 RRACT（公司 Google 帳號），登入一次就會記住', true); return; }
@@ -177,7 +183,7 @@ async function onUser(u) {
 }
 $('gateLogin').onclick = async () => {
   $('gateLogin').disabled = true;
-  try { await DB().signIn(); } catch (e) { $('gateMsg').textContent = `登入沒有完成：${zh(e)}${inShell ? '。可以改用新分頁開啟這一頁' : ''}`; }
+  try { await DB().signIn(); } catch (e) { $('gateMsg').textContent = `登入沒有完成：${zh(e)}${inShell ? '。請再按一次「登入」；還是不行，就改用新分頁開啟這一頁' : ''}`; $('gateTab').hidden = !inShell; }
   $('gateLogin').disabled = false;
 };
 $('gateTab').onclick = () => window.open(location.href.split(/[?#]/)[0], '_blank');

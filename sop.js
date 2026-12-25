@@ -834,7 +834,7 @@ function gate(msg, login) {
   $("gate").style.display = msg ? "" : "none";
   $("gateMsg").textContent = msg || "";
   $("gateLogin").style.display = login ? "" : "none";
-  $("gateTab").style.display = login && inShell ? "" : "none";
+  $("gateTab").style.display = "none";     // 登入視窗開不起來時才出現
 }
 
 async function onUser(u) {
@@ -860,7 +860,7 @@ async function onUser(u) {
 
 $("gateLogin").onclick = async () => {
   $("gateLogin").disabled = true;
-  try { await DB().signIn(); } catch (e) { $("gateMsg").textContent = "登入沒有完成：" + zh(e) + "。可以改按「在新分頁登入」，登入後這裡會自動更新。"; }
+  try { await DB().signIn(); } catch (e) { $("gateMsg").textContent = "登入沒有完成：" + zh(e) + (inShell ? "。請再按一次「登入」；還是不行，就改按「在新分頁登入」。" : "。請再按一次「登入」。"); if (inShell) $("gateTab").style.display = ""; }
   $("gateLogin").disabled = false;
 };
 $("gateTab").onclick = () => openTab(new URL("./", location.href.split(/[?#]/)[0]).href);

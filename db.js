@@ -55,7 +55,7 @@ async function firestoreStore() {
       });
     },
     auth: {
-      signIn: () => A.signInWithPopup(auth, new A.GoogleAuthProvider()),
+      signIn: () => { const g = new A.GoogleAuthProvider(); g.setCustomParameters({ prompt: 'select_account' }); return A.signInWithPopup(auth, g); },     // 每次都先選帳號，不會直接用瀏覽器現有的那個
       signOut: () => { drv = null; return A.signOut(auth); },
       /** 上傳到 Google Drive 的授權（drive.file：只能動 RRACT 自己上傳的檔案）；用目前登入的人的身分 */
       driveToken: async () => {
