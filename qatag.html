@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QA 標籤</title>
+<style>
+:root{--bg:#F3F5F9;--input:#F8F9FC;--text:#1B1F3B;--label:#3A3F5C;--muted:#646A86;--border:#DCE1EB;--accent:#000180;--soft:#E6E7F5;--bad:#A63A08;--badbg:#FDEEE2;--ok:#15703A;--okbg:#E7F7EF}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:13.5px/1.55 "Microsoft JhengHei","Noto Sans TC","PingFang TC",sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+main{max-width:480px;margin:0 auto;padding:12px}
+.ttl{font-size:15px;font-weight:700;margin-bottom:8px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.card{background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:12px}
+.h{font-weight:700;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.mut{font-weight:400;color:var(--muted);font-size:12.5px}
+.in{width:100%;border:1px solid var(--border);border-radius:8px;padding:8px 10px;background:var(--input)}
+textarea.in{min-height:84px;resize:vertical;display:block}
+.f{display:block;margin:12px 0 4px;font-size:12.5px;color:var(--label)}
+.warn{background:var(--badbg);color:var(--bad);border-radius:8px;padding:8px 10px;margin-top:8px;font-size:12.5px}
+.good{background:var(--okbg);color:var(--ok);border-radius:8px;padding:8px 10px;margin-top:8px}
+.btn{border:1px solid var(--border);background:#fff;border-radius:20px;padding:8px 16px;cursor:pointer;font-weight:700}
+.btn.p{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.foot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.out{background:var(--input);border:1px solid var(--border);border-radius:8px;padding:10px;white-space:pre-wrap;word-break:break-word;min-height:42px}
+.out mark{background:var(--soft);color:var(--accent)}
+.sel{position:relative}
+.bx{display:flex;flex-wrap:wrap;gap:5px;align-items:center;border:1px solid var(--border);border-radius:8px;padding:4px 30px 4px 6px;min-height:39px;background:var(--input);cursor:text;position:relative}
+.bx::after{content:"";position:absolute;right:12px;top:14px;width:7px;height:7px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);pointer-events:none}
+.sel.open .bx{border-color:var(--accent);background:#fff}
+.bx input{flex:1 1 60px;min-width:60px;border:0;background:none;outline:0;padding:4px}
+.sel:not(.open) .chip~input{flex:0 0 1px;min-width:1px;width:1px;padding:0}
+.chip{background:var(--soft);color:var(--accent);border-radius:5px;padding:1px 2px 1px 8px;display:flex;align-items:center;max-width:100%}
+.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip button{border:0;background:none;cursor:pointer;font-size:16px;line-height:1;padding:4px 7px}
+.ls{position:absolute;z-index:9;left:0;right:0;top:calc(100% + 4px);max-height:290px;overflow:auto;border:1px solid var(--border);border-radius:8px;background:#fff;box-shadow:0 8px 24px rgba(20,24,40,.18)}
+.gr{position:sticky;top:0;background:#eef0f4;padding:5px 10px;font-size:12px;font-weight:700}
+.op{display:flex;gap:9px;padding:7px 10px;cursor:pointer;align-items:flex-start}
+.op:hover,.op.cur{background:#f1f2f7}
+.op input{accent-color:var(--accent);margin:4px 0 0;pointer-events:none;flex:none}
+.op[aria-selected=true]{color:var(--accent);font-weight:700}
+</style>
+</head>
+<body>
+<main>
+  <div id="gate" class="card"><div id="gateMsg">載入中…</div>
+    <div class="foot"><button class="btn p" id="gateLogin" hidden>登入</button><button class="btn" id="gateTab" hidden>改用新分頁開啟</button></div></div>
+  <div id="app" hidden>
+    <div class="ttl" id="ttl"><span>QA 標籤</span><span class="mut" id="who"></span></div>
+    <div class="card">
+      <div class="h">L1／L2 標籤<span class="mut">可複選</span></div>
+      <div class="sel" id="sel"><div class="bx" id="bx"><input id="q" role="combobox" aria-expanded="false" aria-controls="ls" aria-label="選標籤" autocomplete="off"></div><div class="ls" id="ls" role="listbox" aria-multiselectable="true" hidden></div></div>
+      <label class="f" for="txt">Overall comment</label>
+      <textarea class="in" id="txt" placeholder="輸入評語。貼上有標籤的舊評語會自動拆開"></textarea>
+      <div class="warn" id="bad" hidden></div>
+    </div>
+    <div class="card">
+      <div class="h">複製到 DMS 的內容</div>
+      <div class="out" id="out"></div>
+      <div class="foot"><button class="btn p" id="copy">複製</button><button class="btn" id="clear">清除</button></div>
+      <div id="msg" role="status"></div>
+    </div>
+  </div>
+</main>
+<script src="config.js?v=20261224g"></script>
+<script type="module" src="db.js?v=20261225b"></script>
+<script>
+// =================================================================
+// QA 標籤（2026-12-25）：選 L1／L2、寫評語，組成「02-01︿03-01︿評語」，複製後貼到 DMS 的 Overall comment
+// 標籤讀 RRACT 設定 → L1／L2（停用的不出現）；這一頁只讀不寫
+// 可以直接用瀏覽器打開，也可以嵌在 RR Helper 的懸浮視窗（qa_tag.html）
+// =================================================================
+const SEP = '︿';
+const HEAD = /^\s*(\d{2})\s*[-－–—]?\s*(\d{2})\s*[︿＾^]\s*/;     // 開頭的一個標籤，容許手打的各種符號
+const $ = (id) => document.getElementById(id);
+const DB = () => window.RRACT_DB;
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const show = (k) => k.slice(0, 2) + '-' + k.slice(2);
+const zh = (e) => String((e && e.message) || e).split(' / ')[0];
+
+// 只接受插件嵌入；被其他網站嵌入時不運作
+const inShell = window.parent !== window;
+const blocked = inShell && !/^chrome-extension:\/\//.test(String((location.ancestorOrigins || [])[0] || ''));
+
+let L1 = {}, TAGS = {}, on = [], cur = -1;
+
+// ---------- 標籤下拉 ----------
+
+function draw() {
+  $('bx').querySelectorAll('.chip').forEach((x) => x.remove());
+  $('q').insertAdjacentHTML('beforebegin', on.map((k) => `<span class="chip"><span title="${show(k)} ${esc(TAGS[k])}">${show(k)} ${esc(TAGS[k])}</span><button type="button" data-rm="${k}" aria-label="移除 ${show(k)}">×</button></span>`).join(''));
+  $('q').placeholder = on.length ? '' : '請選擇，可搜尋代碼或名稱';
+  const w = $('q').value.trim().replace(/[-－]/g, '').toLowerCase();
+  $('ls').innerHTML = Object.keys(L1).sort().map((a) => {
+    const l = Object.keys(TAGS).sort().filter((k) => k.startsWith(a) && (!w || (k + TAGS[k] + L1[a]).toLowerCase().includes(w)));
+    return l.length ? `<div class="gr">${esc(a)} ${esc(L1[a])}</div>` + l.map((k) => `<div class="op" role="option" data-k="${k}" aria-selected="${on.includes(k)}"><input type="checkbox" tabindex="-1" aria-hidden="true" ${on.includes(k) ? 'checked' : ''}><span>${show(k)}　${esc(TAGS[k])}</span></div>`).join('') : '';
+  }).join('') || '<div class="mut" style="padding:12px">找不到符合的標籤</div>';
+  drawCur(); drawOut();
+}
+const opts = () => [...$('ls').querySelectorAll('.op')];
+function drawCur() { opts().forEach((x, i) => x.classList.toggle('cur', i === cur)); if (opts()[cur]) opts()[cur].scrollIntoView({ block: 'nearest' }); }
+function openList(v) {
+  $('ls').hidden = !v; $('sel').classList.toggle('open', v); $('q').setAttribute('aria-expanded', v);
+  if (!v) { cur = -1; if ($('q').value) { $('q').value = ''; draw(); } }
+}
+function pick(k) {
+  on = on.includes(k) ? on.filter((x) => x !== k) : on.concat(k);
+  const y = $('ls').scrollTop; draw(); $('ls').scrollTop = y;
+}
+$('ls').onmousedown = (e) => e.preventDefault();     // 點選項時游標留在輸入框，選單不關，可以連續選
+$('ls').onclick = (e) => { const x = e.target.closest('[data-k]'); if (x) pick(x.dataset.k); };
+$('bx').onclick = (e) => { const x = e.target.closest('[data-rm]'); if (x) { pick(x.dataset.rm); return; } $('q').focus(); openList(true); };
+$('q').onfocus = () => openList(true);
+$('q').onblur = () => openList(false);
+$('q').oninput = () => { cur = $('q').value ? 0 : -1; openList(true); draw(); };
+$('q').onkeydown = (e) => {
+  if (e.isComposing) return;     // 注音還在選字
+  const n = opts().length;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); openList(true); if (n) cur = (cur + (e.key === 'ArrowDown' ? 1 : cur < 0 ? 0 : -1) + n) % n; drawCur(); }
+  else if (e.key === 'Enter') { e.preventDefault(); if (opts()[cur]) { const k = opts()[cur].dataset.k; if ($('q').value) { $('q').value = ''; cur = -1; } pick(k); } }
+  else if (e.key === 'Escape') openList(false);
+  else if (e.key === 'Backspace' && !$('q').value && on.length) pick(on.at(-1));
+};
+
+// ---------- 評語與結果 ----------
+
+const result = () => on.map((k) => show(k) + SEP).join('') + $('txt').value.trim();
+function drawOut() {
+  const h = on.map((k) => show(k) + SEP).join(''), t = $('txt').value.trim();
+  $('out').innerHTML = h || t ? `<mark>${h}</mark>${esc(t)}` : '<span class="mut">選標籤、輸入評語後會出現在這裡</span>';
+  $('copy').disabled = !on.length || !t;
+  $('msg').innerHTML = '';
+}
+$('txt').oninput = () => {
+  let s = $('txt').value, m; const bad = []; let hit = false;
+  while ((m = s.match(HEAD))) { const k = m[1] + m[2]; hit = true; if (!TAGS[k]) bad.push(k); else if (!on.includes(k)) on.push(k); s = s.slice(m[0].length); }
+  if (hit) {
+    $('txt').value = s;
+    $('bad').hidden = !bad.length; $('bad').textContent = `代碼 ${bad.map(show).join('、')} 不在標籤清單裡，已拿掉，請重新選。`;
+    draw();
+  } else drawOut();
+};
+/** 嵌在別的網站裡時，新的複製方式可能不能用，改用舊的 */
+async function copyText(s) {
+  try { await navigator.clipboard.writeText(s); return true; } catch (_) { /* 往下 */ }
+  const a = document.createElement('textarea'); a.value = s; a.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(a); a.select();
+  let ok = false; try { ok = document.execCommand('copy'); } catch (_) { /* 往下 */ }
+  a.remove(); return ok;
+}
+$('copy').onclick = async () => {
+  $('msg').innerHTML = await copyText(result()) ? '<div class="good">已複製，貼到 DMS 的 Overall comment。</div>' : '<div class="warn">瀏覽器不允許複製，請手動選取上面的文字。</div>';
+};
+$('clear').onclick = () => { on = []; $('txt').value = ''; $('bad').hidden = true; draw(); };
+
+// ---------- 登入與啟動 ----------
+
+function gate(msg, login) {
+  $('app').hidden = !!msg; $('gate').hidden = !msg; $('gateMsg').textContent = msg || '';
+  $('gateLogin').hidden = !login; $('gateTab').hidden = !(login && inShell);
+}
+async function onUser(u) {
+  if (!u) { gate('請先登入 RRACT（公司 Google 帳號），登入一次就會記住', true); return; }
+  gate('載入中…');
+  try {
+    const me = await DB().api('me');
+    if (!me.internal) { gate(`這個功能只開放 TW 同仁（${u.email}）`, true); return; }
+    const { conf, users } = await DB().api('cfg');
+    L1 = Object.fromEntries(Object.entries(conf.l1 || {}).map(([k, v]) => [k, v.zh]));
+    TAGS = Object.fromEntries(Object.entries(conf.tags || {}).filter(([, v]) => v.active !== false).map(([k, v]) => [k, v.zh]));
+    on = on.filter((k) => TAGS[k]);
+    $('who').textContent = ((users || {})[u.email] || {}).name || u.email;
+    gate(''); draw();
+  } catch (e) { gate(`${zh(e)}（${u.email}）`, true); }
+}
+$('gateLogin').onclick = async () => {
+  $('gateLogin').disabled = true;
+  try { await DB().signIn(); } catch (e) { $('gateMsg').textContent = `登入沒有完成：${zh(e)}${inShell ? '。可以改用新分頁開啟這一頁' : ''}`; }
+  $('gateLogin').disabled = false;
+};
+$('gateTab').onclick = () => window.open(location.href.split(/[?#]/)[0], '_blank');
+function start() {
+  if (blocked) { gate('這一頁請直接打開，或在 RR Helper 裡使用', false); return; }
+  if (inShell) $('ttl').firstElementChild.textContent = '';     // 視窗標題列已經有名稱
+  if (DB().error) { gate(DB().error, false); return; }
+  DB().onAuth(onUser);
+}
+if (window.RRACT_DB) start(); else window.addEventListener('rract-db-ready', start, { once: true });
+</script>
+</body>
+</html>
