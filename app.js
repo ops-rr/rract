@@ -2897,15 +2897,24 @@
   /** 這個人在每條路徑看得到什麼、能不能開單、處理哪幾站（照選的單位、角色算） */
   function permResult(email, x) {
     const cf = CF.conf, P = CF.perms.items, hit = (k) => DB().permHit(P[k], email, x), role = DB().roleOf(x.role), hasTeam = Object.values(CF.users).some((u) => u.active && u.sup === email && email);
-    const when = (rule) => (rule === 'unit:' + x.unit ? ' ' : rule === 'member' && role === 'agent' ? U('（自己是成員時）', ' (as the member)') : rule === 'member_tl' && hasTeam ? U('（成員是自己帶的）', ' (own team)') : rule === 'pic' && role !== 'agent' ? U('（被指定為 PIC 時）', ' (when chosen as PIC)') : '');
+    // 現在就有的和「被選到才有」的分開寫，不要混在一起
+    const soft = (zh, en) => `<div class="sub">${esc(U(zh, en))}</div>`, none = `<span class="soft">${esc(U('沒有', 'None'))}</span>`, ext = !!x.isExt, sees = [], opens = [];
     const rows = Object.entries(cf.routes).filter(([, r]) => r.active).map(([k, r]) => {
-      const s = hit('see:' + k), o = hit('open:' + k), st = r.steps.slice(1).map((y) => { const w = when(y.assignee); return w && L(y.name) + w.trim(); }).filter(Boolean), it = (cf.caseTypes[r.type] || {}).kind === 'item';
-      const see = s ? `${esc(U('全部', 'All'))}<div class="sub">${esc(permLab(s))}</div>` : `${esc(U('跟自己有關的', 'Related to them'))}${it && o ? `<div class="sub">${esc(U('側邊欄另外看得到同一份簡報的回報', 'Side panel also shows reports on the same deck'))}</div>` : ''}`;
-      return `<tr><td>${esc(permRoute(k).name)}</td><td>${see}</td><td>${o ? `${esc(U('可以', 'Yes'))}<div class="sub">${esc(permLab(o))}</div>` : `<span class="soft">${esc(U('不行', 'No'))}</span>`}</td><td>${st.map(esc).join('、') || '<span class="soft">—</span>'}</td></tr>`;
+      const s = hit('see:' + k), o = hit('open:' + k), st = r.steps.slice(1), it = (cf.caseTypes[r.type] || {}).kind === 'item', name = permRoute(k).name;
+      const mine = st.filter((y) => y.assignee === 'unit:' + x.unit || (y.assignee === 'member_tl' && hasTeam)), pic = role !== 'agent' && st.some((y) => y.assignee === 'pic'), mem = role === 'agent' && st.some((y) => y.assignee === 'member');
+      if (s) sees.push(name); if (o) opens.push(name);
+      const see = s ? `${esc(U('全部', 'All'))}<div class="sub">${esc(permLab(s))}</div>` : mine.length || o || ext ? `${esc(U('跟自己有關的', 'Related to them'))}${it && o ? soft('側邊欄另外看得到同一份簡報的回報', 'Side panel also shows reports on the same deck') : ''}` : none + soft('有相關的單才看得到', 'Only if a case involves them');
+      const own = o ? st.filter((y) => y.assignee === 'initiator').map((y) => L(y.name)) : [];
+      const later = own.length ? `<div class="sub">${esc(U('自己開的單：', 'Own cases: ') + own.join('、'))}</div>` : pic ? soft('被選為 PIC 才需要', 'Only if chosen as PIC') : mem ? soft('被加進案件才需要', 'Only if added to a case') : '';
+      return `<tr><td>${esc(name)}</td><td>${see}</td><td>${o ? `${esc(U('可以', 'Yes'))}<div class="sub">${esc(permLab(o))}</div>` : `<span class="soft">${esc(U('不行', 'No'))}</span>`}</td><td>${mine.length ? mine.map((y) => esc(L(y.name))).join('、') : none}${later}</td></tr>`;
     });
-    const fs = DB().FEATS.filter((f) => hit(f.k)).map((f) => L(f.name));
     if (x.active === false) return `<b>${esc(U('停用，不能登入', 'Inactive, cannot sign in'))}</b>`;
-    return `<b>${esc(U('這個人的權限', 'What this person can do'))}</b><div class="tbox"><table class="t" style="min-width:0"><thead><tr><th style="width:32%">${esc(t('route'))}</th><th>${esc(U('看得到', 'Sees'))}</th><th style="width:18%">${esc(U('開單', 'Create'))}</th><th style="width:26%">${esc(U('處理', 'Handles'))}</th></tr></thead><tbody>${rows.join('')}</tbody></table></div><div><b>${esc(U('功能：', 'Features: '))}</b>${esc(fs.join('、') || U('沒有', 'None'))}</div>`;
+    const fs = DB().FEATS.filter((f) => hit(f.k)).map((f) => L(f.name));
+    const sum = role === 'admin' ? U('管理員：全部都看得到、都能用', 'Admin: sees and uses everything') : [
+      sees.length === rows.length ? U('看得到全部案件', 'Sees all cases') : sees.length ? U('看得到全部：', 'Sees all: ') + sees.join('、') : U('只看得到跟自己有關的案件', 'Only sees cases related to them'),
+      opens.length === rows.length ? U('每條路徑都可以開單', 'Can create on every route') : opens.length ? U('可以開單：', 'Can create: ') + opens.join('、') : U('不能開單', 'Cannot create cases'),
+      U('功能：', 'Features: ') + (fs.join('、') || U('沒有', 'none'))].join(U('；', '; '));
+    return `<b>${esc(U('這個人的權限', 'What this person can do'))}</b><div class="rsum">${esc(sum)}</div><div class="tbox"><table class="t" style="min-width:0"><thead><tr><th style="width:26%">${esc(t('route'))}</th><th style="width:28%">${esc(U('看得到', 'Sees'))}</th><th style="width:18%">${esc(U('開單', 'Create'))}</th><th>${esc(U('處理', 'Handles'))}</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
   }
   function cfgUsers(body) {
     const cf = CF.conf;
