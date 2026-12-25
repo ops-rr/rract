@@ -129,7 +129,7 @@
       brNote: '結案時若未達標，可以轉處置（另外 {n} 步），轉處置後才會出現在案件上。',
       sbSkip: '未經過', sbLate: '逾期', sbBrL: '未達標轉處置時', sbCreateNow: '建立（你）', monDaysS: '觀察 {n} 天',
       cfgExport: '匯出設定', cfgExportHint: '下載目前的路徑、案件類型、單位、L1/L2，給預覽模式匯入測試', cfgExported: '已下載設定檔，到預覽模式的設定頁按「匯入正式設定」', cfgImport: '匯入正式設定', cfgImported: '已匯入 {n} 條路徑', cfgImpMissing: '；這些單位沒有示範使用者，相關步驟會找不到處理人：{u}（可以在「使用者與角色」新增）',
-      ct_labels: '顯示名稱', lbLead: '案件結果和清單上小標籤的文字。全系統共用；只改顯示的文字，什麼時候出現由系統判斷。', lbKind: '類別', lbWhen: '什麼時候出現', lbRes: '結果', lbTag: '標籤', lbw_res_improved: '主線結案（達標）', lbw_res_withdrawn: '平反或爭議成立，整張單撤案', lbw_res_disposed: '處置分支走完結案', lbw_res_cancelled: '按「終止案件」', lbw_tag_returned: '這一步是被退回來的', lbw_tag_extended: '在追蹤步驟且延長觀察過', lbw_tag_disp: '已轉處置、還在處置分支', lbTermLead: '終止案件時要選的原因。用過的只能停用。', lbRestore: '還原預設', lbRestoreAsk: '確定把顯示名稱和終止原因還原成預設？',
+      ct_labels: '顯示名稱', lbLead: '案件結果和清單上小標籤的文字。全系統共用；只改顯示的文字，什麼時候出現由系統判斷。', lbKind: '類別', lbWhen: '什麼時候出現', lbRes: '結果', lbTag: '標籤', lbw_res_improved: '主線結案（達標）', lbw_res_withdrawn: '平反或爭議成立，整張單撤案', lbw_res_disposed: '處置分支走完結案', lbw_res_cancelled: '按「終止案件」', lbw_tag_returned: '這一步是被退回來的（有按鈕文字時顯示按鈕文字，沒有才用這裡）', lbw_tag_extended: '在追蹤步驟且延長觀察過', lbw_tag_disp: '已轉處置、還在處置分支', lbTermLead: '終止案件時要選的原因。用過的只能停用。', lbRestore: '還原預設', lbRestoreAsk: '確定把顯示名稱和終止原因還原成預設？',
       feMin: '最小', feMax: '最大', feUnits: '從哪些單位選', feNotMember: '不能選成員本人', feDMin: '最早', feDMax: '最晚', feDSubmit: '送出當天之後', feDToday: '今天', feDMonEnd: '追蹤期結束日', fePlanDue: '這是計畫完成日', ft_int: '整數', ft_person: '選人', ct_calendar: '假日表', calLead: '時限設成「台灣工作天」的步驟會跳過週末和這裡的放假日；補班日照常算工作天。一行一個日期，後面寫「放假」或「補班」，整份貼上後儲存（會取代原本的）。', calYear: '{y} 年放假 {n} 天', calOn: '補班 {n} 天', calNone: '還沒有假日資料，現在只跳過週末', calSaved: '已儲存：放假 {a} 天、補班 {b} 天', planSt: '計畫', plan_done: '已完成', plan_early: '提前達標，免繼續執行', plan_miss: '未完成', plan_wip: '進行中',
       judgeL: '判定方式', judge_count: '達標次數夠', judge_each: '每次都要達標', judge_avg: '近 N 次平均', judgeN: '看最近', judgeNU: '次', pMon: '追蹤站', autoCloseL: '達標就自動結案（已改善），不經過結案站', noFillLead: '「無法補齊成績」的原因選項', noFillT: '無法補齊成績', noFillHint: '例如專員離職；選原因、在上面 Remark 說明，送到下一站判斷', noFillBtn: '無法補齊，送出', coThr: '門檻：近 N 次平均 ≥', coThr2: '且比立案時高', coThr3: '分，立案時分數取自', coBasePick: '選欄位', act_nofill: '無法補齊成績',
       pickOutcome: '請先選結果', ppLeftN: '這一步還可以延期 {n} 次，每次 {d} 天', ppPick: '選延期原因', postponeBtnD: '延期 {d} 天', fwdOptL: '結果', closeNoImproved: '這條路徑的結案站沒有開放「已改善」，請用右邊的選項。', extDaysFixed: '從今天起延長 {n} 天',
@@ -273,7 +273,7 @@
       brNote: 'If not met at close, the case can go to disposition ({n} more steps); they appear on the case only after that.',
       sbSkip: 'Skipped', sbLate: 'Overdue', sbBrL: 'If not met, disposition', sbCreateNow: 'Create (you)', monDaysS: 'monitor {n} days',
       cfgExport: 'Export settings', cfgExportHint: 'Download routes, case types, units and L1/L2 to import into preview mode', cfgExported: 'Settings file downloaded. In preview mode, open Settings and click Import live settings', cfgImport: 'Import live settings', cfgImported: '{n} route(s) imported', cfgImpMissing: '; no demo users in these units, so their steps have no assignee: {u} (add users under Users and roles)',
-      ct_labels: 'Display names', lbLead: 'Wording for case results and the small tags in the case list. Shared by the whole system; only the text changes, the system still decides when each one appears.', lbKind: 'Kind', lbWhen: 'When it appears', lbRes: 'Result', lbTag: 'Tag', lbw_res_withdrawn: 'Appeal or dispute upheld, case withdrawn', lbw_res_improved: 'Closed on the main line (target met)', lbw_res_disposed: 'Closed after the disposition branch', lbw_res_cancelled: 'Terminate case', lbw_tag_returned: 'This step was returned', lbw_tag_extended: 'In the tracking step after an extension', lbw_tag_disp: 'Referred, still in the disposition branch', lbTermLead: 'Reasons to choose when terminating a case. Used ones can only be turned off.', lbRestore: 'Restore defaults', lbRestoreAsk: 'Restore the display names and termination reasons to the defaults?',
+      ct_labels: 'Display names', lbLead: 'Wording for case results and the small tags in the case list. Shared by the whole system; only the text changes, the system still decides when each one appears.', lbKind: 'Kind', lbWhen: 'When it appears', lbRes: 'Result', lbTag: 'Tag', lbw_res_withdrawn: 'Appeal or dispute upheld, case withdrawn', lbw_res_improved: 'Closed on the main line (target met)', lbw_res_disposed: 'Closed after the disposition branch', lbw_res_cancelled: 'Terminate case', lbw_tag_returned: 'This step was returned (shows the button text when there is one)', lbw_tag_extended: 'In the tracking step after an extension', lbw_tag_disp: 'Referred, still in the disposition branch', lbTermLead: 'Reasons to choose when terminating a case. Used ones can only be turned off.', lbRestore: 'Restore defaults', lbRestoreAsk: 'Restore the display names and termination reasons to the defaults?',
       feMin: 'Min', feMax: 'Max', feUnits: 'Pick from units', feNotMember: 'Not the member', feDMin: 'Earliest', feDMax: 'Latest', feDSubmit: 'From the day sent', feDToday: 'Today', feDMonEnd: 'End of tracking', fePlanDue: 'This is the plan due date', ft_int: 'Whole number', ft_person: 'Person', ct_calendar: 'Holidays', calLead: 'Steps timed in TW working days skip weekends and the days off listed here; make-up workdays count as working days. One date per line followed by 放假 (off) or 補班 (workday). Pasting replaces the whole list.', calYear: '{y}: {n} days off', calOn: '{n} make-up workdays', calNone: 'No holidays yet; only weekends are skipped', calSaved: 'Saved: {a} days off, {b} make-up workdays', planSt: 'Plan', plan_done: 'Completed', plan_early: 'Not needed, target met early', plan_miss: 'Not completed', plan_wip: 'In progress',
       judgeL: 'Judge by', judge_count: 'Enough passes', judge_each: 'Every test passes', judge_avg: 'Average of last N', judgeN: 'last', judgeNU: 'tests', pMon: 'Tracking', autoCloseL: 'Close automatically (improved) when on target, skipping the close step', noFillLead: 'Reasons for "cannot complete scores"', noFillT: 'Cannot complete scores', noFillHint: 'For example the agent left. Pick a reason, explain in the Remark above, and send it to the next step', noFillBtn: 'Send without full scores', coThr: 'Threshold: last-N average ≥', coThr2: 'and up by', coThr3: 'points from the baseline in', coBasePick: 'Field', act_nofill: 'Cannot complete scores',
       pickOutcome: 'Choose an outcome first', ppLeftN: '{n} postponement(s) left for this step, {d} day(s) each', ppPick: 'Reason', postponeBtnD: 'Postpone {d} day(s)', fwdOptL: 'Outcome', closeNoImproved: 'Improved is not enabled at this close step. Use the options on the right.', extDaysFixed: 'Extends {n} day(s) from today',
@@ -525,7 +525,7 @@
   /** 目前步驟旁的小標籤（12/18）：退回重寫、延長觀察中、處置分支 */
   function stepTags(s) {
     const out = [];
-    if (s.retN) out.push(`<span class="pill red">${esc(LB('tag_returned'))} · ${esc(t('nthTime', { n: s.retN }))}</span>`);
+    if (s.retN) out.push(`<span class="pill red">${esc(L(s.retL || (s.last || {}).label) || LB('tag_returned'))} · ${esc(t('nthTime', { n: s.retN }))}</span>`);
     if (s.extN && s.action === 'monitor') out.push(`<span class="pill late">${esc(LB('tag_extended'))}</span>`);
     if (s.inBr) out.push(`<span class="pill mine">${esc(LB('tag_disp'))}</span>`);
     return out.length ? `<div class="tags">${out.join('')}</div>` : '';
@@ -714,18 +714,43 @@
   }
   /** 截圖縮圖：滑過（或用鍵盤移到）放大到畫面的 80%，點一下開 Drive 原圖；沒有小圖的舊單改成文字連結 */
   async function loadShots(main) {
-    const box = $('[data-shots]', main); if (!box) return;
-    const imgs = (await api('s_shots', { id: box.dataset.shots }).catch(() => ({ imgs: {} }))).imgs;
+    const boxes = $$('[data-shots]', main); if (!boxes.length) return;
+    const imgs = (await api('s_shots', { id: boxes[0].dataset.shots }).catch(() => ({ imgs: {} }))).imgs;
     const hide = () => $$('.shot-big').forEach((x) => x.remove());
-    $$('[data-n]', box).forEach((a) => {
-      const src = imgs[a.dataset.n]; let wait = 0;
-      if (!src) { a.textContent = U(`第 ${a.dataset.n} 張（在 Google Drive 看）`, `Image ${a.dataset.n} (open in Google Drive)`); return; }
-      a.innerHTML = ''; a.append(Object.assign(new Image(), { src, alt: `${t('shotsL')} ${a.dataset.n}` }));
+    boxes.flatMap((box) => $$('[data-n]', box)).forEach((a) => {
+      const src = imgs[a.dataset.n], no = a.dataset.i || a.dataset.n; let wait = 0;
+      if (!src) { a.textContent = U(`第 ${no} 張（在 Google Drive 看）`, `Image ${no} (open in Google Drive)`); return; }
+      a.innerHTML = ''; a.append(Object.assign(new Image(), { src, alt: `${t('shotsL')} ${no}` }));
       const show = () => { hide(); const d = document.createElement('div'); d.className = 'shot-big'; d.append(Object.assign(new Image(), { src, alt: '' })); document.body.append(d); };
       a.onmouseenter = () => { wait = setTimeout(show, 150); }; a.onfocus = () => { if (a.matches(':focus-visible')) show(); };
       a.onmouseleave = a.onblur = a.onclick = () => { clearTimeout(wait); hide(); };
     });
   }
+  /** 某一次處理附的截圖 */
+  const shotThumbs = (id, l) => (l && l.length ? `<div class="shots sm" data-shots="${esc(id)}">${l.map((x, i) => `<a href="https://drive.google.com/file/d/${encodeURIComponent(x.f)}/view" target="_blank" rel="noopener" data-n="${esc(x.k)}" data-i="${i + 1}">…</a>`).join('')}</div>` : '');
+  /** 貼截圖的框：Ctrl+V 或選檔案；圖先留在畫面上，按送出才上傳 */
+  const shotDir = (c) => { const sop = CF.conf.sop || {}; return (sop.type === c.type && sop.folder) || ((upDirs(c) || {}).case || {}).folder || ''; };
+  const shotBox = (ok) => `<div class="shbox" data-shot tabindex="0">${ok ? `<div class="row"><span class="sub" style="margin:0">${esc(U(`在這裡或 Remark 按 Ctrl+V 貼上截圖，最多 ${DB().SHOT_MAX} 張`, `Paste screenshots here or in the Remark (Ctrl+V), up to ${DB().SHOT_MAX}`))}</span><span class="spacer"></span><button class="btn sm" type="button" data-shpick>${esc(U('選圖片', 'Choose'))}</button><input type="file" accept="image/*" multiple hidden></div><div class="shots sm"></div>` : `<span class="sub" style="margin:0">${esc(U('這個單位還沒設定上傳資料夾，不能附截圖。請管理員到 設定 → 單位 填寫。', 'No upload folder is set for this unit, so screenshots cannot be attached. Ask an admin to set it in Settings > Units.'))}</span>`}</div>`;
+  function shotDraw(bx) {
+    const l = bx._shots || [];
+    $('.shots', bx).innerHTML = l.map((x, i) => `<span class="shd"><img src="${x.img}" alt="${esc(t('shotsL'))} ${i + 1}"><button type="button" data-shdel="${i}" aria-label="${esc(t('remove'))} ${i + 1}">×</button></span>`).join('');
+    $$('[data-shdel]', bx).forEach((b) => { b.onclick = () => { l.splice(Number(b.dataset.shdel), 1); shotDraw(bx); }; });
+  }
+  async function shotAdd(bx, files) {
+    bx._shots = bx._shots || [];
+    const left = DB().SHOT_MAX - bx._shots.length; if (files.length > left) toast(U(`最多 ${DB().SHOT_MAX} 張`, `Up to ${DB().SHOT_MAX}`));
+    for (const f of files.slice(0, left)) { try { bx._shots.push(await DB().shotFrom(f)); } catch (e) { toast(half2(e.message)); } }
+    shotDraw(bx);
+  }
+  function bindShots(main) {
+    $$('[data-shpick]', main).forEach((b) => { const bx = b.closest('[data-shot]'), inp = $('input[type=file]', bx); b.onclick = () => inp.click(); inp.onchange = () => { const l = [...inp.files]; inp.value = ''; shotAdd(bx, l); }; });
+  }
+  // 貼在哪個按鈕的框，就算哪個按鈕的；畫面上只有一個可以貼的框時，貼在別處也算它的
+  document.addEventListener('paste', (e) => {
+    const f = [...((e.clipboardData || {}).items || [])].filter((x) => x.type.startsWith('image/')).map((x) => x.getAsFile()).filter(Boolean); if (!f.length) return;
+    const own = e.target.closest && e.target.closest('[data-bx], .ap'), all = $$('#main [data-shot]').filter((x) => $('[data-shpick]', x)), bx = own ? all.find((x) => own.contains(x)) : all.length === 1 ? all[0] : null;
+    if (!bx) return; e.preventDefault(); shotAdd(bx, f);
+  });
   window.addEventListener('hashchange', () => document.querySelectorAll('.shot-big').forEach((x) => x.remove()));
   /** 可以當 PIC 的人：在職、不是專員 */
   const picOpts = (not) => Object.entries(CF.users).filter(([e, u]) => u.active && u.role !== 'agent' && e !== not).sort((a, b) => a[1].name.localeCompare(b[1].name)).map(([e, u]) => `<option value="${esc(e)}">${esc(u.name)}（${esc(L(CF.conf.units[u.unit]) || u.unit)}）</option>`).join('');
@@ -1136,7 +1161,7 @@
     if (c.monitor) c._monOk = c.members.filter((m) => m.status !== 'removed').every((m) => DB().monStatus(c.monitor, d.mon || [], m.id, Date.now()).ok);
     const open = c.status === 'open';
     const myTurn = open && d.canAct;
-    vSnap = c.snap; vUp = { id: c.id, dir: upDirs(c) };
+    vSnap = c.snap; vUp = { id: c.id, dir: upDirs(c) }; shotOk = !!shotDir(c);
     const isB = DB().isBtn(c.snap);   // 畫布版的路徑：處理區照這一站的按鈕畫（12/22）
     const apL = DB().apLive(c), apC = myTurn && DB().apCan(c);   // 平反（12/22）
     const mineAll = d.mine.includes('') || d.mine.includes('*') || adm();
@@ -1200,10 +1225,10 @@
         <aside class="sidecol">
           ${open ? sideActions(c, step) : ''}
           ${stBox(d)}
-          <section class="box"><h2>${esc(t('log'))}</h2>${logList(d.log, c.snap, c)}</section>
+          <section class="box"><div class="row"><h2>${esc(t('log'))}</h2>${((n) => (n ? `<span class="pill red">${esc(U(`共退回 ${n} 次`, `Returned ${n} time(s) in total`))}</span>` : ''))(d.log.filter((l) => l.act === 'return' && l.n).length)}</div>${logList(d.log, c.snap, c)}</section>
         </aside>
       </div>`;
-    bindCaseActions(main, c, step); bindAsk(main, c); bindFix(main); loadShots(main);
+    bindCaseActions(main, c, step); bindAsk(main, c); bindFix(main); bindShots(main); loadShots(main);
     // 其他動作：點了才展開原因和確認
     $$('[data-side]', main).forEach((btn) => btn.addEventListener('click', () => {
       const k = btn.dataset.side, f = $('#sideForm', main);
@@ -1697,7 +1722,7 @@
   function logList(log, snap, c) {
     if (!log.length) return '<div class="soft small">—</div>';
     return `<div class="logl">${[...log].reverse().map((l) => `<div class="li"><div class="t2">${esc(fmtDT(l.at))} · ${esc(t('stepNo'))} ${l.step}</div>
-      <div><b>${esc(l.label ? L(l.label) : t('act_' + l.act))}</b> · ${esc(byName(l))}${l.ovr ? `（${esc(U('管理員代為處理', 'admin, acting for others'))}）` : ''}${l.actingFor ? `（${esc(t('actingFor', { who: uName(l.actingFor) }))}）` : ''}${l.reasonName ? `：［${esc(L(l.reasonName))}］` : ''}${logNote(l) ? `${l.reasonName ? '' : COL()}${esc(logNote(l))}` : ''}${l.act === 'mon_update' ? chgText(l, c) : ''}${l.label && snap && l.to !== undefined ? `<div class="sub" style="margin:0">→ ${esc(goName(snap, l.to))}</div>` : ''}${/^https?:\/\//.test(l.link || '') ? `<div>${l.links && (l.links.length > 1 || l.links[0].rm || l.links[0].file) ? linksShow(l.links) : `<a href="${esc(gUrl(l.link))}" target="_blank" rel="noopener">${esc(U('連結', 'Link'))}</a>`}</div>` : ''}</div></div>`).join('')}</div>`;
+      <div><b>${esc(l.label ? L(l.label) : t('act_' + l.act))}</b>${l.n && l.act === 'return' ? ` <span class="pill red">${esc(t('retNth', { n: l.n }))}</span>` : ''} · ${esc(byName(l))}${l.ovr ? `（${esc(U('管理員代為處理', 'admin, acting for others'))}）` : ''}${l.actingFor ? `（${esc(t('actingFor', { who: uName(l.actingFor) }))}）` : ''}${l.reasonName ? `：［${esc(L(l.reasonName))}］` : ''}${logNote(l) ? `${l.reasonName ? '' : COL()}${esc(logNote(l))}` : ''}${l.act === 'mon_update' ? chgText(l, c) : ''}${l.label && snap && l.to !== undefined ? `<div class="sub" style="margin:0">→ ${esc(goName(snap, l.to))}</div>` : ''}${/^https?:\/\//.test(l.link || '') ? `<div>${l.links && (l.links.length > 1 || l.links[0].rm || l.links[0].file) ? linksShow(l.links) : `<a href="${esc(gUrl(l.link))}" target="_blank" rel="noopener">${esc(U('連結', 'Link'))}</a>`}</div>` : ''}${c ? shotThumbs(c.id, l.shots) : ''}</div></div>`).join('')}</div>`;
   }
   /** 退回原因（12/16）：只在這一步是被退回來的時候顯示；紀錄裡的「→ 2：」是給處理紀錄看的，這裡拿掉 */
   /** QASA 上的專員和單子不同（12/25）：啟案人、負責補分類的單位或管理員決定；其他人只看到提示，BPO 不顯示是誰 */
@@ -1745,14 +1770,14 @@
     const to = lr.act === 'correction' ? 1 : lr.btn ? lr.to : m ? Number(m[1]) : 0;
     if (to !== c.step || (c.stepAt && lr.at < c.stepAt - 5000)) return '';
     const why = lr.reasonName ? `${L(lr.reasonName)} · Remark${COL()}` : '';
-    return `<div class="banner warn"><b>${esc(t('returnedNote'))}</b>${esc(why)}${esc(m ? m[2] : lr.note || '')}<span class="sub" style="margin:0"> · ${esc(uName(lr.by))}${lr.n ? ' · ' + esc(t('retNth', { n: lr.n })) : ''}</span></div>`;
+    return `<div class="banner warn"><b>${esc(t('returnedNote'))}</b>${esc(why)}${esc(m ? m[2] : lr.note || '')}<span class="sub" style="margin:0"> · ${esc(uName(lr.by))}${lr.n ? ' · ' + esc(t('retNth', { n: lr.n })) : ''}</span>${/^https?:\/\//.test(lr.link || '') ? `<div>${linksShow(lr.links || lr.link)}</div>` : ''}${shotThumbs(c.id, lr.shots)}</div>`;
   }
   /** 上一站交代的事（畫布版）：退回、平反、轉處置這類按鈕寫的原因、Remark、連結，讓接手的人先看到 */
   function lastBox(c) {
-    const x = c.last; if (!x || x.auto || c.step === 1 || (!x.note && !x.link && (!x.reasonName || x.kind === 'fwd'))) return '';
+    const x = c.last; if (!x || x.auto || c.step === 1 || (!x.note && !x.link && !x.shots && (!x.reasonName || x.kind === 'fwd'))) return '';
     const s = c.snap.steps.find((y) => y.no === x.step);
     return `<div class="banner ${x.kind === 'fwd' ? 'info' : 'warn'}"><b>${esc(L(x.label))}</b><span class="sub" style="margin:0"> · ${esc(uName(x.by))}${s ? ` · ${s.no}. ${esc(L(s.name))}` : ''}</span>
-      ${x.reasonName ? `<div>${esc(L(x.reasonName))}</div>` : ''}${x.note ? `<div>${esc(x.note).replace(/\n/g, '<br>')}</div>` : ''}${/^https?:\/\//.test(x.link || '') ? `<div>${linksShow(x.links || x.link)}</div>` : ''}</div>`;
+      ${x.reasonName ? `<div>${esc(L(x.reasonName))}</div>` : ''}${x.note ? `<div>${esc(x.note).replace(/\n/g, '<br>')}</div>` : ''}${/^https?:\/\//.test(x.link || '') ? `<div>${linksShow(x.links || x.link)}</div>` : ''}${shotThumbs(c.id, x.shots)}</div>`;
   }
   /** 這一步實際要填的欄位組：條件欄位（showIf）對所有成員都不成立的組不算（12/16） */
   function liveGroups(c, step) {
@@ -1771,6 +1796,7 @@
   const END_LB = { improved: 'res_improved', notimp: 'res_not_improved', disp: 'res_disposed', cancel: 'res_cancelled', withdraw: 'res_withdrawn' };
   const half2 = (s) => { const i = String(s).indexOf(' / '); return i < 0 ? s : lang === 'en' ? s.slice(i + 3) : s.slice(0, i); };   // 「中文 / English」取目前語言那半
   /** 一顆按鈕＝一個框（12/22 畫布版）：藍框送出、紅框退回、橘框其他。設定頁的畫面預覽也用這個；why＝現在不能按的原因 */
+  let shotOk = true;     // 這張單有沒有可以放截圖的資料夾；設定頁的預覽一律當成有
   function btnBox(snap, b, why, extra) {
     const e = DB().endOf(snap, b.to), live = (l) => (l || []).filter((o) => !o.off), fwd = b.kind === 'fwd';
     const list = fwd ? live(b.opts) : live(b.reasons).length ? live(b.reasons) : e && e.out === 'cancel' ? live(DB().termReasons(CF.conf)) : [];
@@ -1778,7 +1804,8 @@
     const inner = why ? `<div class="why">${esc(half2(why))}</div>` : `${b.days ? `<div class="sub" style="margin:0">${esc(t('extDaysFixed', { n: b.days }))}</div>` : ''}
       ${list.length ? `<label class="fl2"><span>${esc(fwd ? t('fwdOptL') : b.kind === 'ret' ? t('rrLabel') : U('原因', 'Reason'))} <b class="req">*</b></span><select class="in" data-b="pick"><option value="">${esc(t('rrPick'))}</option>${list.map((o) => `<option value="${esc(o.k)}">${esc(L(o))}</option>`).join('')}</select></label>` : ''}
       ${(b.remark || 'none') !== 'none' ? `<textarea rows="2" data-b="note" aria-label="${esc(rl)}" placeholder="${esc(rl + (b.remark === 'req' ? U('（必填）', ' (required)') : U('（選填）', ' (optional)')))}"></textarea>` : ''}
-      ${b.link ? linkBox('', {}, 'data-b="link"', 'case') : ''}`;
+      ${b.link ? linkBox('', {}, 'data-b="link"', 'case') : ''}
+      ${b.shot ? shotBox(shotOk) : ''}`;
     return `<div class="ap ${cls}${why ? ' off' : ''}" data-bx="${esc(b.id)}"><div><div class="ap-h">${esc(L(b.label) || '—')}</div><div class="sub" style="margin:0">→ ${esc(goName(snap, b.to))}</div></div>${inner}
       <div class="row">${extra || ''}<span class="spacer"></span><button class="btn ${fwd ? 'primary' : b.kind === 'ret' ? 'back-btn' : 'oth-btn'}" type="button" data-press="${esc(b.id)}" ${why ? 'disabled' : ''}>${esc(L(b.label) || '—')}</button></div></div>`;
   }
@@ -1828,8 +1855,8 @@
     // 往下走的結果選項（12/18）：純分類，有設才出現
     const fos = ['reply', 'review', 'check', 'monitor'].includes(step.action) && c.step !== 1 ? (step.fwdOpts || []).filter((o) => !o.off) : [];
     const fwdSel = fos.length ? `<label class="fl2"><span>${esc(t('fwdOptL'))} <b class="req">*</b></span><select id="fwdOpt" class="in"><option value="">${esc(t('rrPick'))}</option>${fos.map((o) => `<option value="${esc(o.k)}">${esc(L(o))}</option>`).join('')}</select></label>` : '';
-    let fwdT = '', fwdB = '';
-    if (c.step === 1) { fwdT = t('fwdTo', { to: nm(c.returnedFrom || (DB().isBtn(c.snap) ? DB().fwdBtn(step).to : 2)) }); fwdB = `<button class="btn primary" type="button" data-a="resubmit">${esc(c.returnedFrom ? t('resubmit') : t('submit'))}</button>`; }
+    let fwdT = '', fwdB = '', shot1 = '';
+    if (c.step === 1) { const sh1 = c.returnedFrom || !DB().isBtn(c.snap) ? (step.btns || []).some((x) => x.shot) : false; fwdT = t('fwdTo', { to: nm(c.returnedFrom || (DB().isBtn(c.snap) ? DB().fwdBtn(step).to : 2)) }); fwdB = `<button class="btn primary" type="button" data-a="resubmit">${esc(c.returnedFrom ? t('resubmit') : t('submit'))}</button>`; shot1 = sh1 ? shotBox(shotOk) : ''; }
     else if (['reply', 'monitor'].includes(step.action)) { fwdT = next ? t('fwdTo', { to: nm(next.no) }) : t('submit'); fwdB = save + `<button class="btn primary" type="button" data-a="submit">${esc(t('submit'))}</button>`; }
     else if (['review', 'check'].includes(step.action)) { fwdT = next ? t('fwdApprove', { to: nm(next.no) }) : t('approve'); fwdB = ((step.groups || []).length ? save : '') + `<button class="btn primary" type="button" data-a="approve">${esc(t('approve'))}</button>`; }
     else if (step.action === 'close' && step.branch) { fwdT = t('closeDisp'); fwdB = `<button class="btn primary" type="button" data-a="close">${esc(t('closeDisp'))}</button>`; }
@@ -1865,7 +1892,7 @@
       ${step.action === 'monitor' && !c.monitor ? `<div class="sub">${esc(t('monitorSoon'))}</div>` : ''}
       <div class="apwrap n${1 + (backBox ? 1 : 0) + (back.length ? 1 : 0)}">
         <div class="ap fwd"><div class="ap-h">${esc(fwdT)}</div>${fwdSel}<textarea id="actNote" rows="2" placeholder="${esc(t('actNotePh'))}"></textarea>
-          <div class="row">${pp}${pp2}<span class="spacer"></span>${fwdB}</div></div>
+          ${shot1}<div class="row">${pp}${pp2}<span class="spacer"></span>${fwdB}</div></div>
         ${backBox || back.length ? `${backBox}${back.length ? `<div class="ap other"><div class="ap-h">${esc(t('backTitleClose'))}</div><textarea id="othNote" rows="1" placeholder="${esc(t('actNotePh'))}"></textarea>${back.join('')}</div>` : ''}` : ''}
       </div>
       <div id="aerr" class="small err-text"></div></section>`;
@@ -1909,11 +1936,15 @@
       if ((DB().endOf(c.snap, bt.to) || {}).out === 'cancel' && !confirm(t('cancelAsk', { id: c.id }))) return;
       const all = $$('[data-press], [data-a]', main), was = all.map((x) => x.disabled);
       all.forEach((x) => { x.disabled = true; }); $('#aerr', main).textContent = '';
+      const sb = $('[data-shot]', bx), im = (sb && sb._shots) || [];
       try {
+        if (im.some((x) => !x.f)) await DB().driveToken();     // 上傳授權會跳視窗，要在按下按鈕的當下
         if ($$('[name*="|"]', main).length) await api('c_save', { id: c.id, vals: collectVals(main) });
         const mo = main._mon && main._mon();
         if (mo && (mo.entries.length || mo.note)) { const r = await api('c_mon_save', { id: c.id, entries: mo.entries, note: mo.note }); if (r.autoClosed) { toast(t('advanced')); viewCase(c.id); return; } }
-        const r = await api('c_act', { id: c.id, act: 'press', btn: bt.id, note: v('note'), reason: v('pick'), outcome: v('pick'), links: $('[data-b=link]', bx) ? DB().linksOf(lkPack($('[data-b=link]', bx))) : [] });
+        const p = { id: c.id, act: 'press', btn: bt.id, note: v('note'), reason: v('pick'), outcome: v('pick'), links: $('[data-b=link]', bx) ? DB().linksOf(lkPack($('[data-b=link]', bx))) : [] };
+        if (im.length) { await api('c_act', Object.assign({ check: true }, p)); p.shots = await DB().shotSend(c.id, im, shotDir(c)); }
+        const r = await api('c_act', p);
         toast(r.advanced ? t('advanced') : t('submittedPart'));
         viewCase(c.id);
       } catch (e) { $('#aerr', main).textContent = e.message; all.forEach((x, i) => { x.disabled = was[i]; }); }
@@ -1925,6 +1956,8 @@
       if (a === 'dispose' && !confirm(t('disposeAsk'))) return;
       $$('[data-a]', main).forEach((x) => { x.disabled = true; });
       try {
+        const sb = a === 'resubmit' && $('[data-shot]', main), im = (sb && sb._shots) || [];
+        if (im.some((x) => !x.f)) await DB().driveToken();
         const hasFields = $$('[name*="|"]', main).length > 0;
         // 會重新載入頁面的動作，先把已填的內容存成草稿，避免消失（12/16：申請延期、退回、要求更正）
         if (hasFields && ['save', 'submit', 'approve', 'resubmit', 'postpone', 'return', 'correction'].includes(a)) await api('c_save', { id: c.id, vals: collectVals(main) });
@@ -1940,6 +1973,7 @@
         if (a === 'cancel') { const tr = b.closest('.ap.other') ? $('#termReason2', main) : $('#termReason', main); if (tr) p.reason = tr.value; }
         if (['approve', 'submit'].includes(a) && $('#fwdOpt', main)) p.outcome = $('#fwdOpt', main).value;
         if (a === 'postpone') { p.days = $('#ppDays', main) ? Number($('#ppDays', main).value) || 0 : 0; p.reason = $('#ppReason', main).value; }
+        if (im.length) { await api('c_act', Object.assign({ check: true }, p)); p.shots = await DB().shotSend(c.id, im, shotDir(c)); }
         const r = await api('c_act', p);
         if (a === 'submit') toast(r.advanced ? t('advanced') : t('submittedPart'));
         viewCase(c.id);
@@ -2468,7 +2502,7 @@
     });
   }
   const inLang = (l, fn) => { const o = lang; lang = l; try { return fn(); } finally { lang = o; } };
-  const withFields = (fields, opts, fn) => { const a = CF.fields, b = CF.opts, s = vSnap; const u = vUp; CF.fields = fields; CF.opts = opts; vSnap = null; vUp = { id: '', dir: { case: { folder: 'PREVIEW' } } }; try { return fn(); } finally { CF.fields = a; CF.opts = b; vSnap = s; vUp = u; } };
+  const withFields = (fields, opts, fn) => { const a = CF.fields, b = CF.opts, s = vSnap; const u = vUp, so = shotOk; shotOk = true; CF.fields = fields; CF.opts = opts; vSnap = null; vUp = { id: '', dir: { case: { folder: 'PREVIEW' } } }; try { return fn(); } finally { CF.fields = a; CF.opts = b; vSnap = s; vUp = u; shotOk = so; } };
   /** 畫布要用的工具 */
   const cvCtx = (key, route, x) => Object.assign({ DB, CF, api, esc, U, lang, key, route, inLang, withFields, btnBox, groupBlock, monItemsHtml, readMonItems }, x || {});
   function cfgRoutes(body) {

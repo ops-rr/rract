@@ -104,7 +104,8 @@ function issueOf(r) {
     wait: names.length > 2 ? names[0] + " 等 " + names.length + " 人" : names.join("、"),
     pic: r.picName + (r.pic2Name ? "（副 " + r.pic2Name + "）" : ""),
     due: open && r.due ? new Date(r.due).getMonth() + 1 + "/" + new Date(r.due).getDate() : "", late: open && !!r.due && r.due < Date.now(),
-    reply: last && last.note ? (last.label ? last.label.zh + "：" : "") + last.note + "（" + last.by + "）" : "",
+    reply: last && (last.note || last.link || last.sn) ? (last.label ? last.label.zh + (last.note ? "：" : "") : "") + last.note + "（" + last.by + "）" : "",
+    replyLink: (last && last.link) || "", replySn: (last && last.sn) || 0,
     shots: r.shots || [], plus: (r.plus || []).length, plusMine: (r.plus || []).includes(email),
     // 主線每一站：走過 done、目前 now、還沒到空白
     line: line.map((s, i) => ({ name: s.zh, at: (s.done || {}).at, skip: ((s.done || {}).label || {}).zh, st: !open ? (r.result === "improved" ? "done" : "") : at >= 0 && i < at ? "done" : i === at ? "now" : "" })),
@@ -257,7 +258,8 @@ function buildItem(it, mode) {
   if (it.reply) {
     const rp = document.createElement("div");
     rp.className = "reply";
-    rp.textContent = it.reply;
+    rp.textContent = it.reply + (it.replySn ? " · 附圖 " + it.replySn + " 張" : "") + (it.replyLink ? "　" : "");
+    if (it.replyLink) rp.append(linkBtn(it, { url: it.replyLink }));
     card.append(rp);
   }
 
@@ -383,13 +385,17 @@ function buildDetail(it) {
     if (!c) { body.append(v.error || "讀取中…"); return; }
     add("問題內容", c.scenario);
     add("建議更改作法", c.suggest);
-    const notes = v.log.filter((l) => l.note).map((l) => {
+    const notes = v.log.filter((l) => l.note || l.link || (l.shots || []).length).map((l) => {
       const r = document.createElement("div"), w = document.createElement("div"), x = document.createElement("div");
       r.className = "note-r";
       w.className = "note-w";
-      w.textContent = userName(l.by) + " · " + (l.label ? l.label.zh : { resubmit: "補充說明", comment: "留言", setpic: "更換 PIC", reassign: "改派" }[l.act] || "紀錄");
+      w.textContent = userName(l.by) + " · " + (l.label ? l.label.zh : { resubmit: "補充說明", comment: "留言", setpic: "更換 PIC", reassign: "改派" }[l.act] || "紀錄") + (l.n && l.act === "return" ? " · 第 " + l.n + " 次退回" : "");
       x.textContent = l.note;
-      r.append(w, x);
+      r.append(w);
+      if (l.note) r.append(x);
+      const ls = l.links && l.links.length ? l.links : l.link ? [{ url: l.link }] : [];
+      if (ls.length) { const y = document.createElement("div"); y.className = "note-l"; y.append(...ls.map((o) => linkBtn(it, o))); r.append(y); }
+      if ((l.shots || []).length) { const y = document.createElement("div"); y.className = "ph"; y.append(...l.shots.map((o, i) => noteShot(o, i, v.imgs))); r.append(y); }
       return r;
     });
     if (notes.length) add("處理說明", notes);
@@ -397,7 +403,7 @@ function buildDetail(it) {
   const read = async () => {
     if (it.data || (v.c && v.at === it.updatedAt) || v.busy) return;
     v.busy = true;
-    try { const r = await DB().api("c_get", { id: it.id }); v.c = r.c; v.log = r.log; v.at = it.updatedAt; v.error = ""; } catch (e) { v.error = zh(e); }
+    try { const r = await DB().api("c_get", { id: it.id }); v.imgs = r.log.some((l) => (l.shots || []).length) ? (await DB().api("s_shots", { id: it.id }).catch(() => ({ imgs: {} }))).imgs : {}; v.c = r.c; v.log = r.log; v.at = it.updatedAt; v.error = ""; } catch (e) { v.error = zh(e); }
     v.busy = false;
     if (box.isConnected) draw(); else renderIssues();
   };
@@ -407,13 +413,47 @@ function buildDetail(it) {
   return box;
 }
 
+/** 處理時附的連結：同一份簡報直接切到那一頁，其他的開新分頁 */
+function linkBtn(it, o) {
+  const b = document.createElement("button"), id = (String(o.url).match(/\/presentation\/d\/([\w-]+)/) || [])[1];
+  b.className = "link";
+  b.textContent = o.rm || o.file || (id && /slide=id\./.test(o.url) ? "看修改的那一頁" : "開啟連結");
+  b.title = o.url;
+  b.onclick = () => { if (inShell && id && id === it.pid && page.pid === it.pid) toShell({ t: "go", url: o.url }); else openTab(o.url); };
+  return b;
+}
+/** 處理時附的截圖：縮圖，點一下放大；沒有小圖就到 Drive 看 */
+function noteShot(o, i, imgs) {
+  const url = "https://drive.google.com/file/d/" + encodeURIComponent(o.f) + "/view", src = (imgs || {})[o.k], b = document.createElement("button");
+  if (!src) { b.className = "link"; b.textContent = "第 " + (i + 1) + " 張（在 Google Drive 看）"; b.onclick = () => openTab(url); return b; }
+  b.className = "th";
+  b.title = "點一下放大";
+  b.append(Object.assign(new Image(), { src, alt: "截圖 " + (i + 1) }));
+  b.onclick = () => bigShot(src, url);
+  return b;
+}
+function bigShot(src, url) {
+  const d = document.createElement("div"), bar = document.createElement("div"), a = document.createElement("button"), x = document.createElement("button");
+  d.className = "big"; bar.className = "big-bar";
+  a.textContent = "開原圖"; a.onclick = (e) => { e.stopPropagation(); openTab(url); };
+  x.textContent = "關閉";
+  if (url) bar.append(a);
+  bar.append(x);
+  d.append(Object.assign(new Image(), { src, alt: "截圖" }), bar);
+  const close = () => { d.remove(); document.removeEventListener("keydown", esc); }, esc = (e) => { if (e.key === "Escape") close(); };
+  d.onclick = close;
+  document.addEventListener("keydown", esc);
+  document.body.append(d);
+  x.focus();
+}
+
 // ---------- 在清單直接處理這一站 ----------
 // 按鈕、Remark、原因、連結都讀這張單的路徑設定，規則由 RRACT 檢查，跟在案件頁按是同一個動作
 
 async function openAct(it) {
   if (!details[it.id]) details[it.id] = { open: true };   // 處理時把內容一起打開
   else details[it.id].open = true;
-  const a = acts[it.id] = { ...(acts[it.id] || { pick: "", note: "", reason: "", link: "" }), open: true, c: null, error: "" };
+  const a = acts[it.id] = { ...(acts[it.id] || { pick: "", note: "", reason: "", link: "", shots: [] }), open: true, c: null, error: "" };
   renderIssues();
   try {
     a.c = (await DB().api("c_get", { id: it.id })).c;
@@ -426,7 +466,7 @@ async function openAct(it) {
 /** 這一站可以在這裡按的按鈕；要填欄位、要追蹤的站回傳空的（到 RRACT 處理） */
 function actBtns(c) {
   const s = c.snap.steps.find((x) => x.no === c.step) || {};
-  if (c.step === 1) return [{ id: "_resubmit", kind: "fwd", label: { zh: "重新送出" }, remark: "opt", to: 0 }];   // 被退回補充說明
+  if (c.step === 1) return [{ id: "_resubmit", kind: "fwd", label: { zh: "重新送出" }, remark: "opt", to: 0, shot: (s.btns || []).some((x) => x.shot) }];   // 被退回補充說明
   return (s.groups || []).length || s.action === "monitor" ? [] : s.btns || [];
 }
 
@@ -439,6 +479,7 @@ function actGo(c, b) {
 function buildAct(it) {
   const a = acts[it.id], box = document.createElement("div"), mk = (tag, cls, txt) => { const x = document.createElement(tag); if (cls) x.className = cls; if (txt) x.textContent = txt; return x; };
   box.className = "act";
+  box.dataset.it = it.id;
   const close = mk("button", "link", "收起");
   close.onclick = () => { a.open = false; renderIssues(); };
   const head = mk("div", "act-head");
@@ -489,6 +530,26 @@ function buildAct(it) {
       lk.append(inp, here);
       box.append(lk);
     }
+    if (b.shot) {
+      const z = mk("div", "dz"), pk = mk("button", "link", "選圖片"), f = mk("input");
+      f.type = "file"; f.accept = "image/*"; f.multiple = true; f.hidden = true;
+      pk.onclick = () => f.click();
+      f.onchange = () => actShots(it.id, [...f.files]);
+      z.append(mk("span", "", "在上面的框按 Ctrl+V 貼上截圖，最多 " + DB().SHOT_MAX + " 張"), pk, f);
+      box.append(z);
+      if (a.shots.length) {
+        const ph = mk("div", "ph");
+        a.shots.forEach((o, i) => {
+          const w = mk("span", "shd"), im = Object.assign(new Image(), { src: o.img, alt: "截圖 " + (i + 1) }), x = mk("button", "", "×");
+          im.onclick = () => bigShot(o.img);
+          x.setAttribute("aria-label", "移除第 " + (i + 1) + " 張");
+          x.disabled = !!a.busy;
+          x.onclick = () => { a.shots.splice(i, 1); renderIssues(); };
+          w.append(im, x); ph.append(w);
+        });
+        box.append(ph);
+      }
+    }
     const ok = mk("button", "act-ok" + (b.kind === "ret" ? " ret" : ""), a.busy ? "送出中…" : b.label.zh);
     ok.disabled = !!a.busy;
     ok.onclick = () => sendAct(it, b);
@@ -498,14 +559,34 @@ function buildAct(it) {
   return box;
 }
 
+/** 把截圖加到正在處理的那張單 */
+async function actShots(id, files) {
+  const a = acts[id], left = DB().SHOT_MAX - a.shots.length;
+  if (files.length > left) alert("最多 " + DB().SHOT_MAX + " 張圖");
+  for (const f of files.slice(0, left)) { try { a.shots.push(await DB().shotFrom(f)); } catch (e) { alert(zh(e)); } }
+  renderIssues();
+}
+/** 貼上時要算在哪張單：游標在哪個處理框就是哪張；在「已回報問題」分頁只開著一個可以附圖的框時，也算它的 */
+function pasteTo(el) {
+  const own = el && el.closest && el.closest(".act"), can = (id) => { const a = acts[id]; return a && a.open && a.c && !a.busy && actBtns(a.c).some((b) => b.id === a.pick && b.shot); };
+  if (own) return can(own.dataset.it) ? own.dataset.it : "no";
+  const l = [...document.querySelectorAll(".act")].filter((x) => x.offsetParent).map((x) => x.dataset.it).filter(can);
+  return l.length === 1 ? l[0] : "";
+}
+
 async function sendAct(it, b) {
   const a = acts[it.id], link = a.link.trim();
   if (a.busy) return;
   a.busy = true; a.error = "";
   renderIssues();
+  const im = b.shot ? a.shots : [], p = b.id === "_resubmit" ? { id: it.id, act: "resubmit", note: a.note } : { id: it.id, act: "press", btn: b.id, note: a.note, reason: a.reason, outcome: a.reason, links: b.link && link ? [{ url: link }] : [] };
   try {
-    if (b.id === "_resubmit") await DB().api("c_act", { id: it.id, act: "resubmit", note: a.note });
-    else await DB().api("c_act", { id: it.id, act: "press", btn: b.id, note: a.note, reason: a.reason, outcome: a.reason, links: b.link && link ? [{ url: link }] : [] });
+    if (im.length) {
+      if (im.some((x) => !x.f)) await DB().driveToken();     // 授權會跳視窗，要在按下按鈕的當下
+      await DB().api("c_act", { ...p, check: true });     // 先檢查可以送出，再上傳
+      p.shots = await DB().shotSend(it.id, im, (CF.conf.sop || {}).folder);
+    }
+    await DB().api("c_act", p);
     delete acts[it.id];
     log(it.id + " 已送出：" + b.label.zh);
     await loadIssues();
@@ -562,6 +643,9 @@ document.addEventListener("paste", (e) => {
   for (const item of list) {
     if (item.type.indexOf("image") !== 0) continue;
     e.preventDefault();
+    const to = pasteTo(e.target);
+    if (to === "no") { log("這個按鈕沒有開放附截圖", true); return; }
+    if (to) { actShots(to, [item.getAsFile()]); return; }
     if (!page.pageId) { log("網址沒有頁面 ID，請先點選投影片再貼上", true); return; }
     if (cards.length >= SOP.MAX_CARDS) { alert("一筆回報最多 " + SOP.MAX_CARDS + " 張圖"); return; }
     const bind = { pageId: page.pageId, url: page.url };   // 貼上當下的頁面

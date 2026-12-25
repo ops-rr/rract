@@ -136,7 +136,7 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-26a';
+const VERSION = 'RRACT-dev-2026-12-26b';
 // 2026-12-25d：案件權限照路徑設定（看全部、可以開單），功能權限照功能設定；存 config/perms
 // 2026-12-21b：RRTP 按「確認立案」直接開單（RRTP db.js 照搬 c_create／in_create，這裡改要一起改）；QUIZ_STD 範本第 5、6、8 站改 TW BPO 管理
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
@@ -1299,6 +1299,7 @@ async function pressBtn(c, step, b0, us, cf) {
   if (b.remark === 'req' && !note) fail(`請填${b.remarkLabel ? b.remarkLabel.zh : ' Remark'} / ${b.remarkLabel ? b.remarkLabel.en : 'Remark'} required`);
   const links = b.link ? linksOf(b0.links || b0.link) : [], lw = linkBad(b.label.zh, links), link = links.length ? links[0].url : '';
   if (lw) fail(`${lw} / Please check the links`);
+  const shots = b.shot ? shotsOf(b0.shots) : [], sh = shots.length ? { shots } : {};
   // 送出：欄位要填完；多位成員各自送出，全部送完才往下
   let part = '', mids = activeMembers(c).map((m) => m.id);
   const need = (miss) => { if (miss.length) fail(`還有 ${miss.length} 個必填欄位沒填 / ${miss.length} required field(s) missing`); };
@@ -1326,7 +1327,8 @@ async function pressBtn(c, step, b0, us, cf) {
   const toMon = isExtend(c, step, b);
   const act = b.kind === 'ret' ? 'return' : e ? (e.out === 'cancel' ? 'cancel' : 'close') : toMon ? 'extend' : b.kind === 'oth' ? 'press' : step.action === 'reply' || step.action === 'monitor' ? 'submit' : 'approve';
   const pk = pick ? { reason: pick.k, reasonName: { zh: pick.zh, en: pick.en } } : {};
-  const log = Object.assign({ act, step: from, actingFor: acting, note: note + (part ? (note ? ' ' : '') + part : ''), btn: b.id, label: b.label, to: b.to }, pk, links.length ? { link, links } : {}, b0._auto ? { auto: true } : {});
+  const log = Object.assign({ act, step: from, actingFor: acting, note: note + (part ? (note ? ' ' : '') + part : ''), btn: b.id, label: b.label, to: b.to }, pk, links.length ? { link, links } : {}, sh, b0._auto ? { auto: true } : {});
+  if (b0.check) return { ok: true };     // 只檢查：有附截圖時，先確定可以送出才上傳
   if (part) {
     c.pend = b.id;
     c.assignees = c.assignees.filter((x) => !x.mid || !c.done[x.mid]);
@@ -1344,7 +1346,7 @@ async function pressBtn(c, step, b0, us, cf) {
     else at[from] = Object.assign({ at: now() }, b.kind === 'oth' ? { label: b.label } : {});
     c.stepsAt = at;
   }
-  c.last = Object.assign({ by: me.email, at: now(), step: from, kind: b.kind, label: b.label, note, link, links }, pk, b0._auto ? { auto: true } : {});
+  c.last = Object.assign({ by: me.email, at: now(), step: from, kind: b.kind, label: b.label, note, link, links }, sh, pk, b0._auto ? { auto: true } : {});
   return commit(c, [log], us).then(() => ({ ok: true, advanced: true }));
 }
 
@@ -1469,6 +1471,41 @@ async function driveUpload(file, folder, name) {
   if (!r.ok) await bad(r);
   const o = await r.json();
   return { url: o.webViewLink || `https://drive.google.com/file/d/${o.id}/view`, file: file.name };
+}
+// ───────── 按鈕附的截圖（12/26）：路徑的按鈕打開「可以附截圖」才有，每次最多 4 張 ─────────
+// 原圖存 Drive、小圖存 cases/{id}/shots/{k}；紀錄和 c.last 只記 [{ k 小圖編號, f Drive 檔案 ID }]
+const SHOT_MAX = 4;
+const shotsOf = (v) => (Array.isArray(v) ? v : []).filter((x) => x && /^r[\w-]{4,40}$/.test(x.k)).slice(0, SHOT_MAX).map((x) => ({ k: x.k, f: String(x.f || '').slice(0, 100) }));
+/** 圖片縮到最長邊 side，回傳 data URL；大於 max 就再壓 */
+function shotImage(src, side, type, max) {
+  return new Promise((ok, no) => {
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, side / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      let out = ''; for (const q of [0.85, 0.6, 0.4]) { out = c.toDataURL(type, q); if (!max || out.length < max) break; }
+      ok(out);
+    };
+    img.onerror = () => no(new Error('讀不到這張圖片 / Cannot read this image'));
+    img.src = src;
+  });
+}
+/** 貼上或選的圖檔 → 一張待送的截圖 */
+async function shotFrom(file) {
+  const u = URL.createObjectURL(file);
+  try { return { k: 'r' + logId(), img: await shotImage(u, 1600, 'image/jpeg') }; } finally { URL.revokeObjectURL(u); }
+}
+/** 送出前先存圖（這時候還是自己的站，規則才放行）。傳過的不再傳，失敗可以直接重按 */
+async function shotSend(id, items, folder) {
+  if (items.length && !folder) fail('還沒設定上傳資料夾，不能附截圖，請聯絡管理員 / No upload folder is set, please contact the admin');
+  for (const x of items) {
+    if (!x.f) {
+      const r = await driveUpload(new File([await (await fetch(x.img)).blob()], x.k + '.jpg', { type: 'image/jpeg' }), folder, `${id}_${x.k}.jpg`);
+      x.f = (r.url.match(/\/d\/([\w-]+)/) || r.url.match(/[?&]id=([\w-]+)/) || [])[1] || '';
+    }
+    if (!x.saved) { await ACTIONS.s_shot_add({ id, k: x.k, img: await shotImage(x.img, 1600, 'image/webp', 600000) }); x.saved = true; }
+  }
+  return shotsOf(items);
 }
 /** 追蹤期預計結束日：已開始用 endAt；還沒開始就用「到追蹤站前各站期限＋觀察天數」估（12/18） */
 function estMonEnd(c) {
@@ -1618,12 +1655,12 @@ function summaryOf(c, us) {
     initiator: c.initiator, initiatorName: iniName(c, us),
     viewers: c.viewers, createdAt: c.createdAt, updatedAt: c.updatedAt, closedAt: c.closedAt || 0, result: c.result || '',
     batch: c.batch || '', batchN: c.batchN || 0,
-    // 狀態呈現（12/18）：退回重寫第幾次、延長觀察次數、是否在處置分支、終止原因
-    retN: c.status === 'open' && c.retFlag === c.step ? ((c.retN || {})[c.step] || 1) : 0, extN: c.extN || 0, inBr: !!step.branch || step.tag === 'disp', termReason: c.termReason || null,
+    // 狀態呈現（12/18）：退回第幾次（retL＝退回的那顆按鈕的文字）、延長觀察次數、是否在處置分支、終止原因
+    retN: c.status === 'open' && (c.retFlag === c.step || (c.step === 1 && c.returnedFrom && c.last && c.last.kind === 'ret')) ? ((c.retN || {})[c.step] || 1) : 0, extN: c.extN || 0, ...(c.status === 'open' && (c.retFlag === c.step || c.returnedFrom) && c.last && c.last.kind === 'ret' ? { retL: c.last.label } : {}), inBr: !!step.branch || step.tag === 'disp', termReason: c.termReason || null,
     ...(c.ap ? { ap: c.ap.st } : {}), ...(c.ridAsk ? { ridAsk: true } : {}),     // QASA 上的專員不同，等 QA 決定（12/25）
     ...(isItem(c) ? { kind: 'item', subj: c.subj || {}, pic: c.pic || '', picName: (us[c.pic] || {}).name || c.pic || '', pic2: c.pic2 || '', pic2Name: (us[c.pic2] || {}).name || c.pic2 || '', cls: c.cls || {}, plus: c.plus || [], ai: c.ai || '', shots: c.shots || [], ...(c.src && c.src.ref ? { ref: c.src.ref } : {}),
       line: mainLine(c.snap).filter((no) => no !== 1).map((no) => Object.assign({ n: no }, stepOf(c, no).name, (c.stepsAt || {})[no] ? { done: c.stepsAt[no] } : {})),   // 主線有哪些站（RR Helper 側邊欄畫進度用）
-      last: c.last ? { by: (us[c.last.by] || {}).name || c.last.by || '', label: c.last.label || null, note: String(c.last.note || '').slice(0, 300) } : null } : {}),
+      last: c.last ? { by: (us[c.last.by] || {}).name || c.last.by || '', label: c.last.label || null, note: String(c.last.note || '').slice(0, 300), ...(c.last.link ? { link: c.last.link } : {}), ...(c.last.shots ? { sn: c.last.shots.length } : {}) } : null } : {}),
   };
 }
 // RRTP 立案申請（12/18）：路線＝第一條啟用中的測驗成績改善路線；欄位內容由申請算出（RRTP 已算好的近 N 次平均、各題正確率）
@@ -2046,6 +2083,13 @@ const ACTIONS = {
     for (let i = 0; i < imgs.length; i++) await S.batch([{ op: 'set', path: `cases/${b.id}/shots/s${i + 1}`, data: { by: me.email, at: now(), n: i + 1, img: imgs[i] } }]);   // 一張一張寫，單次不會太大
     return { n: imgs.length };
   },
+  /** 按鈕附的截圖：一張一張存，k＝小圖編號 */
+  s_shot_add: async (b) => {
+    const me = await whoAmI();
+    if (!shotsOf([b]).length || !/^data:image\/(webp|jpeg|png);base64,/.test(b.img || '') || b.img.length > 900000) fail('這張截圖不能存，請重新貼上 / This image cannot be saved, please paste it again');
+    await S.batch([{ op: 'set', path: `cases/${b.id}/shots/${b.k}`, data: { by: me.email, at: now(), n: b.k, img: b.img } }]);
+    return { ok: true };
+  },
   s_shots: async (b) => { await whoAmI(); return { imgs: Object.fromEntries((await S.list(`cases/${b.id}/shots`)).map((x) => [x.n, x.img])) }; },
   s_plus: async (b) => {
     const me = await whoAmI(), r = await sopSum(b.id);
@@ -2424,7 +2468,7 @@ const ACTIONS = {
       try {
         const [sm, mon, log, nq] = await Promise.all([S.get('caseSummaries/' + id), S.list(`cases/${id}/mon`), S.list(`cases/${id}/log`), S.query('notifyQ', 'caseId', '==', id)]);
         const th = await S.get('stThreads/' + id).catch(() => null);
-        const shots = sm && sm.kind === 'item' && (sm.shots || []).length ? await S.list(`cases/${id}/shots`).catch(() => []) : [];
+        const shots = await S.list(`cases/${id}/shots`).catch(() => []);
         // 案件和摘要排最後：中途斷線時單還在清單上，可以再刪一次
         await S.batch([{ op: 'set', path: 'delLog/' + logId(), data: { caseId: id, title: (sm || {}).title || '', by: me.email, at: now() } }]
           .concat(shots.map((x) => ({ op: 'del', path: `cases/${id}/shots/${x.id}` })), mon.map((x) => ({ op: 'del', path: `cases/${id}/mon/${x.id}` })), log.map((x) => ({ op: 'del', path: `cases/${id}/log/${x.id}` })), nq.map((x) => ({ op: 'del', path: 'notifyQ/' + x.id })),
@@ -2634,10 +2678,12 @@ const ACTIONS = {
       if (c.src && c.src.from === 'qasa') {
         if (typeShow(cfNow.caseTypes[c.type]).l2 && !(c.l2 || []).length) fail('請選 L1／L2 分類 / Choose the L1 / L2 tag');
       }
+      const bt1 = ((stepOf(c, 1) || {}).btns || []).some((x) => x.shot), sh = bt1 ? shotsOf(b.shots) : [];     // 退回補充說明時，第 1 站的按鈕有開才能附截圖
+      if (b.check) return { ok: true };
       const first = !c.returnedFrom;   // 自動立案的單第一次送出，不是修正
       delete c.returnedFrom;
       enterStep(c, back, us);
-      return commit(c, [log({ act: first ? 'create' : 'resubmit', step: 1 })], us).then(() => ({ ok: true }));
+      return commit(c, [log(Object.assign({ act: first ? 'create' : 'resubmit', step: 1 }, sh.length ? { shots: sh } : {}))], us).then(() => ({ ok: true }));
     }
     if (b.act === 'return') {
       const to = Number(b.to);
@@ -2884,6 +2930,7 @@ const ACTIONS = {
           if (['allMet', 'extend', 'first'].includes(bt.cond)) o.cond = bt.cond;
           if (bt.cond === 'extend') o.thr = { avgMin: num((bt.thr || {}).avgMin), gainMin: num((bt.thr || {}).gainMin), base: String((bt.thr || {}).base || '') };
           if (bt.link) o.link = true;
+          if (bt.shot) o.shot = true;
           if (bt.auto && s.action === 'monitor' && bt.kind === 'fwd') o.auto = true;
           if (bt.noRewrite && bt.kind === 'ret') o.noRewrite = true;
           if (bt.remarkLabel && filled(bt.remarkLabel.zh)) o.remarkLabel = str(bt.remarkLabel);
@@ -3503,7 +3550,7 @@ async function api(action, payload) {
     preview: PREVIEW,
     pv2: PV2,
     api,
-    isItem, FEATS, MENUS, permHit, canSetPic, sopPic, driveToken: () => S.auth.driveToken(), FIELDS, OPT_NAME, optSync, MON_TYPES, monStatus, monGate, wjClash, ntVia, isIni: (c) => isIni(c, ME), canPickAgent: (c) => canPickAgent(c, ME), canSwap, NT_WHEN, NT_TOKENS, NT_QA, NT_MON, NT_REF, quizRoute, quizClash, ntDec, ntEnc, linkCfg, linksOf, driveUpload, monOwe, depOf, depWord, DEP_TYPES, monWait, monAuto, monNotes, isBtn, toBtns, mainLine, orderSteps, routeProblems, endOf, fwdBtn, btnWhy, sodOf, apCfg, apLive, apCan, fieldOff, mdOf, labelsOf, termReasons, termWhoOf, closeOptsOf, PP_DEFAULT, NOFILL_DEFAULT, addDue, missingOf, badOf, roleOf, unitExt, dayKey, typeShow, KIND_DEFAULT,
+    isItem, FEATS, MENUS, permHit, SHOT_MAX, shotFrom, shotSend, canSetPic, sopPic, driveToken: () => S.auth.driveToken(), FIELDS, OPT_NAME, optSync, MON_TYPES, monStatus, monGate, wjClash, ntVia, isIni: (c) => isIni(c, ME), canPickAgent: (c) => canPickAgent(c, ME), canSwap, NT_WHEN, NT_TOKENS, NT_QA, NT_MON, NT_REF, quizRoute, quizClash, ntDec, ntEnc, linkCfg, linksOf, driveUpload, monOwe, depOf, depWord, DEP_TYPES, monWait, monAuto, monNotes, isBtn, toBtns, mainLine, orderSteps, routeProblems, endOf, fwdBtn, btnWhy, sodOf, apCfg, apLive, apCan, fieldOff, mdOf, labelsOf, termReasons, termWhoOf, closeOptsOf, PP_DEFAULT, NOFILL_DEFAULT, addDue, missingOf, badOf, roleOf, unitExt, dayKey, typeShow, KIND_DEFAULT,
     signIn: async (email) => { try { await S.auth.signIn(email); } catch (e) { throw new Error(friendly(e)); } },
     override,
     signOut: () => { ME = null; ovrTill = 0; currentEmail = null; return S.auth.signOut(); },

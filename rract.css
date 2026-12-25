@@ -536,3 +536,8 @@ details.pp .row { margin-top: 8px; }
 .ures{background:#F8F9FB;border-radius:8px;padding:12px 14px;font-size:13.5px;display:flex;flex-direction:column;gap:8px}.ures .sub{margin:0}.rsum{font-size:14px}
 .toolrow{flex-direction:row;align-items:center;justify-content:space-between;gap:16px}
 @media(max-width:700px){.pkv{grid-template-columns:minmax(0,1fr);gap:4px}.pkv>div{margin-bottom:6px}}
+
+/* 按鈕附的截圖（12/26） */
+.shbox{border:1px dashed var(--line2);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:8px}.shbox .shots:empty{display:none}
+.shots.sm{margin-top:4px}.shots.sm img{height:64px;max-width:120px}
+.shd{position:relative;display:inline-block}.shd button{position:absolute;right:3px;top:3px;width:20px;height:20px;padding:0;border:0;border-radius:4px;background:rgba(17,20,28,.72);color:#fff;font-size:13px;line-height:1}

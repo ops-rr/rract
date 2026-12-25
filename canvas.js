@@ -373,7 +373,7 @@ function btnsHTML(r, s) {
       ${sOf(b2.to) && sOf(b2.to).action === 'monitor' ? `<label>回到追蹤時期限延幾天<input class="in" type="number" min="1" data-bf="days" value="${b2.days ?? ''}" placeholder="照追蹤站"></label>` : ''}
       ${b2.cond === 'extend' ? `<label class="wide">立案時的分數是哪個欄位<select class="in" data-bf="base"><option value="">請選</option>${pathBefore(r, s).flatMap((x) => (x.groups || []).flatMap((g) => fieldsOf(g).filter((f) => ['line', 'int'].includes(f.type)).map((f) => [`${g}|${f.key}`, `${S.fields[g].name.zh} · ${f.name.zh}`]))).map(([a, n]) => `<option value="${a}" ${(b2.thr || {}).base === a ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>` : ''}
       ${s.action === 'monitor' && b2.kind === 'fwd' && ['', 'allMet'].includes(b2.cond || '') ? `<label class="wide" style="flex-direction:row"><span class="ck"><input type="checkbox" data-bf="auto" ${b2.auto ? 'checked' : ''}> ${b2.cond === 'allMet' ? '全部成員達標時，系統自動按這顆' : '該填的都填完時，系統自動按這顆（測驗考滿就算，不管有沒有達標）'}</span></label>${b2.cond === 'allMet' ? `<div class="sub wide">達標標準：${esc(targetText(r))}。在「觀察項目」頁改。</div>` : needText(r)}` : ''}
-      <label class="wide" style="flex-direction:row"><span class="ck"><input type="checkbox" data-bf="link" ${b2.link ? 'checked' : ''}> 可以附連結</span>${b2.kind === 'ret' ? `<span class="ck" style="margin-left:14px"><input type="checkbox" data-bf="rewrite" ${b2.noRewrite ? '' : 'checked'}> 算「退回重寫」</span>` : ''}</label></div>
+      <label class="wide" style="flex-direction:row"><span class="ck"><input type="checkbox" data-bf="link" ${b2.link ? 'checked' : ''}> 可以附連結</span><span class="ck" style="margin-left:14px"><input type="checkbox" data-bf="shot" ${b2.shot ? 'checked' : ''}> 可以附截圖</span>${b2.kind === 'ret' ? `<span class="ck" style="margin-left:14px"><input type="checkbox" data-bf="rewrite" ${b2.noRewrite ? '' : 'checked'}> 算「退回重寫」</span>` : ''}</label></div>
     ${b2.kind === 'fwd' ? optList(`b:${b2.id}:opts`, b2.opts, '結果選項（選填，例如「通過」「通過（有小瑕疵）」）') : optList(`b:${b2.id}:reasons`, b2.reasons, b2.kind === 'ret' ? '退回原因（不設就只寫 Remark）' : '原因選項（選填）')}` : ''}
   </div>`; }).join('');
   return `<div class="sub">每個按鈕就是處理人畫面上的一個框，可以拉線到任何一站或結束點。在畫布上從按鈕右邊的圓點拉線也可以。</div>${cards}<div class="row"><button class="btn sm" type="button" data-badd="fwd">新增送出按鈕</button><button class="btn sm" type="button" data-badd="ret">新增退回按鈕</button><button class="btn sm" type="button" data-badd="oth">新增其他按鈕</button></div>`;
@@ -727,7 +727,7 @@ panel.addEventListener('change', (ev) => {
     if (k === 'to') { if (el.value === '__new') { const e = addEnd('improved', { x: s.pos.x + COLW, y: s.pos.y + 160 }); b2.to = e.id; toast('加了一個結束點，到畫布上點它可以改結果。'); } else b2.to = el.value; }
     else if (k === 'kind') b2.kind = el.value;
     else if (k === 'remark' || k === 'cond') { b2[k] = el.value; if (k === 'cond' && !['', 'allMet'].includes(el.value)) delete b2.auto; }
-    else if (k === 'link' || k === 'auto') b2[k] = el.checked;
+    else if (k === 'link' || k === 'shot' || k === 'auto') b2[k] = el.checked;
     else if (k === 'base') { b2.thr = b2.thr || {}; b2.thr.base = el.value; }
     else if (k === 'rewrite') b2.noRewrite = !el.checked;
     else if (k === 'max' || k === 'days') b2[k] = el.value === '' ? null : Math.max(1, Number(el.value) || 1);
