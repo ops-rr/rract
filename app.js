@@ -322,7 +322,7 @@
     try { return await DB().api(action, payload); }
     catch (e) { if (/Not signed in/.test(e.message || '')) expired(); throw e; }
   }
-  const uName = (e) => (CF && CF.users[e] ? CF.users[e].name : e);
+  const uName = (e) => (CF && CF.users[e] ? CF.users[e].name : CF && String(e).startsWith('unit:') ? L((CF.conf.units || {})[e.slice(5)]) || e.slice(5) : e);     // 啟案人可能是單位（12/25）
 
   // ───────── 共用元件 ─────────
   let toastTimer = null;
@@ -368,7 +368,7 @@
   const isOverdue = (s) => s.status === 'open' && s.due && s.due < Date.now();
   const isMine = (s) => s.status === 'open' && ((s.assignees || []).includes(me.email) || (s.dWho || []).includes(me.email));   // 輪到我處理，或有爭議等我裁決／修正
   // 代理人（12/23）：處理人的代理人隨時可以代為處理；和自己的待辦分開列
-  const isAsk = (s) => s.status === 'open' && !!s.ridAsk && s.initiator === me.email;   // QASA 上的專員改了，等我（開單的 QA）決定（12/25）
+  const isAsk = (s) => s.status === 'open' && !!s.ridAsk && (DB().isIni(s) || (me.role !== 'agent' && (CF.conf.routes[s.route] || {}).autoBy === 'unit:' + me.unit));   // QASA 上的專員改了，等我或我的單位決定（12/25）
   const isDep = (s) => s.status === 'open' && !isMine(s) && (s.dlg || []).includes(me.email);
   const depFor = (s) => t('actingFor', { who: (s.dlg || []).map((e, i) => (e === me.email ? s.dlgFor[i] : '')).filter(Boolean).join('、') });
   // 結果與標籤的顯示名稱（12/18）：設定頁「顯示名稱」可改，沒改用程式預設
@@ -1517,7 +1517,7 @@
   const dLabel = (d) => t('ds_' + (d.status === 'open' && d.level === 2 ? 'appeal' : d.status));
   const dPill = (d) => `<span class="pill ${d.status === 'open' || d.status === 'correcting' ? 'late' : d.status === 'done' || d.status === 'upheld' ? 'done' : ''}">${esc(dLabel(d))}</span>`;
   /** 前端判斷能不能提出爭議（後端會再檢查一次） */
-  const canRaiseUI = (c, m) => c.status === 'open' && !c.snap.noDispute && (adm() || (me.email !== c.initiator && (me.email === m.email || me.email === (CF.users[m.email] || {}).sup || me.unit === 'BPO_MGMT' || (c.assignees || []).some((a) => a.email === me.email))));
+  const canRaiseUI = (c, m) => c.status === 'open' && !c.snap.noDispute && (adm() || (!DB().isIni(c) && (me.email === m.email || me.email === (CF.users[m.email] || {}).sup || me.unit === 'BPO_MGMT' || (c.assignees || []).some((a) => a.email === me.email))));
   const dFor = (c, mid, rid) => (c.disputes || []).filter((x) => x.mid === mid && (x.rid || '') === (rid || ''));
   /** RID 標籤：顯示爭議狀態，可以提出爭議的人旁邊有「爭議」連結 */
   function ridChips(c, m) {
@@ -1677,10 +1677,11 @@
       <div><b>${esc(l.label ? L(l.label) : t('act_' + l.act))}</b> · ${esc(byName(l))}${l.ovr ? `（${esc(U('管理員代為處理', 'admin, acting for others'))}）` : ''}${l.actingFor ? `（${esc(t('actingFor', { who: uName(l.actingFor) }))}）` : ''}${l.reasonName ? `：［${esc(L(l.reasonName))}］` : ''}${logNote(l) ? `${l.reasonName ? '' : COL()}${esc(logNote(l))}` : ''}${l.act === 'mon_update' ? chgText(l, c) : ''}${l.label && snap && l.to !== undefined ? `<div class="sub" style="margin:0">→ ${esc(goName(snap, l.to))}</div>` : ''}${/^https?:\/\//.test(l.link || '') ? `<div>${l.links && (l.links.length > 1 || l.links[0].rm || l.links[0].file) ? linksShow(l.links) : `<a href="${esc(gUrl(l.link))}" target="_blank" rel="noopener">${esc(U('連結', 'Link'))}</a>`}</div>` : ''}</div></div>`).join('')}</div>`;
   }
   /** 退回原因（12/16）：只在這一步是被退回來的時候顯示；紀錄裡的「→ 2：」是給處理紀錄看的，這裡拿掉 */
-  /** QASA 上的專員和單子不同（12/25）：開單的 QA 或管理員決定；其他人只看到提示，BPO 不顯示是誰 */
+  /** QASA 上的專員和單子不同（12/25）：啟案人、負責補分類的單位或管理員決定；其他人只看到提示，BPO 不顯示是誰 */
   function askBox(c) {
     const k = c.ridAsk; if (!k || c.status !== 'open') return '';
-    if (!DB().canPickAgent(c)) return `<div class="banner warn">${esc(me.internal ? U(`QASA 上這筆 RID 的專員改成 ${uName(k.agent)}，等開單的 QA（${uName(c.initiator)}）確認。`, `QASA now shows ${uName(k.agent)} for this RID. Waiting for ${uName(c.initiator)} (QA) to confirm.`) : U('QASA 上這筆 RID 的專員有變動，等 QA 確認。確認前不能結案。', 'The agent for this RID changed in QASA. Waiting for QA to confirm; the case cannot be closed yet.'))}${me.isAdmin ? ` ${esc(U('管理員要先打開「代為處理」才能決定。', 'Admins: turn on "Act for others" to decide.'))}` : ''}</div>`;
+    const who = uName(String(c.snap.autoBy || '').startsWith('unit:') ? c.snap.autoBy : c.initiator);
+    if (!DB().canPickAgent(c)) return `<div class="banner warn">${esc(me.internal ? U(`QASA 上這筆 RID 的專員改成 ${uName(k.agent)}，等 ${who} 確認。`, `QASA now shows ${uName(k.agent)} for this RID. Waiting for ${who} to confirm.`) : U('QASA 上這筆 RID 的專員有變動，等 QA 確認。確認前不能結案。', 'The agent for this RID changed in QASA. Waiting for QA to confirm; the case cannot be closed yet.'))}${me.isAdmin ? ` ${esc(U('管理員要先打開「代為處理」才能決定。', 'Admins: turn on "Act for others" to decide.'))}` : ''}</div>`;
     const sw = DB().canSwap(c), a = uName(k.old), b = uName(k.agent);
     return `<section class="box" id="askBox"><h2>${esc(U('確認專員', 'Confirm the agent'))}</h2>
       <div class="kv"><span>RID</span><span>${esc(k.rid)}</span><span>${esc(U('案件上的專員', 'On this case'))}</span><span>${esc(a)}</span><span>${esc(U('QASA 上的專員', 'In QASA'))}</span><span>${esc(b)}</span></div>
@@ -1854,7 +1855,7 @@
     if (c.status === 'open' && adm()) acts.push(['reassign', t('reassign'), t('reassignHint'), '']);
     if (DB().canSetPic(c, me, CF.users)) acts.push(['setpic', t('setpic'), t('setpicHint'), '']);
     const tw = DB().termWhoOf(CF.conf);
-    if (c.status === 'open' && (adm() || (tw.initiator && c.initiator === me.email) || (tw.units || []).includes(me.unit))) acts.push(['cancel', t('cancelCase'), t('cancelHint'), 'danger']);
+    if (c.status === 'open' && (adm() || (tw.initiator && DB().isIni(c)) || (tw.units || []).includes(me.unit))) acts.push(['cancel', t('cancelCase'), t('cancelHint'), 'danger']);
     if (!acts.length) return '';
     const people = Object.entries(CF.users).filter(([, u]) => u.active).map(([e, u]) => `<option value="${esc(e)}">${esc(u.name)}</option>`).join('');
     return `<section class="box"><h2>${esc(t('actions'))}</h2><div class="acts">${acts.map(([k, n, h, cls]) => `<button class="act ${cls}" type="button" data-side="${k}">${esc(n)}<div>${esc(h)}</div></button>`).join('')}</div>
@@ -2104,7 +2105,7 @@
     })).join('');
     const byTl = {};
     tg.filter((e) => !passed.includes(e)).forEach((e) => { const tl = (CF.users[e] || {}).sup || ''; (byTl[tl] = byTl[tl] || []).push(e); });
-    const groups = Object.entries(CF.conf.seatalkGroups || {});
+    const groups = Object.entries(CF.conf.seatalkGroups || {}).filter(([, g]) => DB().ntVia(g) === 'hook');     // 公告只用系統帳號發
     box.innerHTML = `<div class="stats4">${tile(U('已通過', 'PASSED'), passed.length)}${tile(U('打開了但未通過', 'OPENED, NOT PASSED'), opened.length)}${tile(U('還沒打開', 'NOT OPENED'), none.length)}${tile(U('第一次就答對', 'FIRST-TRY CORRECT'), ftRate)}</div>
       <div class="cols" style="margin-top:20px"><div class="maincol">
         <section class="box"><h2>${esc(U('每一題', 'By question'))}</h2><div class="tbox"><table class="t" style="min-width:0"><thead><tr><th>${esc(U('題目', 'Question'))}</th><th style="width:16%">${esc(U('第一次答對', 'First-try correct'))}</th><th style="width:30%">${esc(U('最常選的錯誤選項', 'Most picked wrong'))}</th></tr></thead><tbody>${byQ}</tbody></table></div>
@@ -2112,7 +2113,7 @@
         <section class="box"><h2>${esc(U('還沒通過，依 TL 分組', 'Not yet passed, by team lead'))}</h2>
           ${Object.entries(byTl).map(([tl, es]) => `<div class="tlrow"><b>${esc(uName(tl) || U('（沒有主管）', '(no supervisor)'))}</b> · ${es.map((e) => `${esc(uName(e))}（${esc(R[e] && R[e].firstOpenAt ? U(`已打開，${(R[e].attempts || []).filter((x) => x.major === a.major).length} 次作答`, `opened, ${(R[e].attempts || []).filter((x) => x.major === a.major).length} attempts`) : U('沒打開', 'not opened'))}）`).join('、')}</div>`).join('') || `<div class="soft small">${esc(U('全部都通過了', 'Everyone has passed'))}</div>`}</section></div>
         <aside class="sidecol"><section class="box"><h2>${esc(U('發 SeaTalk 提醒', 'Send SeaTalk reminder'))}</h2>
-          ${groups.map(([k, g]) => `<label class="ck"><input type="checkbox" data-rg="${esc(k)}"> ${esc(L(g))}</label>`).join('') || `<div class="soft small">${esc(U('設定頁還沒有 SeaTalk 群組', 'No SeaTalk groups in Settings'))}</div>`}
+          ${groups.map(([k, g]) => `<label class="ck"><input type="checkbox" data-rg="${esc(k)}"> ${esc(L(g))}</label>`).join('') || `<div class="soft small">${esc(U('設定頁還沒有通知方式是「系統帳號」的群組', 'No webhook groups in Settings'))}</div>`}
           <div class="sub" style="margin:0">${esc(U('按下後立即送到 SeaTalk，請到群組確認有沒有收到。', 'Sent to SeaTalk right away; check the group.'))}</div>
           <div class="row"><span id="rerr3" class="small err-text"></span><span class="spacer"></span><button class="btn" type="button" id="remind">${esc(U('送出提醒', 'Send reminder'))}</button></div></section></aside></div>`;
     $('#remind', box).onclick = async () => {
@@ -2178,7 +2179,7 @@
           <label class="ck"><input type="radio" name="vt" value="major" checked> ${esc(U(`實質修改（流程、代碼、判斷規則）→ v${a.major + 1}，所有人重新答題、重發 SeaTalk`, `Material change (flow, codes, rules) → v${a.major + 1}; everyone re-acknowledges, SeaTalk resent`))}</label></fieldset>
           <label class="fl">${esc(U(`這次改了什麼（必填，會顯示在公告最上方）`, 'What changed (required, shown at the top)'))}<textarea class="in" id="vNote" rows="2"></textarea></label>` : ''}
         <div class="fl">${esc(U('SeaTalk 通知', 'SeaTalk notice'))} <span class="h-sub">${esc(U('發布時立即送出（小修正不送），請到群組確認', 'Sent on publish (not for minor fixes); check the group'))}</span>
-          <div class="aurow">${Object.entries(cf.seatalkGroups || {}).map(([k, g]) => `<label class="ck"><input type="checkbox" data-sg="${esc(k)}"> ${esc(L(g))}</label>`).join('') || `<span class="soft">${esc(U('設定頁還沒有群組', 'No groups in Settings'))}</span>`}</div>
+          <div class="aurow">${Object.entries(cf.seatalkGroups || {}).filter(([, g]) => DB().ntVia(g) === 'hook').map(([k, g]) => `<label class="ck"><input type="checkbox" data-sg="${esc(k)}"> ${esc(L(g))}</label>`).join('') || `<span class="soft">${esc(U('設定頁還沒有通知方式是「系統帳號」的群組', 'No webhook groups in Settings'))}</span>`}</div>
           <pre class="stmsg" id="stMsg"></pre></div>
         <div id="pubErr" class="small err-text"></div></section>`;
     // 兩個語言各一個編輯器（TOAST UI，所見即所得）
@@ -2647,20 +2648,22 @@
       ${x.botErr && Date.now() - x.botErrAt < 7 * 86400e3 ? `<div class="small err-text" style="margin-top:8px">${esc(`Bot · ${fmtDT(x.botErrAt)} · ${x.botErr}`)}</div>` : ''}
       ${(x.fails || []).length ? `<div style="margin-top:8px"><b class="err-text">${esc(U('最近發送失敗', 'Recent failures'))}</b>${x.fails.map((f) => `<div class="small">${esc(f.caseId)} · ${esc(U('第 ' + f.step + ' 站', 'Step ' + f.step))} · ${esc((f.n || {}).grp || '')} · ${esc(f.err || '')}</div>`).join('')}</div>` : ''}</div>`;
   };
+  const VIA = { bot: () => 'Bot', hook: () => U('系統帳號', 'Webhook') };     // SeaTalk 群組的通知方式（12/25）
   async function cfgGroups(body) {
     const hooks = me.isAdmin ? (await api('cfg_hooks', {})).groups : {};
     const nst = await api('nt_status', {}).catch((e) => ({ err: e.message }));
-    const list = Object.entries(CF.conf.seatalkGroups || {}).map(([code, g]) => ({ code, zh: g.zh, en: g.en, lang: g.lang, gid: g.gid || '', hook: hooks[code] || '' }));
+    const list = Object.entries(CF.conf.seatalkGroups || {}).map(([code, g]) => ({ code, zh: g.zh, en: g.en, lang: g.lang, via: DB().ntVia(g), gid: g.gid || '', hook: hooks[code] || '' }));
     const draw = () => {
-      body.innerHTML = `<p class="note2">${esc(U('公告發布和提醒時可以選這些群組，發布後由瀏覽器直接送到 SeaTalk。webhook 只有管理員在這頁看得到，BPO 讀不到；外流時到 SeaTalk 重新產生一組，貼回這裡儲存即可。', 'Groups to pick when publishing or reminding; messages are sent from the browser. Only admins see webhooks here and BPO cannot read them. If one leaks, regenerate it in SeaTalk and paste it here.'))}</p>
-        <div class="tbox"><table class="t" style="min-width:0"><thead><tr><th style="width:16%">${esc(U('代碼', 'Code'))}</th><th style="width:16%">${esc(U('名稱（中文）', 'Name (zh)'))}</th><th style="width:16%">${esc(U('名稱（英文）', 'Name (en)'))}</th><th style="width:10%">${esc(U('語言', 'Language'))}</th>${me.isAdmin ? `<th>Webhook</th><th style="width:16%">${esc(U('群組 ID（Bot）', 'Group ID (bot)'))}</th><th style="width:8%"></th>` : ''}</tr></thead><tbody>
-        ${list.map((g, i) => me.isAdmin ? `<tr data-gi="${i}"><td><input class="in" data-g="code" value="${esc(g.code)}"></td><td><input class="in" data-g="zh" value="${esc(g.zh)}"></td><td><input class="in" data-g="en" value="${esc(g.en)}"></td><td><select class="in" data-g="lang"><option value="en" ${g.lang !== 'zh' ? 'selected' : ''}>English</option><option value="zh" ${g.lang === 'zh' ? 'selected' : ''}>中文</option></select></td><td><input class="in mono" data-g="hook" value="${esc(g.hook)}" placeholder="https://openapi.seatalk.io/webhook/group/…"></td><td><input class="in mono" data-g="gid" value="${esc(g.gid)}" placeholder="${esc(U('選填', 'Optional'))}"></td><td><button class="btn sm ghost danger" type="button" data-gx>${esc(t('remove'))}</button></td></tr>`
-          : `<tr><td class="mono">${esc(g.code)}</td><td>${esc(g.zh)}</td><td>${esc(g.en)}</td><td>${g.lang === 'zh' ? '中文' : 'English'}</td></tr>`).join('') || `<tr><td colspan="7" class="soft">${esc(U('還沒有群組', 'No groups yet'))}</td></tr>`}</tbody></table></div>
+      body.innerHTML = `<p class="note2">${esc(U('路徑通知可以用 Bot 或系統帳號發，公告只能用系統帳號。同一個 SeaTalk 群組兩種都要用，就建兩列。Webhook 只有管理員在這頁看得到，BPO 讀不到；外流時到 SeaTalk 重新產生一組，貼回這裡儲存。', 'Case notifications can use the bot or a webhook; announcements use webhooks only. To use both in one SeaTalk group, add two rows. Only admins see webhooks here and BPO cannot read them. If one leaks, regenerate it in SeaTalk and paste it here.'))}</p>
+        <div class="tbox"><table class="t" style="min-width:${me.isAdmin ? 860 : 0}px"><thead><tr><th style="width:16%">${esc(U('代碼', 'Code'))}</th><th style="width:16%">${esc(U('名稱（中文）', 'Name (zh)'))}</th><th style="width:16%">${esc(U('名稱（英文）', 'Name (en)'))}</th><th style="width:10%">${esc(U('語言', 'Language'))}</th><th style="width:12%">${esc(U('通知方式', 'Sent by'))}</th>${me.isAdmin ? `<th>${esc(U('群組 ID／Webhook', 'Group ID / Webhook'))}</th><th style="width:8%"></th>` : ''}</tr></thead><tbody>
+        ${list.map((g, i) => me.isAdmin ? `<tr data-gi="${i}"><td><input class="in" data-g="code" value="${esc(g.code)}"></td><td><input class="in" data-g="zh" value="${esc(g.zh)}"></td><td><input class="in" data-g="en" value="${esc(g.en)}"></td><td><select class="in" data-g="lang"><option value="en" ${g.lang !== 'zh' ? 'selected' : ''}>English</option><option value="zh" ${g.lang === 'zh' ? 'selected' : ''}>中文</option></select></td><td><select class="in" data-g="via" aria-label="${esc(U('通知方式', 'Sent by'))}"><option value="hook" ${g.via !== 'bot' ? 'selected' : ''}>${esc(VIA.hook())}</option><option value="bot" ${g.via === 'bot' ? 'selected' : ''}>${esc(VIA.bot())}</option></select></td><td>${g.via === 'bot' ? `<input class="in mono" data-g="gid" value="${esc(g.gid)}" placeholder="${esc(U('群組 ID', 'Group ID'))}">` : `<input class="in mono" data-g="hook" value="${esc(g.hook)}" placeholder="https://openapi.seatalk.io/webhook/group/…">`}</td><td><button class="btn sm ghost danger" type="button" data-gx>${esc(t('remove'))}</button></td></tr>`
+          : `<tr><td class="mono">${esc(g.code)}</td><td>${esc(g.zh)}</td><td>${esc(g.en)}</td><td>${g.lang === 'zh' ? '中文' : 'English'}</td><td>${esc(VIA[g.via]())}</td></tr>`).join('') || `<tr><td colspan="7" class="soft">${esc(U('還沒有群組', 'No groups yet'))}</td></tr>`}</tbody></table></div>
         ${me.isAdmin ? `<div class="row"><button class="btn sm" type="button" id="gAdd">${esc(U('＋ 群組', '+ Group'))}</button><span class="spacer"></span><span id="gErr" class="small err-text"></span><button class="btn primary" type="button" id="gSave">${esc(t('save'))}</button></div>` : ''}${ntState(nst)}`;
       if (!me.isAdmin) return;
-      const read = () => $$('[data-gi]', body).forEach((tr) => { const g = list[Number(tr.dataset.gi)]; ['code', 'zh', 'en', 'lang', 'hook', 'gid'].forEach((k) => { g[k] = $(`[data-g=${k}]`, tr).value; }); });
+      const read = () => $$('[data-gi]', body).forEach((tr) => { const g = list[Number(tr.dataset.gi)]; ['code', 'zh', 'en', 'lang', 'via', 'hook', 'gid'].forEach((k) => { const x = $(`[data-g=${k}]`, tr); if (x) g[k] = x.value; }); });     // 沒顯示的那一格留著原本填的，切回來還在
+      $$('[data-g=via]', body).forEach((x) => { x.onchange = () => { const i = x.closest('[data-gi]').dataset.gi; read(); draw(); $(`[data-gi="${i}"] [data-g=via]`, body).focus(); }; });
       $$('[data-gx]', body).forEach((b) => { b.onclick = () => { read(); list.splice(Number(b.closest('[data-gi]').dataset.gi), 1); draw(); }; });
-      $('#gAdd', body).onclick = () => { read(); list.push({ code: '', zh: '', en: '', lang: 'en', hook: '', gid: '' }); draw(); };
+      $('#gAdd', body).onclick = () => { read(); list.push({ code: '', zh: '', en: '', lang: 'en', via: 'bot', hook: '', gid: '' }); draw(); };
       $('#gSave', body).onclick = async () => { read(); try { await api('cfg_groups_save', { groups: list }); await reloadCfg(); toast(t('saved')); } catch (e) { $('#gErr', body).textContent = e.message; } };
     };
     draw();
