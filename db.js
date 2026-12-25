@@ -136,7 +136,7 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-26b';
+const VERSION = 'RRACT-dev-2026-12-26c';
 // 2026-12-25d：案件權限照路徑設定（看全部、可以開單），功能權限照功能設定；存 config/perms
 // 2026-12-21b：RRTP 按「確認立案」直接開單（RRTP db.js 照搬 c_create／in_create，這裡改要一起改）；QUIZ_STD 範本第 5、6、8 站改 TW BPO 管理
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
@@ -809,6 +809,8 @@ async function conf() {
   if (!CONF) { CONF = (await S.get('config/main')) || fail('尚未設定 config/main / Config not found'); applyFieldConf(CONF); Object.keys(CONF.routes || {}).forEach((k) => { CONF.routes[k] = toBtns(CONF.routes[k]); }); }
   return CONF;
 }
+/** 開單前重讀設定和名單：分頁、側邊欄可能開了很久，不能用打開時記住的舊路徑開單（12/26） */
+const fresh = () => { CONF = null; USERS = null; PERMS = null; ME = null; };
 async function users() { if (!USERS) USERS = ((await S.get('config/users')) || {}).items || {}; return USERS; }
 
 // ───────── 角色與單位（12/15）─────────
@@ -2055,6 +2057,7 @@ const ACTIONS = {
   },
   /** SOP 回報：算出 PIC 開單。b.check＝只檢查不開單（先檢查，沒問題才上傳截圖）；b.ref＝這次送出的編號，b.retry＝重送，已經開好就回傳那一張 */
   s_submit: async (b) => {
+    if (!b.check) fresh();
     const me = await whoAmI(), S1 = (v) => String(v || '').trim();
     if (!me.can.sop_report) fail(NO_ACCESS);
     const [cf, us] = await Promise.all([conf(), users()]), sop = cf.sop || {}, ty = cf.caseTypes[sop.type];
@@ -2184,6 +2187,7 @@ const ACTIONS = {
     try { return { x: await S.get('qaIn/' + rid) || null }; } catch (e) { if (/permission|insufficient/i.test(e.code + e.message)) fail('還讀不到 QASA 資料，請先發布新的 Firebase 規則 / Publish the new Firestore rules first'); throw e; }
   },
   c_create: async (b) => {
+    fresh();
     const me = await whoAmI();
     if (!me.open.length) fail(NO_ACCESS);
     const [cf, us] = await Promise.all([conf(), users()]);
