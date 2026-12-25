@@ -136,7 +136,7 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-25d';
+const VERSION = 'RRACT-dev-2026-12-26a';
 // 2026-12-25d：案件權限照路徑設定（看全部、可以開單），功能權限照功能設定；存 config/perms
 // 2026-12-21b：RRTP 按「確認立案」直接開單（RRTP db.js 照搬 c_create／in_create，這裡改要一起改）；QUIZ_STD 範本第 5、6、8 站改 TW BPO 管理
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
@@ -829,27 +829,38 @@ const FEATS = [
   { k: 'cfg_view', name: { zh: '看設定頁', en: 'View settings' }, desc: { zh: '只能看，要改還是管理員才可以', en: 'View only; changes need an admin' } },
   { k: 'qa_tag', name: { zh: 'QA 標籤', en: 'QA tags' }, desc: { zh: '選 L1／L2 標籤、組成評語', en: 'Pick L1/L2 tags and build the comment' } },
 ];
+// 選單顯示（12/26）：名單上的人一直看得到這個選單，其他人有相關內容才顯示。只影響選單，不影響權限，所以可以選外部單位；規則用不到
+const MENUS = [
+  { k: 'menu_cases', name: { zh: '案件', en: 'Cases' }, desc: { zh: '不在名單的人：有路徑權限或相關案件才顯示', en: 'Others: shown when they have route access or a related case' } },
+  { k: 'menu_ann', name: { zh: '公告', en: 'Announcements' }, desc: { zh: '不在名單的人：有路徑權限、能編輯公告，或有發給他的公告才顯示', en: 'Others: shown when they have route access, can edit announcements, or have one addressed to them' } },
+  { k: 'menu_dash', name: { zh: 'Dashboard', en: 'Dashboard' }, desc: { zh: '不在名單的人：不顯示', en: 'Others: not shown' } },
+];
+const isMenu = (k) => k.startsWith('menu_');
+function menuDefaults(cf) {
+  const us = Object.keys(cf.units || {}), ext = us.filter((u) => unitExt(cf, u));
+  return { menu_cases: ext.map((u) => u + '|staff'), menu_ann: ext.map((u) => u + '|agent'), menu_dash: us.filter((u) => !unitExt(cf, u) && u !== 'QA_TAG').map((u) => u + '|staff') };
+}
 const NO_ACCESS = '沒有權限，請聯絡管理員 / You do not have access, please contact the admin';
-const permKeys = (cf) => Object.keys(cf.routes || {}).flatMap((k) => ['see:' + k, 'open:' + k]).concat(FEATS.map((f) => f.k));
+const permKeys = (cf) => Object.keys(cf.routes || {}).flatMap((k) => ['see:' + k, 'open:' + k]).concat(FEATS.map((f) => f.k), MENUS.map((f) => f.k));
 function legacyPerms(cf) {
   const tw = Object.keys(cf.units || {}).filter((u) => !unitExt(cf, u)).map((u) => u + '|staff');
-  return Object.fromEntries(permKeys(cf).map((k) => [k, k === 'qa_tag' ? ['TWQA|staff', 'QA_TAG|*'] : tw]));
+  return Object.fromEntries(permKeys(cf).filter((k) => !isMenu(k)).map((k) => [k, k === 'qa_tag' ? ['TWQA|staff', 'QA_TAG|*'] : tw]));
 }
 async function perms() {
-  if (!PERMS) { const d = await S.get('config/perms'); PERMS = { saved: !!d, items: (d && d.items) || legacyPerms(await conf()) }; }
+  if (!PERMS) { const d = await S.get('config/perms'); const cf = await conf(); PERMS = { saved: !!d, items: Object.assign(menuDefaults(cf), (d && d.items) || legacyPerms(cf)) }; }
   return PERMS;
 }
 /** 這個人符合名單的哪一項；沒有就是空字串 */
-function permHit(list, email, u) {
+function permHit(list, email, u, ext) {     // ext＝外部單位也算（只有選單顯示用）
   const r = roleOf(u.role), n = u.unit || '-';
   if (r === 'admin') return 'admin';
-  if (u.active === false || extOf(u)) return '';
+  if (u.active === false || (extOf(u) && !ext)) return '';
   return [email, `${n}|${r}`, `${n}|*`, `*|${r}`, '*|*'].find((x) => (list || []).includes(x)) || '';
 }
 /** 存整份名單：沒有的路徑拿掉，順便重算索引。整份取代，不用 merge，拿掉的人才會真的不見 */
 function permOp(items, cf, by) {
   const keep = {}, idx = {}, see = {}, ty = {}, put = (o, w, v) => { o[w] = o[w] || []; if (!o[w].includes(v)) o[w].push(v); };
-  permKeys(cf).forEach((k) => { keep[k] = uniq(items[k] || []); keep[k].forEach((w) => {
+  permKeys(cf).forEach((k) => { keep[k] = uniq(items[k] || []); if (!isMenu(k)) keep[k].forEach((w) => {
     put(idx, w, k);
     if (k.startsWith('see:')) put(see, w, k.slice(4));
     if (k.startsWith('open:')) put(ty, w, cf.routes[k.slice(5)].type);     // 能開單的人讀得到同類型的摘要，才能檢查重複（RRTP 立案也靠這個）
@@ -884,6 +895,7 @@ async function whoAmI() {
   ME.seeAll = ME.isAdmin || old;
   ME.see = rs.filter((k) => ME.seeAll || hit('see:' + k)); ME.open = rs.filter((k) => ME.isAdmin || old || hit('open:' + k));
   ME.can = Object.fromEntries(FEATS.map((f) => [f.k, hit(f.k)]));
+  ME.menu = Object.fromEntries(MENUS.map((f) => [f.k, !!permHit(ps.items[f.k], email, w, true)]));
   ME.can.sop_report = !sop ? internal && ME.open.length > 0 : ME.open.some((k) => cf.routes[k].type === sop && cf.routes[k].active);
   return ME;
 }
@@ -2968,11 +2980,11 @@ const ACTIONS = {
       set[k].forEach((x) => {
         if (x.includes('|')) {
           const [n, r] = x.split('|');
-          if (n !== '*' && cf.units[n] && unitExt(cf, n)) fail(`${cf.units[n].zh} 是外部單位，不能開放 / External units cannot be added`);
+          if (!isMenu(k) && n !== '*' && cf.units[n] && unitExt(cf, n)) fail(`${cf.units[n].zh} 是外部單位，不能開放 / External units cannot be added`);
           if (n !== '*' && !cf.units[n] && n !== 'QA_TAG') fail('找不到這個單位 / Unit not found: ' + n);
           if (!['*', 'agent', 'staff'].includes(r)) fail('角色不正確 / Invalid role: ' + r);
         } else if (!us[x]) fail('不在使用者名單 / Not on the user list: ' + x);
-        else if (extOf(us[x])) fail(`${us[x].name} 是外部人員，不能開放 / External users cannot be added`);
+        else if (!isMenu(k) && extOf(us[x])) fail(`${us[x].name} 是外部人員，不能開放 / External users cannot be added`);
       });
     });
     await S.batch(await permSync(cf, me.email, (items) => Object.assign(items, set), true));     // 先讀最新的再改，不會蓋掉別人剛改的其他名單
@@ -3286,7 +3298,7 @@ const ACTIONS = {
       const diff = old ? ['name', 'unit', 'role', 'sup', 'delegates', 'lang', 'active'].filter((k) => (k === 'role' ? roleOf(old.role) !== roleOf(u.role) : JSON.stringify(old[k] == null ? '' : old[k]) !== JSON.stringify(u[k] == null ? '' : u[k])) && !(k === 'delegates' && !(old.delegates || []).length && !u.delegates.length)).map((k) => ({ k, from: old[k] == null ? '' : old[k], to: u[k] })) : [];
       if (diff.some((d) => d.k === 'role') === false && old) u.role = old.role;   // 舊的角色代碼（lead、tl…）沒改就留著
       // 匯入後的權限和現在差在哪（名單代碼）
-      const has = (x) => (x && x.role ? permKeys(cf).filter((k) => permHit(ps.items[k], r.email, x)) : []), was = has(old), will = err.length ? was : has(u);
+      const has = (x) => (x && x.role ? permKeys(cf).filter((k) => !isMenu(k) && permHit(ps.items[k], r.email, x)) : []), was = has(old), will = err.length ? was : has(u);
       const perm = { add: will.filter((k) => !was.includes(k)), del: was.filter((k) => !will.includes(k)) };
       return { email: r.email, line: r.line, perm, state: err.length ? 'err' : !old ? 'new' : diff.length ? 'upd' : 'same', err, warn, diff, u };
     });
@@ -3491,7 +3503,7 @@ async function api(action, payload) {
     preview: PREVIEW,
     pv2: PV2,
     api,
-    isItem, FEATS, permHit, canSetPic, sopPic, driveToken: () => S.auth.driveToken(), FIELDS, OPT_NAME, optSync, MON_TYPES, monStatus, monGate, wjClash, ntVia, isIni: (c) => isIni(c, ME), canPickAgent: (c) => canPickAgent(c, ME), canSwap, NT_WHEN, NT_TOKENS, NT_QA, NT_MON, NT_REF, quizRoute, quizClash, ntDec, ntEnc, linkCfg, linksOf, driveUpload, monOwe, depOf, depWord, DEP_TYPES, monWait, monAuto, monNotes, isBtn, toBtns, mainLine, orderSteps, routeProblems, endOf, fwdBtn, btnWhy, sodOf, apCfg, apLive, apCan, fieldOff, mdOf, labelsOf, termReasons, termWhoOf, closeOptsOf, PP_DEFAULT, NOFILL_DEFAULT, addDue, missingOf, badOf, roleOf, unitExt, dayKey, typeShow, KIND_DEFAULT,
+    isItem, FEATS, MENUS, permHit, canSetPic, sopPic, driveToken: () => S.auth.driveToken(), FIELDS, OPT_NAME, optSync, MON_TYPES, monStatus, monGate, wjClash, ntVia, isIni: (c) => isIni(c, ME), canPickAgent: (c) => canPickAgent(c, ME), canSwap, NT_WHEN, NT_TOKENS, NT_QA, NT_MON, NT_REF, quizRoute, quizClash, ntDec, ntEnc, linkCfg, linksOf, driveUpload, monOwe, depOf, depWord, DEP_TYPES, monWait, monAuto, monNotes, isBtn, toBtns, mainLine, orderSteps, routeProblems, endOf, fwdBtn, btnWhy, sodOf, apCfg, apLive, apCan, fieldOff, mdOf, labelsOf, termReasons, termWhoOf, closeOptsOf, PP_DEFAULT, NOFILL_DEFAULT, addDue, missingOf, badOf, roleOf, unitExt, dayKey, typeShow, KIND_DEFAULT,
     signIn: async (email) => { try { await S.auth.signIn(email); } catch (e) { throw new Error(friendly(e)); } },
     override,
     signOut: () => { ME = null; ovrTill = 0; currentEmail = null; return S.auth.signOut(); },
