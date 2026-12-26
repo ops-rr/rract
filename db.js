@@ -1771,7 +1771,7 @@ function swapAgent(c, us) {
 /** 案件上的 QA 評分資料（c.src）：from＝qasa 系統帶入、qa 手填 */
 function qaSrc(x) {
   const o = { from: 'qasa', wj: x.wj !== false }; ['rid', 'agent', 'flow', 'qa', 'qaAt', 'doneAt', 'close', 'score', 'cmt', 'cmtEn'].forEach((k) => { o[k] = x[k] == null ? '' : x[k]; });
-  const g = qaTag(x); if (g.keys.length) { o.cmt = g.cmt; o.cmtEn = g.cmtEn; if (g.bad.length) o.tagBad = g.bad; }
+  const g = qaTag(x); if (g.keys.length) { o.cmt = g.cmt; o.cmtEn = g.cmtEn; o.tag = g.keys; if (g.bad.length) o.tagBad = g.bad; }
   return o;
 }
 /** QA 在評語最前面標的 L1／L2（12/26）：「02-01︿03-01︿評語」→ l2＝['0201', '0301']，bad＝不在清單或停用的，cmt、cmtEn＝拿掉標籤後的文字。QA 標籤頁 qatag.html 用同樣的格式 */
