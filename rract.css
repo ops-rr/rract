@@ -521,6 +521,7 @@ details.pp .row { margin-top: 8px; }
 .stm time { flex: none; font-size: 12px; opacity: .65; }
 .stm.bot { font-size: 12px; opacity: .75; }
 .stm select { margin-top: 6px; }
+.stm .t { min-width: 0; }   /* 不要套用表格的最小寬度，不然右欄會掉到下面（12/26） */
 
 /* 使用者與權限（12/25） */
 .perm{padding:0;gap:0}.perm>summary{cursor:pointer;padding:14px 20px}.perm>summary .sub{display:inline;margin-left:10px}
