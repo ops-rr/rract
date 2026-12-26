@@ -136,7 +136,7 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-26d';
+const VERSION = 'RRACT-dev-2026-12-26e';
 // 2026-12-25d：案件權限照路徑設定（看全部、可以開單），功能權限照功能設定；存 config/perms
 // 2026-12-21b：RRTP 按「確認立案」直接開單（RRTP db.js 照搬 c_create／in_create，這裡改要一起改）；QUIZ_STD 範本第 5、6、8 站改 TW BPO 管理
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
@@ -1221,7 +1221,7 @@ function routeProblems(r, fields, cf) {
     if (!(cf.seatalkGroups || {})[n.grp]) Q('請選 SeaTalk 群組', 'choose a SeaTalk group');
     const badTk = [...`${n.title || ''} ${n.text || ''}`.matchAll(/\{([^{}]*)\}/g)].map((m) => m[1]).find((k) => { const m = k.match(NT_REF); return m ? !(((fields[m[1]] || {}).fields || []).some((f) => f.key === m[2] && !f.off) && st.some((x) => (x.groups || []).includes(m[1]))) : !NT_TOKENS.some((x) => x.includes(k.trim().toLowerCase())); }); if (badTk != null) Q(`「{${badTk}}」不是這條路徑的案件資料或欄位（可能已刪除），請重新插入`, `unknown field {${badTk}}`);
     const badMail = (n.mails || []).find((e) => !/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(e)); if (badMail) Q(`Email 不正確：${badMail}`, `invalid email: ${badMail}`);
-    if (['before', 'overdue'].includes(n.when) && s.action !== 'monitor' && !(Number(s.due) > 0)) Q('這一站沒有設期限，不會發', 'this step has no due date');
+    if (['before', 'overdue'].includes(n.when) && s.action !== 'monitor' && !(Number(s.due) > 0) && !(s.dueDay && n.when === 'overdue')) Q(...(s.dueDay ? ['這一站是當天到期，不能設期限前', 'same-day due date, so no reminder before it'] : ['這一站沒有設期限，不會發', 'this step has no due date']));
     if (n.when === 'owe' && !(r.monitorItems || []).some((it) => depOf(it, r.monitorItems))) Q('沒有「有條件才要填」的觀察項目，不會發', 'no conditional monitor item, so this never sends');
     if (n.when === 'before' && s.action !== 'monitor' && Number(s.due) > 0 && Number(n.days || 1) >= Number(s.due)) Q(`這一站期限只有 ${s.due} 天，提前天數要比它小`, `must be less than the ${s.due}-day due date`);
   }));
@@ -1765,7 +1765,7 @@ function swapAgent(c, us) {
   ['ridAsk', 'ridKeep', 'returnedFrom', 'retFlag', 'retN', 'last', 'pend', 'from', 'sent', 'bN', 'ap', 'apPast', 'disputes', 'extN', 'postponed', 'ppN', 'stepsAt', 'suggest'].forEach((f) => { delete c[f]; });
   if (c.monitor) c.monitor = { items: c.monitor.items, days: c.monitor.days, startAt: 0, endAt: 0, small: false, autoItems: c.monitor.autoItems || [] };
   c.step = 1; c.stepAt = now(); c.done = {}; c.viewers = [];     // 原專員的 TL 不再看得到
-  c.assignees = step1Who(c, us); c.due = s1.due ? addDue(now(), s1.due, s1) : 0;
+  c.assignees = step1Who(c, us); c.due = stepDue(now(), s1);
   c.snap.steps.filter((s) => s.no !== 1).forEach((s) => resolveStep(s, c, us, now()));     // 換人後每一站都要找得到人
 }
 /** 案件上的 QA 評分資料（c.src）：from＝qasa 系統帶入、qa 手填 */
@@ -1790,7 +1790,7 @@ function wjCase(cf, us, x, id) {
     fields: { case: {}, m: {} }, done: {}, viewers: [], monitor: monSnapshot(r), step: 1, stepAt: t, due: 0,
   };
   c.assignees = resolveStep(Object.assign({}, stepOf(c, 1), { assignee: by === 'qa' ? 'initiator' : by }), c, us, t);
-  const s1 = stepOf(c, 1); if (s1.due) c.due = addDue(t, s1.due, s1);   // 第 1 站也可以設期限：等人補 L1／L2
+  const s1 = stepOf(c, 1); c.due = stepDue(t, s1);   // 第 1 站也可以設期限：等人補 L1／L2
   r.steps.filter((st) => st.no !== 1).forEach((st) => resolveStep(st, c, us, t));   // 後面每一站都要找得到人，不要開到一半才卡住
   c.viewers = viewersOf(c, us);
   return c;
@@ -1948,6 +1948,16 @@ function addDue(from, days, step) {
   while (n < Math.abs(days)) { t += d * DAY; if (!dayOff(t)) n++; }
   return t;
 }
+/** 這一站的期限：設天數就往後加；設「當天」（dueDay＝截止時間，例如 18:00）就是進站當天的那個時間，已經過了或工作天的站遇到假日就往後一天；都沒設回傳 0（12/26） */
+function stepDue(from, step) {
+  if (!step) return 0;
+  if (step.due) return addDue(from, step.due, step);
+  if (!step.dueDay) return 0;
+  const [h, m] = step.dueDay.split(':').map(Number);
+  let t = twDay(from) + h * 3600000 + m * 60000;
+  while (t <= from || (isWork(step) && dayOff(t))) t += DAY;
+  return t;
+}
 /** 逾期第幾天：工作天的站不算假日 */
 function lateDays(due, t, step) {
   let n = 0;
@@ -1961,7 +1971,7 @@ function enterStep(c, no, us) {
   { const a = apCfg(c.snap); if (a && no > a.no) c.apPast = true; }   // 已經過了可以平反的那一站
   c.step = no; c.stepAt = now(); c.done = {}; if (c.monitor) delete c.monitor.retDue;
   c.assignees = resolveStep(step, c, us, now());
-  c.due = step.due ? addDue(now(), step.due, step) : 0;
+  c.due = stepDue(now(), step);
   if (step.action === 'monitor' && c.monitor) {
     // 觀察期從進到這一步開始；延長觀察時由 extend 設定新的結束日
     if (!c.monitor.startAt) c.monitor.startAt = new Date(new Date().setHours(0, 0, 0, 0)).getTime();
@@ -2081,6 +2091,7 @@ function notifyLogOp(me, data, r) {
   return { op: 'set', path: 'notifyLog/' + logId(), data: Object.assign({ by: me.email, at: now(), sent: r.sent, failed: r.failed }, data) };
 }
 
+const ST_ID = /^\d{3,20}$/;     // SeaTalk ID
 const ACTIONS = {
   me: async () => { PERMS = null; ME = null; return whoAmI(); },
 
@@ -2177,7 +2188,7 @@ const ACTIONS = {
     const people = {};
     Object.entries(us).forEach(([e, u]) => {
       people[e] = { name: u.name, unit: u.unit, role: u.role, sup: u.sup || '', active: u.active !== false, isExt: extOf(u) };
-      if (ME.internal) Object.assign(people[e], { src: u.src || 'manual', delegates: u.delegates || [], leave: u.leave || null, lang: u.lang || 'zh' });
+      if (ME.internal) Object.assign(people[e], { src: u.src || 'manual', delegates: u.delegates || [], leave: u.leave || null, lang: u.lang || 'zh', stId: u.stId || '' });
     });
     return { conf: c, users: people, perms: await perms(), quizCats: await quizCatList(), fields: FIELDS, opts: OPT_NAME, fieldsBase: Object.keys(BASE_FIELDS) };
   },
@@ -2959,6 +2970,7 @@ const ACTIONS = {
     const steps = (r.steps || []).map((s) => {
       const nm = `第 ${s.no} 站 / Step ${s.no}`, pp = s.postpone;
       const x = { no: s.no, name: str(s.name), action: s.action, assignee: s.action === 'create' ? 'initiator' : s.assignee, groups: (s.groups || []).filter((g) => fs[g]), due: Math.max(0, Number(s.due) || 0), dueUnit: s.dueUnit === 'work' ? 'work' : '',
+        ...(s.dueDay && !Number(s.due) && s.action !== 'monitor' && /^([01]\d|2[0-3]):[0-5]\d$/.test(s.dueDay) ? { dueDay: s.dueDay } : {}),     // 當天到期（12/26）
         sod: ['check', 'close'].includes(s.action) && !s.sod ? 'member' : ['member', 'init', 'appeal'].includes(s.sod) ? s.sod : '',
         postpone: pp && pp.on && !['create', 'monitor'].includes(s.action) ? { on: true, max: int(pp.max, 1) || 1, days: int(pp.days, 1) || 1, noOnReturn: !!pp.noOnReturn, reasons: optList(pp.reasons, nm) } : null,
         noFill: s.action === 'monitor' ? optList(s.noFill, nm) : [],
@@ -3320,17 +3332,20 @@ const ACTIONS = {
     if (!ROLES.includes(x.role)) fail('請選擇角色 / Choose a role');
     const delegates = (x.delegates || []).map((d) => String(d || '').toLowerCase()).filter(Boolean);
     delegates.forEach((d) => { if (!us[d]) fail('代理人不在名單 / Delegate not on list: ' + d); if (d === email) fail('不能代理自己 / Cannot delegate to yourself'); });
+    const stId = x.stId === undefined ? (old || {}).stId || '' : String(x.stId).trim();     // SeaTalk ID：群組 @ 人用（12/26）
+    if (stId && !ST_ID.test(stId)) fail('SeaTalk ID 只能是數字 / SeaTalk ID must be digits only');
+    { const o = stId && Object.keys(us).find((e) => e !== email && us[e].stId === stId); if (o) fail(`這個 SeaTalk ID 已經是 ${us[o].name} 的 / SeaTalk ID already used by ${us[o].name}`); }
     const leave = x.leaveFrom ? { from: new Date(x.leaveFrom + 'T00:00:00').getTime(), to: new Date((x.leaveTo || x.leaveFrom) + 'T00:00:00').getTime() } : null;
     if (leave && leave.to < leave.from) fail('休假結束日早於開始日 / Leave end before start');
     let u;
     if (old && old.src && old.src !== 'manual') {
       // 名單同步來的人：只改 RRACT 欄位
-      u = Object.assign({}, old, { role: x.role, delegates, leave, lang: x.lang === 'en' ? 'en' : 'zh', ext: unitExt(cf, old.unit) });
+      u = Object.assign({}, old, { role: x.role, delegates, leave, lang: x.lang === 'en' ? 'en' : 'zh', stId, ext: unitExt(cf, old.unit) });
     } else {
       if (!filled(x.name)) fail('請填姓名 / Name required');
       if (!cf.units[x.unit]) fail('請選擇單位 / Choose a unit');
       if (x.sup && !us[x.sup]) fail('直屬主管不在名單 / Supervisor not on list');
-      u = { name: x.name.trim(), unit: x.unit, sup: x.sup || '', active: x.active !== false, src: 'manual', role: x.role, delegates, leave, lang: x.lang === 'en' ? 'en' : 'zh', ext: unitExt(cf, x.unit) };
+      u = { name: x.name.trim(), unit: x.unit, sup: x.sup || '', active: x.active !== false, src: 'manual', role: x.role, delegates, leave, lang: x.lang === 'en' ? 'en' : 'zh', stId, ext: unitExt(cf, x.unit) };
     }
     await S.batch([
       { op: 'set', path: 'users/' + email, data: u },
@@ -3341,7 +3356,7 @@ const ACTIONS = {
     return { ok: true };
   },
 
-  /** 匯入使用者名單（12/23）：rows＝[{ email, name, unit, role, sup, d1, d2, d3, lang, active }]，都是文字
+  /** 匯入使用者名單（12/23）：rows＝[{ email, name, unit, role, sup, d1, d2, d3, lang, active, stId }]，都是文字
    *  已有的人：空白＝不改，「-」＝清空；名單上沒有的人不會動。dry＝只檢查，回傳每一列會怎麼變；有任何一列有錯就整批不寫 */
   user_import: async (b) => {
     const me = await whoAmI();
@@ -3351,6 +3366,7 @@ const ACTIONS = {
     const rows = (b.rows || []).slice(0, 1000).map((r) => Object.assign({}, r, { email: low(r.email) }));
     if (!rows.length) fail('名單是空的 / The list is empty');
     const count = {}; rows.forEach((r) => { count[r.email] = (count[r.email] || 0) + 1; });
+    const stOf = {}, stNew = Object.fromEntries(rows.map((r) => [r.email, S1(r.stId)])); Object.entries(us).forEach(([e, u]) => { const v = stNew[e] ? (stNew[e] === '-' ? '' : stNew[e]) : u.stId; if (v) (stOf[v] = stOf[v] || []).push(e); }); rows.forEach((r) => { const v = stNew[r.email]; if (v && v !== '-' && !us[r.email]) (stOf[v] = stOf[v] || []).push(r.email); });     // 匯入後每個 SeaTalk ID 是誰的
     const names = {}; Object.entries(us).forEach(([e, u]) => { names[e] = u.name; }); rows.forEach((r) => { if (S1(r.name)) names[r.email] = S1(r.name); else if (!(r.email in names)) names[r.email] = ''; });
     const unitOf = (v) => Object.keys(cf.units).find((k) => [k, cf.units[k].zh, cf.units[k].en].some((x) => low(x) === low(v)));
     const pickOf = (v, words) => (Object.entries(words).find(([, l]) => l.includes(low(v))) || [])[0];
@@ -3376,6 +3392,10 @@ const ACTIONS = {
       }
       if (S1(r.role)) { const k = pickOf(r.role, ROLE); if (k) u.role = k; else E(`角色「${S1(r.role)}」看不懂，請填 專員、非專員 或 管理員`, `role must be Agent, Non-agent or Admin`); }
       if (S1(r.lang)) { const k = pickOf(r.lang, LANG); if (k) u.lang = k; else E(`語言「${S1(r.lang)}」看不懂，請填 中文 或 English`, `language must be Chinese or English`); }
+      if (S1(r.stId)) {
+        const v = S1(r.stId), o = (stOf[v] || []).filter((e) => e !== r.email);
+        if (v === '-') u.stId = ''; else if (!ST_ID.test(v)) E(`SeaTalk ID「${v}」只能是數字，試算表的那一欄請設成純文字`, `SeaTalk ID "${v}" must be digits; format the column as plain text`); else if (o.length) E(`SeaTalk ID「${v}」和 ${o.map((e) => names[e] || e).join('、')} 重複`, `SeaTalk ID "${v}" is also used by ${o.map((e) => names[e] || e).join(', ')}`); else u.stId = v;
+      }
       const ds = [r.d1, r.d2, r.d3].map(S1).filter(Boolean);
       if (ds.length) u.delegates = uniq(ds.filter((x) => x !== '-').map((x) => who(x, '代理人', 'delegate')).filter(Boolean));
       if (!u.name) E('沒有填姓名', 'name is missing');
@@ -3387,7 +3407,7 @@ const ACTIONS = {
       if (synced && [r.name, r.unit, r.sup, r.active].some((v, i) => { const x = low(v), now1 = [old.name, old.unit, old.sup, old.active === false ? '否' : '是'][i]; return x && x !== low(now1) && !(i === 1 && unitOf(v) === old.unit) && !(i === 2 && x === low(names[old.sup])) && !(i === 3 && (pickOf(v, ACT) === 'y') === (old.active !== false)); })) warn.push('姓名、單位、主管、在職由名單同步，這裡不會改 / Name, unit, supervisor and status come from the roster and are not changed here');
       if (u.unit) { u.ext = unitExt(cf, u.unit); if (!u.lang) u.lang = u.ext ? 'en' : 'zh'; }
       if (/external/.test(r.email) && u.unit && !u.ext) warn.push('外部帳號放在內部單位，會照這個單位的權限看得到案件 / External account in an internal unit gets that unit\'s access');
-      const diff = old ? ['name', 'unit', 'role', 'sup', 'delegates', 'lang', 'active'].filter((k) => (k === 'role' ? roleOf(old.role) !== roleOf(u.role) : JSON.stringify(old[k] == null ? '' : old[k]) !== JSON.stringify(u[k] == null ? '' : u[k])) && !(k === 'delegates' && !(old.delegates || []).length && !u.delegates.length)).map((k) => ({ k, from: old[k] == null ? '' : old[k], to: u[k] })) : [];
+      const diff = old ? ['name', 'unit', 'role', 'sup', 'delegates', 'lang', 'active', 'stId'].filter((k) => (k === 'role' ? roleOf(old.role) !== roleOf(u.role) : JSON.stringify(old[k] == null ? '' : old[k]) !== JSON.stringify(u[k] == null ? '' : u[k])) && !(k === 'delegates' && !(old.delegates || []).length && !u.delegates.length)).map((k) => ({ k, from: old[k] == null ? '' : old[k], to: u[k] })) : [];
       if (diff.some((d) => d.k === 'role') === false && old) u.role = old.role;   // 舊的角色代碼（lead、tl…）沒改就留著
       // 匯入後的權限和現在差在哪（名單代碼）
       const has = (x) => (x && x.role ? permKeys(cf).filter((k) => !isMenu(k) && permHit(ps.items[k], r.email, x)) : []), was = has(old), will = err.length ? was : has(u);

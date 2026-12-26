@@ -154,7 +154,7 @@ function nodeHTML(r, s, i) {
   const sel = U.sel && U.sel.t === 'step' && U.sel.id === s.id;
   const rows = (s.btns || []).map((b2) => `<div class="brow ${sel && U.hl === b2.id ? 'on' : ''}" data-b="${b2.id}"><i class="k" style="background:${KIND[b2.kind][1]}"></i><span>${esc(N(b2.label) || '（沒有名稱）')}</span>${b2.to && (sOf(b2.to) || eOf(b2.to)) ? '' : '<em>未連線</em>'}<i class="port out" data-port="${s.id}|${b2.id}" title="拉到一站或結束點"></i></div>`).join('') || '<div class="brow"><span class="sub">還沒有按鈕</span></div>';
   return `<div class="node ${sel ? 'sel' : ''}" data-id="${s.id}" tabindex="0" role="button" aria-label="${esc(`第 ${i + 1} 站 ${s.name.zh}`)}" style="left:${s.pos.x}px;top:${s.pos.y}px;height:${nodeH(s)}px">
-    <div class="nh"><span class="tag" style="background:${bg};color:${fg}">${esc(tag)}</span><span class="due">${s.due ? TR(s.due + ' 天', s.due + 'd') : ''}</span></div>
+    <div class="nh"><span class="tag" style="background:${bg};color:${fg}">${esc(tag)}</span><span class="due">${s.due ? TR(s.due + ' 天', s.due + 'd') : s.dueDay ? TR('當天 ' + s.dueDay, 'Same day ' + s.dueDay) : ''}</span></div>
     <div class="nm">${esc(N(s.name) || '未命名')}</div><div class="who">${esc(ruleName(s.assignee))}${s.sod ? TR('・職責分離', ' · SoD') : ''}</div>
     <div class="chs">${ch.map((c) => `<span>${esc(c)}</span>`).join('')}</div><div class="brows">${rows}</div><i class="port pin"></i></div>`;
 }
@@ -378,11 +378,14 @@ function btnsHTML(r, s) {
   </div>`; }).join('');
   return `<div class="sub">每個按鈕就是處理人畫面上的一個框，可以拉線到任何一站或結束點。在畫布上從按鈕右邊的圓點拉線也可以。</div>${cards}<div class="row"><button class="btn sm" type="button" data-badd="fwd">新增送出按鈕</button><button class="btn sm" type="button" data-badd="ret">新增退回按鈕</button><button class="btn sm" type="button" data-badd="oth">新增其他按鈕</button></div>`;
 }
+const dueUnitSel = (s) => `<select class="in" data-sp="dueUnit"><option value="">日曆天</option><option value="work" ${s.dueUnit === 'work' ? 'selected' : ''}>台灣工作天</option></select>`;
 function rulesHTML(r, s) {
   const blk = (t, inner) => `<div class="blk"><h4>${esc(t)}</h4>${inner}</div>`;
   let h = blk('基本', `<div class="pg"><label>這站做什麼<select class="in" data-sp="action" ${s.action === 'create' ? 'disabled' : ''}>${Object.entries(ACT).filter(([a]) => a !== 'create' || s.action === 'create').map(([a, n]) => `<option value="${a}" ${s.action === a ? 'selected' : ''}>${n[0]}</option>`).join('')}</select></label>
     <label>處理人${ruleSel('assignee', s.assignee)}</label>
-    <label>期限<span class="row" style="flex-wrap:nowrap"><input class="in num" type="number" min="0" data-sp="due" value="${s.due || 0}"><select class="in" data-sp="dueUnit"><option value="">日曆天</option><option value="work" ${s.dueUnit === 'work' ? 'selected' : ''}>台灣工作天</option></select></span></label>
+    ${s.action === 'monitor' ? '' : `<label>期限<select class="in" data-sp="dueKind"><option value="">不設期限</option><option value="day" ${!s.due && s.dueDay ? 'selected' : ''}>當天</option><option value="n" ${s.due ? 'selected' : ''}>幾天</option></select></label>`}
+    ${s.action === 'monitor' || s.due ? `<label>${s.action === 'monitor' ? '期限' : '給幾天'}<span class="row" style="flex-wrap:nowrap"><input class="in num" type="number" min="${s.action === 'monitor' ? 0 : 1}" data-sp="due" value="${s.due || 0}">${dueUnitSel(s)}</span></label>`
+      : s.dueDay ? `<label>幾點截止<input class="in" type="time" data-sp="dueDay" value="${esc(s.dueDay)}"></label><label>算哪種天${dueUnitSel(s)}</label><div class="sub wide">${s.dueDay} 前進到這一站，當天 ${s.dueDay} 到期；之後才進站的算下一天。${s.dueUnit === 'work' ? '遇到台灣假日，順延到下一個上班日。' : '日曆天：假日照樣算。'}</div>` : ''}
     <label class="wide">職責分離<select class="in" data-sp="sod" ${['check', 'close'].includes(s.action) ? 'data-min="1"' : ''}>${Object.entries(SOD).filter(([a]) => a || !['check', 'close'].includes(s.action)).map(([a, n]) => `<option value="${a}" ${(s.sod || '') === a ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
     <label class="wide" style="flex-direction:row"><span class="ck"><input type="checkbox" data-sp="tag" ${s.tag === 'disp' ? 'checked' : ''}> 案件清單上標「處置分支」</span></label></div>`);
   if (s.action !== 'create' && s.action !== 'monitor') { const p = s.postpone || {}; h += blk('延期', `<div class="row"><label class="ck"><input type="checkbox" data-sp="ppOn" ${p.on ? 'checked' : ''}> 處理人可以申請延期</label>${p.on ? `<span class="sub">最多</span><input class="in num" type="number" min="1" data-sp="ppMax" value="${p.max || 1}"><span class="sub">次，每次</span><input class="in num" type="number" min="1" data-sp="ppDays" value="${p.days || 1}"><span class="sub">天</span><label class="ck"><input type="checkbox" data-sp="ppNoRet" ${p.noOnReturn ? 'checked' : ''}> 被退回重寫時不能延期</label>` : ''}</div>${p.on ? optList('pp', p.reasons, '延期原因') : ''}`); }
@@ -463,7 +466,7 @@ function ntInsert(el, k) {
 function ntCopyTo(s, ids) {
   const sig = (n) => JSON.stringify([n.when, n.days || 0, n.from || 1, n.time || '', !!n.repeat, n.grp, !!n.who, !!n.sup, !!n.dlg, !!n.ini, !!n.plus, (n.mails || []).join(), n.type || 'card', n.title || '', n.text || '']); let k = 0, skip = 0;
   ids.map(sOf).forEach((x) => (s.notify || []).forEach((n) => {
-    const dueBad = ['before', 'overdue'].includes(n.when) && x.action !== 'monitor' && (!(x.due > 0) || (n.when === 'before' && (n.days || 1) >= x.due));
+    const dueBad = ['before', 'overdue'].includes(n.when) && x.action !== 'monitor' && ((!(x.due > 0) && !(x.dueDay && n.when === 'overdue')) || (n.when === 'before' && (n.days || 1) >= x.due));
     if (dueBad || !ntWhen(x).some(([w]) => w === n.when)) { skip++; return; }
     x.notify = x.notify || []; if (x.notify.some((y) => sig(y) === sig(n))) return;
     x.notify.push(Object.assign(clone(n), { id: nid('n') })); k++;
@@ -667,10 +670,12 @@ $('bClose').onclick = () => { if (!dirty || confirm('還沒儲存，確定要離
 function stepSet(s, k, v, el) {
   const r = R();
   if (k === 'nzh') s.name.zh = v; else if (k === 'nen') s.name.en = v;
-  else if (k === 'action') { if (v === 'monitor' && r.steps.some((x) => x !== s && x.action === 'monitor')) { toast('一條路徑只能有一個追蹤站。'); return 'redraw'; } s.action = v; if (['check', 'close'].includes(v) && !s.sod) s.sod = 'member'; if (v === 'monitor') { s.groups = []; s.noFill = s.noFill || []; } }
+  else if (k === 'action') { if (v === 'monitor' && r.steps.some((x) => x !== s && x.action === 'monitor')) { toast('一條路徑只能有一個追蹤站。'); return 'redraw'; } s.action = v; if (['check', 'close'].includes(v) && !s.sod) s.sod = 'member'; if (v === 'monitor') { delete s.dueDay; s.groups = []; s.noFill = s.noFill || []; } }
   else if (k === 'assignee') { s.assignee = v; const u = /^unit:/.test(v) ? v.slice(5) : ''; if (u || /^member/.test(v)) { s.dueUnit = u && !DB().unitExt(cf, u) ? 'work' : undefined; return 'redraw'; } }     // TW 單位預設工作天，BPO 預設日曆天，可以再改
-  else if (k === 'due') s.due = Math.max(0, Number(v) || 0);
-  else if (k === 'dueUnit') s.dueUnit = v || undefined;
+  else if (k === 'dueKind') { s.due = v === 'n' ? 1 : 0; if (v === 'day') s.dueDay = '18:00'; else delete s.dueDay; return 'redraw'; }
+  else if (k === 'due') s.due = s.action === 'monitor' ? Math.max(0, Number(v) || 0) : Math.max(1, Number(v) || 1);
+  else if (k === 'dueDay') { if (v) s.dueDay = v; return 'redraw'; }
+  else if (k === 'dueUnit') { s.dueUnit = v || undefined; if (s.dueDay) return 'redraw'; }
   else if (k === 'sod') s.sod = el.value; else if (k === 'tag') { if (el.checked) s.tag = 'disp'; else delete s.tag; }
   else if (k === 'ppOn') { s.postpone = Object.assign(s.postpone || { max: 1, days: 1, reasons: [] }, { on: el.checked }); }
   else if (k === 'ppMax') s.postpone.max = Number(v) || 1; else if (k === 'ppDays') s.postpone.days = Number(v) || 1; else if (k === 'ppNoRet') s.postpone.noOnReturn = el.checked;
@@ -729,7 +734,7 @@ panel.addEventListener('change', (ev) => {
   if (el.matches('input[type=text],input:not([type]),textarea')) return;
   if (/^list\d$/.test(el.dataset.rr || '')) { push(); r.list = DB().listCfg(r, cf.caseTypes[r.type]).slice(); r.list[Number(el.dataset.rr.slice(4))] = el.value; changed(); return; }
   if (el.dataset.rr) { push(); r[{ rDec: 'disputeDecider', rArb: 'appealArbiter', rCor: 'correctionOwner', rAuto: 'autoBy', ridBy: 'ridBy' }[el.dataset.rr]] = el.value; changed(); return; }
-  if (el.dataset.sp && s) { pushOnce(); if (stepSet(s, el.dataset.sp, el.value, el) === 'redraw') { renderPanel(); return; } changed(); return; }
+  if (el.dataset.sp && s) { pushOnce(); if (stepSet(s, el.dataset.sp, el.value, el) === 'redraw') { renderCanvas(); renderPanel(); return; } changed(); return; }
   if (el.dataset.rl) { push(); const [k, v] = el.dataset.rl.split('|'), l = (r[k] || []).filter((x) => x !== v); r[k] = el.checked ? l.concat(v) : l; changed(); return; }
   if (el.dataset.rp === 'autoQ') { push(); if (el.checked) { r.auto = 'qasa'; r.autoBy = r.autoBy || 'qa'; } else { delete r.auto; delete r.autoBy; } changed(); return; }
   if (el.dataset.rp) { push(); if (['active', 'noDispute', 'noCorrection', 'oneRid', 'noAgree'].includes(el.dataset.rp)) r[el.dataset.rp] = el.checked; changed(); return; }
@@ -906,7 +911,7 @@ const oneMember = (r) => (itemR(r) ? '這個類型沒有成員，由 PIC 處理'
 function runStart(n) {
   const r = R(), cr = r.steps.find((s) => s.action === 'create') || r.steps[0];
   T = { key: r.key, step: cr ? cr.id : '', n: oneMember(r) ? 1 : n || (T && T.key === r.key ? T.n : 1), me: 0, cnt: {}, left: {}, seen: [], trail: [], log: [], vals: { case: {}, 0: {}, 1: {} }, box: {}, done: {}, mon: '', it: {}, pp: {}, ret: '', back0: '', due: 0, end: '', err: '', back: [] };
-  if (cr) T.due = cr.due || 0;
+  if (cr) { T.due = cr.due || 0; T.day = cr.due ? '' : cr.dueDay || ''; }
 }
 const runStep = () => sOf(T.step);
 const perMember = (s) => T.n > 1 && ['reply', 'monitor'].includes(s.action) && ['member', 'member_tl'].includes(s.assignee);
@@ -955,7 +960,7 @@ function enter(id, b) {
   T.done = {}; T.me = 0; T.box = {};
   if (e) { T.end = id; T.due = 0; return; }
   if (!s) return;
-  T.step = id; T.due = s.due || 0;
+  T.step = id; T.due = s.due || 0; T.day = s.due ? '' : s.dueDay || '';
   if (s.action === 'monitor') { T.mon = ''; T.it = {}; if (b && b.days) T.due = b.days; }
   T.ret = b && b.kind === 'ret' && !b.noRewrite ? id : '';
 }
@@ -1033,7 +1038,7 @@ function runPanel() {
   const mem = perMember(s) ? `<div class="row"><span class="sub">你現在是</span><span class="seg">${[0, 1].map((i) => `<button type="button" data-me="${i}" class="${T.me === i ? 'on' : ''}">${esc(s.assignee === 'member' ? PPL[i].n : PPL[i].tl)}${T.done[i] ? '・已送出' : ''}</button>`).join('')}</span></div><div class="sub">藍框照成員各自送出，全部送完才往下；紅框、橘框作用在整張單。</div>` : '';
   const top = panel.querySelector('.pb') ? panel.querySelector('.pb').scrollTop : 0;
   panel.innerHTML = `<div class="runh"><div class="row"><h2>${esc(c[0])} · ${esc(L({ zh: c[1], en: c[2] }, li))}</h2></div>
-      <div class="row">${T.end ? '<span class="pill">已結束</span>' : `<span class="pill mine">${noOf(s)}. ${esc(L(s.name, li))}</span><span class="pill">${esc(whoNow(s))}</span>${T.due ? `<span class="pill late">期限 ${T.due} 天</span>` : ''}${T.ret === s.id ? '<span class="pill late">退回重寫</span>' : ''}`}</div>
+      <div class="row">${T.end ? '<span class="pill">已結束</span>' : `<span class="pill mine">${noOf(s)}. ${esc(L(s.name, li))}</span><span class="pill">${esc(whoNow(s))}</span>${T.day ? `<span class="pill late">期限 當天 ${T.day}${T.due ? ` + ${T.due} 天` : ''}</span>` : T.due ? `<span class="pill late">期限 ${T.due} 天</span>` : ''}${T.ret === s.id ? '<span class="pill late">退回重寫</span>' : ''}`}</div>
       <div class="row"><button class="btn sm" type="button" data-rback ${T.back.length ? '' : 'disabled'}>退一步</button><button class="btn sm" type="button" data-rnew>重開一張</button>
         <label class="row sub" style="gap:6px">成員 <select class="in" id="rN" style="width:auto;min-height:28px;padding:2px 8px" ${one ? 'disabled' : ''}><option value="1">1 位</option><option value="2" ${T.n === 2 ? 'selected' : ''}>2 位</option></select></label>
         <span class="spacer"></span><span class="seg"><button type="button" data-rl="zh" class="${li ? '' : 'on'}">中文</button><button type="button" data-rl="en" class="${li ? 'on' : ''}">English</button></span></div>${one ? `<div class="sub">${esc(one)}</div>` : ''}</div>

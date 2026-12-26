@@ -1669,7 +1669,7 @@
     return `<div class="stepbar" style="grid-template-columns:repeat(${main.length},minmax(140px,1fr))">${main.map(card).join('')}</div>`
       + (br.length ? `<div class="sb-brl">${esc(brLabel)}</div><div class="stepbar" style="grid-template-columns:repeat(${main.length},minmax(140px,1fr))">${br.map(card).join('')}</div>` : '');
   }
-  const stepDays = (s) => (s.action === 'monitor' ? t('monDaysS', { n: s.due || 0 }) : s.due ? t('days', { n: s.due }) : '');
+  const stepDays = (s) => (s.action === 'monitor' ? t('monDaysS', { n: s.due || 0 }) : s.due ? t('days', { n: s.due }) : s.dueDay ? U(`當天 ${s.dueDay}`, `Same day ${s.dueDay}`) : '');
   /** 案件頁的步驟列：完成的寫完成日和誰做的；目前這步寫期限和處理人（逾期標紅）；之後的寫期限天數和預計處理人 */
   /** 畫布版：主線一列；走過或正在的其他站（平反、處置）放第二列 */
   function stepBarB(c, log, doneN, plan) {
@@ -2998,8 +2998,8 @@
     $$('[data-po]', body).forEach((d) => { d.ontoggle = () => { permOpen[d.dataset.po] = d.open; }; });
     const draw = () => {
       const q = $('#uq', body).value.trim().toLowerCase();
-      $('#ub', body).innerHTML = list.filter(([e, u]) => !q || (e + ' ' + u.name).toLowerCase().includes(q)).map(([e, u]) => `<tr class="${me.isAdmin ? 'click' : ''}" data-u="${esc(e)}">
-        <td><div class="ttl">${esc(u.name)}${u.active ? '' : ` <span class="pill">${esc(t('inactiveU'))}</span>`}</div><div class="sub">${esc(e)}</div></td>
+      $('#ub', body).innerHTML = list.filter(([e, u]) => !q || `${e} ${u.name} ${u.stId || ''}`.toLowerCase().includes(q)).map(([e, u]) => `<tr class="${me.isAdmin ? 'click' : ''}" data-u="${esc(e)}">
+        <td><div class="ttl">${esc(u.name)}${u.active ? '' : ` <span class="pill">${esc(t('inactiveU'))}</span>`}</div><div class="sub">${esc(e)}</div>${u.stId ? `<div class="sub">SeaTalk ID ${esc(u.stId)}</div>` : ''}</td>
         <td>${esc(L(cf.units[u.unit]) || u.unit)}</td><td>${esc(t('role_' + DB().roleOf(u.role)))}</td><td>${esc(uName(u.sup) || '—')}</td>
         <td>${(u.delegates || []).map((x, i) => `${i + 1}. ${esc(uName(x))}`).join('<br>') || '<span class="soft">—</span>'}</td><td>${esc(fmtLeave(u.leave))}</td>
         <td><span class="pill">${esc(t('src_' + (u.src || 'manual')))}</span></td>${me.isAdmin ? `<td><button class="btn sm" type="button">${esc(t('edit'))}</button></td>` : ''}</tr>`).join('');
@@ -3013,10 +3013,10 @@
     /** 匯入名單（12/23）：從試算表貼上或選 CSV → 檢查 → 確認後一次寫入 */
     function importUsers() {
       const COLS = [['email', 'Email', ['email', 'e-mail', '信箱', 'mail']], ['name', '姓名', ['姓名', 'name', '名字']], ['unit', '單位', ['單位', 'unit', '部門', 'team']], ['role', '角色', ['角色', 'role']], ['sup', '主管', ['主管', '直屬主管', 'supervisor', 'tl', '主管email']],
-        ['d1', '代理人1', ['代理人1', 'delegate1', '代理人', 'delegate']], ['d2', '代理人2', ['代理人2', 'delegate2']], ['d3', '代理人3', ['代理人3', 'delegate3']], ['lang', '語言', ['語言', 'language', 'lang']], ['active', '在職', ['在職', 'active', '狀態', 'status']]];
+        ['d1', '代理人1', ['代理人1', 'delegate1', '代理人', 'delegate']], ['d2', '代理人2', ['代理人2', 'delegate2']], ['d3', '代理人3', ['代理人3', 'delegate3']], ['lang', '語言', ['語言', 'language', 'lang']], ['active', '在職', ['在職', 'active', '狀態', 'status']], ['stId', 'SeaTalk ID', ['seatalkid', 'stid']]];
       const box = $('#uEdit', body), head = COLS.map((c) => c[1]).join('\t');
       const nm = (k, v, names) => (k === 'unit' ? L(cf.units[v]) || v : k === 'role' ? (v ? t('role_' + DB().roleOf(v)) : '') : k === 'sup' ? (names[v] || v) : k === 'delegates' ? (v || []).map((x) => names[x] || x).join('、') : k === 'lang' ? (v === 'en' ? 'English' : '中文') : k === 'active' ? (v === false ? U('否', 'No') : U('是', 'Yes')) : v) || '—';
-      const KN = { name: t('name'), unit: t('unit'), role: t('role'), sup: t('sup'), delegates: t('delegates'), lang: t('langL'), active: U('在職', 'Active') };
+      const KN = { name: t('name'), unit: t('unit'), role: t('role'), sup: t('sup'), delegates: t('delegates'), lang: t('langL'), active: U('在職', 'Active'), stId: 'SeaTalk ID' };
       box.innerHTML = `<section class="box uedit"><h2>${esc(U('匯入名單', 'Import list'))}</h2>
         <div class="sub" style="margin:0">${esc(U('在試算表整理好，連同欄位名稱一起複製，貼到下面。按「檢查」會先列出每個人會怎麼變，確認後才寫入。', 'Prepare the list in a spreadsheet, copy it with the header row and paste below. Check shows every change before anything is saved.'))}</div>
         <div class="imphelp">${[[U('新的人一定要填', 'Required for new people'), U('Email、姓名、單位、角色', 'Email, name, unit, role')], [U('單位', 'Unit'), Object.entries(cf.units).map(([k, x]) => `${L(x)}（${k}）`).join('、')], [U('角色', 'Role'), U('專員、非專員、管理員', 'Agent, Non-agent, Admin')], [U('權限', 'Access'), U('不用填。照單位和角色套用上面的名單，檢查時會列出每個人的權限怎麼變；要單獨開放某個人，到上面的名單「加個人」', 'Not in the list. Access follows unit and role; Check shows what changes for each person. To allow one person, add them in the lists above')], [U('主管、代理人', 'Supervisor, delegates'), U('填 Email 或姓名，可以是同一份名單裡的人', 'Email or name; can be someone in the same list')], [U('語言、在職', 'Language, active'), U('可以不填。語言：中文、English；在職：是、否', 'Optional. Chinese or English; Y or N')], [U('已經在系統裡的人', 'People already in RRACT'), U('空白＝不改，填 - ＝清空。名單上沒列到的人不會動', 'Blank = keep, - = clear. People not listed are not touched')]].map(([a, x]) => `<b>${esc(a)}</b><span>${esc(x)}</span>`).join('')}</div>
@@ -3031,7 +3031,7 @@
       const copy = async (s, msg) => { try { await navigator.clipboard.writeText(s); toast(msg); } catch (_) { txt.value = s; reset(); txt.select(); toast(U('瀏覽器不給複製，已放到下面的格子，請按 Ctrl+C', 'Copy was blocked; press Ctrl+C in the box below')); } };
       const cell = (v) => String(v == null ? '' : v).replace(/[\t\r\n]+/g, ' ');
       $('#imHead', box).onclick = () => copy(head, U('已複製，貼到試算表第一列', 'Copied. Paste into row 1 of your sheet'));
-      $('#imCur', box).onclick = () => copy([head].concat(list.map(([e, u]) => { const d = u.delegates || []; return [e, u.name, u.unit, { agent: '專員', staff: '非專員', admin: '管理員' }[DB().roleOf(u.role)], u.sup, d[0], d[1], d[2], u.lang === 'en' ? 'English' : '中文', u.active ? '是' : '否'].map(cell).join('\t'); })).join('\n'), U(`已複製 ${list.length} 人，貼到試算表修改後再匯入`, `${list.length} people copied`));
+      $('#imCur', box).onclick = () => copy([head].concat(list.map(([e, u]) => { const d = u.delegates || []; return [e, u.name, u.unit, { agent: '專員', staff: '非專員', admin: '管理員' }[DB().roleOf(u.role)], u.sup, d[0], d[1], d[2], u.lang === 'en' ? 'English' : '中文', u.active ? '是' : '否', u.stId].map(cell).join('\t'); })).join('\n'), U(`已複製 ${list.length} 人，貼到試算表修改後再匯入`, `${list.length} people copied`));
       $('#imNo', box).onclick = () => { box.innerHTML = ''; };
       $('#imFile', box).onclick = () => $('input[type=file]', box).click();
       $('input[type=file]', box).onchange = async (e) => { const f = e.target.files[0]; if (!f) return; txt.value = (await f.text()).replace(/^\uFEFF/, ''); e.target.value = ''; reset(); $('#imChk', box).click(); };
@@ -3066,7 +3066,7 @@
           const n = (k) => plan.filter((x) => x.state === k).length, ST = { err: U('有錯', 'Error'), new: U('新增', 'New'), upd: U('修改', 'Changed'), same: U('沒有變', 'Unchanged') }, OR = { err: 0, new: 1, upd: 2, same: 3 };
           const pn = (k) => { const [a, r] = k.split(':'); return r ? `${L(cf.routes[r].name)}（${a === 'see' ? U('看全部', 'see all') : U('開單', 'create')}）` : L(DB().FEATS.find((f) => f.k === k).name); };
           const fd = (l, h, c) => (l.length ? `<div class="small ${c}">${esc(h + l.map(pn).join('、'))}</div>` : '');
-          const what = (x) => (x.state === 'err' ? `<div class="err-text">${x.err.map((m) => esc(half2(m))).join('<br>')}</div>` : x.state === 'new' ? ['unit', 'role', 'sup', 'delegates', 'lang'].filter((k) => !['sup', 'delegates'].includes(k) || (x.u[k] || []).length).map((k) => `${esc(KN[k])}${COL()}${esc(nm(k, x.u[k], names))}`).join('　') + (x.u.active === false ? '　' + esc(U('不在職', 'Inactive')) : '') : x.diff.map((d) => `<div>${esc(KN[d.k])}${COL()}${esc(nm(d.k, d.from, names))} → <b>${esc(nm(d.k, d.to, names))}</b></div>`).join('')) + (x.state === 'err' ? '' : fd(x.perm.add, U('多了：', 'Gains: '), 'ok-text') + fd(x.perm.del, U('少了：', 'Loses: '), 'err-text')) + x.warn.map((m) => `<div class="err-text small">${esc(half2(m))}</div>`).join('');
+          const what = (x) => (x.state === 'err' ? `<div class="err-text">${x.err.map((m) => esc(half2(m))).join('<br>')}</div>` : x.state === 'new' ? ['unit', 'role', 'sup', 'delegates', 'lang', 'stId'].filter((k) => !['sup', 'delegates', 'stId'].includes(k) || (x.u[k] || []).length).map((k) => `${esc(KN[k])}${COL()}${esc(nm(k, x.u[k], names))}`).join('　') + (x.u.active === false ? '　' + esc(U('不在職', 'Inactive')) : '') : x.diff.map((d) => `<div>${esc(KN[d.k])}${COL()}${esc(nm(d.k, d.from, names))} → <b>${esc(nm(d.k, d.to, names))}</b></div>`).join('')) + (x.state === 'err' ? '' : fd(x.perm.add, U('多了：', 'Gains: '), 'ok-text') + fd(x.perm.del, U('少了：', 'Loses: '), 'err-text')) + x.warn.map((m) => `<div class="err-text small">${esc(half2(m))}</div>`).join('');
           $('#imPlan', box).innerHTML = `<div><b>${esc(U(`新增 ${n('new')} 人、修改 ${n('upd')} 人、沒有變 ${n('same')} 人${n('err') ? `、有錯 ${n('err')} 人` : ''}`, `${n('new')} new, ${n('upd')} changed, ${n('same')} unchanged${n('err') ? `, ${n('err')} with errors` : ''}`))}</b>${p.bad.length ? `<div class="sub" style="margin:0">${esc(U('這些欄位用不到，已略過：', 'Ignored columns: ') + p.bad.join('、'))}</div>` : ''}</div>
             ${plan.some((x) => x.state !== 'same' || x.warn.length) ? `<div class="tbox" style="max-height:420px;overflow:auto"><table class="t" style="min-width:0"><thead><tr><th style="width:60px">${esc(U('第幾列', 'Row'))}</th><th style="width:70px">${esc(U('結果', 'Result'))}</th><th style="width:34%">${esc(t('users'))}</th><th>${esc(U('內容', 'Details'))}</th></tr></thead><tbody>${plan.filter((x) => x.state !== 'same' || x.warn.length).sort((a, b2) => OR[a.state] - OR[b2.state]).map((x) => `<tr><td>${x.line}</td><td class="${x.state === 'err' ? 'err-text' : ''}">${ST[x.state]}</td><td><div>${esc(x.u.name || '—')}</div><div class="sub">${esc(x.email)}</div></td><td>${what(x)}</td></tr>`).join('')}</tbody></table></div>` : ''}`;
           if (n('err')) errB.textContent = U('修正有錯的列，再貼一次', 'Fix the rows with errors and paste again');
@@ -3096,6 +3096,7 @@
           <label>${esc(t('sup'))}${synced ? `<input class="in" value="${esc(uName(u.sup) || '—')}" disabled>` : pick('ueSup', u.sup)}</label>
           <label>${esc(t('role'))}<select class="in" id="ueRole">${['agent', 'staff', 'admin'].map((r) => `<option value="${r}" ${DB().roleOf(u.role) === r ? 'selected' : ''}>${esc(t('role_' + r))}</option>`).join('')}</select></label>
           <label>${esc(t('langL'))}<select class="in" id="ueLang"><option value="zh" ${u.lang !== 'en' ? 'selected' : ''}>中文</option><option value="en" ${u.lang === 'en' ? 'selected' : ''}>English</option></select></label>
+          <label>SeaTalk ID<input class="in" id="ueSt" inputmode="numeric" value="${esc(u.stId || '')}" placeholder="${esc(U('只有數字；沒填就用 Email @', 'Digits only; email is used if blank'))}"></label>
           <label>${esc(t('delegateN', { n: 1 }))}${pick('ueD1', (u.delegates || [])[0])}</label>
           <label>${esc(t('delegateN', { n: 2 }))}${pick('ueD2', (u.delegates || [])[1])}</label>
           <label>${esc(t('delegateN', { n: 3 }))}${pick('ueD3', (u.delegates || [])[2])}</label>
@@ -3116,7 +3117,7 @@
         $('#ueSave', box).disabled = true; $('#uerr', box).textContent = '';
         try {
           await api('user_save', { email: email || $('#ueEmail', box).value, user: {
-            name: $('#ueName', box).value, unit: $('#ueUnit', box).value, sup: $('#ueSup', box) ? $('#ueSup', box).value : u.sup, role: $('#ueRole', box).value, lang: $('#ueLang', box).value,
+            name: $('#ueName', box).value, unit: $('#ueUnit', box).value, sup: $('#ueSup', box) ? $('#ueSup', box).value : u.sup, role: $('#ueRole', box).value, lang: $('#ueLang', box).value, stId: $('#ueSt', box).value,
             delegates: ['#ueD1', '#ueD2', '#ueD3'].map((id) => $(id, box).value), leaveFrom: $('#ueLf', box).value, leaveTo: $('#ueLt', box).value, active: $('#ueAct', box) ? $('#ueAct', box).checked : true } });
           await reloadCfg(); toast(t('saved')); cfgUsers(body);
         } catch (e) { $('#uerr', box).textContent = e.message; $('#ueSave', box).disabled = false; }
