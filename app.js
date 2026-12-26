@@ -1919,7 +1919,9 @@
   /** 右欄「其他動作」（12/15 改）：平常只列動作，點了哪一個才展開原因欄和確認按鈕 */
   function sideActions(c, step) {
     const acts = [];
-    if (c.step !== 1 && !c.snap.noCorrection && !DB().apLive(c) && (myAssigned(c) || adm())) acts.push(['correction', t('correction'), DB().isItem(c) ? U('單子內容寫錯了，退回啟案人修正', 'Send back to the initiator to fix the case content') : t('correctionHint'), '']);
+    // 這一站已經有退回第 1 站的按鈕，就不另外放「要求更正」，不然兩個做一樣的事（12/26）
+    const backTo1 = (step.btns || []).some((b) => b.kind === 'ret' && b.to === 1);
+    if (c.step !== 1 && !backTo1 && !c.snap.noCorrection && !DB().apLive(c) && (myAssigned(c) || adm())) acts.push(['correction', t('correction'), DB().isItem(c) ? U('單子內容寫錯了，退回啟案人修正', 'Send back to the initiator to fix the case content') : t('correctionHint'), '']);
     if (c.status === 'open' && adm()) acts.push(['reassign', t('reassign'), t('reassignHint'), '']);
     if (DB().canSetPic(c, me, CF.users)) acts.push(['setpic', t('setpic'), t('setpicHint'), '']);
     const tw = DB().termWhoOf(CF.conf);
