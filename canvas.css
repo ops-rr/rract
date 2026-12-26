@@ -272,3 +272,14 @@
 .cvx .ntat { color: var(--brand); }
 .cvx .ntbt { margin-top: 6px; padding: 6px; text-align: center; border: 1px solid var(--brand); border-radius: 6px; color: var(--brand); }
 .cvx .ntcp { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+
+/* 手機和窄螢幕（12/26）：上面的 .cvx { overflow: hidden } 會蓋掉捲動，所以放最後面。畫布縮小，下面留地方可以滑 */
+@media (max-width: 1000px) {
+  .cvx:not(.embed) { overflow: auto; }
+  .cvx:not(.embed) .cv { height: min(560px, 55vh); }
+}
+@media (max-width: 560px) {
+  .cvx .top { height: auto; min-height: 52px; flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; }
+  .cvx .tbar { max-width: calc(100% - 16px); overflow-x: auto; }
+  .cvx .tbar > * { flex: none; }
+}
