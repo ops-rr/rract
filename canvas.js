@@ -491,6 +491,8 @@ function listHTML(r) {
       <table class="t" style="min-width:0;margin-top:10px"><thead><tr><th style="width:55%">標題</th><th>對象</th></tr></thead><tbody><tr>${cell(a)}${cell(b)}</tr></tbody></table></div>`;
 }
 function routeHTML(r) {
+  // 爭議已由「提出平反」這類按鈕取代（12/26）：只有還開著爭議的舊路徑才顯示，讓它關得掉；這次編輯關掉後先留著，才能改回來
+  const dispOn = !r.noDispute || !(cf.routes[X.key] || r).noDispute;
   // 只有一條路徑接 QASA 時不用分單位，欄位不顯示（12/24）
   const wjOther = r.auto === 'qasa' ? Object.keys(cf.routes).find((k) => k !== X.key && cf.routes[k].active && cf.routes[k].auto === 'qasa') : '', wc = wjOther ? DB().wjClash(cf, X.key, r) : '';
   const cl = DB().quizClash(cf, X.key, r), ck = checks(r).concat(wc ? [`和「${cf.routes[wc].name.zh}」都接 QASA，但勾到同一個單位（或兩條都沒勾單位），兩條都啟用時不能儲存`] : [], cl ? [`和「${cf.routes[cl].name.zh}」的適用單位、測驗類別重疊，兩條都啟用時不能儲存`] : []);
@@ -499,7 +501,7 @@ function routeHTML(r) {
     ${ck.length ? `<div class="warnbox"><b>${ck.length} 個提醒</b><ul class="help" style="color:inherit;margin-top:4px">${ck.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '<div class="okbox">這條路徑沒有發現問題：每一站都走得到，也都走得到結束點。</div>'}
     <div class="blk"><h4>基本</h4><div class="pg"><label>名稱（中文）<input class="in" data-rp="zh" value="${esc(r.name.zh)}"></label><label>名稱（English）<input class="in" data-rp="en" value="${esc(r.name.en)}"></label>
       <label>案件類型<input class="in" value="${esc((D.caseTypes[r.type] || {}).name ? D.caseTypes[r.type].name.zh : r.type)}" disabled></label><label class="ck" style="flex-direction:row;align-self:end;color:var(--ink)"><input type="checkbox" data-rp="active" ${r.active ? 'checked' : ''}> 啟用這條路徑</label></div></div>
-    <div class="blk"><h4>路徑規則</h4><div class="row" style="gap:6px 18px"><label class="ck"><input type="checkbox" data-rp="noDispute" ${r.noDispute ? 'checked' : ''}> 不開放爭議</label><label class="ck"><input type="checkbox" data-rp="noCorrection" ${r.noCorrection ? 'checked' : ''}> 不開放要求更正</label><label class="ck"><input type="checkbox" data-rp="oneRid" ${r.oneRid ? 'checked' : ''}> 一位專員、一筆 RID 開一張單</label><label class="ck"><input type="checkbox" data-rp="noAgree" ${r.noAgree ? 'checked' : ''}> 不問「是否同意 QA 判斷」</label></div>
+    <div class="blk"><h4>路徑規則</h4><div class="row" style="gap:6px 18px">${dispOn ? `<label class="ck"><input type="checkbox" data-rp="noDispute" ${r.noDispute ? 'checked' : ''}> 不開放爭議</label>` : ''}<label class="ck"><input type="checkbox" data-rp="noCorrection" ${r.noCorrection ? 'checked' : ''}> 不開放要求更正</label>${DB().typeShow(cf.caseTypes[r.type]).rids ? `<label class="ck"><input type="checkbox" data-rp="oneRid" ${r.oneRid ? 'checked' : ''}> 一位專員、一筆 RID 開一張單</label>` : ''}</div>
       ${DB().typeShow(cf.caseTypes[r.type]).rids ? `<label class="fl" style="margin-top:10px">同一個 RID<select class="in" data-rr="ridBy" style="max-width:320px"><option value="">整個 RID 一張單</option><option value="agent" ${r.ridBy === 'agent' ? 'selected' : ''}>每位專員各一張單</option></select></label><div class="sub" style="margin:4px 0 10px">只跟這條路徑進行中的單比；別條路徑有單時只提示，不會擋。</div>` : ''}
       ${!r.noDispute ? `<div class="pg"><label>爭議裁決${ruleSel('rDec', r.disputeDecider || '', '不設', 'data-rr')}</label><label>上訴仲裁${ruleSel('rArb', r.appealArbiter || '', '不設', 'data-rr')}</label><label>成績修正${ruleSel('rCor', r.correctionOwner || '', '不設', 'data-rr')}</label></div>` : ''}</div>
     ${r.type === 'QUIZ' ? `<div class="blk"><h4>什麼時候用這條路徑</h4><div class="sub" style="margin-bottom:8px">RRTP 確認立案時，依專員的單位和測驗類別自動選路徑，達標標準、成績同步也照這條路徑。啟用中的測驗路徑不能重疊。</div>
