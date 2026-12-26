@@ -321,8 +321,10 @@ tr.pending td { background: #FFFBEF; }
 .batchbar .bb { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .brow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); }
 .brow details { flex: 1 1 100%; }
-.brow .bm { margin: 8px 0 0 26px; font-size: 13px; }
-.brow .bm .pill { margin: 2px 4px 2px 0; }
+.bkv { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 8px 14px; margin-top: 8px; padding: 10px 12px; background: #F8F9FB; border-radius: 8px; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.bkv > span { color: var(--muted); font-size: 13px; }
+.bkv .pill { margin: 2px 4px 2px 0; white-space: normal; }
+@media (max-width: 640px) { .bkv { grid-template-columns: minmax(0, 1fr); gap: 2px; } .bkv > div { margin-bottom: 8px; } }
 
 /* 填寫步驟：延期收合（12/15） */
 details.pp summary { cursor: pointer; font-size: 13px; color: var(--muted); }

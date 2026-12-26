@@ -123,7 +123,7 @@
       submitBox: '填好了就送出',
       feLead: '欄位組是每一步要填的表單。程式內建的是預設值，在這裡改過會標「已調整」，可以隨時還原；也可以新增自己的欄位組，再到路徑的步驟裡勾選。', feAdd: '新增欄位組', feCode: '代碼', feName: '名稱', feFields: '欄位', feUsed: '使用中的路徑', feOwn: '自訂', feChanged: '已調整', feBase: '預設', feRestore: '還原預設', feRestoreAsk: '確定把「{n}」還原成程式預設？在這裡改過的都會清掉。', feDelAsk: '確定刪除欄位組「{n}」？', feCondShort: '有條件', reqShort: '必填', lvCase: '整張單', feEditT: '編輯欄位組：{n}', feEditNote: '欄位和選項的代碼建立後不會改，已填的資料靠它對應；用過的選項不能刪，只能停用（舊案件照樣顯示，新填的看不到）。', feFieldN: '欄位 {n}', feType: '類型', feOpts: '下拉選項', feOff: '停用', feAddOpt: '＋ 選項', feCond: '顯示條件', feAlways: '一律顯示', feCondOn: '依其他欄位的答案決定', feWhen: '當', feChose: '選了以下任一項時，才顯示這個欄位：', feCondHint: '沒勾到的情況下這個欄位會隱藏，也不用填；顯示時是否必填，依上面的「必填」。', feCondEmpty: '欄位 {n}：顯示條件請至少勾一個選項', feThisGroup: '本組', feAddField: '＋ 欄位', moveUp: '上移', moveDown: '下移',
       fillBelowI: '請在下方填寫：{g}，填完在最下面按「{btn}」。', fillBelow: '請在下方成員區填寫：{g}，填完在最下面按「{btn}」。', goFill: '前往填寫', actNotePh: 'Remark（選填，會記在處理紀錄）', retNotePh: 'Remark（退回必填：說明原因）', fwdTo: '送出到 → {to}', fwdApprove: '通過，送到 → {to}', fwdClose: '結案', backTo: '退回 → {to}', backTitle: '退回', backTitleClose: '未改善的處理', dispHint: '交給處置分支，處置完成才結案', extUntil: '觀察到', ppAsk: '需要延期？',
-      batchOf: '同批 {n} 張', nCases: '{n} 張', batchGo: '批次處理', batchTitle: '批次處理', batchNone: '這一步已經沒有等你處理的單了', batchLeadReview: '勾選沒問題的單，一次通過；有問題的請點「單張處理」個別退回', batchLeadClose: '勾選已改善的單，一次結案；要延長觀察或轉處置的請點「單張處理」', batchNotAll: '還有項目沒達標，預設不勾', batchOne: '單張處理', batchDetail: '展開內容', batchHintReview: '通過後每張單照原本流程往下一步', batchHintClose: '結案結果都會記為「已改善」', batchApproveN: '通過選取的 {n} 張', batchCloseN: '選取的 {n} 張結案（已改善）', batchDone: '已處理 {n} 張', batchPart: '已處理 {a} / {b} 張，其餘請看錯誤訊息',
+      batchOf: '同批 {n} 張', nCases: '{n} 張', batchGo: '批次處理', batchTitle: '批次處理', batchNone: '這一步已經沒有等你處理的單了', batchOne: '單張處理', batchDetail: '展開內容', batchDone: '已處理 {n} 張', batchPart: '已處理 {a} / {b} 張，其餘請看錯誤訊息',
       splitCol: '開單方式', splitNo: '一張單多位成員',
       splitL: '每位成員各開一張單', splitNote: '這個案件類型每位專員各開一張單：送出後會建立 {n} 張，標題和輔導原因共用，下面各自的資料分別帶入。', createdN: '已建立 {n} 張：{ids}',
       brNote: '結案時若未達標，可以轉處置（另外 {n} 步），轉處置後才會出現在案件上。',
@@ -267,7 +267,7 @@
       submitBox: 'Done? Submit',
       feLead: 'Field groups are the forms filled at each step. Built-in groups are defaults: changes made here show as Changed and can be restored. You can also add your own groups and tick them on a route step.', feAdd: 'Add field group', feCode: 'Code', feName: 'Name', feFields: 'Fields', feUsed: 'Used by routes', feOwn: 'Custom', feChanged: 'Changed', feBase: 'Default', feRestore: 'Restore default', feRestoreAsk: 'Restore "{n}" to the built-in default? Changes made here will be cleared.', feDelAsk: 'Delete field group "{n}"?', feCondShort: 'conditional', reqShort: 'Required', lvCase: 'Whole case', feEditT: 'Edit field group: {n}', feEditNote: 'Field and option codes never change once created, because saved answers rely on them. Used options cannot be deleted, only turned off (old cases still show them; new entries cannot pick them).', feFieldN: 'Field {n}', feType: 'Type', feOpts: 'Options', feOff: 'Off', feAddOpt: '+ Option', feCond: 'Show', feAlways: 'Always', feCondOn: 'Depending on another answer', feWhen: 'When', feChose: 'is one of these, show this field:', feCondHint: 'Otherwise the field is hidden and not needed. When shown, Required above applies.', feCondEmpty: 'Field {n}: tick at least one option for the condition', feThisGroup: 'This group', feAddField: '+ Field', moveUp: 'Up', moveDown: 'Down',
       fillBelowI: 'Fill in below: {g}. Then press "{btn}" at the bottom.', fillBelow: 'Fill in {g} for each member below, then click {btn} at the bottom.', goFill: 'Go to form', actNotePh: 'Remark (optional, saved in the log)', retNotePh: 'Remark (required to return: why)', fwdTo: 'Send to → {to}', fwdApprove: 'Approve, send to → {to}', fwdClose: 'Close', backTo: 'Return → {to}', backTitle: 'Return', backTitleClose: 'If not improved', dispHint: 'Goes to the disposition steps; closes when done', extUntil: 'until', ppAsk: 'Need more time?',
-      batchOf: 'Batch of {n}', nCases: '{n} cases', batchGo: 'Batch process', batchTitle: 'Batch processing', batchNone: 'No cases are waiting for you at this step', batchLeadReview: 'Tick the cases that are fine and approve them at once; open a case on its own to return it', batchLeadClose: 'Tick the improved cases and close them at once; open a case on its own to extend or dispose', batchNotAll: 'some items not met, unticked by default', batchOne: 'Open case', batchDetail: 'Details', batchHintReview: 'Each approved case moves to its next step', batchHintClose: 'All are closed as Improved', batchApproveN: 'Approve {n} selected', batchCloseN: 'Close {n} selected (Improved)', batchDone: '{n} cases done', batchPart: '{a} of {b} done; see errors for the rest',
+      batchOf: 'Batch of {n}', nCases: '{n} cases', batchGo: 'Batch process', batchTitle: 'Batch processing', batchNone: 'No cases are waiting for you at this step', batchOne: 'Open case', batchDetail: 'Details', batchDone: '{n} cases done', batchPart: '{a} of {b} done; see errors for the rest',
       splitCol: 'Cases per member', splitNo: 'One case, many members',
       splitL: 'One case per member', splitNote: 'This case type opens one case per agent: {n} cases will be created with the same title and reason, each with its own details below.', createdN: '{n} cases created: {ids}',
       brNote: 'If not met at close, the case can go to disposition ({n} more steps); they appear on the case only after that.',
@@ -535,9 +535,10 @@
 
   // ───────── 批次處理（12/15）：同一條路徑、停在同一步的審核或結案，可以一次處理 ─────────
   const batchIds = (c) => { const m = String(c.batch).match(/^(ACT-\d{4}-)(\d+)$/); if (!m) return [c.id]; return Array.from({ length: c.batchN || 1 }, (_, i) => m[1] + String(Number(m[2]) + i).padStart(3, '0')); };
+  /** 站別有開放批次、而且有 2 張以上輪到我的（12/26）。這裡看最新的路徑設定；每張單是不是真的能批次，進去後再逐張確認 */
   function batchGroups(mine) {
-    const g = {};
-    mine.filter((s) => ['review', 'check', 'close'].includes(s.action) && !(s.dWho || []).includes(me.email)).forEach((s) => { const k = `${s.route}~${s.step}`; (g[k] = g[k] || []).push(s); });
+    const g = {}, st = (s) => (((CF.conf.routes[s.route] || {}).steps) || []).find((x) => x.no === s.step);
+    mine.filter((s) => { const x = st(s); return x && x.batch && x.action === s.action && !(s.dWho || []).includes(me.email); }).forEach((s) => { const k = `${s.route}~${s.step}`; (g[k] = g[k] || []).push(s); });
     return Object.entries(g).filter(([, list]) => list.length >= 2);
   }
   function batchBanner(mine) {
@@ -546,42 +547,69 @@
     return `<div class="batchbar">${gs.map(([k, list]) => `<div class="bb"><div><b>${esc(L(list[0].stepName))}</b><span class="sub" style="margin:0"> · ${esc(L(CF.conf.caseTypes[list[0].type] && CF.conf.caseTypes[list[0].type].name))} · ${esc(t('nCases', { n: list.length }))}</span></div>
       <a class="btn sm primary" href="#/batch/${encodeURIComponent(k)}">${esc(t('batchGo'))}</a></div>`).join('')}</div>`;
   }
+  /** 批次頁展開的內容：照站別設定的項目，一行一個；沒設用預設 */
+  function batchDetail(d, bt, step) {
+    const c = d.c, r = CF.conf.routes[c.route] || c.snap, ct = CF.conf.caseTypes[c.type], ms = c.members.filter((m) => m.status !== 'removed'), names = new Map(DB().batchFields(r, ct));
+    const row = (n, v) => `<span>${esc(n)}</span><div>${v || '<span class="soft">—</span>'}</div>`, txt = (v) => esc(v || '').replace(/\n/g, '<br>');
+    const each = (fn) => (ms.length > 1 ? ms.map((m) => `<div><b>${esc(uName(m.email))}</b>${COL()}${fn(m) || '—'}</div>`).join('') : ms.length ? fn(ms[0]) : '');
+    const k0 = c.cls || {}, info = {
+      scen: () => txt(lang === 'en' && c.src && c.src.from === 'qasa' && c.src.cmtEn && c.scenario === String(c.src.cmt).trim() ? c.src.cmtEn : c.scenario), suggest: () => txt(c.suggest),
+      subj: () => esc([(c.subj || {}).name, (c.subj || {}).loc].filter(Boolean).join(' ')), cls: () => esc([k0.prio, k0.flow, k0.scope, k0.type].filter(Boolean).join(' · ')),
+      l2: () => (c.l2 || []).map((x) => esc(tagName(x))).join('<br>'), rid: () => each((m) => esc((m.rids || []).filter((x) => !x.removed).map((x) => x.rid).join('、'))), sup: () => each((m) => esc(uName((CF.users[m.email] || {}).sup) || '')),
+      mon: () => each((m) => DB().monStatus(c.monitor, d.mon, m.id, Date.now()).items.map((x) => `<span class="pill ${x.it.type === 'score' ? (x.st.ok ? 'done' : 'late') : x.st.met || x.skip ? 'done' : 'late'}">${esc(L(x.it.name))}${COL()}${esc(x.skip ? U('不用填', 'Not needed') : x.it.type === 'score' ? scoreText(x.it, x.st) : x.it.type === 'evidence' ? (x.st.met ? t('done') : '—') : x.st.label || '—')}</span>`).join(' ')),
+    };
+    const field = (ref) => {     // 前面站填過的欄位；條件不成立、沒有填的條件欄位不列
+      const [g, k] = ref.split('.'), f = ((CF.fields[g] || {}).fields || []).find((x) => x.key === k); if (!f) return '';
+      const get = (box) => { const all = box || {}, v = (all[g] || {})[k]; if (f.showIf && !hitIn(f, (all[f.showIf.g || g] || {})[f.showIf.key])) return ''; return Array.isArray(v) ? (v.length ? fieldShow(f, v) : '—') : v == null || String(v).trim() === '' ? '—' : fieldShow(f, v); };
+      const v = f.lv === 'case' ? get((c.fields || {}).case) : ms.some((m) => get(((c.fields || {}).m || {})[m.id])) ? each((m) => get(((c.fields || {}).m || {})[m.id])) : '';
+      return v ? row(L(f.name), v) : '';
+    };
+    const def = step.action === 'close' && c.monitor ? ['mon'] : ['scen'].concat([...names.keys()].filter((k) => k !== 'scen'), uniqGroups(c.snap.steps.filter((x) => x.no < c.step)).flatMap((g) => ((CF.fields[g] || {}).fields || []).filter((f) => !f.off).map((f) => `${g}.${f.key}`)));
+    if (!bt.show.length) Object.keys(info).forEach((k) => { const f = info[k]; info[k] = () => f() || null; });     // 用預設時，沒資料的案件資料不列
+    return `<div class="bkv">${(bt.show.length ? bt.show : def).map((k) => (k.includes('.') ? field(k) : k === 'mon' ? (c.monitor ? row(U('觀察結果', 'Monitoring'), info.mon()) : '') : names.has(k) ? ((v) => (v === null ? '' : row(U(...names.get(k)), v)))(info[k]()) : '')).join('')}</div>`;
+  }
   async function viewBatch(key) {
     const [rk, sno] = key.split('~');
     const main = shell('cases', `<div><a href="#/todo" class="small">${esc(t('back'))}</a><h1 style="margin-top:8px">${esc(t('batchTitle'))}</h1><p class="lead" id="bLead"></p></div><div id="bBox">${spinBox()}</div>`);
     try {
       const rows = (await api('c_list')).filter((s) => isMine(s) && s.route === rk && String(s.step) === sno);
-      if (!rows.length) { $('#bBox', main).innerHTML = `<div class="empty-state">${esc(t('batchNone'))}</div>`; return; }
-      const ds = await Promise.all(rows.map((s) => api('c_get', { id: s.id })));
-      const step = ds[0].c.snap.steps.find((x) => x.no === Number(sno));
-      const isClose = step.action === 'close';
-      const bOpts = (DB().isBtn(ds[0].c.snap) ? (DB().fwdBtn(step) || {}).opts || [] : step.fwdOpts || []).filter((o) => !o.off);
-      $('#bLead', main).textContent = `${L(step.name)} · ${t(isClose ? 'batchLeadClose' : 'batchLeadReview')}`;
-      // 每張單要看的內容：審核看前面步驟填的成員欄位（RCA、計畫）；結案看觀察結果。結案時沒全部達標的預設不勾
-      const detail = (d) => {
-        const c = d.c, ms = c.members.filter((m) => m.status !== 'removed');
-        if (isClose && c.monitor) return ms.map((m) => { const st = DB().monStatus(c.monitor, d.mon, m.id, Date.now());
-          return `<div class="bm"><b>${esc(uName(m.email))}</b> ${st.items.map((x) => `<span class="pill ${x.it.type === 'score' ? (x.st.ok ? 'done' : 'late') : x.st.met || x.skip ? 'done' : 'late'}">${esc(L(x.it.name))}${COL()}${esc(x.skip ? U('不用填', 'Not needed') : x.it.type === 'score' ? scoreText(x.it, x.st) : x.it.type === 'evidence' ? (x.st.met ? t('done') : '—') : x.st.label || '—')}</span>`).join(' ')}</div>`; }).join('');
-        const gs = uniqGroups(c.snap.steps.filter((x) => x.no < c.step));
-        return ms.map((m) => `<div class="bm"><b>${esc(uName(m.email))}</b>${gs.map((g) => groupBlock(g, 'member', ((c.fields.m || {})[m.id] || {})[g] || {}, false, '', (c.fields.m || {})[m.id] || {})).join('')}</div>`).join('');
+      const all = await Promise.all(rows.map((s) => api('c_get', { id: s.id })));
+      const ds = all.map((d) => Object.assign(d, { bt: DB().batchCfg(CF.conf, d.c) })).filter((d) => d.bt), other = all.length - ds.length;
+      if (!ds.length) { $('#bBox', main).innerHTML = `<div class="empty-state">${esc(all.length ? U('這一站沒有開放批次處理，請一張一張處理', 'Batch processing is off for this step. Open each case instead.') : t('batchNone'))}</div>`; return; }
+      const stepOf = (d) => d.c.snap.steps.find((x) => x.no === d.c.step), step = stepOf(ds[0]), btn = ds[0].bt.btn, need = btn.remark === 'req', bOpts = (btn.opts || []).filter((o) => !o.off);
+      ds.forEach((d) => { d.why = d.canAct ? DB().btnWhy(d.c, stepOf(d), d.bt.btn, d.mon || [], CF.users) : U('現在不是你處理', 'Not your turn'); });
+      const can = ds.filter((d) => !d.why).length;
+      $('#bLead', main).textContent = `${L(step.name)} · ${U('看過沒問題的再勾選，有問題的點「單張處理」', 'Tick the cases that are fine; open a case on its own if something is wrong')}`;
+      $('#bBox', main).innerHTML = `<section class="box"><div class="row"><label class="ck"><input type="checkbox" id="bAll" ${can ? '' : 'disabled'}> ${esc(U('全選', 'Select all'))}</label><span class="spacer"></span><button class="btn sm" type="button" id="bExp"></button></div>
+        ${ds.map((d, i) => `<div class="brow"><label class="ck"><input type="checkbox" data-bid="${esc(d.c.id)}" ${d.why ? 'disabled' : ''}> <b class="mono">${esc(d.c.id)}</b></label>
+          <span class="sub" style="margin:0">${esc(d.c.title)}${d.c.due ? ` · ${esc(t('colDue'))} ${fmtDue(d.c.due, step.action)}` : ''}</span>${d.why ? `<span class="pill late" style="white-space:normal">${esc(half2(d.why))}</span>` : ''}<span class="spacer"></span><a href="#/case/${esc(d.c.id)}" class="small">${esc(t('batchOne'))}</a>
+          <details ${i ? '' : 'open'}><summary class="small">${esc(t('batchDetail'))}</summary>${batchDetail(d, d.bt, step)}</details></div>`).join('')}
+        ${other ? `<div class="sub" style="margin:0">${esc(U(`另外 ${other} 張是舊版路徑開的，請單張處理。`, `${other} more case(s) were opened on an older route version; open them one by one.`))}</div>` : ''}
+        ${bOpts.length ? `<label class="fl2"><span>${esc(t('fwdOptL'))} <b class="req">*</b></span><select id="bOut" class="in"><option value="">${esc(t('rrPick'))}</option>${bOpts.map((o) => `<option value="${esc(o.k)}">${esc(L(o))}</option>`).join('')}</select></label>` : ''}
+        ${btn.remark === 'none' ? '' : `<label class="fl"><span>Remark${need ? ' <b class="req">*</b>' : ''}</span><textarea id="bNote" class="in" rows="2" style="width:100%"></textarea></label><div class="sub" id="bHint" style="margin:0"></div>`}
+        <div class="row"><span class="spacer"></span><span id="bErr" class="small err-text"></span><button class="btn primary" type="button" id="bGo"></button></div></section>`;
+      const boxes = $$('[data-bid]', main).filter((x) => !x.disabled), dets = $$('.brow details', main), go = $('#bGo', main);
+      const sel = () => boxes.filter((x) => x.checked).map((x) => x.dataset.bid);
+      const label = () => {
+        const n = sel().length; go.textContent = U(`${L(btn.label)}（${n} 張）`, `${L(btn.label)} (${n})`); go.disabled = !n; $('#bAll', main).checked = !!n && n === boxes.length;
+        if ($('#bHint', main)) $('#bHint', main).textContent = n > 1 ? U(`這段 Remark 會寫進選取的 ${n} 張單。`, `This remark is saved on all ${n} selected cases.`) : U('Remark 會寫進每一張選取的單。', 'The remark is saved on every selected case.');
       };
-      const allPass = (d) => !isClose || !d.c.monitor || d.c.members.filter((m) => m.status !== 'removed').every((m) => DB().monStatus(d.c.monitor, d.mon, m.id, Date.now()).items.every((x) => (x.it.type === 'score' ? x.st.ok : x.st.met || x.skip || x.it.required === false)));
-      $('#bBox', main).innerHTML = `<section class="box">${ds.map((d) => `<div class="brow"><label class="ck"><input type="checkbox" data-bid="${esc(d.c.id)}" ${allPass(d) ? 'checked' : ''}> <b class="mono">${esc(d.c.id)}</b></label>
-          <span class="sub" style="margin:0">${esc(d.c.title)} · ${esc(t('colDue'))} ${fmtDue(d.c.due, step.action)}${isClose && !allPass(d) ? ` · <span class="late-text">${esc(t('batchNotAll'))}</span>` : ''}</span><span class="spacer"></span><a href="#/case/${esc(d.c.id)}" class="small">${esc(t('batchOne'))}</a>
-          <details ${ds.length <= 3 ? 'open' : ''}><summary class="small">${esc(t('batchDetail'))}</summary>${detail(d)}</details></div>`).join('')}
-        ${!isClose && bOpts.length ? `<label class="fl2"><span>${esc(t('fwdOptL'))} <b class="req">*</b></span><select id="bOut" class="in"><option value="">${esc(t('rrPick'))}</option>${bOpts.map((o) => `<option value="${esc(o.k)}">${esc(L(o))}</option>`).join('')}</select></label>` : ''}
-        <textarea id="bNote" rows="2" placeholder="${esc(t('note'))}"></textarea>
-        <div class="row"><span class="sub" style="margin:0">${esc(t(isClose ? 'batchHintClose' : 'batchHintReview'))}</span><span class="spacer"></span><span id="bErr" class="small err-text"></span><button class="btn primary" type="button" id="bGo"></button></div></section>`;
-      const sel = () => $$('[data-bid]', main).filter((x) => x.checked).map((x) => x.dataset.bid);
-      const label = () => { const n = sel().length; $('#bGo', main).textContent = t(isClose ? 'batchCloseN' : 'batchApproveN', { n }); $('#bGo', main).disabled = !n; };
-      $$('[data-bid]', main).forEach((x) => x.addEventListener('change', label)); label();
-      $('#bGo', main).onclick = async () => {
-        const ids = sel(); if (!ids.length) return;
-        $('#bGo', main).disabled = true;
-        if ($('#bOut', main) && !$('#bOut', main).value) { $('#bErr', main).textContent = t('pickOutcome'); $('#bGo', main).disabled = false; return; }
-        const r = await api('c_batch', { ids, act: isClose ? 'close' : 'approve', note: $('#bNote', main).value, outcome: $('#bOut', main) ? $('#bOut', main).value : '' });
-        if (r.bad.length) { $('#bErr', main).innerHTML = r.bad.map((x) => `${esc(x.id)}${COL()}${esc(x.msg)}`).join('<br>'); toast(t('batchPart', { a: r.ok.length, b: ids.length })); setTimeout(() => viewBatch(key), 2500); }
-        else { toast(t('batchDone', { n: r.ok.length })); location.hash = '#/todo'; }
+      const exp = () => { $('#bExp', main).textContent = dets.every((x) => x.open) ? U('全部收合', 'Collapse all') : U('全部展開', 'Expand all'); };
+      boxes.forEach((x) => x.addEventListener('change', label)); label(); exp();
+      $('#bAll', main).onchange = (e) => { boxes.forEach((x) => { x.checked = e.target.checked; }); label(); };
+      dets.forEach((x) => x.addEventListener('toggle', exp));
+      $('#bExp', main).onclick = () => { const o = !dets.every((x) => x.open); dets.forEach((x) => { x.open = o; }); exp(); };
+      go.onclick = async () => {
+        const ids = sel(), note = $('#bNote', main) ? $('#bNote', main).value.trim() : ''; if (!ids.length) return;
+        const stop = (m) => { $('#bErr', main).textContent = m; go.disabled = false; };
+        go.disabled = true; $('#bErr', main).textContent = '';
+        if ($('#bOut', main) && !$('#bOut', main).value) return stop(t('pickOutcome'));
+        if (need && !note) return stop(U('請填 Remark', 'Remark required'));
+        try {
+          const r = await api('c_batch', { ids, step: Number(sno), note, outcome: $('#bOut', main) ? $('#bOut', main).value : '' });
+          if (r.bad.length) { $('#bErr', main).innerHTML = r.bad.map((x) => `${esc(x.id)}${COL()}${esc(half2(x.msg))}`).join('<br>'); toast(t('batchPart', { a: r.ok.length, b: ids.length })); setTimeout(() => viewBatch(key), 4000); }
+          else { toast(t('batchDone', { n: r.ok.length })); location.hash = '#/todo'; }
+        } catch (e) { stop(half2(e.message)); }
       };
     } catch (e) { showError(e, $('#bBox', main)); }
   }

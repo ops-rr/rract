@@ -379,6 +379,13 @@ function btnsHTML(r, s) {
   return `<div class="sub">每個按鈕就是處理人畫面上的一個框，可以拉線到任何一站或結束點。在畫布上從按鈕右邊的圓點拉線也可以。</div>${cards}<div class="row"><button class="btn sm" type="button" data-badd="fwd">新增送出按鈕</button><button class="btn sm" type="button" data-badd="ret">新增退回按鈕</button><button class="btn sm" type="button" data-badd="oth">新增其他按鈕</button></div>`;
 }
 const dueUnitSel = (s) => `<select class="in" data-sp="dueUnit"><option value="">日曆天</option><option value="work" ${s.dueUnit === 'work' ? 'selected' : ''}>台灣工作天</option></select>`;
+/** 批次處理（12/26）：能不能批次、展開時顯示什麼 */
+function batchSet(r, s) {
+  const no = DB().batchNo(r, s); if (no) return `<div class="sub">${esc(no)}。</div>`;
+  const on = !!s.batch, show = (s.batch || {}).show || [], ct = cf.caseTypes[r.type], prev = pathBefore(r, s), seen = new Set(), mon = (r.monitorItems || []).length && prev.some((x) => x.action === 'monitor');
+  const gs = [['案件資料', DB().batchFields(r, ct).map(([k, n]) => [k, n[0]])]].concat(prev.map((x) => [`第 ${noOf(x)} 站「${x.name.zh}」`, (x.groups || []).filter((g) => S.fields[g] && !seen.has(g) && seen.add(g)).flatMap((g) => fieldsOf(g).filter((f) => !f.off).map((f) => [`${g}.${f.key}`, f.name.zh]))]), mon ? [['觀察結果', [['mon', r.monitorItems.map((x) => x.name.zh).join('、')]]]] : []).filter(([, l]) => l.length);
+  return `<label class="ck"><input type="checkbox" data-sp="btOn" ${on ? 'checked' : ''}> 可以批次處理</label><div class="sub">處理人有 2 張以上停在這一站時，可以一次按「${esc(DB().batchBtn(r, s).label.zh)}」。改這裡不用重開單。</div>${on ? `<div class="fl" style="margin-top:10px">展開時要顯示什麼<div class="sub">都不勾就用預設：${s.action === 'close' && mon ? '觀察結果' : '案件資料和前面各站填過的欄位'}。</div></div>${gs.map(([g, l]) => `<div class="fl" style="margin-top:8px">${esc(g)}<div class="row" style="gap:6px 18px">${l.map(([k, n]) => `<label class="ck"><input type="checkbox" data-sp="btShow" value="${esc(k)}" ${show.includes(k) ? 'checked' : ''}> ${esc(n)}</label>`).join('')}</div></div>`).join('')}` : ''}`;
+}
 function rulesHTML(r, s) {
   const blk = (t, inner) => `<div class="blk"><h4>${esc(t)}</h4>${inner}</div>`;
   let h = blk('基本', `<div class="pg"><label>這站做什麼<select class="in" data-sp="action" ${s.action === 'create' ? 'disabled' : ''}>${Object.entries(ACT).filter(([a]) => a !== 'create' || s.action === 'create').map(([a, n]) => `<option value="${a}" ${s.action === a ? 'selected' : ''}>${n[0]}</option>`).join('')}</select></label>
@@ -389,6 +396,7 @@ function rulesHTML(r, s) {
     <label class="wide">職責分離<select class="in" data-sp="sod" ${['check', 'close'].includes(s.action) ? 'data-min="1"' : ''}>${Object.entries(SOD).filter(([a]) => a || !['check', 'close'].includes(s.action)).map(([a, n]) => `<option value="${a}" ${(s.sod || '') === a ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
     <label class="wide" style="flex-direction:row"><span class="ck"><input type="checkbox" data-sp="tag" ${s.tag === 'disp' ? 'checked' : ''}> 案件清單上標「處置分支」</span></label></div>`);
   if (s.action !== 'create' && s.action !== 'monitor') { const p = s.postpone || {}; h += blk('延期', `<div class="row"><label class="ck"><input type="checkbox" data-sp="ppOn" ${p.on ? 'checked' : ''}> 處理人可以申請延期</label>${p.on ? `<span class="sub">最多</span><input class="in num" type="number" min="1" data-sp="ppMax" value="${p.max || 1}"><span class="sub">次，每次</span><input class="in num" type="number" min="1" data-sp="ppDays" value="${p.days || 1}"><span class="sub">天</span><label class="ck"><input type="checkbox" data-sp="ppNoRet" ${p.noOnReturn ? 'checked' : ''}> 被退回重寫時不能延期</label>` : ''}</div>${p.on ? optList('pp', p.reasons, '延期原因') : ''}`); }
+  if (['review', 'check', 'close'].includes(s.action)) h += blk('批次處理', batchSet(r, s));
   if (s.action === 'monitor') h += blk('追蹤', `<div class="sub">觀察項目在「觀察項目」頁設定。</div>${optList('noFill', s.noFill, '無法補齊的原因')}`);
   return h;
 }
@@ -680,6 +688,8 @@ function stepSet(s, k, v, el) {
   else if (k === 'dueDay') { if (v) s.dueDay = v; return 'redraw'; }
   else if (k === 'dueUnit') { s.dueUnit = v || undefined; if (s.dueDay) return 'redraw'; }
   else if (k === 'sod') s.sod = el.value; else if (k === 'tag') { if (el.checked) s.tag = 'disp'; else delete s.tag; }
+  else if (k === 'btOn') { if (el.checked) s.batch = { show: [] }; else delete s.batch; return 'redraw'; }
+  else if (k === 'btShow') { const on = [...panel.querySelectorAll('[data-sp=btShow]')].filter((x) => x.checked).map((x) => x.value); s.batch = { show: on }; }     // 照畫面順序存
   else if (k === 'ppOn') { s.postpone = Object.assign(s.postpone || { max: 1, days: 1, reasons: [] }, { on: el.checked }); }
   else if (k === 'ppMax') s.postpone.max = Number(v) || 1; else if (k === 'ppDays') s.postpone.days = Number(v) || 1; else if (k === 'ppNoRet') s.postpone.noOnReturn = el.checked;
   return '';

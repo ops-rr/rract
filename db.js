@@ -1267,6 +1267,24 @@ function btnWhy(c, step, b, ents, us) {
   }
   return '';
 }
+// ───────── 批次處理（12/26）：每一站自己設定能不能批次、展開時顯示什麼 ─────────
+// steps[].batch = { show: [代碼] }；沒有 batch＝不能批次。show 空的＝用預設。代碼：BT_F 的案件資料、{欄位組.欄位}、mon（觀察結果）。改這個不升版
+const BT_F = { scen: ['問題說明', 'Details'], suggest: ['建議更改作法', 'Suggested change'], subj: ['文件名稱', 'Document'], cls: ['分類', 'Category'], l2: ['L1／L2', 'L1 / L2'], rid: ['RID', 'RID'], sup: ['直屬主管', 'Supervisor'] };
+/** 這條路徑有哪些案件資料可以顯示：[[代碼, [中文, 英文]]] */
+function batchFields(r, ct) {
+  const item = (ct || {}).kind === 'item', sh = typeShow(ct);
+  return Object.entries(BT_F).filter(([k]) => (item ? ['scen', 'suggest', 'subj', 'cls'].includes(k) : k === 'scen' || k === 'sup' || (k === 'l2' && sh.l2) || (k === 'rid' && sh.rids)))
+    .map(([k, n]) => [k, k !== 'scen' || item ? n : r.auto === 'qasa' ? ['扣分內容', 'QA comment'] : (ct || {}).kind === 'perf' ? ['輔導原因與期望', 'Reason and expectation'] : ['錯誤情境', 'Scenario']]);
+}
+/** 批次時按哪一顆：結案判定站＝「已改善」那顆，其他＝主要的送出按鈕 */
+const batchBtn = (r, s) => { const l = (s.btns || []).filter((b) => b.kind === 'fwd'); return (s.action === 'close' ? l.find((b) => (endOf(r, b.to) || {}).out === 'improved') : fwdBtn(s)) || null; };
+/** 這一站能不能開放批次；不行就回傳原因 */
+const batchNo = (r, s) => (!['review', 'check', 'close'].includes(s.action) ? '只有審核、複核、結案判定站可以批次處理' : (s.groups || []).length ? '這一站要填欄位，每張單內容不同，不能批次處理' : !batchBtn(r, s) ? '這一站沒有可以批次的送出按鈕' : '');
+/** 這張單現在這一站的批次設定：路徑版本沒變就用現在的設定，變了用開單時的；沒開放回傳 null */
+function batchCfg(cf, c) {
+  const r = ((cf || {}).routes || {})[c.route], src = r && r.version === (c.snap || {}).version ? r : c.snap, s = ((src || {}).steps || []).find((x) => x.no === c.step), st = stepOf(c, c.step);
+  return s && s.batch && st && isBtn(c.snap) && !apLive(c) && !batchNo(c.snap, st) ? { show: s.batch.show || [], btn: batchBtn(c.snap, st) } : null;
+}
 /** 是不是「延長觀察」：從橘框按鈕或結案站回到追蹤站。退回重寫後照順序再走到追蹤站不算 */
 const isExtend = (c, step, b) => isStep(b.to) && b.kind !== 'ret' && (b.kind === 'oth' || step.action === 'close') && (stepOf(c, b.to) || {}).action === 'monitor' && !!(c.monitor && c.monitor.startAt);
 /** 又回到追蹤站（延長觀察）：設定新的結束日，測驗成績重新看一輪 */
@@ -2533,14 +2551,17 @@ const ACTIONS = {
     return { ok: true, n: ops.length, autoClosed: auto };
   },
 
-  /** 批次處理（12/15）：同一步的多張單一次「通過」（審核、複核）或「結案（已改善）」；每張照一般流程檢查，個別失敗不影響其他張 */
+  /** 批次處理（12/15；12/26 改成站別要先開放）：同一站的多張單一次按同一顆按鈕；每張照一般流程檢查，個別失敗不影響其他張 */
   c_batch: async (b) => {
     await whoAmI();
-    if (!['approve', 'close'].includes(b.act)) fail('批次只能通過或結案 / Batch supports approve or close only');
-    const ok = [], bad = [];
+    const cf = await conf(), ok = [], bad = [];
     for (const id of (b.ids || []).slice(0, 50)) {
-      try { await ACTIONS.c_act({ id, act: b.act, note: b.note || '', result: b.act === 'close' ? 'improved' : undefined, outcome: b.outcome || '' }); ok.push(id); }
-      catch (e) { bad.push({ id, msg: e.message }); }
+      try {
+        const c = await loadCase(id), bt = batchCfg(cf, c);
+        if (b.step && c.step !== Number(b.step)) fail('這張單已經不在這一站，請重新整理 / This case has moved on, please refresh');
+        if (!bt) fail('這一站沒有開放批次處理 / Batch processing is off for this step');
+        await ACTIONS.c_act({ id, act: 'press', btn: bt.btn.id, note: b.note || '', outcome: b.outcome || '' }); ok.push(id);
+      } catch (e) { bad.push({ id, msg: e.message }); }
     }
     return { ok, bad };
   },
@@ -3024,6 +3045,10 @@ const ACTIONS = {
           return o;
         }) };
       if (s.tag === 'disp') x.tag = 'disp';
+      if (s.batch) {     // 批次處理（12/26）：只留還存在的欄位
+        const bf = batchFields(r, cf.caseTypes[r.type]).map(([k]) => k).concat('mon');
+        x.batch = { show: uniq((s.batch.show || []).map(String)).filter((k) => { const m = k.match(NT_REF); return m ? ((fs[m[1]] || {}).fields || []).some((f) => f.key === m[2] && !f.off) && r.steps.some((y) => (y.groups || []).includes(m[1])) : bf.includes(k); }) };
+      }
       if ((s.notify || []).length) x.notify = s.notify.map((n) => Object.assign({ id: String(n.id), when: n.when, grp: String(n.grp || ''), who: !!n.who, sup: !!n.sup, dlg: !!n.dlg, ini: !!n.ini, ...(n.plus ? { plus: true } : {}), ...(ntVia((cf.seatalkGroups || {})[n.grp]) === 'bot' && ['both', 'dm'].includes(n.how) && n.when !== 'daily' ? { how: n.how } : {}), mails: uniq((n.mails || []).map((e) => String(e).trim().toLowerCase()).filter(Boolean)), type: n.type === 'text' ? 'text' : 'card' },
         String(n.nm || '').trim() ? { nm: String(n.nm).trim().slice(0, 40) } : {}, String(n.title || '').trim() ? { title: String(n.title).trim().slice(0, 100) } : {}, String(n.text || '').trim() ? { text: String(n.text).trim().slice(0, 1000) } : {},
         n.when === 'before' ? { days: int(n.days, 1) || 1 } : {}, n.when === 'overdue' ? { repeat: !!n.repeat, from: int(n.from, 1) || 1 } : {}, n.when === 'daily' ? { time: /^([01]\d|2[0-3]):[0-5]\d$/.test(n.time || '') ? n.time : '11:30' } : {}));
@@ -3068,11 +3093,12 @@ const ACTIONS = {
     const dMin = r.monDaysMin === '' || r.monDaysMin == null ? null : Number(r.monDaysMin), dMax = r.monDaysMax === '' || r.monDaysMax == null ? null : Number(r.monDaysMax);
     if (monStep && ((dMin == null) !== (dMax == null) || (dMin != null && !(dMin <= monStep.due && monStep.due <= dMax)))) fail('觀察期的可調整範圍要包含 Monitor 步驟的期限 / period range must include the monitor step due days');
     monitorItems.filter((x) => x.type === 'daily').forEach((x) => { const top = dMax != null ? dMax : (monStep ? monStep.due : 0); if ((x.extraMax != null ? x.extraMax : x.minDays) > top && monStep) fail(`觀察項目 ${x.id}：至少達標天數不能超過觀察期 / days to meet exceed the period`); });
+    steps.forEach((x) => { if (x.batch && batchNo({ steps, ends }, x)) delete x.batch; });
     const bad = routeProblems({ type: r.type, auto: r.auto, steps, ends, monitorItems }, fs, cf);
     if (bad.length) fail(`${bad.slice(0, 3).map((x) => x.zh).join('；')}${bad.length > 3 ? `，還有 ${bad.length - 3} 個` : ''} / ${bad.slice(0, 3).map((x) => x.en).join('; ')}`);
     const old = cf.routes[key];
     // 站別、按鈕或觀察項目有改才升版；只改名稱、規則、畫布位置不升版
-    const sig = (x) => JSON.stringify([((x && x.steps) || []).map((s) => { const o = Object.assign({}, s); delete o.pos; delete o.notify; return canon(o); }), ((x && x.ends) || []).map((e) => [e.id, e.out]), canon((x && x.monitorItems) || [])]);
+    const sig = (x) => JSON.stringify([((x && x.steps) || []).map((s) => { const o = Object.assign({}, s); delete o.pos; delete o.notify; delete o.batch; return canon(o); }), ((x && x.ends) || []).map((e) => [e.id, e.out]), canon((x && x.monitorItems) || [])]);
     const version = old ? (sig(old) === sig({ steps, ends, monitorItems }) ? old.version || 1 : (old.version || 1) + 1) : 1;
     const route = { type: r.type, name: str(r.name), version, active: r.active !== false, monitorItems, monDaysMin: dMin, monDaysMax: dMax,
       disputeDecider: r.disputeDecider || '', appealArbiter: r.appealArbiter || '', correctionOwner: r.correctionOwner || '', steps, ends,
@@ -3667,7 +3693,7 @@ async function api(action, payload) {
     preview: PREVIEW,
     pv2: PV2,
     api,
-    isItem, FEATS, MENUS, permHit, SHOT_MAX, shotFrom, shotSend, canSetPic, sopPic, driveToken: () => S.auth.driveToken(), FIELDS, OPT_NAME, optSync, MON_TYPES, monStatus, monGate, wjClash, ntVia, isIni: (c) => isIni(c, ME), canPickAgent: (c) => canPickAgent(c, ME), canSwap, NT_WHEN, NT_TOKENS, NT_QA, NT_MON, NT_REF, quizRoute, quizClash, ntDec, ntEnc, linkCfg, linksOf, driveUpload, monOwe, depOf, depWord, DEP_TYPES, monWait, monAuto, monNotes, isBtn, toBtns, mainLine, orderSteps, routeProblems, endOf, fwdBtn, btnWhy, sodOf, apCfg, apLive, apCan, fieldOff, mdOf, labelsOf, termReasons, termWhoOf, closeOptsOf, PP_DEFAULT, NOFILL_DEFAULT, addDue, missingOf, badOf, roleOf, unitExt, dayKey, typeShow, KIND_DEFAULT, ntTestWhy, LIST_F, listOpts, listCfg, listCells,
+    isItem, FEATS, MENUS, permHit, SHOT_MAX, shotFrom, shotSend, canSetPic, sopPic, driveToken: () => S.auth.driveToken(), FIELDS, OPT_NAME, optSync, MON_TYPES, monStatus, monGate, wjClash, ntVia, isIni: (c) => isIni(c, ME), canPickAgent: (c) => canPickAgent(c, ME), canSwap, NT_WHEN, NT_TOKENS, NT_QA, NT_MON, NT_REF, quizRoute, quizClash, ntDec, ntEnc, linkCfg, linksOf, driveUpload, monOwe, depOf, depWord, DEP_TYPES, monWait, monAuto, monNotes, isBtn, toBtns, mainLine, orderSteps, routeProblems, endOf, fwdBtn, btnWhy, sodOf, apCfg, apLive, apCan, fieldOff, mdOf, labelsOf, termReasons, termWhoOf, closeOptsOf, PP_DEFAULT, NOFILL_DEFAULT, addDue, missingOf, badOf, roleOf, unitExt, dayKey, typeShow, KIND_DEFAULT, ntTestWhy, batchFields, batchBtn, batchNo, batchCfg, LIST_F, listOpts, listCfg, listCells,
     signIn: async (email) => { try { await S.auth.signIn(email); } catch (e) { throw new Error(friendly(e)); } },
     override,
     signOut: () => { ME = null; ovrTill = 0; currentEmail = null; return S.auth.signOut(); },
