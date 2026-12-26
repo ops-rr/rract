@@ -2726,6 +2726,39 @@
       ${x.botErr && Date.now() - x.botErrAt < 7 * 86400e3 ? `<div class="small err-text" style="margin-top:8px">${esc(`Bot · ${fmtDT(x.botErrAt)} · ${x.botErr}`)}</div>` : ''}
       ${(x.fails || []).length ? `<div style="margin-top:8px"><b class="err-text">${esc(U('最近發送失敗', 'Recent failures'))}</b>${x.fails.map((f) => `<div class="small">${esc(f.caseId)} · ${esc(U('第 ' + f.step + ' 站', 'Step ' + f.step))} · ${esc((f.n || {}).grp || '')} · ${esc(f.err || '')}</div>`).join('')}</div>` : ''}</div>`;
   };
+  /** 測試通知（12/26）：直接發一則，不用改路徑 */
+  const ntT = { grp: '', to: '', how: 'grp', text: '', timer: 0 };     // 換頁回來還在
+  function ntTestBox(box) {
+    const cf = CF.conf, gs = Object.entries(cf.seatalkGroups || {}); if (!gs.length) return;
+    if (!(cf.seatalkGroups || {})[ntT.grp]) ntT.grp = gs[0][0];
+    const by = {}; Object.entries(CF.users).filter(([, u]) => u.active && DB().roleOf(u.role) !== 'agent').sort((a, b) => a[1].name.localeCompare(b[1].name)).forEach(([e, u]) => { (by[u.unit] = by[u.unit] || []).push([e, u]); });
+    box.innerHTML = `<section class="box" style="margin-top:16px"><h2>${esc(U('測試通知', 'Test a notification'))}</h2>
+      <div class="sub" style="margin:0">${esc(U('直接發一則訊息，確認群組和 @ 人正不正常。不用改路徑，也不會影響案件。', 'Send one message to check the group and mentions. No route changes and no effect on cases.'))}</div>
+      <div class="fgrid"><label>${esc(U('發到哪個群組', 'Group'))}<select class="in" data-nt="grp">${gs.map(([k, g]) => `<option value="${esc(k)}" ${ntT.grp === k ? 'selected' : ''}>${esc(`${L(g)}（${VIA[DB().ntVia(g)]()}）`)}</option>`).join('')}</select></label>
+        <label>${esc(U('提醒誰', 'Who'))}<select class="in" data-nt="to"><option value="">${esc(U('不 @ 任何人', 'Nobody'))}</option>${Object.entries(by).map(([k, l]) => `<optgroup label="${esc(L(cf.units[k]) || k)}">${l.map(([e, u]) => `<option value="${esc(e)}" ${ntT.to === e ? 'selected' : ''}>${esc(u.name)}</option>`).join('')}</optgroup>`).join('')}</select></label>
+        <label>${esc(U('怎麼通知', 'How'))}<select class="in" data-nt="how"><option value="grp">${esc(U('在群組 @ 他', 'Mention in the group'))}</option><option value="dm" ${ntT.how === 'dm' ? 'selected' : ''}>${esc(U('私訊他', 'Direct message'))}</option></select></label></div>
+      <div id="ntWhy"></div>
+      <label class="fl">${esc(U('內容', 'Message'))}<textarea class="in" rows="2" maxlength="500" data-nt="text">${esc(ntT.text || 'This is a RRACT test. Please reply OK if you got a notification.')}</textarea></label>
+      <div class="row"><span class="spacer"></span><span id="ntErr" class="small err-text" role="alert"></span><button class="btn primary" type="button" id="ntGo">${esc(U('發送測試', 'Send test'))}</button></div>
+      <div id="ntLog"></div></section>`;
+    const read = () => $$('[data-nt]', box).forEach((el) => { ntT[el.dataset.nt] = el.value; });
+    const why = () => { read(); const w = DB().ntTestWhy(cf, CF.users, ntT); $('#ntWhy', box).innerHTML = `<div class="banner ${w.bad || w.warn ? 'warn' : 'info'}">${esc(half2(w.bad || w.warn || w.ok))}</div>`; $('#ntErr', box).textContent = ''; return w; };
+    const ST = { wait: U('等待發送，約一分鐘內', 'Waiting, about a minute'), sent: U('已發送，請到 SeaTalk 確認有沒有收到提醒', 'Sent. Check SeaTalk for the alert'), skip: U('沒有發送：Apps Script 的 RRACT_Notify 還是舊版，請換成新版再試', 'Not sent: the RRACT_Notify script is an old version') };
+    const log = async () => {
+      clearTimeout(ntT.timer); if (!box.isConnected) return;
+      const rows = (await api('nt_tests', {}).catch(() => ({ rows: [] }))).rows; if (!box.isConnected) return;
+      $('#ntLog', box).innerHTML = rows.length ? `<table class="t" style="min-width:0"><thead><tr><th style="width:18%">${esc(U('時間', 'Time'))}</th><th style="width:22%">${esc(U('群組', 'Group'))}</th><th style="width:24%">${esc(U('發給誰', 'Who'))}</th><th>${esc(U('結果', 'Result'))}</th></tr></thead><tbody>${rows.map((q) => { const e = (q.n.mails || [])[0], late = q.st === 'wait' && Date.now() - q.made > 5 * 60000;
+        return `<tr><td>${esc(fmtDT(q.made))}</td><td>${esc(L((cf.seatalkGroups || {})[q.n.grp]) || q.n.grp)}</td><td>${esc(e ? uName(e) : '—')}${q.n.how === 'dm' ? `<div class="sub">${esc(U('私訊', 'Direct message'))}</div>` : ''}</td><td class="${q.st === 'fail' || late ? 'err-text' : ''}">${esc(q.st === 'fail' ? U('失敗：', 'Failed: ') + (q.err || '') : late ? U('超過 5 分鐘還沒發，請檢查 Apps Script', 'Not sent after 5 minutes. Check the Apps Script') : ST[q.st] || q.st)}</td></tr>`; }).join('')}</tbody></table>` : '';
+      if (rows.some((q) => q.st === 'wait' && Date.now() - q.made < 5 * 60000)) ntT.timer = setTimeout(log, 10000);
+    };
+    $$('[data-nt]', box).forEach((el) => el.addEventListener(el.tagName === 'TEXTAREA' ? 'input' : 'change', why));
+    $('#ntGo', box).onclick = async () => {
+      if (why().bad) return; $('#ntGo', box).disabled = true;
+      try { await api('nt_test', ntT); await log(); } catch (e) { $('#ntErr', box).textContent = half2(e.message); }
+      $('#ntGo', box).disabled = false;
+    };
+    why(); log();
+  }
   const VIA = { bot: () => 'Bot', hook: () => U('系統帳號', 'Webhook') };     // SeaTalk 群組的通知方式（12/25）
   async function cfgGroups(body) {
     const hooks = me.isAdmin ? (await api('cfg_hooks', {})).groups : {};
@@ -2736,8 +2769,9 @@
         <div class="tbox"><table class="t" style="min-width:${me.isAdmin ? 860 : 0}px"><thead><tr><th style="width:16%">${esc(U('代碼', 'Code'))}</th><th style="width:16%">${esc(U('名稱（中文）', 'Name (zh)'))}</th><th style="width:16%">${esc(U('名稱（英文）', 'Name (en)'))}</th><th style="width:10%">${esc(U('語言', 'Language'))}</th><th style="width:12%">${esc(U('通知方式', 'Sent by'))}</th>${me.isAdmin ? `<th>${esc(U('群組 ID／Webhook', 'Group ID / Webhook'))}</th><th style="width:8%"></th>` : ''}</tr></thead><tbody>
         ${list.map((g, i) => me.isAdmin ? `<tr data-gi="${i}"><td><input class="in" data-g="code" value="${esc(g.code)}"></td><td><input class="in" data-g="zh" value="${esc(g.zh)}"></td><td><input class="in" data-g="en" value="${esc(g.en)}"></td><td><select class="in" data-g="lang"><option value="en" ${g.lang !== 'zh' ? 'selected' : ''}>English</option><option value="zh" ${g.lang === 'zh' ? 'selected' : ''}>中文</option></select></td><td><select class="in" data-g="via" aria-label="${esc(U('通知方式', 'Sent by'))}"><option value="hook" ${g.via !== 'bot' ? 'selected' : ''}>${esc(VIA.hook())}</option><option value="bot" ${g.via === 'bot' ? 'selected' : ''}>${esc(VIA.bot())}</option></select></td><td>${g.via === 'bot' ? `<input class="in mono" data-g="gid" value="${esc(g.gid)}" placeholder="${esc(U('群組 ID', 'Group ID'))}">` : `<input class="in mono" data-g="hook" value="${esc(g.hook)}" placeholder="https://openapi.seatalk.io/webhook/group/…">`}</td><td><button class="btn sm ghost danger" type="button" data-gx>${esc(t('remove'))}</button></td></tr>`
           : `<tr><td class="mono">${esc(g.code)}</td><td>${esc(g.zh)}</td><td>${esc(g.en)}</td><td>${g.lang === 'zh' ? '中文' : 'English'}</td><td>${esc(VIA[g.via]())}</td></tr>`).join('') || `<tr><td colspan="7" class="soft">${esc(U('還沒有群組', 'No groups yet'))}</td></tr>`}</tbody></table></div>
-        ${me.isAdmin ? `<div class="row"><button class="btn sm" type="button" id="gAdd">${esc(U('＋ 群組', '+ Group'))}</button><span class="spacer"></span><span id="gErr" class="small err-text"></span><button class="btn primary" type="button" id="gSave">${esc(t('save'))}</button></div>` : ''}${ntState(nst)}`;
+        ${me.isAdmin ? `<div class="row"><button class="btn sm" type="button" id="gAdd">${esc(U('＋ 群組', '+ Group'))}</button><span class="spacer"></span><span id="gErr" class="small err-text"></span><button class="btn primary" type="button" id="gSave">${esc(t('save'))}</button></div><div id="ntTest"></div>` : ''}${ntState(nst)}`;
       if (!me.isAdmin) return;
+      ntTestBox($('#ntTest', body));
       const read = () => $$('[data-gi]', body).forEach((tr) => { const g = list[Number(tr.dataset.gi)]; ['code', 'zh', 'en', 'lang', 'via', 'hook', 'gid'].forEach((k) => { const x = $(`[data-g=${k}]`, tr); if (x) g[k] = x.value; }); });     // 沒顯示的那一格留著原本填的，切回來還在
       $$('[data-g=via]', body).forEach((x) => { x.onchange = () => { const i = x.closest('[data-gi]').dataset.gi; read(); draw(); $(`[data-gi="${i}"] [data-g=via]`, body).focus(); }; });
       $$('[data-gx]', body).forEach((b) => { b.onclick = () => { read(); list.splice(Number(b.closest('[data-gi]').dataset.gi), 1); draw(); }; });

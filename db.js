@@ -136,7 +136,7 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-26e';
+const VERSION = 'RRACT-dev-2026-12-26f';
 // 2026-12-25d：案件權限照路徑設定（看全部、可以開單），功能權限照功能設定；存 config/perms
 // 2026-12-21b：RRTP 按「確認立案」直接開單（RRTP db.js 照搬 c_create／in_create，這裡改要一起改）；QUIZ_STD 範本第 5、6、8 站改 TW BPO 管理
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
@@ -2112,6 +2112,19 @@ function notifyLogOp(me, data, r) {
   return { op: 'set', path: 'notifyLog/' + logId(), data: Object.assign({ by: me.email, at: now(), sent: r.sent, failed: r.failed }, data) };
 }
 
+/** 測試通知發不發得出去（12/26）：bad＝不能發的原因，warn＝發得出去但可能 @ 不到，ok＝會怎麼發 */
+function ntTestWhy(cf, us, b) {
+  const g = (cf.seatalkGroups || {})[b.grp], u = us[b.to], dm = b.how === 'dm';
+  if (!g) return { bad: '請選群組 / Choose a group' };
+  if (b.to && !u) return { bad: '這個人不在使用者名單 / Not on the user list' };
+  if (dm && !u) return { bad: '請選要私訊給誰 / Choose who to message' };
+  if (dm && ntVia(g) !== 'bot') return { bad: '系統帳號不能發私訊，請選 Bot 的群組 / Webhooks cannot send direct messages; choose a bot group' };
+  if (dm && unitExt(cf, u.unit)) return { bad: 'BPO 是外部帳號，不能私訊，請改用群組 @ / BPO accounts cannot get direct messages; mention them in the group' };
+  if (dm) return { ok: `會用 email 找到 ${u.name}，發私訊給他 / Sends a direct message to ${u.name}` };
+  if (!u) return { ok: '只發到群組，不 @ 任何人 / Posts to the group without a mention' };
+  if (u.stId) return { ok: `有 SeaTalk ID ${u.stId}，會用 ID @ ${u.name} / Mentions ${u.name} by SeaTalk ID ${u.stId}` };
+  return unitExt(cf, u.unit) ? { warn: `${u.name} 還沒有 SeaTalk ID，會用 email @，可能 @ 不到 / No SeaTalk ID yet; the email mention may not reach ${u.name}` } : { ok: `會用 email @ ${u.name} / Mentions ${u.name} by email` };
+}
 const ST_ID = /^\d{3,20}$/;     // SeaTalk ID
 const ACTIONS = {
   me: async () => { PERMS = null; ME = null; return whoAmI(); },
@@ -3246,7 +3259,23 @@ const ACTIONS = {
     const me = await whoAmI();
     if (!me.internal) return { beat: 0, fails: [] };
     const [m, f] = await Promise.all([S.get('meta/notify'), S.query('notifyQ', 'st', '==', 'fail')]);
-    return { beat: (m || {}).at || 0, sync: (m || {}).syncAt || 0, syncErr: (m || {}).syncErr || '', dailyErr: (m || {}).dailyErr || '', botErr: (m || {}).botErr || '', botErrAt: (m || {}).botErrAt || 0, fails: f.sort((a, b) => b.made - a.made).slice(0, 5) };
+    return { beat: (m || {}).at || 0, sync: (m || {}).syncAt || 0, syncErr: (m || {}).syncErr || '', dailyErr: (m || {}).dailyErr || '', botErr: (m || {}).botErr || '', botErrAt: (m || {}).botErrAt || 0, fails: f.filter((x) => x.kind !== 'test').sort((a, b) => b.made - a.made).slice(0, 5) };
+  },
+  /** 測試通知（12/26）：發一則訊息確認群組和 @ 人，不碰案件；Apps Script 每分鐘發一次。b＝{ grp, to, how: 'grp'／'dm', text } */
+  nt_test: async (b) => {
+    const me = await whoAmI();
+    if (!me.isAdmin) fail('只有管理員可以發測試通知 / Admins only');
+    const [cf, us] = await Promise.all([conf(), users()]), why = ntTestWhy(cf, us, b);
+    if (why.bad) fail(why.bad);
+    if (!filled(b.text)) fail('請填內容 / Enter a message');
+    const t = now(), id = 'test_' + logId();
+    await S.batch([{ op: 'set', path: 'notifyQ/' + id, data: { kind: 'test', caseId: '', step: 0, stepAt: 0, due: 0, n: { grp: b.grp, how: b.how === 'dm' ? 'dm' : 'grp', mails: b.to ? [b.to] : [], text: String(b.text).trim().slice(0, 500) }, at: t, st: 'wait', tries: 0, made: t, by: me.email } }]);
+    return { id };
+  },
+  /** 最近 10 則測試通知和結果 */
+  nt_tests: async () => {
+    const me = await whoAmI(); if (!me.isAdmin) return { rows: [] };
+    return { rows: (await S.query('notifyQ', 'kind', '==', 'test')).sort((a, b) => b.made - a.made).slice(0, 10) };
   },
   /** SeaTalk 群組清單：名稱、代碼、通知方式在 config/main（大家讀得到）；webhook 另存 hooks/seatalk（只有 TW 讀得到）。只檢查、只存選到的那一種 */
   cfg_groups_save: async (b) => {
@@ -3638,7 +3667,7 @@ async function api(action, payload) {
     preview: PREVIEW,
     pv2: PV2,
     api,
-    isItem, FEATS, MENUS, permHit, SHOT_MAX, shotFrom, shotSend, canSetPic, sopPic, driveToken: () => S.auth.driveToken(), FIELDS, OPT_NAME, optSync, MON_TYPES, monStatus, monGate, wjClash, ntVia, isIni: (c) => isIni(c, ME), canPickAgent: (c) => canPickAgent(c, ME), canSwap, NT_WHEN, NT_TOKENS, NT_QA, NT_MON, NT_REF, quizRoute, quizClash, ntDec, ntEnc, linkCfg, linksOf, driveUpload, monOwe, depOf, depWord, DEP_TYPES, monWait, monAuto, monNotes, isBtn, toBtns, mainLine, orderSteps, routeProblems, endOf, fwdBtn, btnWhy, sodOf, apCfg, apLive, apCan, fieldOff, mdOf, labelsOf, termReasons, termWhoOf, closeOptsOf, PP_DEFAULT, NOFILL_DEFAULT, addDue, missingOf, badOf, roleOf, unitExt, dayKey, typeShow, KIND_DEFAULT, LIST_F, listOpts, listCfg, listCells,
+    isItem, FEATS, MENUS, permHit, SHOT_MAX, shotFrom, shotSend, canSetPic, sopPic, driveToken: () => S.auth.driveToken(), FIELDS, OPT_NAME, optSync, MON_TYPES, monStatus, monGate, wjClash, ntVia, isIni: (c) => isIni(c, ME), canPickAgent: (c) => canPickAgent(c, ME), canSwap, NT_WHEN, NT_TOKENS, NT_QA, NT_MON, NT_REF, quizRoute, quizClash, ntDec, ntEnc, linkCfg, linksOf, driveUpload, monOwe, depOf, depWord, DEP_TYPES, monWait, monAuto, monNotes, isBtn, toBtns, mainLine, orderSteps, routeProblems, endOf, fwdBtn, btnWhy, sodOf, apCfg, apLive, apCan, fieldOff, mdOf, labelsOf, termReasons, termWhoOf, closeOptsOf, PP_DEFAULT, NOFILL_DEFAULT, addDue, missingOf, badOf, roleOf, unitExt, dayKey, typeShow, KIND_DEFAULT, ntTestWhy, LIST_F, listOpts, listCfg, listCells,
     signIn: async (email) => { try { await S.auth.signIn(email); } catch (e) { throw new Error(friendly(e)); } },
     override,
     signOut: () => { ME = null; ovrTill = 0; currentEmail = null; return S.auth.signOut(); },

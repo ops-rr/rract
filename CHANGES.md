@@ -1,3 +1,10 @@
+# 2026-12-26f：測試通知、修正 SeaTalk ID 沒用到
+
+- 修正：通知只勾「這一站的處理人」、標題內文留空時，發送程式沒有讀使用者名單，拿不到 SeaTalk ID，還是用 email @。改成每次都讀。
+- 設定 → SeaTalk 群組多一塊「測試通知」（只有管理員）：選群組、人、群組 @ 或私訊，直接發一則，不用改路徑、不碰案件。發送前先說明會用 ID 還是 email、能不能私訊；結果和失敗原因留在下面。
+- 測試通知走 `notifyQ`（`kind: 'test'`），失敗不重試，不會列在「最近發送失敗」。
+- 網頁：`app.js`、`db.js`、`index.html`、`qatag.html`、`sop.html`。Apps Script 只換 `RRACT_Notify.gs`（Engine 只有版本字樣不同，不用換）。規則不用動。
+
 # 2026-12-26e：SeaTalk ID、期限可以設「當天」、QA 標籤自動帶入
 
 - 使用者多一欄 SeaTalk ID（`users.{email}.stId`，只能是數字、不能重複）。編輯畫面、匯入名單（欄位「SeaTalk ID」）都能填，使用者清單看得到、搜尋得到。
