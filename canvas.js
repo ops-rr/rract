@@ -506,7 +506,8 @@ function routeHTML(r) {
       <div class="fl">適用單位（都不勾＝不限）${ckList('units', Object.keys(UNITS).map((k) => [k, UNITS[k][0]]), r.units)}</div>
       <div class="fl" style="margin-top:10px">測驗類別（都不勾＝名稱有「晨練」的）${(CF.quizCats || []).length || (r.quizCats || []).length ? ckList('quizCats', catOpts(r), r.quizCats) : '<div class="sub">還沒有從 RRTP 讀到類別，Apps Script 執行一次 syncTest 或等下一次成績同步就會出現。</div>'}</div></div>` : ''}
     ${r.type !== 'QUIZ' && DB().typeShow(cf.caseTypes[r.type]).rids ? `<div class="blk"><h4>自動立案</h4><label class="ck"><input type="checkbox" data-rp="autoQ" ${r.auto === 'qasa' ? 'checked' : ''}> QASA 出現 WJ 時，用這條路徑自動開單</label>
-      ${r.auto === 'qasa' ? `<div class="sub" style="margin:6px 0 8px">一件 WJ 開一張，停在第 1 站等人補 L1／L2 再送出。${r.ridBy === 'agent' ? '同一個 RID 每位專員各一張。' : '同一個 RID 只開一張；QASA 上的專員和單子不同時，由下面選的人決定要不要換人。'}</div>
+      ${r.auto === 'qasa' ? `<div class="sub" style="margin:6px 0 8px">一件 WJ 開一張，${r.tagGo ? 'QA 標好 L1／L2 的直接進下一站，其他的停在第 1 站等人補' : '停在第 1 站等人補 L1／L2 再送出'}。${r.ridBy === 'agent' ? '同一個 RID 每位專員各一張。' : '同一個 RID 只開一張；QASA 上的專員和單子不同時，由下面選的人決定要不要換人。'}</div>
+      ${DB().typeShow(cf.caseTypes[r.type]).l2 ? `<label class="ck"><input type="checkbox" data-rp="tagGo" ${r.tagGo ? 'checked' : ''}> 評語有 L1／L2 標籤就自動送出第 1 站</label><div class="sub" style="margin:4px 0 10px">標籤寫在評語最前面，例如 02-01︿。沒標、標錯，或標到停用的分類，還是停在第 1 站。沒開的話只帶入分類，不送出。</div>` : ''}
       <label class="fl">誰補分類並送出<select class="in" data-rr="rAuto"><option value="qa">原本評分的 QA</option>${Object.keys(UNITS).filter((k) => !DB().unitExt(cf, k)).map((k) => `<option value="unit:${k}" ${r.autoBy === 'unit:' + k ? 'selected' : ''}>單位：${esc(UNITS[k][0])}</option>`).join('')}</select></label>
       <div class="sub" style="margin-top:6px">${String(r.autoBy || '').startsWith('unit:') ? '啟案人記成這個單位，單位裡的人都能處理；原評分 QA 另外記在案件的「QA 評分資料」。' : '啟案人就是原評分的 QA。'}</div>
       ${wjOther ? `<div class="fl" style="margin-top:10px">哪些單位的專員出現 WJ，用這條路徑開單<div class="sub" style="margin:2px 0 6px">「${esc(cf.routes[wjOther].name.zh)}」也接 QASA，所以要分單位。都不勾＝另一條沒勾到的都走這條。</div>${ckList('units', agUnits(r).map((k) => [k, UNITS[k][0]]), r.units)}</div>` : ''}` : ''}</div>` : ''}
@@ -736,7 +737,8 @@ panel.addEventListener('change', (ev) => {
   if (el.dataset.rr) { push(); r[{ rDec: 'disputeDecider', rArb: 'appealArbiter', rCor: 'correctionOwner', rAuto: 'autoBy', ridBy: 'ridBy' }[el.dataset.rr]] = el.value; changed(); return; }
   if (el.dataset.sp && s) { pushOnce(); if (stepSet(s, el.dataset.sp, el.value, el) === 'redraw') { renderCanvas(); renderPanel(); return; } changed(); return; }
   if (el.dataset.rl) { push(); const [k, v] = el.dataset.rl.split('|'), l = (r[k] || []).filter((x) => x !== v); r[k] = el.checked ? l.concat(v) : l; changed(); return; }
-  if (el.dataset.rp === 'autoQ') { push(); if (el.checked) { r.auto = 'qasa'; r.autoBy = r.autoBy || 'qa'; } else { delete r.auto; delete r.autoBy; } changed(); return; }
+  if (el.dataset.rp === 'autoQ') { push(); if (el.checked) { r.auto = 'qasa'; r.autoBy = r.autoBy || 'qa'; } else { delete r.auto; delete r.autoBy; delete r.tagGo; } changed(); return; }
+  if (el.dataset.rp === 'tagGo') { push(); if (el.checked) r.tagGo = true; else delete r.tagGo; changed(); return; }
   if (el.dataset.rp) { push(); if (['active', 'noDispute', 'noCorrection', 'oneRid', 'noAgree'].includes(el.dataset.rp)) r[el.dataset.rp] = el.checked; changed(); return; }
   if (el.dataset.ep) { push(); eOf(U.sel.id).out = el.value; changed(); return; }
   if (el.dataset.lo && s) { push(); const [k, j] = el.dataset.lo.split('|'); listRef(s, k)[j].off = el.checked; changed(); return; }

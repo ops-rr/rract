@@ -1769,7 +1769,28 @@ function swapAgent(c, us) {
   c.snap.steps.filter((s) => s.no !== 1).forEach((s) => resolveStep(s, c, us, now()));     // 換人後每一站都要找得到人
 }
 /** 案件上的 QA 評分資料（c.src）：from＝qasa 系統帶入、qa 手填 */
-function qaSrc(x) { const o = { from: 'qasa', wj: x.wj !== false }; ['rid', 'agent', 'flow', 'qa', 'qaAt', 'doneAt', 'close', 'score', 'cmt', 'cmtEn'].forEach((k) => { o[k] = x[k] == null ? '' : x[k]; }); return o; }
+function qaSrc(x) {
+  const o = { from: 'qasa', wj: x.wj !== false }; ['rid', 'agent', 'flow', 'qa', 'qaAt', 'doneAt', 'close', 'score', 'cmt', 'cmtEn'].forEach((k) => { o[k] = x[k] == null ? '' : x[k]; });
+  const g = qaTag(x); if (g.keys.length) { o.cmt = g.cmt; o.cmtEn = g.cmtEn; if (g.bad.length) o.tagBad = g.bad; }
+  return o;
+}
+/** QA 在評語最前面標的 L1／L2（12/26）：「02-01︿03-01︿評語」→ l2＝['0201', '0301']，bad＝不在清單或停用的，cmt、cmtEn＝拿掉標籤後的文字。QA 標籤頁 qatag.html 用同樣的格式 */
+const TAG_HEAD = /^\s*(\d{2})\s*[-－–—]?\s*(\d{2})\s*[︿＾^]\s*/;
+function qaTag(x) {
+  const cut = (v) => { let s = String(v == null ? '' : v), m; const keys = []; while ((m = s.match(TAG_HEAD))) { if (!keys.includes(m[1] + m[2])) keys.push(m[1] + m[2]); s = s.slice(m[0].length); } return { keys, s: keys.length ? s.trim() : s }; };
+  const a = cut(x.cmt), b = cut(x.cmtEn), keys = a.keys.length ? a.keys : b.keys, T = (CONF || {}).tags || {}, good = (k) => T[k] && T[k].active !== false;
+  return { keys, l2: keys.filter(good), bad: keys.filter((k) => !good(k)), cmt: a.s, cmtEn: b.s };
+}
+const tagShow = (l) => l.map((k) => k.slice(0, 2) + '-' + k.slice(2)).join('、');
+/** 路徑開了「有標籤就自動送出」：標籤都對得上、第 1 站沒有缺欄位，就直接進下一站；回傳有沒有送出。退回、換過專員、等 QA 決定專員的不自動送 */
+function tagGo(c, us, cf) {
+  const r = ((cf || {}).routes || {})[c.route] || {}, s1 = stepOf(c, 1);
+  if (!r.tagGo || c.status !== 'open' || c.step !== 1 || c.returnedFrom || c.ridAsk || (c.was || []).length || !(c.l2 || []).length || ((c.src || {}).tagBad || []).length || missingOf(c, s1).length) return false;
+  const to = isBtn(c.snap) ? (fwdBtn(s1) || {}).to : 2;
+  if (!isStep(to)) return false;
+  enterStep(c, to, us); c.viewers = viewersOf(c, us);
+  return true;
+}
 /** 由 QASA 的一筆評分組出案件（還沒寫入）；x＝qaIn 的內容。autoBy＝誰補分類並送出：'qa' 原評分 QA、'unit:代碼' */
 function wjCase(cf, us, x, id) {
   const u = us[x.agent], key = wjRoute(cf, (u || {}).unit || ''), r = cf.routes[key];
@@ -1780,10 +1801,10 @@ function wjCase(cf, us, x, id) {
   }
   const by = r.autoBy || 'qa', q = us[x.qa] && us[x.qa].active !== false ? x.qa : '';
   if (by === 'qa' && !q) fail(`QA ${x.qa || '（空白）'} 不在 RRACT 使用者名單 / QA not in user list`);
-  const t = now();
+  const t = now(), g = qaTag(x);
   const c = {
     id, type: r.type, route: key, routeName: r.name, snap: JSON.parse(JSON.stringify(r)),
-    title: `WJ · ${u.name || x.agent.replace(/@.*/, '')} · ${x.rid}`, scenario: String(x.cmt || x.cmtEn || '').trim() || 'WJ', kind: (cf.caseTypes[r.type] || {}).kind || 'error', l2: [], severity: 'medium',
+    title: `WJ · ${u.name || x.agent.replace(/@.*/, '')} · ${x.rid}`, scenario: String(g.cmt || g.cmtEn || '').trim() || 'WJ', kind: (cf.caseTypes[r.type] || {}).kind || 'error', l2: typeShow(cf.caseTypes[r.type]).l2 ? g.l2 : [], severity: 'medium',
     source: typeShow(cf.caseTypes[r.type]).source ? 'online' : '', sopNode: typeShow(cf.caseTypes[r.type]).sopNode ? String(x.node || '') : '',
     initiator: by === 'qa' ? q : by, createdAt: t, status: 'open', result: '', src: qaSrc(x),
     members: [{ id: 'm1', email: x.agent, tlAtCreate: u.sup || '', status: 'active', rids: [{ rid: x.rid, dispute: '' }] }],
@@ -2231,7 +2252,8 @@ const ACTIONS = {
   qa_get: async (b) => {
     const me = await whoAmI(); if (!me.internal) fail('只有 TW 可以查 / TW only');
     const rid = String(b.rid || '').trim(); if (!rid || rid.includes('/')) return { x: null };
-    try { return { x: await S.get('qaIn/' + rid) || null }; } catch (e) { if (/permission|insufficient/i.test(e.code + e.message)) fail('還讀不到 QASA 資料，請先發布新的 Firebase 規則 / Publish the new Firestore rules first'); throw e; }
+    await conf();
+    try { const x = await S.get('qaIn/' + rid) || null, g = x && qaTag(x); return { x: g && g.keys.length ? Object.assign({}, x, { cmt: g.cmt, cmtEn: g.cmtEn, l2: g.l2, tagBad: g.bad }) : x }; } catch (e) { if (/permission|insufficient/i.test(e.code + e.message)) fail('還讀不到 QASA 資料，請先發布新的 Firebase 規則 / Publish the new Firestore rules first'); throw e; }
   },
   c_create: async (b) => {
     fresh();
@@ -3059,6 +3081,7 @@ const ACTIONS = {
     }
     if (r.auto === 'qasa') {   // QASA 自動立案（12/24）
       route.auto = 'qasa'; route.autoBy = r.autoBy || 'qa';
+      if (r.tagGo && typeShow(cf.caseTypes[r.type]).l2) route.tagGo = true;     // 評語有 L1／L2 標籤就自動送出第 1 站（12/26），不影響版本
       if (route.autoBy !== 'qa' && !cf.units[String(route.autoBy).replace(/^unit:/, '')]) fail('自動立案：誰補分類的設定不正確 / invalid intake handler');
       if (!typeShow(cf.caseTypes[r.type]).rids) fail('自動立案的案件類型要有 RID / This case type must use RIDs');
       const un = uniq(r.units || []); un.forEach((u) => { if (!cf.units[u]) fail('適用單位不正確 / invalid unit'); }); if (un.length) route.units = un;

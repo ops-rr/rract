@@ -954,7 +954,7 @@
       const q = $('[data-q=qa]', main); if (x && x.qa && ![...q.options].some((o) => o.value === x.qa)) q.add(new Option(uName(x.qa), x.qa));
       put('[data-q=flow]', f.flow); put('[data-q=qa]', f.qa); put('[data-q=qaAt]', String(f.qaAt || '').slice(0, 10)); put('[data-q=doneAt]', String(f.doneAt || '').slice(0, 10)); qaLock(x);
       if (x) $$('[data-q]', main).forEach((el) => { const k = el.dataset.q; el.value = k === 'qaAt' || k === 'doneAt' ? String(f[k] || '').slice(0, 10) : f[k] || ''; auto[`[data-q=${k}]`] = el.value; });
-      put('#nTitle', known ? `WJ · ${uName(x.agent)} · ${rid}` : ''); put('#nScen', f.cmt); if (typeShowNow().sopNode) put('#nSop', f.node);
+      put('#nTitle', known ? `WJ · ${uName(x.agent)} · ${rid}` : ''); put('#nScen', f.cmt); if ((f.l2 || []).length && !st.l2.length && typeShowNow().l2) { st.l2 = f.l2.slice(); drawTags(); drawHist(); } if (typeShowNow().sopNode) put('#nSop', f.node);
       if (known) {
         const m = st.members.find((y) => y.email === x.agent); if (m) { if (!m.rids.includes(rid)) m.rids.push(rid); } else { st.members.push({ email: x.agent, rids: [rid] }); st.qMem = x.agent; }
       } else if (!x && st.members.length === 1 && !st.members[0].rids.includes(rid)) st.members[0].rids.push(rid);
@@ -964,7 +964,7 @@
       else if (!x) qMsg(/^\d{10,}$/.test(rid) ? U('RRACT 還沒收到這筆 QASA 評分。可以先自己填，再到下面選專員；之後收到會自動補上。', 'RRACT has not received this QASA result yet. Fill in the fields and choose the agent below; it is updated once received.') : U('這看起來不是 Return ID（應該是一串數字），請再確認。', 'This does not look like a Return ID (digits only).'), true);
       else if (!known) qMsg(U(`專員 ${x.agent} 不在使用者名單，請先到設定新增。`, `Agent ${x.agent} is not on the user list.`), true);
       else if (x.wj === false) qMsg(U(`已帶入，但 QASA 上這件不是 WJ（${x.score} 分）。`, `Filled in, but this case is not WJ in QASA (${x.score}).`), true);
-      else qMsg(U('已從 QASA 帶入，請選 L2 錯誤分類。', 'Filled in from QASA. Choose the L2 tag.'));
+      else qMsg((f.l2 || []).length ? U('已從 QASA 帶入，L2 照 QA 的標籤選好了。', 'Filled in from QASA, including the L2 tags set by QA.') : U('已從 QASA 帶入，請選 L2 錯誤分類。', 'Filled in from QASA. Choose the L2 tag.'));
     };
     $('#qGet', main).onclick = qaFind;
     $('#qRid', main).addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); qaFind(); } });
@@ -1764,7 +1764,8 @@
   /** 第 1 站：QASA 自動立案的單補分類、被要求更正的單改內容（12/24） */
   function fixForm(c) {
     const sh = DB().typeShow(CF.conf.caseTypes[c.type]), auto = c.src && c.src.from === 'qasa' && !c.returnedFrom;
-    return `<div class="fixform" id="fixForm" data-l2="${esc((c.l2 || []).join(','))}">${auto ? `<div class="banner">${esc((c.was || []).length ? U(`專員已從 ${uName(c.was.at(-1).email)} 改成 ${uName((c.members.find((m) => m.status !== 'removed') || {}).email)}。請確認 L1 / L2 和內容後重新送出。`, 'The agent was changed. Check the L1 / L2 tag and the content, then submit again.') : U('系統從 QASA 自動建立。請選 L1 / L2，確認內容後送出。', 'Created from QASA. Choose the L1 / L2 tag, check the content, then submit.'))}</div>` : ''}
+    return `<div class="fixform" id="fixForm" data-l2="${esc((c.l2 || []).join(','))}">${auto ? `<div class="banner">${esc((c.was || []).length ? U(`專員已從 ${uName(c.was.at(-1).email)} 改成 ${uName((c.members.find((m) => m.status !== 'removed') || {}).email)}。請確認 L1 / L2 和內容後重新送出。`, 'The agent was changed. Check the L1 / L2 tag and the content, then submit again.') : (c.l2 || []).length ? U('系統從 QASA 自動建立，L1 / L2 已照 QA 的標籤帶入。確認內容後送出。', 'Created from QASA with the L1 / L2 tags set by QA. Check the content and submit.') : U('系統從 QASA 自動建立。請選 L1 / L2，確認內容後送出。', 'Created from QASA. Choose the L1 / L2 tag, check the content, then submit.'))}</div>` : ''}
+      ${auto && (c.src.tagBad || []).length ? `<div class="banner warn">${esc(U(`QA 標的 ${c.src.tagBad.map((k) => k.slice(0, 2) + '-' + k.slice(2)).join('、')} 不在清單或已停用，請重新選。`, `Tags ${c.src.tagBad.join(', ')} are not on the list or are off. Choose again.`))}</div>` : ''}
       ${sh.l2 ? `<div class="fl"><span>L1 / L2${auto ? ' <b class="req">*</b>' : ''}</span><div class="tagrow" id="fixTags"></div><div class="sub" id="fixL1" style="margin:0"></div></div>` : ''}
       ${auto ? '' : `<label class="fl">${esc(U('標題', 'Title'))}<input class="in" data-fx="title" value="${esc(c.title)}"></label>`}
       <label class="fl">${esc(t(c.kind === 'perf' ? 'scenPerf' : 'scenario'))}<textarea class="in" rows="3" data-fx="scenario">${esc(c.scenario)}</textarea></label>
