@@ -136,7 +136,7 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-26f';
+const VERSION = 'RRACT-dev-2026-12-27a';
 // 2026-12-25d：案件權限照路徑設定（看全部、可以開單），功能權限照功能設定；存 config/perms
 // 2026-12-21b：RRTP 按「確認立案」直接開單（RRTP db.js 照搬 c_create／in_create，這裡改要一起改）；QUIZ_STD 範本第 5、6、8 站改 TW BPO 管理
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
@@ -311,11 +311,11 @@ const MON_TYPES = {
   rate: { zh: '比率', en: 'Rate', unit: { zh: '%', en: '%' } },                    // 最新比率達門檻，且樣本數 ≥ minSample
 };
 // 達標方向：ge＝越高越好（≥ 目標，例如產能、正確率）；le＝越低越好（≤ 目標，例如每天 WJ 筆數、錯誤率）
-const QA_WAIT = 3;   // 追蹤期滿後等幾天，讓 QA 把最後幾天的案件評完（實際資料：九成在 3 天內評完）
 const passes = (v, it) => (it.dir === 'le' ? v <= it.target : v >= it.target);
 const dayKey = (ms) => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-const wjReadyAt = (mon) => day0(mon.endAt - 1) + (1 + QA_WAIT) * DAY;
-/** 觀察期滿、可以送出的時間：要等 QA 評分的，多等 QA_WAIT 天 */
+// WJ 次數什麼時候判定：追蹤期（站別的期限，每條路徑自己設）最後一天結束後，不再多等 QA（12/27）
+const wjReadyAt = (mon) => day0(mon.endAt - 1) + DAY;
+/** 觀察期滿、可以送出的時間 */
 const monGate = (mon) => ((mon.items || []).some((it) => it.type === 'wjcount') ? wjReadyAt(mon) : mon.endAt);
 /** 一位成員一個項目的狀態：{ met, value, label, wj, missed } */
 function monItemStatus(it, entries, mon, t0) {
@@ -334,7 +334,7 @@ function monItemStatus(it, entries, mon, t0) {
   }
   if (it.type === 'wjcount') {
     // 一筆＝一個 RID 的 QA 評分：date 專員處理案件的日期、result＝ok／wj／void（平反成立，不算）；同一個 RID 以最後一筆為準
-    // 只算追蹤期內處理的案件，改善前處理、後來才評到的不算；期滿再等 QA_WAIT 天才判定，超過次數可以提早判定；一件都沒抽到＝0 次
+    // 只算追蹤期內處理的案件，改善前處理、後來才評到的不算；期滿判定，超過次數可以提早判定；一件都沒抽到＝0 次
     const by = {}; es.forEach((e) => { by[e.rid] = e; });
     const from = mon && mon.roundAt ? dayKey(mon.roundAt + DAY) : mon && mon.startAt ? dayKey(mon.startAt) : '', to = mon && mon.endAt ? dayKey(mon.endAt - 1) : '9999';
     const ls = Object.values(by).filter((e) => e.result !== 'void' && e.date >= from && e.date <= to), rows = ls.filter((e) => e.result === 'wj');
@@ -420,8 +420,7 @@ const checkOwe = (c, ents) => { const x = activeMembers(c).flatMap((m) => monOwe
 /** 觀察期的最後期限：測驗多一天補登；要等期滿才知道沒達標的依賴，再加上補件天數 */
 function monBase(mon) {
   const all = mon.items || [], d = (it) => { const x = depOf(it, all), u = x && all.find((y) => y.id === x.item); return u && u.type !== 'score' && x.when === 'miss' ? Number(x.days ?? 2) : 0; };
-  if (all.some((it) => it.type === 'wjcount')) return Math.max(wjReadyAt(mon) + DAY - 1, mon.endAt + Math.max(0, ...all.map(d)) * DAY);
-  return mon.endAt + (all.some((it) => it.type === 'score') ? DAY - 1 : 0) + Math.max(0, ...all.map(d)) * DAY;
+  return mon.endAt + (all.some((it) => it.type === 'score' || it.type === 'wjcount') ? DAY - 1 : 0) + Math.max(0, ...all.map(d)) * DAY;
 }
 /**
  * 測驗成績格子沒填滿時的自動展延（12/15）
@@ -1285,6 +1284,19 @@ function batchCfg(cf, c) {
   const r = ((cf || {}).routes || {})[c.route], src = r && r.version === (c.snap || {}).version ? r : c.snap, s = ((src || {}).steps || []).find((x) => x.no === c.step), st = stepOf(c, c.step);
   return s && s.batch && st && isBtn(c.snap) && !apLive(c) && !batchNo(c.snap, st) ? { show: s.batch.show || [], btn: batchBtn(c.snap, st) } : null;
 }
+/**
+ * 追蹤站現在該由系統按哪一顆（12/27，所有路徑通用；排程用）；還不能按回傳 null
+ * 全部達標 → 勾了自動、條件是「都達標」的那顆；該填的都填完（包含沒達標）→ 勾了自動的送出；還有沒填的、還沒期滿的 → 等
+ */
+function monPress(c, ents, t) {
+  const step = stepOf(c, c.step);
+  if (c.status !== 'open' || !step || step.action !== 'monitor' || !c.monitor || !c.monitor.startAt || !isBtn(c.snap) || missingOf(c, step).length) return null;
+  if (c.ridAsk || (c.disputes || []).some((d) => D_OPEN.includes(d.status))) return null;
+  const sts = activeMembers(c).map((m) => monStatus(c.monitor, ents, m.id, t)), au = (step.btns || []).filter((b) => b.kind === 'fwd' && b.auto);
+  if (!sts.length || !sts.every((s) => s.met)) return null;
+  const ok = sts.every((s) => s.ok), b = (ok && au.find((x) => x.cond === 'allMet')) || au.find((x) => !x.cond);
+  return b ? { btn: b, ok } : null;
+}
 /** 是不是「延長觀察」：從橘框按鈕或結案站回到追蹤站。退回重寫後照順序再走到追蹤站不算 */
 const isExtend = (c, step, b) => isStep(b.to) && b.kind !== 'ret' && (b.kind === 'oth' || step.action === 'close') && (stepOf(c, b.to) || {}).action === 'monitor' && !!(c.monitor && c.monitor.startAt);
 /** 又回到追蹤站（延長觀察）：設定新的結束日，測驗成績重新看一輪 */
@@ -1710,7 +1722,7 @@ function summaryOf(c, us) {
     members: activeMembers(c).map((m) => m.email), memberNames: activeMembers(c).map((m) => (us[m.email] || {}).name || m.email),
     initiator: c.initiator, initiatorName: iniName(c, us),
     viewers: c.viewers, createdAt: c.createdAt, updatedAt: c.updatedAt, closedAt: c.closedAt || 0, result: c.result || '',
-    batch: c.batch || '', batchN: c.batchN || 0,
+    batch: c.batch || '', batchN: c.batchN || 0, ...(c.status === 'open' && step.action === 'monitor' && c.monitor && c.monitor.endAt ? { monEnd: monGate(c.monitor) } : {}),     // monEnd：追蹤什麼時候期滿，排程用（12/27）
     // 狀態呈現（12/18）：退回第幾次（retL＝退回的那顆按鈕的文字）、延長觀察次數、是否在處置分支、終止原因
     retN: c.status === 'open' && (c.retFlag === c.step || (c.step === 1 && c.returnedFrom && c.last && c.last.kind === 'ret')) ? ((c.retN || {})[c.step] || 1) : 0, extN: c.extN || 0, ...(c.status === 'open' && (c.retFlag === c.step || c.returnedFrom) && c.last && c.last.kind === 'ret' ? { retL: c.last.label } : {}), inBr: !!step.branch || step.tag === 'disp', termReason: c.termReason || null,
     ...(c.ap ? { ap: c.ap.st } : {}), ...(c.ridAsk ? { ridAsk: true } : {}),     // QASA 上的專員不同，等 QA 決定（12/25）

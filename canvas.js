@@ -661,11 +661,15 @@ addm.addEventListener('click', (ev) => {
   push();
   if (k.startsWith('end:')) { const e = addEnd(k.slice(4)); U.sel = { t: 'end', id: e.id }; changed(); toast('加了一個結束點。從按鈕右邊的圓點拉線過來。'); return; }
   if (k === 'monitor' && r.steps.some((s) => s.action === 'monitor')) { undo.pop(); toast('一條路徑只能有一個追蹤站。'); return; }
-  const lbl = k === 'review' || k === 'check' ? { zh: '通過', en: 'Approve' } : k === 'monitor' ? { zh: '期滿送出', en: 'Submit when done' } : k === 'close' ? { zh: '已改善', en: 'Improved' } : { zh: '送出', en: 'Submit' };
+  const lbl = k === 'review' || k === 'check' ? { zh: '通過', en: 'Approve' } : k === 'monitor' ? { zh: '送出', en: 'Submit' } : k === 'close' ? { zh: '已改善', en: 'Improved' } : { zh: '送出', en: 'Submit' };
   const s = { id: nid('s'), name: { zh: '新的' + ACT[k][0] + '站', en: 'New step' }, action: k, assignee: k === 'reply' ? (itemR() ? 'pic' : 'member_tl') : 'unit:TWQA', groups: [], due: k === 'monitor' ? 7 : 1, pos: centerPos(), btns: [{ id: nid('b'), kind: 'fwd', label: lbl, to: '', remark: 'opt' }] };
-  if (k === 'monitor') s.noFill = [];
+  if (k === 'monitor') {     // 追蹤站預設兩顆自動按鈕（12/27）：達標直接結案；資料齊了但沒達標，送下一站處理
+    s.noFill = []; s.btns[0].auto = true;
+    const e = (r.ends || []).find((x) => x.out === 'improved') || addEnd('improved', { x: s.pos.x + 420, y: s.pos.y - 60 });
+    s.btns.unshift({ id: nid('b'), kind: 'fwd', label: { zh: '達標結案', en: 'Close (target met)' }, to: e.id, remark: 'opt', cond: 'allMet', auto: true });
+  }
   r.steps.push(s); U.sel = { t: 'step', id: s.id }; U.hl = s.btns[0].id; U.tab = 'btns'; changed();
-  toast(`加了第 ${noOf(s)} 站。先從別站拉一條線進來，再把它的「${lbl.zh}」拉到下一站。`);
+  toast(`加了第 ${noOf(s)} 站。先從別站拉一條線進來，再把它的「${lbl.zh}」拉到下一站${k === 'monitor' ? '（沒達標時要處理的那一站）；達標會自動結案' : ''}。`);
 });
 document.addEventListener('pointerdown', (ev) => { if (!addm.hidden && !ev.target.closest('#addm,#bAdd')) { addm.hidden = true; $('bAdd').setAttribute('aria-expanded', 'false'); } }, { signal: ac.signal });
 $('bUndo').onclick = doUndo;

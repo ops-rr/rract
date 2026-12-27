@@ -85,7 +85,7 @@
       date: '日期', result: '結果', correct: '正確', moreEarlier: '還有 {n} 筆較早的紀錄', addCase: '加入', sampleN: '樣本數', value: '數值', missedDays: '漏填的日子', reportPh: '今天為這位專員做了什麼', lastReport: '上次回報',
       metOf: '{a} / {b} 項達標', targets: '達標', metShort: '達標', staleN: '{n} 天沒更新', comments: '留言', commentsSub: '留言不會改變流程', writeComment: '寫留言給負責的人', postComment: '送出留言',
       mUpdates: '更新紀錄', updNote: '這次更新的摘要（選填）', saveUpdate: '儲存更新', sendTW: '完成並送回 TW', monTitle: 'Monitor 進度', monRO: '唯讀，BPO 每次儲存都會即時更新',
-      smallSampleNote: '觀察期滿但目標未全部達成（樣本不足），請決定結案、延長觀察或退回。', allMet: '所有成員都達標了，可以送回 TW。', sendLocked: '全部目標達成才能送回 TW。還差：', afterEnd: '。{d} 觀察期滿後也可以送出，會標記「樣本不足」。', afterQa: '。觀察期滿後要等 QA 評完最後幾天的案件，{d} 起可以送出。',
+      smallSampleNote: '觀察期滿但目標未全部達成（樣本不足），請決定結案、延長觀察或退回。', allMet: '所有成員都達標了，可以送回 TW。', sendLocked: '全部目標達成才能送回 TW。還差：', afterEnd: '。{d} 觀察期滿後也可以送出，會標記「樣本不足」。', monNeed: '還差：', monAfter: '。追蹤到 {d} 期滿；期滿而且都填完，才會往下一步。',
       ridReq: '請填 RID', unsaved: '未儲存', extendBtn: '延長觀察到', monItemsRoute: '這條路徑的 Monitor 觀察項目', monItemsSub: '每位成員分開計算，目標可在範圍內調整', optional: '選填', target: '目標', fixed: '固定',
       monSendRule: '全部目標達成就能送回 TW；觀察期滿還沒達成也可以送，但會標記「樣本不足」由 TW 決定。', minDaysV: '至少 {n} 天', minSampleV: '樣本 ≥ {n}', linkReq: '需附連結',
       itemCode: '代碼', itemName: '項目名稱', itemType: '類型', adjRange: '起案時可調整的範圍', itemExtra: '額外條件', extraTitle: '每日指標：至少幾天達標；比率：最少樣本數', noItems: '這條路徑沒有觀察項目', addItem: '＋ 觀察項目',
@@ -96,7 +96,7 @@
       extraExplain: '只有兩種類型需要：「每日指標」要填至少幾天達標（例如觀察 10 天、至少 8 天達標）；「比率」要填最少樣本數（例如至少看 20 筆才算數）。這個數字也可以設可調整範圍，觀察期天數也一樣，起案時依案件調整，不用為了數字不同開新路徑。',
       xRange: '起案時可調整', adjShort: '可調', periodL: '觀察期', periodDef: '預設為 Monitor 步驟的期限', dayUnit: '天',
       dirGe: '≥ 越高越好', dirLe: '≤ 越低越好',
-      th_caselog: '抽看之後的案件，逐筆登記 RID、對或錯，達到 N 筆；也可以只登記 RID，之後同一個 RID 被 QA 評為 WJ 會標記', th_wjcount: '追蹤期內 QA 評為 WJ 的次數，由系統從 QASA 帶入；期滿後等 3 天讓 QA 評完再判定', th_score: '之後 X 次測驗照實填分數，填滿才能送出，結案時看達標幾次', th_evidence: '做完一件事附連結，例如輔導紀錄', th_report: '主管寫文字回報，達到 N 次',
+      th_caselog: '抽看之後的案件，逐筆登記 RID、對或錯，達到 N 筆；也可以只登記 RID，之後同一個 RID 被 QA 評為 WJ 會標記', th_wjcount: '追蹤期內 QA 評為 WJ 的次數，由系統從 QASA 帶入；追蹤期滿判定', th_score: '之後 X 次測驗照實填分數，填滿才能送出，結案時看達標幾次', th_evidence: '做完一件事附連結，例如輔導紀錄', th_report: '主管寫文字回報，達到 N 次',
       th_daily: '每天填一個數字，N 天中有 M 天達標', th_rate: '整段期間一個百分比，例如正確率',
       typeGuide: '怎麼選類型：要逐筆看後續案件對錯 → 案件監控；考一次試 → 測驗成績；做完某件事附證明 → 完成證據；主管寫進度文字 → 定期回報；每天一個數字（產能、當天 WJ 筆數）→ 每日指標；整段期間一個百分比（正確率）→ 比率。',
       opGe: '≥ 以上', opLe: '≤ 以下', itemN: '項目 {n}', nameZh: '名稱（中文）', nameEn: 'Name (English)', r_rule: '達標條件', r_adj: '起案時可調整', to: '到',
@@ -229,7 +229,7 @@
       date: 'Date', result: 'Result', correct: 'Correct', moreEarlier: '{n} earlier cases', addCase: 'Add case', sampleN: 'Sample size', value: 'Value', missedDays: 'Missing days', reportPh: 'What was done today for this agent', lastReport: 'Last report',
       metOf: '{a} of {b} items met', targets: 'Targets', metShort: 'met', staleN: 'no update for {n} days', comments: 'Comments', commentsSub: 'Comments do not change the step', writeComment: 'Write a comment', postComment: 'Post comment',
       mUpdates: 'Update history', updNote: 'Summary of this update (optional)', saveUpdate: 'Save update', sendTW: 'Complete and send to TW', monTitle: 'Monitor progress', monRO: 'Read only. Updates as BPO saves',
-      smallSampleNote: 'The period ended before all targets were met (sample too small). Close, extend or return.', allMet: 'All members are on target. You can send to TW.', sendLocked: 'Send to TW unlocks when every target is met. Still needed: ', afterEnd: '. After {d} it can be sent and is marked "Sample too small".', afterQa: '. QA needs a few days to finish scoring; you can submit from {d}.',
+      smallSampleNote: 'The period ended before all targets were met (sample too small). Close, extend or return.', allMet: 'All members are on target. You can send to TW.', sendLocked: 'Send to TW unlocks when every target is met. Still needed: ', afterEnd: '. After {d} it can be sent and is marked "Sample too small".', monNeed: 'Still needed: ', monAfter: '. The period ends on {d}. The case moves on once it has ended and everything is filled in.',
       ridReq: 'RID required', unsaved: 'unsaved', extendBtn: 'Extend monitoring to', monItemsRoute: 'Monitor items for this route', monItemsSub: 'per member, targets adjustable within range', optional: 'Optional', target: 'Target', fixed: 'fixed',
       monSendRule: 'Can send to TW when all targets are met. If the period ends first, it can still be sent but is marked "Sample too small" for TW to decide.', minDaysV: 'at least {n} days', minSampleV: 'sample ≥ {n}', linkReq: 'link required',
       itemCode: 'Code', itemName: 'Item', itemType: 'Item type', adjRange: 'Initiator can adjust', itemExtra: 'Extra rule', extraTitle: 'Daily metric: days to meet; Rate: minimum sample', noItems: 'No monitor items on this route', addItem: '+ Monitor item',
@@ -240,7 +240,7 @@
       extraExplain: 'Only two types need it: Daily metric = how many days must meet the target (e.g. 8 of 10 days); Rate = minimum sample size (e.g. at least 20 cases). It can have an adjustable range too, as can the monitoring period, so different numbers never need a new route.',
       xRange: 'Initiator can adjust', adjShort: 'adjustable', periodL: 'Monitoring period', periodDef: 'defaults to the Monitor step due days', dayUnit: 'days',
       dirGe: '≥ higher', dirLe: '≤ lower',
-      th_caselog: 'Log each later case (RID, correct or WJ) until N cases; or RID only, flagged if QA later marks it WJ', th_wjcount: 'WJ given by QA within the period, from QASA; judged 3 days after the period ends', th_score: 'Enter the next X test scores as taken; send when all are filled, TW judges at close', th_evidence: 'Attach a link once done, e.g. coaching record', th_report: 'Supervisor writes a text update, N times',
+      th_caselog: 'Log each later case (RID, correct or WJ) until N cases; or RID only, flagged if QA later marks it WJ', th_wjcount: 'WJ given by QA within the period, from QASA; judged when the period ends', th_score: 'Enter the next X test scores as taken; send when all are filled, TW judges at close', th_evidence: 'Attach a link once done, e.g. coaching record', th_report: 'Supervisor writes a text update, N times',
       th_daily: 'One number per day; met on at least M days', th_rate: 'One percentage for the period, e.g. accuracy',
       typeGuide: 'Which type: check each later case → Case log; one test → Score; proof that something was done → Evidence; supervisor progress notes → Periodic report; one number per day (output, WJ count that day) → Daily metric; one percentage for the period (accuracy) → Rate.',
       opGe: '≥ at least', opLe: '≤ at most', itemN: 'Item {n}', nameZh: '名稱（中文）', nameEn: 'Name (English)', r_rule: 'Met when', r_adj: 'Initiator can adjust', to: 'to',
@@ -1486,7 +1486,8 @@
     if (owe.length) return esc(U('補完才能送出：', 'Add before submitting: ') + owe.map((x) => `${uName(x.m.email)}${COL()}${L(x.it.name)}（${L(DB().depWord(x.x))}）`).join('；'));
     const short = c.members.filter((m) => m.status !== 'removed').map((m) => ({ m, st: monSt(c, d.mon, m.id) })).filter((x) => !x.st.met);
     if (!short.length) return esc(t('allMet'));
-    return esc(t('sendLocked')) + short.map((x) => `${esc(uName(x.m.email))}${COL()}${x.st.items.filter((y) => (!y.st.met || y.wait) && !y.skip && y.it.required !== false).map((y) => esc(L(y.it.name))).join('、')}`).join('；') + esc(t(DB().monGate(c.monitor) === c.monitor.endAt ? 'afterEnd' : 'afterQa', { d: fmtD(DB().monGate(c.monitor)) }));
+    const cv = !!((c.snap.steps.find((x) => x.no === c.step) || {}).btns || []).length;   // 畫布版：沒填完不能送
+    return esc(t(cv ? 'monNeed' : 'sendLocked')) + short.map((x) => `${esc(uName(x.m.email))}${COL()}${x.st.items.filter((y) => (!y.st.met || y.wait) && !y.skip && y.it.required !== false).map((y) => esc(L(y.it.name))).join('、')}`).join('；') + esc(t(cv ? 'monAfter' : 'afterEnd', { d: fmtD(DB().monGate(c.monitor)) }));
   }
   // 測驗成績有空格一律不能送（期限到了會自動展延）；其他項目照舊：全部達標，或觀察期滿
   const monCanSend = (c, d) => !scoreBlanks(c, d).length && !oweOf(c, d).length && (Date.now() >= DB().monGate(c.monitor) || c.members.filter((m) => m.status !== 'removed').every((m) => monSt(c, d.mon, m.id).met));
