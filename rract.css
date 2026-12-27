@@ -545,3 +545,12 @@ details.pp .row { margin-top: 8px; }
 .shbox{border:1px dashed var(--line2);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:8px}.shbox .shots:empty{display:none}
 .shots.sm{margin-top:4px}.shots.sm img{height:64px;max-width:120px}
 .shd{position:relative;display:inline-block}.shd button{position:absolute;right:3px;top:3px;width:20px;height:20px;padding:0;border:0;border-radius:4px;background:rgba(17,20,28,.72);color:#fff;font-size:13px;line-height:1}
+
+/* 12/28 L1 › L2 一組一行；RID 輸入框和旁邊等高，貼多筆自動變高 */
+.tagpairs { display: flex; flex-direction: column; gap: 6px; }
+.tagpair { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.tagpair .pill { font-weight: 400; padding: 4px 10px; white-space: normal; }
+.addrow[data-rec="rid"] { align-items: flex-start; }
+.addrow[data-rec="rid"] > .btn { margin-top: 23px; }
+.addrow[data-rec="rid"] .in, .addrow[data-rec="rid"] > .btn { box-sizing: border-box; min-height: 42px; }
+.addrow textarea.in { field-sizing: content; max-height: 240px; resize: none; }

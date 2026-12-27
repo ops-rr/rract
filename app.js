@@ -39,7 +39,7 @@
       addStep: '＋ 步驟', saveRoute: '儲存路徑', newRoute: '複製成新路徑', editRoute: '編輯這條路徑', savedV: '已儲存（v{v}）',
       xScore: '測驗次數', r_times: '次，每次照實填分數', r_adjTimes: '次數', slotN: '第 {n} 次', slotPass: '達標', slotFail: '未達標', slotAbs: '缺考', scoreFill: '已填 {a} / {b} · 達標 {p} / {n}', scoreAvg: '已填 {a} / {b} · 近 {n} 次平均 {avg}（{k} 次）', scorePh: '分數', scoreFix: '修改分數',
       waitTest: '等待測驗', extN: '已自動展延 {n} 天', skipH: '觀察期已過，測驗成績還沒填滿。每一天填上那天的分數，或勾選沒考試的原因，就會自動展延 1 天；有一天沒處理，隔天起算逾期。', skipNone: '有考試請填上面的分數', skip_leave: '休假', skip_off: '沒排班', todayL: '今天',
-      autoNote: '分數、缺考和錯誤註記由系統每小時從 RRTP 帶入，這裡不用填。', errSum: '錯誤主因（{n} 題）', errNone: '還沒有錯誤註記', errQ: '案件 {c} · Q{q}', ansLink: '作答明細', autoWait: '觀察期已過，還在等 RRTP 帶入這幾天的成績：{d}。講師還沒標缺考原因的那天會停在這裡。', autoL: '分數由系統從 RRTP 帶入（人不能填）', noFillBanner: '追蹤沒有考完就送出：{r}',
+      autoNote: '分數、缺考和錯誤註記由系統每小時從 RRTP 帶入，這裡不用填。', errSum: '錯誤主因（{n} 題）', errNone: '還沒有錯誤註記', errQ: '案件 {c} · Q{q}', ansLink: '作答明細', autoWait: '觀察期已過，還在等 RRTP 帶入這幾天的成績：{d}。講師還沒標缺考原因的那天會停在這裡。', autoL: '分數由系統從 RRTP 帶入（人不能填）', noFillBanner: '追蹤未完成：{r}',
       scoreBlank: '測驗成績要填滿才能送出，還差：', addTimes: '追加測驗', addTimesU: '次',
       fl_dispGo: '未達標，轉處置', fl_dispTag: '處置', fl_dispL: '處置分支', fl_doneOk: '已改善', fl_doneDisp: '轉處置', br_main: '主線', br_disp: '處置分支', disposeBtn: '未達標，轉處置', disposeAsk: '確定轉處置？案件會交給處置分支的第一步。', act_dispose: '轉處置', res_disposed: '已處置', closeDisp: '確認處置完成並結案',
       ruleTitle: '路徑規則', noDispute: '不開放爭議（例如測驗類，分數客觀）', extendMax: '延長觀察最多', extendMaxU: '次（空白＝不限）', postponeDays: '回覆步驟可自行延期，每步最多', postponeDaysU: '天（0＝不開放）', disputeOff: '不開放爭議', extendLim: '延長觀察 {n} 次為限', extendNoLim: '延長觀察不限次數', postponeOn: '回覆可自行延期 {n} 天', postponeOff: '回覆不能自行延期',
@@ -183,7 +183,7 @@
       addStep: '+ Step', saveRoute: 'Save route', newRoute: 'Copy as new route', editRoute: 'Edit this route', savedV: 'Saved (v{v})',
       xScore: 'Tests', r_times: ' tests, enter every score as taken', r_adjTimes: 'Tests', slotN: 'Test {n}', slotPass: 'Pass', slotFail: 'Below', slotAbs: 'Absent', scoreFill: '{a} / {b} entered · {p} / {n} passed', scoreAvg: '{a} / {b} entered · last {n} avg {avg} ({k} taken)', scorePh: 'Score', scoreFix: 'Correct score',
       waitTest: 'Waiting for tests', extN: 'auto-extended {n} day(s)', skipH: 'The period has ended but score slots are not full. For each day, enter that day\'s score or choose why there was no test, and the deadline moves 1 day. A day left blank becomes overdue the next day.', skipNone: 'Took a test: enter the score above', skip_leave: 'On leave', skip_off: 'Not scheduled', todayL: 'today',
-      autoNote: 'Scores, absences and error notes come from RRTP every hour. Nothing to enter here.', errSum: 'Error causes ({n})', errNone: 'No error notes yet', errQ: 'Case {c} · Q{q}', ansLink: 'Answers', autoWait: 'The period has ended. Still waiting for RRTP scores for: {d}. A day stays here until the trainer marks the absence reason.', autoL: 'Scores come from RRTP (no manual entry)', noFillBanner: 'Sent before all tests were taken: {r}',
+      autoNote: 'Scores, absences and error notes come from RRTP every hour. Nothing to enter here.', errSum: 'Error causes ({n})', errNone: 'No error notes yet', errQ: 'Case {c} · Q{q}', ansLink: 'Answers', autoWait: 'The period has ended. Still waiting for RRTP scores for: {d}. A day stays here until the trainer marks the absence reason.', autoL: 'Scores come from RRTP (no manual entry)', noFillBanner: 'Monitoring not completed: {r}',
       scoreBlank: 'All score slots must be filled before sending. Still needed: ', addTimes: 'Add tests', addTimesU: '',
       fl_dispGo: 'Not met → dispose', fl_dispTag: 'Disp.', fl_dispL: 'Disposition', fl_doneOk: 'Improved', fl_doneDisp: 'Referred', br_main: 'Main', br_disp: 'Disposition', disposeBtn: 'Not met, dispose', disposeAsk: 'Send this case to the disposition steps?', act_dispose: 'Sent to disposition', res_disposed: 'Disposed', closeDisp: 'Confirm and close',
       ruleTitle: 'Route rules', noDispute: 'No disputes (e.g. quizzes with objective scores)', extendMax: 'Extend monitoring at most', extendMaxU: 'times (empty = no limit)', postponeDays: 'Reply steps can be postponed by up to', postponeDaysU: 'days per step (0 = off)', disputeOff: 'No disputes', extendLim: 'Extend up to {n} time(s)', extendNoLim: 'No extension limit', postponeOn: 'Replies can be postponed up to {n} days', postponeOff: 'No postponing',
@@ -1228,8 +1228,8 @@
 
     const caseVals = c.fields.case || {};
     const caseBlock = shownGroups.map((g) => groupBlock(g, 'case', caseVals[g] || {}, editCase && stepGroups.has(g), 'case')).join('');
-    const tagPills = (c.l2 || []).map((x) => `<span class="pill mine">${esc(tagName(x))}</span>`).join('')
-      + uniq((c.l2 || []).map((x) => (CF.conf.tags[x] || {}).l1)).map((l1) => `<span class="pill">L1 ${esc(L(CF.conf.l1[l1]))}</span>`).join('');
+    // 一個 L2 一行，前面放它的 L1，看得出對應（12/28）
+    const tagPills = (c.l2 || []).map((x) => { const l1 = (CF.conf.tags[x] || {}).l1, n = l1 && CF.conf.l1[l1]; return `<div class="tagpair">${n ? `<span class="pill">${esc(L(n))}</span><span class="soft" aria-hidden="true">›</span>` : ''}<span class="pill mine">${esc(tagName(x))}</span></div>`; }).join('');
 
     const memberCards = members.map((m) => {
       const mv = (c.fields.m || {})[m.id] || {};
@@ -1258,7 +1258,7 @@
           ${item ? (caseBlock ? `<section class="box casebox"><h2>${esc(t('facts'))}</h2><div class="cb-part"><div class="case-fields" id="ff">${caseBlock}</div></div></section>` : '') : `<section class="box casebox"><h2>${esc(t('facts'))}</h2>
             <div class="cb-part"><div class="cb-h">${esc(t(c.kind === 'perf' ? 'scenPerf' : 'scenario'))}</div>
               <p class="scen">${esc(lang === 'en' && c.src && c.src.from === 'qasa' && c.src.cmtEn && c.scenario === String(c.src.cmt).trim() ? c.src.cmtEn : c.scenario).replace(/\n/g, '<br>')}</p>
-              <div class="pills">${tagPills}</div>
+              <div class="tagpairs">${tagPills}</div>
               ${c.sopNode ? `<div class="sub">${esc(t('sopNode'))}：${esc(c.sopNode)}</div>` : ''}
               ${caseBlock ? `<div class="case-fields">${caseBlock}</div>` : ''}</div>
             ${c.src && ['qasa', 'qa'].includes(c.src.from) ? `<div class="cb-part"><div class="cb-h">${esc(U('QA 評分資料', 'QA result'))}</div><div class="kv">${[['RID', c.src.rid], ['Case Type', c.src.flow], ['Agent Email', (members[0] || c.members[0] || {}).email], ['Agent Name', uName((members[0] || c.members[0] || {}).email)], ['QA Agent', uName(c.src.qa)], ['QA Create Date', c.src.qaAt], ['QA Complete Date', c.src.doneAt]].map(([k, v]) => `<span>${esc(k)}</span><span>${esc(v || '—')}</span>`).join('')}</div>
@@ -1309,12 +1309,16 @@
     return `<div><span class="pill warn">${esc(t('waitTest'))}${ext ? ' · ' + esc(t('extN', { n: ext })) : ''}</span></div>`;
   }
   /** QA 評分的 WJ 次數：標準、抽到幾件、目前能不能判定 */
-  const wjText = (it, st) => `${esc(U(`最多 ${it.target} 次 · 已抽 ${st.sample} 件`, `max ${it.target} · ${st.sample} sampled`))}${st.over ? ` · <span class="late-text">${esc(U('超過次數', 'over the limit'))}</span>` : st.met ? '' : ` · ${esc(U('期滿後才判定', 'judged after the period'))}`}`;
-  function tile(it, st) {
+  const wjText = (it, st, mon) => {
+    const goal = it.target > 0 ? U(`達標：期滿時 WJ 不超過 ${it.target} 件`, `Target: at most ${it.target} WJ when the period ends`) : U('達標：期滿時 WJ 為 0 件', 'Target: 0 WJ when the period ends');
+    const end = st.over || st.met ? '' : ` · ${U(`${fmtD(DB().monGate(mon))} 期滿`, `ends ${fmtD(DB().monGate(mon))}`)}`;
+    return esc(goal + end) + (st.over ? ` · <span class="late-text">${esc(U('已超過', 'over the limit'))}</span>` : '');
+  };
+  function tile(it, st, mon) {
     let v = st.label || '—', sub = '';
     if (it.type === 'caselog') sub = st.wj ? `<span class="late-text">${esc(t('wjN', { n: st.wj }))}</span>` : esc(t('wj0'));
     if (it.type === 'caselog' && it.rec === 'rid') sub = st.hits.length ? `<span class="late-text">${esc(U(`${st.hits.length} 件之後被評為 WJ`, `${st.hits.length} later marked WJ`))}</span>` : esc(U('已登記 RID', 'RIDs logged'));
-    else if (it.type === 'wjcount') { v = U(`${st.value} 次`, `${st.value}`); sub = wjText(it, st); }
+    else if (it.type === 'wjcount') { v = U(`WJ ${st.value} 件`, `${st.value} WJ`); sub = wjText(it, st, mon); }
     else if (it.type === 'score') {
       v = it.judge === 'avg' ? (st.avg == null ? '—' : String(st.avg)) : `${st.pass || 0} / ${st.need || it.times || 1}`;
       sub = esc(`${it.judge === 'avg' ? U(`近 ${it.n || 3} 次平均`, `last ${it.n || 3} avg`) : U('次達標', 'passed')} · ${U(`已考 ${st.value || 0} / ${it.times || 1}`, `${st.value || 0} / ${it.times || 1} taken`)}`);
@@ -1369,7 +1373,7 @@
         ${[...mine].reverse().slice(0, 15).map((e) => `<tr><td>${esc(e.date.slice(5).replace('-', '/'))}</td><td class="mono">${esc(e.rid)}${hits.some((h) => h.rid === e.rid) ? ` <span class="pill late">${esc(U('之後被評為 WJ', 'Later marked WJ'))}</span>` : ''}</td><td>${esc(e.note || '')}</td></tr>`).join('')}
         ${mine.length > 15 ? `<tr><td colspan="3" class="soft">${esc(t('moreEarlier', { n: mine.length - 15 }))}</td></tr>` : ''}
         ${!mine.length ? `<tr class="empty"><td colspan="3" class="soft">—</td></tr>` : ''}</tbody></table></div>
-        <div class="addrow" data-cl="${k}" data-rec="rid"><label>${esc(t('date'))}<input class="in" type="date" data-x="date" value="${today}"></label><label style="flex:1 1 240px">${esc(U('RID（可以一次貼多筆）', 'RID (paste several at once)'))}<textarea class="in mono" rows="2" data-x="rid" placeholder="Return ID"></textarea></label>
+        <div class="addrow" data-cl="${k}" data-rec="rid"><label>${esc(t('date'))}<input class="in" type="date" data-x="date" value="${today}"></label><label style="flex:1 1 240px">${esc(U('RID（可以一次貼多筆）', 'RID (paste several at once)'))}<textarea class="in mono" rows="1" data-x="rid" placeholder="Return ID"></textarea></label>
           <label style="flex:1 1 180px">${esc(t('note'))}<input class="in" data-x="note"></label><button class="btn" type="button" data-addcase>${esc(t('addCase'))}</button></div></div>`; }
       if (it.type === 'caselog') return `<div class="mblk"><h3>${esc(L(it.name))}${missNote(it, st)}</h3>
         <div class="tbox"><table class="t" style="min-width:0"><thead><tr><th>${esc(t('date'))}</th><th>RID</th><th>${esc(t('result'))}</th><th>${esc(t('note'))}</th></tr></thead><tbody data-pend="${k}">
@@ -1390,7 +1394,7 @@
               ${e ? `<span class="sv">${esc(e.date.slice(5).replace('-', '/'))} · ${e.absent ? esc(t('slotAbs')) : `${esc(e.value)}%`}</span><span class="pill ${ok ? 'done' : 'late'}">${esc(t(ok ? 'slotPass' : e.absent ? 'slotAbs' : 'slotFail'))}</span>` : ''}
               ${ro ? '' : `<input class="in" type="date" data-mv="${k}|${i + 1}" data-f="date" value="${e ? e.date : today}" style="max-width:170px"><input class="in num" type="number" min="0" max="100" data-mv="${k}|${i + 1}" data-f="value" placeholder="${esc(e ? t('scoreFix') : t('scorePh'))}" style="width:110px">`}${noteRows(d, m.id, e)}</div>`; }).join('')}</div>${ro ? `<div class="sub">${esc(t('autoNote'))}</div>` : ''}</div>`;
       }
-      if (it.type === 'wjcount') { const s2 = st.items.find((x) => x.it.id === it.id).st; return `<div class="mblk"><div class="fl">${esc(L(it.name))}</div>${s2.rows.length ? `<div>${s2.rows.map((e) => `<div class="small"><span class="mono">${esc(e.rid)}</span> · ${esc(e.date.slice(5).replace('-', '/'))} · <span class="late-text">WJ</span></div>`).join('')}</div>` : ''}<div class="sub" style="margin:0">${esc(U('由系統從 QASA 帶入，這裡不用填。只算追蹤期內處理的案件，平反成立的不算。', 'Comes from QASA; nothing to fill in. Only cases handled within the period count; upheld appeals are excluded.'))}</div></div>`; }
+      if (it.type === 'wjcount') { const s2 = st.items.find((x) => x.it.id === it.id).st; return `<div class="mblk"><div class="fl">${esc(L(it.name))}</div>${s2.rows.length ? `<div>${s2.rows.map((e) => `<div class="small"><span class="mono">${esc(e.rid)}</span> · ${esc(e.date.slice(5).replace('-', '/'))} · <span class="late-text">WJ</span></div>`).join('')}</div>` : ''}<div class="sub" style="margin:0">${esc(U(`由系統從 QASA 帶入，這裡不用填。追蹤期內處理的案件，QA 已評 ${s2.sample} 件；平反成立的不算。`, `Comes from QASA; nothing to fill in. QA has scored ${s2.sample} case(s) handled within the period; upheld appeals are excluded.`))}</div></div>`; }
       if (it.type === 'rate') return `<div class="mblk"><div class="fl">${esc(L(it.name))} <span class="h-sub">${esc(t('passAt', { op: it.dir === 'le' ? '≤' : '≥', n: it.target }))}${it.minSample ? ` · n ≥ ${it.minSample}` : ''}</span></div><div class="row"><input class="in" type="number" data-mv="${k}" data-f="value" style="max-width:140px" placeholder="%"><input class="in" type="number" data-mv="${k}" data-f="sample" style="max-width:140px" placeholder="${esc(t('sampleN'))}"></div></div>`;
       if (it.type === 'evidence') return `<div class="mblk"><div class="fl">${esc(L(it.name))}${st.items.find((x) => x.it.id === it.id).st.met ? ` <span class="pill done" style="align-self:flex-start">${esc(t('done'))}</span>` : ''}${missNote(it, st)}</div>${(() => { const s2 = st.items.find((x) => x.it.id === it.id).st; return `${linkBox(s2.links, it, `data-ev="${k}" data-f="links"`, m.id)}<input class="in" data-ev="${k}" data-f="note" data-orig="${esc(s2.note)}" value="${esc(s2.note)}" placeholder="${esc(U('整體說明（選填）', 'Overall note (optional)'))}">`; })()}</div>`;
       if (it.type === 'daily') return `<div class="mblk"><div class="fl">${esc(L(it.name))} <span class="h-sub">${esc(t('dailyRule', { op: it.dir === 'le' ? '≤' : '≥', n: it.target, m: it.minDays || 1 }))}</span></div>
@@ -1402,7 +1406,7 @@
     }).join('');
     return `<section class="box mcard2" data-mon="${m.id}"><div class="mhead"><div><span class="mname">${esc(u.name || m.email)}</span><span class="sub"> · ${esc(t('sup'))} ${esc(uName(u.sup))}</span></div>
         <span class="pill ${st.ok ? 'done' : ''}">${esc(t('metOf', { a: st.okN, b: st.total }))}</span></div>
-      <div class="tiles">${st.items.map((x) => tile(x.it, x.st)).join('')}${st.items.filter((x) => x.it.type === 'score').map((x) => errTile(d, m.id, x.st.slots)).join('')}</div>${blocks}${skipBlock(c, d, m)}</section>`;
+      <div class="tiles">${st.items.map((x) => tile(x.it, x.st, c.monitor)).join('')}${st.items.filter((x) => x.it.type === 'score').map((x) => errTile(d, m.id, x.st.slots)).join('')}</div>${blocks}${skipBlock(c, d, m)}</section>`;
   }
   /** 自動展延：觀察期過了還有空格，每一天要填分數或勾原因（12/15） */
   function skipBlock(c, d, m) {
@@ -1435,7 +1439,7 @@
     return `<div class="tbox"><table class="t" style="min-width:0"><thead><tr><th>${esc(t('member'))}</th>${c.monitor.items.map((it) => `<th>${esc(L(it.name))}</th>`).join('')}${showPlan ? `<th>${esc(t('planSt'))}</th>` : ''}<th>${esc(t('mLast'))}</th><th>${esc(t('targets'))}</th></tr></thead><tbody>
       ${ms.map((m) => { const st = monSt(c, d.mon, m.id); const lu = lastBy(m.id); const old = lu && (Date.now() - lu) / 86400e3 > stale;
         return `<tr><td><b>${esc(uName(m.email))}</b><div class="sub">${esc(t('sup'))} ${esc(uName((CF.users[m.email] || {}).sup))}</div></td>
-        ${st.items.map((x) => `<td>${x.skip && !x.st.met ? `<span class="soft">${esc(U('不用填', 'Not needed'))}</span>` : x.it.type === 'evidence' ? (x.st.met ? esc(t('done')) : '—') : x.it.type === 'score' ? esc(scoreText(x.it, x.st)) : x.it.type === 'wjcount' ? `${esc(U(`${x.st.value} 次`, `${x.st.value}`))}<div class="small">${wjText(x.it, x.st)}</div>` : esc(x.st.label || '—')}${x.st.hits && x.st.hits.length ? `<div class="late-text small">${esc(U(`${x.st.hits.length} 件之後被評為 WJ：`, `${x.st.hits.length} later marked WJ: `))}${x.st.hits.map((h) => esc(h.rid)).join('、')}</div>` : ''}${x.it.type === 'caselog' && x.st.wj ? `<div class="late-text small">${esc(t('wjN', { n: x.st.wj }))}</div>` : ''}${x.st.met ? (x.it.type === 'score' || x.st.ok === false ? ` <span class="pill ${x.st.ok ? 'done' : 'warn'}">${esc(t(x.st.ok ? 'metShort' : 'filledShort'))}</span>` : ` <span class="pill done">${esc(t('metShort'))}</span>`) : ''}</td>`).join('')}
+        ${st.items.map((x) => `<td>${x.skip && !x.st.met ? `<span class="soft">${esc(U('不用填', 'Not needed'))}</span>` : x.it.type === 'evidence' ? (x.st.met ? esc(t('done')) : '—') : x.it.type === 'score' ? esc(scoreText(x.it, x.st)) : x.it.type === 'wjcount' ? `${esc(U(`WJ ${x.st.value} 件`, `${x.st.value} WJ`))}<div class="small">${wjText(x.it, x.st, c.monitor)}</div>` : esc(x.st.label || '—')}${x.st.hits && x.st.hits.length ? `<div class="late-text small">${esc(U(`${x.st.hits.length} 件之後被評為 WJ：`, `${x.st.hits.length} later marked WJ: `))}${x.st.hits.map((h) => esc(h.rid)).join('、')}</div>` : ''}${x.it.type === 'caselog' && x.st.wj ? `<div class="late-text small">${esc(t('wjN', { n: x.st.wj }))}</div>` : ''}${x.st.met ? (x.it.type === 'score' || x.st.ok === false ? ` <span class="pill ${x.st.ok ? 'done' : 'warn'}">${esc(t(x.st.ok ? 'metShort' : 'filledShort'))}</span>` : ` <span class="pill done">${esc(t('metShort'))}</span>`) : ''}</td>`).join('')}
         ${showPlan ? (() => { const [k, cls] = planOf(m); return `<td><span class="pill ${cls}">${esc(t('plan_' + k))}</span></td>`; })() : ''}
         <td class="${old ? 'late-text' : ''}">${lu ? esc(fmtDT(lu)) : '—'}${old ? `<div class="small">${esc(t('staleN', { n: Math.floor((Date.now() - lu) / 86400e3) }))}</div>` : ''}</td><td>${esc(t('metOf', { a: st.okN, b: st.total }))}</td></tr>`; }).join('')}
       </tbody></table></div>`;
@@ -1468,7 +1472,7 @@
           <div class="row"><span id="merr2" class="small err-text"></span><span class="spacer"></span><button class="btn" type="button" id="monSave">${esc(t('saveUpdate'))}</button>${DB().isBtn(c.snap) ? '' : `<button class="btn primary" type="button" id="monSend" ${monCanSend(c, d) ? '' : 'disabled'}>${esc(t('sendTW'))}</button>`}</div></div>`
         + (DB().isBtn(c.snap) ? yourStep(c, step, null, true, d) : '') + box;
     }
-    return `<section class="box"><h2>${esc(t('monTitle'))} ${atMon ? `<span class="h-sub">${esc(t('monRO'))}</span>` : ''}</h2>${atMon ? monPeriod(c, d).replace('class="box period"', 'class="period flat"') : ''}${c.monitor.small ? `<div class="banner warn">${esc(t('smallSampleNote'))}</div>` : ''}${c.monitor.noFill ? `<div class="banner warn">${esc(t('noFillBanner', { r: L(c.monitor.noFill) }))}</div>` : ''}${monTable(c, d)}${monScoresRO(c, d)}</section>` + (atMon ? box : '');
+    return `<section class="box"><h2>${esc(t('monTitle'))} ${atMon ? `<span class="h-sub">${esc(t('monRO'))}</span>` : ''}</h2>${atMon ? monPeriod(c, d).replace('class="box period"', 'class="period flat"') : ''}${c.monitor.small && !c.monitor.noFill ? `<div class="banner warn">${esc(t('smallSampleNote'))}</div>` : ''}${c.monitor.noFill ? `<div class="banner warn">${esc(t('noFillBanner', { r: L(c.monitor.noFill) }))}</div>` : ''}${monTable(c, d)}${monScoresRO(c, d)}</section>` + (atMon ? box : '');
   }
   const scoreBlanks = (c, d) => c.members.filter((m) => m.status !== 'removed').map((m) => ({ m, st: monSt(c, d.mon, m.id) })).filter((x) => x.st.items.some((y) => y.it.type === 'score' && !y.st.met));
   /** 有依賴的項目：現在要不要填 */
@@ -1866,7 +1870,8 @@
       const why = DB().btnWhy(c, step, b, d.mon || [], CF.users) || (b.kind === 'fwd' && step.action === 'monitor' && c.monitor && !monCanSend(c, d) ? !scoreBlanks(c, d).length && oweOf(c, d).length ? `${DB().depWord(oweOf(c, d)[0].x).zh}，先補「${oweOf(c, d)[0].it.name.zh}」並按「儲存更新」 / ${DB().depWord(oweOf(c, d)[0].x).en}. Add "${oweOf(c, d)[0].it.name.en}" and save the update` : '追蹤結果還沒填完；填完按「儲存更新」就會開放 / Fill in the results and save the update to enable this' : '');
       return btnBox(c.snap, b, why, b === f0 ? ppH + save : '');
     });
-    if (step.action === 'monitor' && c.monitor && !(DB().monAuto(c.monitor) && !DB().preview)) {
+    // 內建的「無法補齊」：12/28 起改用按鈕設定，只留給沒有橘框按鈕的追蹤站（之前開的單），免得沒有路可走
+    if (step.action === 'monitor' && c.monitor && !(step.btns || []).some((b) => b.kind === 'oth') && !(DB().monAuto(c.monitor) && !DB().preview)) {
       const nfo = (step.noFill && step.noFill.length ? step.noFill : DB().NOFILL_DEFAULT).filter((o) => !o.off);
       boxes.push(`<div class="ap other"><div><div class="ap-h">${esc(t('noFillT'))}</div><div class="sub" style="margin:0">${esc(U('例如專員離職。寫明原因，送到下一站判斷。', 'For example the agent has left. Explain why; the next step will decide.'))}</div></div><label class="fl2"><span>${esc(U('原因', 'Reason'))} <b class="req">*</b></span><select id="nfReason" class="in"><option value="">${esc(t('rrPick'))}</option>${nfo.map((o) => `<option value="${esc(o.k)}">${esc(L(o))}</option>`).join('')}</select></label>
         <textarea id="othNote" rows="2" placeholder="${esc(t('reasonReq'))}"></textarea><div class="row"><span class="spacer"></span><button class="btn oth-btn" type="button" data-a="nofill">${esc(t('noFillBtn'))}</button></div></div>`);

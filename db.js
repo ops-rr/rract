@@ -136,7 +136,7 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-27a';
+const VERSION = 'RRACT-dev-2026-12-28a';
 // 2026-12-25d：案件權限照路徑設定（看全部、可以開單），功能權限照功能設定；存 config/perms
 // 2026-12-21b：RRTP 按「確認立案」直接開單（RRTP db.js 照搬 c_create／in_create，這裡改要一起改）；QUIZ_STD 範本第 5、6、8 站改 TW BPO 管理
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
@@ -1401,6 +1401,11 @@ async function pressBtn(c, step, b0, us, cf) {
     c.pend = b.id;
     c.assignees = c.assignees.filter((x) => !x.mid || !c.done[x.mid]);
     return commit(c, [log], us).then(() => ({ ok: true, advanced: false }));
+  }
+  // 追蹤站的橘框按鈕（例如「無法完成追蹤」）送到下一站：記下原因，下一站看得到（12/28）；正常送出就清掉
+  if (step.action === 'monitor' && c.monitor && !e) {
+    if (b.kind === 'oth') { c.monitor.small = true; c.monitor.noFill = pick ? { k: pick.k, zh: pick.zh, en: pick.en } : { k: b.id, zh: b.label.zh, en: b.label.en }; }
+    else if (isFwd) delete c.monitor.noFill;
   }
   const till = goTo(c, b, us, Math.max(0, Math.floor(Number(b0.addTimes) || 0)));
   if (till) log.note = `→ ${till}${note ? '：' + note : ''}`;

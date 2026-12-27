@@ -397,7 +397,6 @@ function rulesHTML(r, s) {
     <label class="wide" style="flex-direction:row"><span class="ck"><input type="checkbox" data-sp="tag" ${s.tag === 'disp' ? 'checked' : ''}> 案件清單上標「處置分支」</span></label></div>`);
   if (s.action !== 'create' && s.action !== 'monitor') { const p = s.postpone || {}; h += blk('延期', `<div class="row"><label class="ck"><input type="checkbox" data-sp="ppOn" ${p.on ? 'checked' : ''}> 處理人可以申請延期</label>${p.on ? `<span class="sub">最多</span><input class="in num" type="number" min="1" data-sp="ppMax" value="${p.max || 1}"><span class="sub">次，每次</span><input class="in num" type="number" min="1" data-sp="ppDays" value="${p.days || 1}"><span class="sub">天</span><label class="ck"><input type="checkbox" data-sp="ppNoRet" ${p.noOnReturn ? 'checked' : ''}> 被退回重寫時不能延期</label>` : ''}</div>${p.on ? optList('pp', p.reasons, '延期原因') : ''}`); }
   if (['review', 'check', 'close'].includes(s.action)) h += blk('批次處理', batchSet(r, s));
-  if (s.action === 'monitor') h += blk('追蹤', `<div class="sub">觀察項目在「觀察項目」頁設定。</div>${optList('noFill', s.noFill, '無法補齊的原因')}`);
   return h;
 }
 // ───── 通知（12/23）：每站各自設定，可以複製到其他站 ─────
@@ -667,9 +666,10 @@ addm.addEventListener('click', (ev) => {
     s.noFill = []; s.btns[0].auto = true;
     const e = (r.ends || []).find((x) => x.out === 'improved') || addEnd('improved', { x: s.pos.x + 420, y: s.pos.y - 60 });
     s.btns.unshift({ id: nid('b'), kind: 'fwd', label: { zh: '達標結案', en: 'Close (target met)' }, to: e.id, remark: 'opt', cond: 'allMet', auto: true });
+    s.btns.push({ id: nid('b'), kind: 'oth', label: { zh: '無法完成追蹤', en: 'Unable to complete' }, to: '', remark: 'req', cond: '', reasons: clone(DB().NOFILL_DEFAULT) });     // 12/28：取代內建的「無法補齊成績」
   }
   r.steps.push(s); U.sel = { t: 'step', id: s.id }; U.hl = s.btns[0].id; U.tab = 'btns'; changed();
-  toast(`加了第 ${noOf(s)} 站。先從別站拉一條線進來，再把它的「${lbl.zh}」拉到下一站${k === 'monitor' ? '（沒達標時要處理的那一站）；達標會自動結案' : ''}。`);
+  toast(`加了第 ${noOf(s)} 站。先從別站拉一條線進來，再把它的「${lbl.zh}」拉到下一站${k === 'monitor' ? '（沒達標時要處理的那一站）；「無法完成追蹤」也拉到要處理的那一站。達標會自動結案' : ''}。`);
 });
 document.addEventListener('pointerdown', (ev) => { if (!addm.hidden && !ev.target.closest('#addm,#bAdd')) { addm.hidden = true; $('bAdd').setAttribute('aria-expanded', 'false'); } }, { signal: ac.signal });
 $('bUndo').onclick = doUndo;
@@ -1065,7 +1065,7 @@ function runPanel() {
       <div class="scr">${from}${prevH}${mem}${s.action === 'monitor' ? monHTML(r, li) : ''}${hasF ? `<div class="row"><button class="btn sm" type="button" data-fill>填入示範內容</button></div>${s.groups.map((g) => groupHTML(r, s, g, { edit: false, run: true, lang: RL, vals: runVals() })).join('')}` : ''}
         ${T.err ? `<div class="err" role="alert">${esc(T.err)}</div>` : ''}${runActs(s, li)}${pp}</div>`}
       <div class="blk"><h4>處理紀錄</h4>${T.log.length ? `<ol class="log">${T.log.map((x) => `<li><b>${esc(x.b)}</b> · 第 ${x.from} 站 · ${esc(x.who)}<span class="sub">${esc(x.to)}${x.pick ? ` · ${esc(x.pick)}` : ''}${x.note ? ` · ${esc(x.note)}` : ''}</span></li>`).join('')}</ol>` : '<div class="sub">還沒有動作。</div>'}</div>
-      <div class="sub">試跑不會真的開單。改派、留言、要求更正、無法補齊、爭議沒有放進來。</div></div>`;
+      <div class="sub">試跑不會真的開單。改派、留言、要求更正、爭議沒有放進來。</div></div>`;
   const v = runVals();
   panel.querySelectorAll('.scr [name]').forEach((el) => { const x = v[el.name]; if (el.type === 'checkbox') el.checked = [].concat(x || []).includes(el.value); else if (x != null) el.value = x; });
   panel.querySelectorAll('[data-bx]').forEach((b) => { const w = T.box[b.dataset.bx] || {}; b.querySelectorAll('[data-b]').forEach((e) => { if (w[e.dataset.b] != null) e.value = w[e.dataset.b]; }); });
