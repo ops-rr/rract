@@ -136,7 +136,7 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-28b';
+const VERSION = 'RRACT-dev-2026-12-28c';
 // 2026-12-25d：案件權限照路徑設定（看全部、可以開單），功能權限照功能設定；存 config/perms
 // 2026-12-21b：RRTP 按「確認立案」直接開單（RRTP db.js 照搬 c_create／in_create，這裡改要一起改）；QUIZ_STD 範本第 5、6、8 站改 TW BPO 管理
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
@@ -3352,7 +3352,7 @@ const ACTIONS = {
       if (!bot && !/^https:\/\/openapi\.seatalk\.io\/webhook\/group\/[\w-]+$/.test(url)) fail(`${code}：webhook 要是 https://openapi.seatalk.io/webhook/group/… / Invalid webhook`);
       if (bot && !gid) fail(`${code}：請填群組 ID（Apps Script 執行 botTest 會列出來） / Group ID required`);
       if (gid && !/^[\w=+/-]{6,80}$/.test(gid)) fail(`${code}：群組 ID 格式不對，請用 botTest 列出來的 / Invalid group ID`);
-      g[code] = Object.assign({ zh: x.zh.trim(), en: x.en.trim(), lang: x.lang === 'zh' ? 'zh' : 'en', via: bot ? 'bot' : 'hook' }, gid ? { gid } : {});
+      g[code] = Object.assign({ zh: x.zh.trim(), en: x.en.trim(), lang: x.lang === 'zh' ? 'zh' : 'en', via: bot ? 'bot' : 'hook' }, gid ? { gid } : {}, x.rrtp ? { rrtp: true } : {});     // rrtp＝開放給 RRTP 發測驗通知（12/28）
       if (url) h[code] = url;
     });
     Object.values((await conf()).routes || {}).forEach((r) => (r.steps || []).forEach((s) => (s.notify || []).forEach((n) => { if (!g[n.grp]) fail(`「${r.name.zh}」第 ${s.no} 站的通知還在用群組 ${n.grp}，要先改掉 / Group ${n.grp} is still used by a route notification`); })));
