@@ -136,7 +136,7 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-28a';
+const VERSION = 'RRACT-dev-2026-12-28b';
 // 2026-12-25d：案件權限照路徑設定（看全部、可以開單），功能權限照功能設定；存 config/perms
 // 2026-12-21b：RRTP 按「確認立案」直接開單（RRTP db.js 照搬 c_create／in_create，這裡改要一起改）；QUIZ_STD 範本第 5、6、8 站改 TW BPO 管理
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
@@ -277,7 +277,8 @@ function listVal(s, k, us, cf, en, pick) {
   const few = (a, zh, e) => (a.length > 2 ? (en ? `${a[0]} +${a.length - 1} ${e}` : `${a[0]} 等 ${a.length} ${zh}`) : a.join('、')), u = (e) => (us || {})[e] || {}, nR = (s.rids || []).length, nM = (s.members || []).length;
   if (k === 'title') {     // 人名已經放在別格，就從標題拿掉（系統組的標題用 · 隔開）
     const p = String(s.title || '').split(' · '), q = p.filter((x) => !(s.memberNames || []).includes(x));
-    return (pick || []).includes('name') && q.length ? q.join(' · ') : s.title || '';
+    const v = (pick || []).includes('name') && q.length ? q.join(' · ') : s.title || '';
+    return en ? quizEn(v) : v;
   }
   if (k === 'name') return few(s.memberNames || [], '人', 'more');
   if (k === 'rid') return few(s.rids || [], '筆', 'more');
@@ -295,7 +296,7 @@ function listVal(s, k, us, cf, en, pick) {
 function listCells(s, r, us, cf, en) {
   const ct = Object.assign({}, (cf.caseTypes || {})[s.type], s.kind === 'item' ? { kind: 'item' } : {}), p = listCfg(r, ct), v = p.map((k) => listVal(s, k, us, cf, en, p));
   const a = v.slice(0, 2).filter(Boolean), b = v.slice(2).filter(Boolean);
-  return [a.length ? a : [s.title || s.id || ''], b];
+  return [a.length ? a : [(en ? quizEn(s.title) : s.title) || s.id || ''], b];
 }
 
 // ───────── Monitor 觀察項目（Spec 4.6）─────────
@@ -1945,6 +1946,23 @@ const ntEnc = (s, fs) => String(s || '').replace(/\{([^{}]*)\}/g, (m, k) => {
 });
 /** 前面站填過的欄位 → 訊息文字：選項、人員換成名稱，長文字截到 200 字，連結只寫幾個，沒填是「—」，多位成員一人一行 */
 const asList = (v) => (Array.isArray(v) ? v : [v]);
+/**
+ * 測驗單自動組的句子換成英文（12/28）：標題、觸發原因、達標標準、輔導原因與期望，RRACT 和 RRTP 組的都認得
+ * 只在顯示時換，存的內容不動；人改過、對不上固定句型的照原文
+ */
+function quizEn(text) {
+  const s = String(text == null ? '' : text), x = s.trim(), cat = (v) => v.replace(/晨練/g, 'Morning Quiz').trim();
+  let m;
+  if (/^測驗成績改善 · /.test(x)) return x.replace('測驗成績改善', 'Quiz improvement');
+  if ((m = x.match(/^(近|連續) (\d+) 次(.*?)(?:平均)?未達標（([^（）]*)），門檻 ([\d.]+)，平均 ([\d.]+)$/))) return `${m[1] === '近' ? `Average of the last ${m[2]} ${cat(m[3])} scores is` : `Last ${m[2]} ${cat(m[3])} scores in a row are`} below target (${m[4].split('、').join(', ')}); target ${m[5]}, average ${m[6]}`;
+  if ((m = x.match(/^立案後新考的 (\d+) 次每次都 ≥ ([\d.]+)$/))) return `Each of the next ${m[1]} scores after the case opens ≥ ${m[2]}`;
+  if ((m = x.match(/^立案後新考的近 (\d+) 次平均 ≥ ([\d.]+)$/))) return `Average of the ${m[1]} most recent scores after the case opens ≥ ${m[2]}`;
+  if ((m = x.match(/^([^。]+)。期望([^。]+)。（由 RRTP 長期追蹤建議立案）$/))) {
+    const a = quizEn(m[1]), b = quizEn(m[2]);
+    if (a !== m[1] && b !== m[2]) return `${a}. Goal: ${b}. (Suggested by RRTP long-term tracking)`;
+  }
+  return s;
+}
 function ntField(c, us, g, k, zh) {
   const f = ((FIELDS[g] || {}).fields || []).find((y) => y.key === k), T = (a, b) => (zh ? a : b), nm = (e) => (us[e] || {}).name || String(e).replace(/@.*/, '');
   if (!f) return '—';
@@ -1953,7 +1971,7 @@ function ntField(c, us, g, k, zh) {
     if (f.type === 'link') { const n = linksOf(v).length; return T(`${n} 個連結或檔案`, `${n} link(s) or file(s)`); }
     if (f.type === 'person') return nm(v);
     if (f.type === 'select' || f.type === 'multi') return asList(v).map((o) => (OPT_NAME[o] ? T(OPT_NAME[o].zh, OPT_NAME[o].en || OPT_NAME[o].zh) : o)).join(T('、', ', '));
-    const s = String(v).trim(); return s.length > 200 ? s.slice(0, 200) + T('…（詳見案件）', '… (see the case)') : s;
+    const s = (zh ? String(v) : quizEn(v)).trim(); return s.length > 200 ? s.slice(0, 200) + T('…（詳見案件）', '… (see the case)') : s;
   };
   if (f.lv !== 'member') return val((((c.fields || {}).case || {})[g] || {})[k]);
   const ms = activeMembers(c), one = (m) => val((((((c.fields || {}).m || {})[m.id]) || {})[g] || {})[k]);
@@ -3710,7 +3728,7 @@ async function api(action, payload) {
     preview: PREVIEW,
     pv2: PV2,
     api,
-    isItem, FEATS, MENUS, permHit, SHOT_MAX, shotFrom, shotSend, canSetPic, sopPic, driveToken: () => S.auth.driveToken(), FIELDS, OPT_NAME, optSync, MON_TYPES, monStatus, monGate, wjClash, ntVia, isIni: (c) => isIni(c, ME), canPickAgent: (c) => canPickAgent(c, ME), canSwap, NT_WHEN, NT_TOKENS, NT_QA, NT_MON, NT_REF, quizRoute, quizClash, ntDec, ntEnc, linkCfg, linksOf, driveUpload, monOwe, depOf, depWord, DEP_TYPES, monWait, monAuto, monNotes, isBtn, toBtns, mainLine, orderSteps, routeProblems, endOf, fwdBtn, btnWhy, sodOf, apCfg, apLive, apCan, fieldOff, mdOf, labelsOf, termReasons, termWhoOf, closeOptsOf, PP_DEFAULT, NOFILL_DEFAULT, addDue, missingOf, badOf, roleOf, unitExt, dayKey, typeShow, KIND_DEFAULT, ntTestWhy, batchFields, batchBtn, batchNo, batchCfg, LIST_F, listOpts, listCfg, listCells,
+    isItem, FEATS, MENUS, permHit, SHOT_MAX, shotFrom, shotSend, canSetPic, sopPic, driveToken: () => S.auth.driveToken(), FIELDS, OPT_NAME, optSync, MON_TYPES, monStatus, monGate, wjClash, ntVia, isIni: (c) => isIni(c, ME), canPickAgent: (c) => canPickAgent(c, ME), canSwap, NT_WHEN, NT_TOKENS, NT_QA, NT_MON, NT_REF, quizRoute, quizClash, ntDec, ntEnc, linkCfg, linksOf, driveUpload, monOwe, depOf, depWord, DEP_TYPES, monWait, monAuto, monNotes, isBtn, toBtns, mainLine, orderSteps, routeProblems, endOf, fwdBtn, btnWhy, sodOf, apCfg, apLive, apCan, fieldOff, mdOf, labelsOf, termReasons, termWhoOf, closeOptsOf, PP_DEFAULT, NOFILL_DEFAULT, addDue, missingOf, badOf, roleOf, unitExt, dayKey, typeShow, KIND_DEFAULT, ntTestWhy, batchFields, batchBtn, batchNo, batchCfg, LIST_F, listOpts, listCfg, quizEn, listCells,
     signIn: async (email) => { try { await S.auth.signIn(email); } catch (e) { throw new Error(friendly(e)); } },
     override,
     signOut: () => { ME = null; ovrTill = 0; currentEmail = null; return S.auth.signOut(); },

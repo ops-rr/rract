@@ -379,6 +379,7 @@
   const ITEM_RES = { improved: ['已完成', 'Completed'], disposed: ['不處理', 'No action'], not_improved: ['未完成', 'Not completed'] };
   const resName = (s) => (s.kind === 'item' && s.status !== 'cancelled' && ITEM_RES[s.result] ? U(...ITEM_RES[s.result]) : s.status === 'cancelled' ? LB('res_cancelled') : s.result ? LB('res_' + s.result) : t('st_closed'));
   const U = (zh, en) => (lang === 'en' ? en : zh);
+  const AT = (s) => (lang === 'en' ? DB().quizEn(s) : s);     // 測驗單自動組的句子，英文介面換成英文（12/28）
   /** 狀態標籤（照原型）：逾期、輪到我、進行中、已改善、轉處置、終止 */
   function statusPill(s) {
     if (me && isAsk(s)) return `<span class="pill late">${esc(U('專員待確認', 'Confirm agent'))}</span>`;
@@ -553,7 +554,7 @@
     const row = (n, v) => `<span>${esc(n)}</span><div>${v || '<span class="soft">—</span>'}</div>`, txt = (v) => esc(v || '').replace(/\n/g, '<br>');
     const each = (fn) => (ms.length > 1 ? ms.map((m) => `<div><b>${esc(uName(m.email))}</b>${COL()}${fn(m) || '—'}</div>`).join('') : ms.length ? fn(ms[0]) : '');
     const k0 = c.cls || {}, info = {
-      scen: () => txt(lang === 'en' && c.src && c.src.from === 'qasa' && c.src.cmtEn && c.scenario === String(c.src.cmt).trim() ? c.src.cmtEn : c.scenario), suggest: () => txt(c.suggest),
+      scen: () => txt(lang === 'en' && c.src && c.src.from === 'qasa' && c.src.cmtEn && c.scenario === String(c.src.cmt).trim() ? c.src.cmtEn : AT(c.scenario)), suggest: () => txt(c.suggest),
       subj: () => esc([(c.subj || {}).name, (c.subj || {}).loc].filter(Boolean).join(' ')), cls: () => esc([k0.prio, k0.flow, k0.scope, k0.type].filter(Boolean).join(' · ')),
       l2: () => (c.l2 || []).map((x) => esc(tagName(x))).join('<br>'), rid: () => each((m) => esc((m.rids || []).filter((x) => !x.removed).map((x) => x.rid).join('、'))), sup: () => each((m) => esc(uName((CF.users[m.email] || {}).sup) || '')),
       mon: () => each((m) => DB().monStatus(c.monitor, d.mon, m.id, Date.now()).items.map((x) => `<span class="pill ${x.it.type === 'score' ? (x.st.ok ? 'done' : 'late') : x.st.met || x.skip ? 'done' : 'late'}">${esc(L(x.it.name))}${COL()}${esc(x.skip ? U('不用填', 'Not needed') : x.it.type === 'score' ? scoreText(x.it, x.st) : x.it.type === 'evidence' ? (x.st.met ? t('done') : '—') : x.st.label || '—')}</span>`).join(' ')),
@@ -582,7 +583,7 @@
       $('#bLead', main).textContent = `${L(step.name)} · ${U('看過沒問題的再勾選，有問題的點「單張處理」', 'Tick the cases that are fine; open a case on its own if something is wrong')}`;
       $('#bBox', main).innerHTML = `<section class="box"><div class="row"><label class="ck"><input type="checkbox" id="bAll" ${can ? '' : 'disabled'}> ${esc(U('全選', 'Select all'))}</label><span class="spacer"></span><button class="btn sm" type="button" id="bExp"></button></div>
         ${ds.map((d, i) => `<div class="brow"><label class="ck"><input type="checkbox" data-bid="${esc(d.c.id)}" ${d.why ? 'disabled' : ''}> <b class="mono">${esc(d.c.id)}</b></label>
-          <span class="sub" style="margin:0">${esc(d.c.title)}${d.c.due ? ` · ${esc(t('colDue'))} ${fmtDue(d.c.due, step.action)}` : ''}</span>${d.why ? `<span class="pill late" style="white-space:normal">${esc(half2(d.why))}</span>` : ''}<span class="spacer"></span><a href="#/case/${esc(d.c.id)}" class="small">${esc(t('batchOne'))}</a>
+          <span class="sub" style="margin:0">${esc(AT(d.c.title))}${d.c.due ? ` · ${esc(t('colDue'))} ${fmtDue(d.c.due, step.action)}` : ''}</span>${d.why ? `<span class="pill late" style="white-space:normal">${esc(half2(d.why))}</span>` : ''}<span class="spacer"></span><a href="#/case/${esc(d.c.id)}" class="small">${esc(t('batchOne'))}</a>
           <details ${i ? '' : 'open'}><summary class="small">${esc(t('batchDetail'))}</summary>${batchDetail(d, d.bt, step)}</details></div>`).join('')}
         ${other ? `<div class="sub" style="margin:0">${esc(U(`另外 ${other} 張是舊版路徑開的，請單張處理。`, `${other} more case(s) were opened on an older route version; open them one by one.`))}</div>` : ''}
         ${bOpts.length ? `<label class="fl2"><span>${esc(t('fwdOptL'))} <b class="req">*</b></span><select id="bOut" class="in"><option value="">${esc(t('rrPick'))}</option>${bOpts.map((o) => `<option value="${esc(o.k)}">${esc(L(o))}</option>`).join('')}</select></label>` : ''}
@@ -633,7 +634,7 @@
       if (!hay.has(s.id)) {
         const x = document.createElement('template'), tag = (c) => { const g = CF.conf.tags[c] || {}, g1 = CF.conf.l1[g.l1] || {}; return [c, g.zh, g.en, g.l1, g1.zh, g1.en]; };
         x.innerHTML = caseRows([s]).replace(/^[\s\S]*<\/thead>/, '').replace(/</g, ' <');
-        hay.set(s.id, [x.content.textContent, s.title].concat(s.memberNames, s.members, s.rids || [], (s.l2 || []).flatMap(tag), s.assigneeNames, s.kind === 'item' ? [s.subj.name, s.subj.loc, s.picName, s.cls.flow, s.cls.scope, s.cls.type] : []).join(' ').toLowerCase());
+        hay.set(s.id, [x.content.textContent, s.title, AT(s.title)].concat(s.memberNames, s.members, s.rids || [], (s.l2 || []).flatMap(tag), s.assigneeNames, s.kind === 'item' ? [s.subj.name, s.subj.loc, s.picName, s.cls.flow, s.cls.scope, s.cls.type] : []).join(' ').toLowerCase());
       }
       return hay.get(s.id);
     };
@@ -662,7 +663,7 @@
       const shown = new Set(list.map((s) => s.id)); [...del].forEach((id) => { if (!shown.has(id)) del.delete(id); });   // 只刪畫面上看得到的
       $('#box', main).innerHTML = `<div class="delbar"><b>${esc(U('刪除案件', 'Delete cases'))}</b><span class="sub" style="margin:0">${esc(U('連同處理紀錄、追蹤成績、還沒發的通知一起永久刪除，無法復原。', 'Removes the case with its history, tracking records and pending notifications. This cannot be undone.'))}</span></div>
         <table class="t" style="min-width:0"><thead><tr><th style="width:44px"><input type="checkbox" id="dAll" aria-label="${esc(U('全選', 'Select all'))}" ${list.length && list.every((s) => del.has(s.id)) ? 'checked' : ''}></th><th style="width:16%">${esc(U('單號', 'Case'))}</th><th>${esc(U('標題', 'Title'))}</th><th style="width:20%">${esc(U('成員', 'Members'))}</th><th style="width:20%">${esc(U('目前', 'Status'))}</th><th style="width:15%">${esc(U('建立時間', 'Created'))}</th></tr></thead><tbody>
-        ${list.map((s) => `<tr><td><input type="checkbox" data-del="${esc(s.id)}" aria-label="${esc(s.id)}" ${del.has(s.id) ? 'checked' : ''}></td><td class="mono">${esc(s.id)}</td><td>${esc(s.title)}</td><td>${esc(s.memberNames.join('、'))}</td><td>${esc(s.status === 'open' ? `${s.step}. ${L(s.stepName)}` : s.status === 'cancelled' ? U('已終止', 'Terminated') : U('已結案', 'Closed'))}</td><td>${esc(fmtDT(s.createdAt))}</td></tr>`).join('') || `<tr><td colspan="6" class="soft">${esc(U('沒有案件', 'No cases'))}</td></tr>`}</tbody></table>
+        ${list.map((s) => `<tr><td><input type="checkbox" data-del="${esc(s.id)}" aria-label="${esc(s.id)}" ${del.has(s.id) ? 'checked' : ''}></td><td class="mono">${esc(s.id)}</td><td>${esc(AT(s.title))}</td><td>${esc(s.memberNames.join('、'))}</td><td>${esc(s.status === 'open' ? `${s.step}. ${L(s.stepName)}` : s.status === 'cancelled' ? U('已終止', 'Terminated') : U('已結案', 'Closed'))}</td><td>${esc(fmtDT(s.createdAt))}</td></tr>`).join('') || `<tr><td colspan="6" class="soft">${esc(U('沒有案件', 'No cases'))}</td></tr>`}</tbody></table>
         <div class="delbar"><span id="dN"></span><span class="spacer"></span><label class="row" style="gap:8px">${esc(U('輸入 DELETE 確認', 'Type DELETE to confirm'))}<input class="in" id="dOk" autocomplete="off" style="width:120px"></label><button class="btn" type="button" id="dNo">${esc(U('取消', 'Cancel'))}</button><button class="btn danger" type="button" id="dGo">${esc(U('永久刪除', 'Delete permanently'))}</button></div><div class="err-text small" id="dErr" role="alert"></div>`;
       const upd = () => { $('#dN', main).textContent = U(`已選 ${del.size} 張`, `${del.size} selected`); $('#dGo', main).disabled = !del.size || $('#dOk', main).value.trim() !== 'DELETE'; };
       $$('[data-del]', main).forEach((x) => { x.onchange = () => { if (x.checked) del.add(x.dataset.del); else del.delete(x.dataset.del); upd(); }; });
@@ -723,12 +724,12 @@
       ${state}
       <section class="box"><h2>${esc(U('案件內容', 'Case'))}</h2>
         <div class="sub" style="margin:0 0 10px">${esc(U('案件類型：測驗成績改善 · 路線：', 'Type: Quiz improvement · Route: '))}${esc(L(d.routeName) || '—')}${esc(U('（建立時鎖定）', ' (locked at creation)'))}</div>
-        ${row(U('標題', 'Title'), esc(d.title))}
+        ${row(U('標題', 'Title'), esc(AT(d.title)))}
         ${row(U('成員', 'Member'), esc(d.member ? d.member.name : x.email) + (d.member && d.member.sup ? `<span class="soft">${esc(U(`（直屬主管 ${d.member.sup}）`, ` (TL ${d.member.sup})`))}</span>` : ''))}
-        ${row(U('輔導原因與期望', 'Reason and goal'), esc(d.scenario))}
+        ${row(U('輔導原因與期望', 'Reason and goal'), esc(AT(d.scenario)))}
         ${row(U('近期平均', 'Recent average'), esc(q.recent))}
         ${q.q1 || q.q2 ? row(U('Q1／Q2 正確率', 'Q1 / Q2 accuracy'), esc([q.q1 ? 'Q1 ' + q.q1 : '', q.q2 ? 'Q2 ' + q.q2 : ''].filter(Boolean).join(' · '))) : ''}
-        ${row(U('達標標準', 'Pass standard'), esc(q.std))}
+        ${row(U('達標標準', 'Pass standard'), esc(AT(q.std)))}
         ${row(U('作答明細（RRTP）', 'Answer details (RRTP)'), links || '—')}
         ${d.step2 ? `<div class="sub" style="margin:12px 0 0">${esc(U('建立後送到 → ', 'Next → '))}2. ${esc(L(d.step2))}${d.next.length ? `（${esc(d.next.join('、'))}）` : ''}</div>` : ''}
         <div class="sub" style="margin:6px 0 0">${esc(U('這些資料由 RRTP 帶入，不能修改；有問題請回 RRTP 用「排除某次考試並重算」或「不立案」。', 'Data comes from RRTP and cannot be edited here; use Exclude or Do not open in RRTP.'))}</div>
@@ -1012,7 +1013,7 @@
         const ms = st.members.map((m) => m.email);
         if (!ms.length) { box.innerHTML = `<div class="soft">${esc(t('memberHistEmpty'))}</div>`; return; }
         const rows = past.filter((s) => s.members.some((e) => ms.includes(e))).slice(0, 10);
-        box.innerHTML = rows.map((s) => `<div class="hrow"><a href="#/case/${esc(s.id)}">${esc(s.id)}</a> · ${esc(s.memberNames.join('、'))} · ${esc(s.title)} · ${s.status === 'open' ? esc(t('st_open')) : esc(s.result ? t('res_' + s.result) : t('st_' + s.status))}</div>`).join('') || `<div class="soft">${esc(t('noPast'))}</div>`;
+        box.innerHTML = rows.map((s) => `<div class="hrow"><a href="#/case/${esc(s.id)}">${esc(s.id)}</a> · ${esc(s.memberNames.join('、'))} · ${esc(AT(s.title))} · ${s.status === 'open' ? esc(t('st_open')) : esc(s.result ? t('res_' + s.result) : t('st_' + s.status))}</div>`).join('') || `<div class="soft">${esc(t('noPast'))}</div>`;
         return;
       }
       if (!st.l2.length) { box.innerHTML = `<div class="soft">${esc(t('histEmpty'))}</div>`; return; }
@@ -1021,7 +1022,7 @@
       const repeat = ms.filter((e) => past.some((s) => (s.l2 || []).some((x) => st.l2.includes(x)) && s.members.includes(e)));
       box.innerHTML = `${repeat.length ? `<div class="warnbox">${esc(t('repeatWarn', { who: repeat.map(uName).join('、') }))}</div>` : ''}
         <div class="fl" style="margin-top:6px">${esc(t('pastCases'))}</div>
-        ${rows.map((s) => `<div class="hrow"><a href="#/case/${esc(s.id)}">${esc(s.id)}</a> · ${esc(s.title)} · ${s.status === 'open' ? esc(t('st_open')) : esc(s.result ? t('res_' + s.result) : t('st_' + s.status))}</div>`).join('') || `<div class="soft">—</div>`}
+        ${rows.map((s) => `<div class="hrow"><a href="#/case/${esc(s.id)}">${esc(s.id)}</a> · ${esc(AT(s.title))} · ${s.status === 'open' ? esc(t('st_open')) : esc(s.result ? t('res_' + s.result) : t('st_' + s.status))}</div>`).join('') || `<div class="soft">—</div>`}
         <div class="sub">${esc(t('annLater'))}</div>`;
     }
     let seq = 0;
@@ -1154,7 +1155,7 @@
     if (f.type === 'multi' || f.type === 'select') return asList(v).map((x) => esc(L(CF.opts[x]) || x)).join('、');
     if (f.type === 'person') return esc(uName(v));
     if (f.type === 'link') return linksShow(v);
-    return esc(v).replace(/\n/g, '<br>');
+    return esc(AT(v)).replace(/\n/g, '<br>');
   }
   /** 一個欄位組的區塊：可編輯（輪到我、這一步的欄位組）或唯讀 */
   /** 欄位組。all＝這位成員（或整張單）所有欄位組的值，用來判斷 showIf（依另一個欄位的值才出現，12/16） */
@@ -1177,6 +1178,12 @@
   });
 
   /** SeaTalk 討論（12/24）：Apps Script 讀回來的討論串。TW 用 email 認人，BPO 用 SeaTalk 編號，管理員選一次之後都認得 */
+  /** 讀討論串的錯誤。4010＝SeaTalk 找不到討論串：只發過一則、還沒有人回覆時本來就沒有，不算錯誤（12/28） */
+  function stErr(s, ms) {
+    const e = String(s.err || ''); if (!e || (/4010/.test(e) && !ms.length && (s.sent || []).length < 2)) return '';
+    const n = (e.match(/：(-?\d+)/) || [])[1] || '', EN = { 4010: 'thread not found', 103: 'the bot lacks this permission', 7000: 'group not found', 7001: 'the bot is not in this group' };
+    return `<div class="small err-text">${esc(U(e, `Could not read the SeaTalk thread${n ? ` (${n}${EN[n] ? ` ${EN[n]}` : ''})` : ''}`))}</div>`;
+  }
   function stBox(d) {
     const s = d.st; if (!s || !Object.keys(s.groups || {}).length) return '';
     const ms = (s.old || []).concat(s.msgs || []), gs = Object.keys(s.groups), real = ms.filter((m) => !m.bot), asked = new Set();
@@ -1189,7 +1196,7 @@
         ${first && ppl.length ? `<select class="in" data-stp="${esc(m.s)}"><option value="">${esc(U('這是誰？選一次之後都認得', 'Who is this?'))}</option>${ppl.map(([k, u]) => `<option value="${esc(k)}">${esc(u.name)}</option>`).join('')}</select>` : ''}</div>`;
     };
     return `<section class="box" id="stBox"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(U('SeaTalk 討論', 'SeaTalk discussion'))}</h2><button class="btn sm" type="button" id="stRead">${esc(U('重新讀取', 'Refresh'))}</button></div>
-      <div class="sub">${esc(s.readAt ? U(`最近讀取 ${fmtDT(s.readAt)}`, `Last read ${fmtDT(s.readAt)}`) : U('還沒讀取', 'Not read yet'))}</div>${s.err ? `<div class="small err-text">${esc(s.err)}</div>` : ''}
+      <div class="sub">${esc(s.readAt ? U(`最近讀取 ${fmtDT(s.readAt)}`, `Last read ${fmtDT(s.readAt)}`) : U('還沒讀取', 'Not read yet'))}</div>${stErr(s, ms)}
       ${gs.map((k) => `${gs.length > 1 ? `<div class="cb-h">${esc(L((CF.conf.seatalkGroups || {})[k] || { zh: k, en: k }))}</div>` : ''}<div class="stlist">${ms.filter((m) => m.g === k).map(row).join('') || `<div class="soft small">${esc(U('還沒有討論', 'No messages yet'))}</div>`}</div>`).join('')}</section>`;
   }
   function bindSt(main, c, d) {
@@ -1245,7 +1252,7 @@
     // 要填欄位的步驟（回覆，或有欄位的審核）：上面只放提示，填寫區在下方成員區，送出按鈕放在填完的位置（12/15）
     const fillHere = myTurn && !apL && (step.action === 'reply' || (['review', 'check'].concat(isB ? ['close'] : []).includes(step.action) && liveGroups(c, step).length > 0));
     main.innerHTML = `<div><a href="#/cases" class="small">${esc(t('back'))}</a>
-        <div class="dhead2"><h1>${esc(c.id)} · ${esc(c.title)}</h1>${statusPill(s0)}</div>
+        <div class="dhead2"><h1>${esc(c.id)} · ${esc(AT(c.title))}</h1>${statusPill(s0)}</div>
         <div class="meta">${esc(L(CF.conf.caseTypes[c.type] && CF.conf.caseTypes[c.type].name))}${c.source ? ` · ${esc(t('src_' + c.source))}` : ''} · ${esc(t('severity'))} ${esc(t('sev_' + c.severity))} · ${esc(t('opened', { d: fmtD(c.createdAt), who: uName(c.initiator) }))} · ${esc(t('routeLocked', { v: c.snap.version || 1 }))}${c.batch ? ` · ${esc(t('batchOf', { n: c.batchN }))}${COL()}${batchIds(c).map((x) => x === c.id ? `<b>${esc(x.slice(-3))}</b>` : `<a href="#/case/${esc(x)}">${esc(x.slice(-3))}</a>`).join(' ')}` : ''}${open && c.due ? ` · ${esc(t('colDue'))} <span class="${isOverdue(s0) ? 'late-text' : ''}">${fmtDue(c.due, step.action)}</span>` : ''}</div></div>
       <section class="box stepbar-wrap">${stepBar(c, d.log, memberCount(), d.plan)}</section>
       <div class="cols">
@@ -1257,7 +1264,7 @@
           ${item ? itemMore(c) : ''}
           ${item ? (caseBlock ? `<section class="box casebox"><h2>${esc(t('facts'))}</h2><div class="cb-part"><div class="case-fields" id="ff">${caseBlock}</div></div></section>` : '') : `<section class="box casebox"><h2>${esc(t('facts'))}</h2>
             <div class="cb-part"><div class="cb-h">${esc(t(c.kind === 'perf' ? 'scenPerf' : 'scenario'))}</div>
-              <p class="scen">${esc(lang === 'en' && c.src && c.src.from === 'qasa' && c.src.cmtEn && c.scenario === String(c.src.cmt).trim() ? c.src.cmtEn : c.scenario).replace(/\n/g, '<br>')}</p>
+              <p class="scen">${esc(lang === 'en' && c.src && c.src.from === 'qasa' && c.src.cmtEn && c.scenario === String(c.src.cmt).trim() ? c.src.cmtEn : AT(c.scenario)).replace(/\n/g, '<br>')}</p>
               <div class="tagpairs">${tagPills}</div>
               ${c.sopNode ? `<div class="sub">${esc(t('sopNode'))}：${esc(c.sopNode)}</div>` : ''}
               ${caseBlock ? `<div class="case-fields">${caseBlock}</div>` : ''}</div>
