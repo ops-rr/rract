@@ -427,10 +427,10 @@ function ntPreview(r, s, n) {
   const at = [!end && n.who ? T('處理人', 'Assignee') : '', !end && n.sup ? T('處理人的主管', 'Supervisor') : '', !end && n.dlg ? T('處理人的代理人', 'Delegate') : '', n.ini ? T('啟案人', 'Initiator') : '', n.plus ? T('按過 +1 的人', 'People who +1') : ''].concat(n.mails || []).filter(Boolean).map((x) => '@' + x).join(' ');
   const rows = [`ACT-2612-001 ${T('案件標題', 'Case title')}`, T(`第 ${i} 站 ${s.name.zh}`, `Step ${i} ${s.name.en || s.name.zh}`), n.when === 'return' && rs[0] ? T('退回原因：', 'Reason: ') + T(rs[0].zh, rs[0].en) : '', n.when === 'return' ? T('Remark：（退回的人寫的）', 'Remark: (written by the person who returned it)') : '', n.when === 'owe' ? T('要補：', 'To add: ') + eg0(T) : end ? T('結果：已改善', 'Result: Improved') : s.due || s.action === 'monitor' ? T('期限：2026/12/30', 'Due: 2026/12/30') : ''].filter(Boolean);
   const eg = ['ACT-2612-001', T('案件標題', 'Case title'), 'Agent A', T(s.name.zh, s.name.en || s.name.zh), '2026/12/30', '3', '1', T('內容不完整', 'Incomplete'), eg0(T), T('請補上完整的證據', 'Please add the full evidence'), T('（示範）講義第 12 頁', '(sample) handout p.12'), 'Ivy',
-    '251486197258272', 'BC', 'Wawa Chu', '12/23 15:39', T('（示範）QA 的扣分說明', '(sample) QA comment')];     // 順序和 NT_TOKENS 一樣
+    '251486197258272', 'BC', 'Wawa Chu', '12/23 15:39', T('（示範）QA 的扣分說明', '(sample) QA comment'), 'https://…/#/case/ACT-2612-001'];     // 順序和 NT_TOKENS 一樣
   const fill = (x) => String(x).replace(/\{([^{}]*)\}/g, (m, k) => { if (DB().NT_REF.test(k)) return DB().ntDec(m, S.fields).replace('{', '〔').replace('}', '〕'); const j = DB().NT_TOKENS.findIndex((y) => y.includes(k.trim().toLowerCase())); return j < 0 ? m : eg[j]; });
   const tip = n.when === 'return' && rb.length && !rs.length ? '<div class="sub">退回到這一站的按鈕還沒設原因選項，訊息只會有 Remark。要顯示原因，到那顆按鈕的「退回原因」新增。</div>' : '';
-  return `${tip}<div class="ntpv"><b>${esc((n.title || '').trim() ? fill(n.title) : T(...NTT[n.when] || ['', '']))}</b>${at ? `<div class="ntat">${esc(at)}</div>` : ''}${(n.text || '').trim() ? `<div style="white-space:pre-wrap">${esc(fill(n.text))}</div>` : rows.map((x) => `<div>${esc(x)}</div>`).join('')}${n.type === 'text' ? `<div class="ntat">https://…/#/case/ACT-2612-001</div>` : `<div class="ntbt">${esc(T('開啟案件', 'Open case'))}</div>`}</div>`;
+  return `${tip}<div class="ntpv"><b>${esc((n.title || '').trim() ? fill(n.title) : T(...NTT[n.when] || ['', '']))}</b>${at ? `<div class="ntat">${esc(at)}</div>` : ''}${(n.text || '').trim() ? `<div style="white-space:pre-wrap">${esc(fill(n.text))}</div>` : rows.map((x) => `<div>${esc(x)}</div>`).join('')}${n.type === 'text' ? (DB().ntLink(n) ? `<div class="ntat">https://…/#/case/ACT-2612-001</div>` : '') : `<div class="ntbt">${esc(T('開啟案件', 'Open case'))}</div>`}</div>`;
 }
 /** 收合時的摘要：[什麼時候發, 群組、提醒誰或時間] */
 const isBot = (n) => !!(cf.seatalkGroups || {})[n.grp] && DB().ntVia(cf.seatalkGroups[n.grp]) === 'bot';
@@ -450,6 +450,7 @@ function notifyHTML(r, s) {
       ${n.when === 'before' ? `<label>期限前幾天<input class="in" type="number" min="1" data-nf="days" value="${n.days || 1}"></label>` : n.when === 'overdue' ? `<label>發幾次<select class="in" data-nf="repeat"><option value="">只發一次</option><option value="1" ${n.repeat ? 'selected' : ''}>每天一次，直到處理完</option></select></label><label>逾期第幾天開始發<input class="in" type="number" min="1" data-nf="from" value="${n.from || 1}"></label><span class="sub" style="align-self:end">例如第 1 天提醒處理人，另外加一則第 3 天提醒主管。${s.dueUnit === 'work' ? '這一站期限是工作天：假日不算也不發，到期後的第 1 個上班日是第 1 天。' : '這一站期限是日曆天：假日照樣算、照樣發。'}</span>` : day ? `<label>每天幾點發<input class="in" type="time" data-nf="time" value="${esc(n.time || '11:30')}"></label><span class="sub wide" style="grid-column:1/-1">這條路徑追蹤中的單整理成一則，只在台灣上班日發；沒有追蹤中的單就不發。改時間大約 10 分鐘後生效。</span>` : '<span></span>'}
       <label>發到哪個群組<select class="in" data-nf="grp"><option value="">請選</option>${gs.map(([k, g]) => `<option value="${esc(k)}" ${n.grp === k ? 'selected' : ''}>${esc(grpName(g))}</option>`).join('')}</select></label>
       ${day ? '' : `<label>類型<select class="in" data-nf="type"><option value="card">卡片</option><option value="text" ${n.type === 'text' ? 'selected' : ''}>文字</option></select></label>`}
+      ${day || n.type !== 'text' ? '' : `<div class="fl wide"><label class="ck"><input type="checkbox" data-nf="link" ${n.noLink ? '' : 'checked'}> 最下面附上案件連結</label><div class="sub">取消後，收到的人要自己到 RRACT 找單，建議只用在不用再處理的通知，例如結案。內文有放「案件連結」時，最下面不會重複附。</div></div>`}
       ${day || !isBot(n) ? '' : `<label class="wide">怎麼通知<select class="in" data-nf="how"><option value="grp">只發群組</option><option value="both" ${n.how === 'both' ? 'selected' : ''}>發群組，另外私訊要提醒的 TW 同仁</option><option value="dm" ${n.how === 'dm' ? 'selected' : ''}>只私訊，私訊不到的人改在群組 @</option></select><span class="sub">私訊對象是下面勾的人裡的 TW 同仁。BPO 不能私訊，一律在群組 @。同一張單發到這個群組的通知都收在同一個討論串，串裡的討論會帶回案件頁。</span></label>`}
       ${day ? '' : `<div class="fl wide">提醒誰（@）<div class="row" style="gap:6px 16px">${end ? '' : ck('who', '這一站的處理人') + ck('sup', '處理人的主管') + ck('dlg', itemR() ? '處理人的代理人、副 PIC' : '處理人的代理人')}${ck('ini', '啟案人')}${itemR() ? ck('plus', '按過 +1 的人') : ''}</div>${end ? '' : `<div class="sub">${String(s.assignee).startsWith('unit:') ? '處理人是單位時，會提醒該單位目前所有能處理這張單的人。' : ''}代理人隨時可以代為處理這一站，要提醒他就勾「處理人的代理人」。</div>`}</div>`}
       <label class="wide">其他人的 Email（可以多個，用逗號或換行分開）<textarea class="in" rows="2" data-nf="mails">${esc((n.mails || []).join('\n'))}</textarea></label>
@@ -471,7 +472,7 @@ function ntInsert(el, k) {
 }
 /** 複製到其他站：一樣的不重複加；那一站不能用的時機跳過 */
 function ntCopyTo(s, ids) {
-  const sig = (n) => JSON.stringify([n.when, n.days || 0, n.from || 1, n.time || '', !!n.repeat, n.grp, !!n.who, !!n.sup, !!n.dlg, !!n.ini, !!n.plus, (n.mails || []).join(), n.type || 'card', n.title || '', n.text || '']); let k = 0, skip = 0;
+  const sig = (n) => JSON.stringify([n.when, n.days || 0, n.from || 1, n.time || '', !!n.repeat, n.grp, !!n.who, !!n.sup, !!n.dlg, !!n.ini, !!n.plus, (n.mails || []).join(), n.type || 'card', !!n.noLink, n.title || '', n.text || '']); let k = 0, skip = 0;
   ids.map(sOf).forEach((x) => (s.notify || []).forEach((n) => {
     const dueBad = ['before', 'overdue'].includes(n.when) && x.action !== 'monitor' && ((!(x.due > 0) && !(x.dueDay && n.when === 'overdue')) || (n.when === 'before' && (n.days || 1) >= x.due));
     if (dueBad || !ntWhen(x).some(([w]) => w === n.when)) { skip++; return; }
@@ -744,6 +745,7 @@ panel.addEventListener('change', (ev) => {
     const n = s.notify[Number(el.closest('[data-ni]').dataset.ni)], k = el.dataset.nf;
     if (['title', 'text', 'nm'].includes(k)) return;
     if (k === 'mails') { renderPanel(); return; }
+    if (k === 'link') { push(); if (el.checked) delete n.noLink; else n.noLink = true; changed(); return; }     // 只記「不附」，沒設過的照舊附上
     push(); n[k] = el.type === 'checkbox' ? el.checked : ['days', 'from'].includes(k) ? Math.max(1, Math.floor(Number(el.value)) || 1) : k === 'repeat' ? !!el.value : el.value;
     if (k === 'when' && el.value === 'close' && !n.ini) n.ini = true;
     changed(); return;
