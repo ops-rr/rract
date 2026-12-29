@@ -1218,6 +1218,7 @@ function routeProblems(r, fields, cf) {
   st.forEach((s) => (s.notify || []).forEach((n, i) => {   // 通知（12/23）
     const Q = (zh, en) => P(s, `通知 ${i + 1}：${zh}`, `Notification ${i + 1}: ${en}`, 'n:' + n.id);
     if (!NT_WHEN[n.when] || (s.action === 'create' && !['return', 'close'].concat(r.auto === 'qasa' ? ['enter', 'before', 'overdue'] : []).includes(n.when)) || (NT_MON.includes(n.when) && s.action !== 'monitor')) Q('請選什麼時候發', 'choose when to send');
+    if (n.when === 'enter' && n.via && !st.some((x) => (x.btns || []).some((b) => b.id === n.via && b.kind !== 'ret' && b.to === s.no))) Q('「從哪裡進來」選的按鈕已經刪除，或不再通到這一站，請重新選', 'the chosen button no longer leads to this step');
     if (!(cf.seatalkGroups || {})[n.grp]) Q('請選 SeaTalk 群組', 'choose a SeaTalk group');
     const badTk = [...`${n.title || ''} ${n.text || ''}`.matchAll(/\{([^{}]*)\}/g)].map((m) => m[1]).find((k) => { const m = k.match(NT_REF); return m ? !(((fields[m[1]] || {}).fields || []).some((f) => f.key === m[2] && !f.off) && st.some((x) => (x.groups || []).includes(m[1]))) : !NT_TOKENS.some((x) => x.includes(k.trim().toLowerCase())); }); if (badTk != null) Q(`「{${badTk}}」不是這條路徑的案件資料或欄位（可能已刪除），請重新插入`, `unknown field {${badTk}}`);
     const badMail = (n.mails || []).find((e) => !/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(e)); if (badMail) Q(`Email 不正確：${badMail}`, `invalid email: ${badMail}`);
@@ -1315,6 +1316,8 @@ function extendMon(c, days, add) {
   });
   return dayKey(end);
 }
+/** 記下這一站是從哪顆按鈕進來的（12/29）：通知可以指定。at 對不上目前的進站時間就不算，例如平反退回、換過站 */
+const viaSet = (c, b) => { if (b && b.id) c.via = { b: b.id, at: c.stepAt }; };
 /** 照按鈕走：進到下一站或結案 */
 function goTo(c, b, us, add) {
   const from = c.step, e = isStep(b.to) ? null : endOf(c.snap, b.to);
@@ -1332,8 +1335,9 @@ function goTo(c, b, us, add) {
     let till = '';
     if (isExtend(c, stepOf(c, from), b)) till = extendMon(c, b.days || c.monitor.days || st.due || 7, add || 0);
     enterStep(c, b.to, us);
-    if (till) return till;
+    if (till) { viaSet(c, b); return till; }
   }
+  viaSet(c, b);
   if (b.kind === 'ret') retMon(c, b.to);
   if (b.kind === 'ret' && !b.noRewrite) c.retFlag = b.to;   // 清單上顯示「退回重寫」
   return '';
@@ -1798,7 +1802,7 @@ function swapAgent(c, us) {
   c.title = String(c.title || '').split(nm(old.email)).join(nm(k.agent));
   if (String(c.scenario || '').trim() === String((c.src || {}).cmt || '').trim() && String(x.cmt || x.cmtEn || '').trim()) c.scenario = String(x.cmt || x.cmtEn).trim();
   c.src = x; c.fields.case = f1;
-  ['ridAsk', 'ridKeep', 'returnedFrom', 'retFlag', 'retN', 'last', 'pend', 'from', 'sent', 'bN', 'ap', 'apPast', 'disputes', 'extN', 'postponed', 'ppN', 'stepsAt', 'suggest'].forEach((f) => { delete c[f]; });
+  ['ridAsk', 'ridKeep', 'returnedFrom', 'retFlag', 'retN', 'last', 'pend', 'from', 'sent', 'bN', 'ap', 'apPast', 'disputes', 'extN', 'postponed', 'ppN', 'stepsAt', 'suggest', 'via'].forEach((f) => { delete c[f]; });
   if (c.monitor) c.monitor = { items: c.monitor.items, days: c.monitor.days, startAt: 0, endAt: 0, small: false, autoItems: c.monitor.autoItems || [] };
   c.step = 1; c.stepAt = now(); c.done = {}; c.viewers = [];     // 原專員的 TL 不再看得到
   c.assignees = step1Who(c, us); c.due = stepDue(now(), s1);
@@ -1824,7 +1828,7 @@ function tagGo(c, us, cf) {
   if (!r.tagGo || c.status !== 'open' || c.step !== 1 || c.returnedFrom || c.ridAsk || (c.was || []).length || !(c.l2 || []).length || ((c.src || {}).tagBad || []).length || missingOf(c, s1).length) return false;
   const to = isBtn(c.snap) ? (fwdBtn(s1) || {}).to : 2;
   if (!isStep(to)) return false;
-  enterStep(c, to, us); c.viewers = viewersOf(c, us);
+  enterStep(c, to, us); viaSet(c, isBtn(c.snap) ? fwdBtn(s1) : null); c.viewers = viewersOf(c, us);
   return true;
 }
 /** 由 QASA 的一筆評分組出案件（還沒寫入）；x＝qaIn 的內容。autoBy＝誰補分類並送出：'qa' 原評分 QA、'unit:代碼' */
@@ -1916,7 +1920,9 @@ function notifyDocs(p, c, cf, t) {
   const back = moved && (c.retFlag === c.step || (c.step === 1 && !!p) || (c.last && c.last.kind === 'ret' && c.last.at >= cur.stepAt));
   if (moved || cur.who.some((e) => !p.who.includes(e))) {   // 換站，或換了處理人
     const ret = back ? list.filter((n) => n.when === 'return') : [];
-    (ret.length ? ret : list.filter((n) => n.when === 'enter')).forEach((n) => add(n, back ? 'return' : 'enter', cur.step, t));
+    // 「進到這一站」可以指定從哪顆按鈕進來（12/29）：有指定的就只發指定的，沒有才發不限的
+    const en = list.filter((n) => n.when === 'enter'), hit = c.via && c.via.at === cur.stepAt ? en.filter((n) => n.via === c.via.b) : [];
+    (ret.length ? ret : hit.length ? hit : en.filter((n) => !n.via)).forEach((n) => add(n, back ? 'return' : 'enter', cur.step, t));
   }
   const step = stepOf(c, cur.step) || {};
   if (cur.due && (moved || p.due !== cur.due)) list.forEach((n) => {
@@ -2113,7 +2119,7 @@ function itemCase(cf, us, b, by, id) {
   (s1.groups || []).filter((g) => FIELDS[g]).forEach((g) => { const kv = (((b.vals || {}).case || {})[g]) || {}, keep = {}; FIELDS[g].fields.filter((f) => f.lv === 'case' && filled(kv[f.key])).forEach((f) => { keep[f.key] = kv[f.key]; }); c.fields.case[g] = keep; });
   const miss = missingOf(c, s1); if (miss.length) fail(`還有 ${miss.length} 個必填欄位沒填 / ${miss.length} required field(s) missing`);
   r.steps.forEach((s) => resolveStep(s, c, us, now()));   // 每一站都要先找得到人，不要開到一半才卡住
-  enterStep(c, fwdBtn(s1).to, us);
+  enterStep(c, fwdBtn(s1).to, us); viaSet(c, fwdBtn(s1));
   return c;
 }
 /** 換 PIC（12/24）：管理員（要開代為處理）、目前的 PIC 和他的主管、現在的處理人、啟案人 */
@@ -2414,7 +2420,7 @@ const ACTIONS = {
       const id = `ACT-${yymm}-${String(first + k).padStart(3, '0')}`;
       const c = build(groups[k], id);
       if (split) { c.batch = `ACT-${yymm}-${String(first).padStart(3, '0')}`; c.batchN = groups.length; }   // 同批開的單：記第一張單號和張數（12/15）
-      enterStep(c, fwdBtn(s1).to, us);
+      enterStep(c, fwdBtn(s1).to, us); viaSet(c, fwdBtn(s1));
       await commit(c, [{ act: 'create', step: 1, note: split ? `批次建立（${groups.length} 張）` : '' }], us);
       ids.push(id);
     }
@@ -3088,7 +3094,7 @@ const ACTIONS = {
       }
       if ((s.notify || []).length) x.notify = s.notify.map((n) => Object.assign({ id: String(n.id), when: n.when, grp: String(n.grp || ''), who: !!n.who, sup: !!n.sup, dlg: !!n.dlg, ini: !!n.ini, ...(n.plus ? { plus: true } : {}), ...(ntVia((cf.seatalkGroups || {})[n.grp]) === 'bot' && ['both', 'dm'].includes(n.how) && n.when !== 'daily' ? { how: n.how } : {}), mails: uniq((n.mails || []).map((e) => String(e).trim().toLowerCase()).filter(Boolean)), type: n.type === 'text' ? 'text' : 'card', ...(n.type === 'text' && n.noLink && n.when !== 'daily' ? { noLink: true } : {}) },
         String(n.nm || '').trim() ? { nm: String(n.nm).trim().slice(0, 40) } : {}, String(n.title || '').trim() ? { title: String(n.title).trim().slice(0, 100) } : {}, String(n.text || '').trim() ? { text: String(n.text).trim().slice(0, 1000) } : {},
-        n.when === 'before' ? { days: int(n.days, 1) || 1 } : {}, n.when === 'overdue' ? { repeat: !!n.repeat, from: int(n.from, 1) || 1 } : {}, n.when === 'daily' ? { time: /^([01]\d|2[0-3]):[0-5]\d$/.test(n.time || '') ? n.time : '11:30' } : {}));
+        n.when === 'enter' && n.via ? { via: String(n.via) } : {}, n.when === 'before' ? { days: int(n.days, 1) || 1 } : {}, n.when === 'overdue' ? { repeat: !!n.repeat, from: int(n.from, 1) || 1 } : {}, n.when === 'daily' ? { time: /^([01]\d|2[0-3]):[0-5]\d$/.test(n.time || '') ? n.time : '11:30' } : {}));
       if (s.pos) x.pos = { x: Math.round(Number(s.pos.x) || 0), y: Math.round(Number(s.pos.y) || 0) };
       return x;
     });

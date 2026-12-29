@@ -438,7 +438,15 @@ const grpName = (g) => `${g.zh}（${DB().ntVia(g) === 'bot' ? 'Bot' : '系統帳
 function ntSum(n) {
   const g = (cf.seatalkGroups || {})[n.grp], end = n.when === 'close', w = (DB().NT_WHEN[n.when] || ['還沒選時機'])[0];
   const at = [!end && n.who ? '處理人' : '', !end && n.sup ? '主管' : '', !end && n.dlg ? '代理人' : '', n.ini ? '啟案人' : '', n.plus ? '+1 的人' : '', (n.mails || []).length ? `${n.mails.length} 個 Email` : ''].filter(Boolean);
-  return [n.when === 'before' ? `期限前 ${n.days || 1} 天` : n.when === 'overdue' ? `逾期第 ${n.from || 1} 天${n.repeat ? '起，每天' : ''}` : w, [g ? grpName(g) : '還沒選群組', n.when === 'daily' ? n.time || '11:30' : at.length ? '@' + at.join('、') : '', isBot(n) && n.how === 'both' ? '另外私訊 TW' : isBot(n) && n.how === 'dm' ? 'TW 只私訊' : ''].filter(Boolean).join(' · ')];
+  return [n.when === 'before' ? `期限前 ${n.days || 1} 天` : n.when === 'overdue' ? `逾期第 ${n.from || 1} 天${n.repeat ? '起，每天' : ''}` : n.when === 'enter' && n.via ? `從${(viaBtns(R(), curStep() || {}).find((x) => x[0] === n.via) || [0, '（找不到的按鈕）'])[1]}進來` : w, [g ? grpName(g) : '還沒選群組', n.when === 'daily' ? n.time || '11:30' : at.length ? '@' + at.join('、') : '', isBot(n) && n.how === 'both' ? '另外私訊 TW' : isBot(n) && n.how === 'dm' ? 'TW 只私訊' : ''].filter(Boolean).join(' · ')];
+}
+/** 會通到這一站的按鈕（退回的不算，那是「被退回到這一站」）。只有一顆就不用選 */
+const viaBtns = (r, s) => r.steps.flatMap((x) => (x.btns || []).filter((b) => b.kind !== 'ret' && b.to === s.id).map((b) => [b.id, `第 ${noOf(x)} 站「${b.label.zh}」`]));
+function viaHTML(r, s, n) {
+  if (n.when !== 'enter') return '';
+  const l = viaBtns(r, s), gone = n.via && !l.some((x) => x[0] === n.via);
+  if (l.length < 2 && !n.via) return '';
+  return `<label>從哪裡進來<select class="in" data-nf="via"><option value="">不限</option>${l.map(([k, zh]) => `<option value="${esc(k)}" ${n.via === k ? 'selected' : ''}>${esc(zh)}</option>`).join('')}${gone ? `<option value="${esc(n.via)}" selected>（找不到這顆按鈕）</option>` : ''}</select></label><div class="sub wide">有通知指定了某顆按鈕時，從那顆按鈕進來只發指定的，不會再發「不限」的。</div>`;
 }
 function notifyHTML(r, s) {
   const er = probs(), gs = Object.entries(cf.seatalkGroups || {}), l = s.notify || [];
@@ -448,6 +456,7 @@ function notifyHTML(r, s) {
     ${warnOf(er[k])}<label class="fl">識別名稱（只給自己看，不會發出去；留空就顯示摘要）<input class="in" type="text" maxlength="40" data-nf="nm" value="${esc(n.nm || '')}"></label>
     <div class="pg"><label>什麼時候發<select class="in" data-nf="when">${ntWhen(s).map(([k, x]) => `<option value="${k}" ${n.when === k ? 'selected' : ''}>${x[0]}</option>`).join('')}</select></label>
       ${n.when === 'before' ? `<label>期限前幾天<input class="in" type="number" min="1" data-nf="days" value="${n.days || 1}"></label>` : n.when === 'overdue' ? `<label>發幾次<select class="in" data-nf="repeat"><option value="">只發一次</option><option value="1" ${n.repeat ? 'selected' : ''}>每天一次，直到處理完</option></select></label><label>逾期第幾天開始發<input class="in" type="number" min="1" data-nf="from" value="${n.from || 1}"></label><span class="sub" style="align-self:end">例如第 1 天提醒處理人，另外加一則第 3 天提醒主管。${s.dueUnit === 'work' ? '這一站期限是工作天：假日不算也不發，到期後的第 1 個上班日是第 1 天。' : '這一站期限是日曆天：假日照樣算、照樣發。'}</span>` : day ? `<label>每天幾點發<input class="in" type="time" data-nf="time" value="${esc(n.time || '11:30')}"></label><span class="sub wide" style="grid-column:1/-1">這條路徑追蹤中的單整理成一則，只在台灣上班日發；沒有追蹤中的單就不發。改時間大約 10 分鐘後生效。</span>` : '<span></span>'}
+      ${viaHTML(r, s, n)}
       <label>發到哪個群組<select class="in" data-nf="grp"><option value="">請選</option>${gs.map(([k, g]) => `<option value="${esc(k)}" ${n.grp === k ? 'selected' : ''}>${esc(grpName(g))}</option>`).join('')}</select></label>
       ${day ? '' : `<label>類型<select class="in" data-nf="type"><option value="card">卡片</option><option value="text" ${n.type === 'text' ? 'selected' : ''}>文字</option></select></label>`}
       ${day || n.type !== 'text' ? '' : `<div class="fl wide"><label class="ck"><input type="checkbox" data-nf="link" ${n.noLink ? '' : 'checked'}> 最下面附上案件連結</label><div class="sub">取消後，收到的人要自己到 RRACT 找單，建議只用在不用再處理的通知，例如結案。內文有放「案件連結」時，最下面不會重複附。</div></div>`}
@@ -472,14 +481,14 @@ function ntInsert(el, k) {
 }
 /** 複製到其他站：一樣的不重複加；那一站不能用的時機跳過 */
 function ntCopyTo(s, ids) {
-  const sig = (n) => JSON.stringify([n.when, n.days || 0, n.from || 1, n.time || '', !!n.repeat, n.grp, !!n.who, !!n.sup, !!n.dlg, !!n.ini, !!n.plus, (n.mails || []).join(), n.type || 'card', !!n.noLink, n.title || '', n.text || '']); let k = 0, skip = 0;
+  const sig = (n) => JSON.stringify([n.when, n.days || 0, n.from || 1, n.time || '', !!n.repeat, n.grp, !!n.who, !!n.sup, !!n.dlg, !!n.ini, !!n.plus, (n.mails || []).join(), n.type || 'card', !!n.noLink, n.via || '', n.title || '', n.text || '']); let k = 0, skip = 0;
   ids.map(sOf).forEach((x) => (s.notify || []).forEach((n) => {
     const dueBad = ['before', 'overdue'].includes(n.when) && x.action !== 'monitor' && ((!(x.due > 0) && !(x.dueDay && n.when === 'overdue')) || (n.when === 'before' && (n.days || 1) >= x.due));
-    if (dueBad || !ntWhen(x).some(([w]) => w === n.when)) { skip++; return; }
+    if (dueBad || n.via || !ntWhen(x).some(([w]) => w === n.when)) { skip++; return; }
     x.notify = x.notify || []; if (x.notify.some((y) => sig(y) === sig(n))) return;
     x.notify.push(Object.assign(clone(n), { id: nid('n') })); k++;
   }));
-  return `已複製 ${k} 則${skip ? `，${skip} 則因為那一站沒有期限、期限太短或時機不適用而跳過` : ''}`;
+  return `已複製 ${k} 則${skip ? `，${skip} 則因為那一站沒有期限、期限太短或時機不適用（含指定從哪顆按鈕進來的）而跳過` : ''}`;
 }
 function itemsHTML(r) { return `<div class="mitems">${X.monItemsHtml(r)}</div>`; }
 const ckList = (key, opts, on) => `<div class="row" style="gap:6px 18px">${opts.map(([k, n]) => `<label class="ck"><input type="checkbox" data-rl="${key}|${esc(k)}" ${(on || []).includes(k) ? 'checked' : ''}> ${esc(n)}</label>`).join('')}</div>`;
