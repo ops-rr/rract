@@ -136,7 +136,7 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-30a';
+const VERSION = 'RRACT-dev-2026-12-30b';
 // 2026-12-25d：案件權限照路徑設定（看全部、可以開單），功能權限照功能設定；存 config/perms
 // 2026-12-21b：RRTP 按「確認立案」直接開單（RRTP db.js 照搬 c_create／in_create，這裡改要一起改）；QUIZ_STD 範本第 5、6、8 站改 TW BPO 管理
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
@@ -1919,11 +1919,21 @@ function ntHours(ms) { const H = 3600000, d = Math.floor((ms + 8 * H) / DAY) * D
 const twDay = (ms) => Math.floor((ms + 8 * 3600000) / DAY) * DAY - 8 * 3600000;     // 台灣時間當天 0 點
 /** 工作天的站，遇到假日再順延到上班日早上 9 點 */
 function ntAt(ms, step) { let x = ntHours(ms); while (isWork(step) && dayOff(x)) x = twDay(x) + DAY + 9 * 3600000; return x; }
-/** 這一站的通知設定：路徑版本沒變就用現在的設定（改通知馬上生效），變了用開單時的 */
-function ntList(c, cf, no) {
-  const r = ((cf || {}).routes || {})[c.route], src = r && r.version === (c.snap || {}).version ? r : c.snap;
-  return ((((src || {}).steps || []).find((s) => s.no === no) || {}).notify || []).filter((n) => ((cf || {}).seatalkGroups || {})[n.grp]);
+/** 開單後路徑升版了，舊單的這一站對到現在路徑的哪一站：先比站名，站名改過就比站號＋處理人；對不上回傳 undefined（12/30） */
+function ntStep(c, r, no) {
+  const os = (c.snap || {}).steps || [], ns = r.steps || [], o = os.find((s) => s.no === no), zh = (s) => (s.name || {}).zh;
+  if (r.version === (c.snap || {}).version) return ns.find((s) => s.no === no);
+  if (!o) return undefined;
+  const same = (s) => s.action === o.action && zh(s) === zh(o), l = ns.filter(same);
+  return l.find((s) => s.no === no) || l[0] || ns.find((s) => s.no === no && s.action === o.action && s.assignee === o.assignee && !os.some((x) => x !== o && zh(x) === zh(s)));
 }
+/** 這一站的通知設定：一律用現在的設定（改通知馬上生效）；那一站在現在的路徑對不上，才用開單時的。all＝群組已經刪掉的也列出來 */
+function ntList(c, cf, no, all) {
+  const r = ((cf || {}).routes || {})[c.route], s = (r && ntStep(c, r, no)) || ((c.snap || {}).steps || []).find((x) => x.no === no);
+  return ((s || {}).notify || []).filter((n) => all || ((cf || {}).seatalkGroups || {})[n.grp]);
+}
+/** 早就排好的提醒（期限前、逾期），發送時換成現在的設定；那則通知已經刪掉回傳 null，不用發（12/30） */
+const ntFresh = (q, c, cf) => (['before', 'overdue'].includes(q.kind) && q.n && q.n.id ? ntList(c, cf, q.step, true).find((n) => n.id === q.n.id && n.when === q.kind) || null : q.n);
 function notifyDocs(p, c, cf, t) {
   const cur = ntSnap(c), out = [], add = (n, kind, step, at) => out.push({ caseId: c.id, step, stepAt: cur.stepAt, due: cur.due, kind, n, at, st: 'wait', tries: 0, made: t });
   if (cur.status !== 'open') { if (p && p.status === 'open') ntList(c, cf, p.step).filter((n) => n.when === 'close').forEach((n) => add(n, 'close', p.step, t)); return out; }
@@ -1933,7 +1943,9 @@ function notifyDocs(p, c, cf, t) {
     const ret = back ? list.filter((n) => n.when === 'return') : [];
     // 「進到這一站」可以指定從哪顆按鈕進來（12/29）：有指定的就只發指定的，沒有才發不限的
     const en = list.filter((n) => n.when === 'enter'), hit = c.via && c.via.at === cur.stepAt ? en.filter((n) => n.via === c.via.b) : [];
-    (ret.length ? ret : hit.length ? hit : en.filter((n) => !n.via)).forEach((n) => add(n, back ? 'return' : 'enter', cur.step, t));
+    const any = en.filter((n) => !n.via), old = c.via && !((((cf || {}).routes || {})[c.route] || {}).steps || []).some((s) => (s.btns || []).some((b) => b.id === c.via.b));
+    // 舊單按的按鈕在現在的路徑已經沒有，又每一則都指定了按鈕：發第一則，不要漏通知
+    (ret.length ? ret : hit.length ? hit : any.length || !old ? any : en.slice(0, 1)).forEach((n) => add(n, back ? 'return' : 'enter', cur.step, t));
   }
   const step = stepOf(c, cur.step) || {};
   if (cur.due && (moved || p.due !== cur.due)) list.forEach((n) => {

@@ -426,8 +426,9 @@ function ntPreview(r, s, n) {
   if (n.when === 'daily') return dailyPv(r, T);
   const rb = r.steps.flatMap((x) => x.btns || []).filter((b) => b.kind === 'ret' && b.to === s.id), rs = rb.flatMap((b) => (b.reasons || []).filter((o) => !o.off));     // 會退回到這一站的按鈕、它們的原因
   const at = [!end && n.who ? T('處理人', 'Assignee') : '', !end && n.sup ? T('處理人的主管', 'Supervisor') : '', !end && n.dlg ? T('處理人的代理人', 'Delegate') : '', n.ini ? T('啟案人', 'Initiator') : '', n.plus ? T('按過 +1 的人', 'People who +1') : ''].concat(n.mails || []).filter(Boolean).map((x) => '@' + x).join(' ');
-  const rows = [`ACT-2612-001 ${T('案件標題', 'Case title')}`, T(`第 ${i} 站 ${s.name.zh}`, `Step ${i} ${s.name.en || s.name.zh}`), n.when === 'return' && rs[0] ? T('退回原因：', 'Reason: ') + T(rs[0].zh, rs[0].en) : '', n.when === 'return' ? T('Remark：（退回的人寫的）', 'Remark: (written by the person who returned it)') : '', n.when === 'owe' ? T('要補：', 'To add: ') + eg0(T) : end ? T('結果：已改善', 'Result: Improved') : s.due || s.action === 'monitor' ? T('期限：2026/12/30', 'Due: 2026/12/30') : ''].filter(Boolean);
-  const eg = ['ACT-2612-001', T('案件標題', 'Case title'), 'Agent A', 'agent.a', 'agent.a@example.com', T(s.name.zh, s.name.en || s.name.zh), '2026/12/30', '3', '1', T('內容不完整', 'Incomplete'), eg0(T), T('請補上完整的證據', 'Please add the full evidence'), T('（示範）講義第 12 頁', '(sample) handout p.12'), 'Ivy',
+  const DUE = `2026/12/30 ${s.action === 'monitor' ? '23:59' : s.dueDay && !s.due ? s.dueDay : '15:17'}`;
+  const rows = [`ACT-2612-001 ${T('案件標題', 'Case title')}`, T(`第 ${i} 站 ${s.name.zh}`, `Step ${i} ${s.name.en || s.name.zh}`), n.when === 'return' && rs[0] ? T('退回原因：', 'Reason: ') + T(rs[0].zh, rs[0].en) : '', n.when === 'return' ? T('Remark：（退回的人寫的）', 'Remark: (written by the person who returned it)') : '', n.when === 'owe' ? T('要補：', 'To add: ') + eg0(T) : end ? T('結果：已改善', 'Result: Improved') : s.due || s.action === 'monitor' ? T('期限：', 'Due: ') + DUE : ''].filter(Boolean);
+  const eg = ['ACT-2612-001', T('案件標題', 'Case title'), 'Agent A', 'agent.a', 'agent.a@example.com', T(s.name.zh, s.name.en || s.name.zh), DUE, '3', '1', T('內容不完整', 'Incomplete'), eg0(T), T('請補上完整的證據', 'Please add the full evidence'), T('（示範）講義第 12 頁', '(sample) handout p.12'), 'Ivy',
     '251486197258272', 'BC', 'Wawa Chu', '12/23 15:39', T('（示範）QA 的扣分說明', '(sample) QA comment'), 'https://…/#/case/ACT-2612-001'];     // 順序和 NT_TOKENS 一樣
   const fill = (x) => String(x).replace(/\{([^{}]*)\}/g, (m, k) => { if (DB().NT_REF.test(k)) return DB().ntDec(m, S.fields).replace('{', '〔').replace('}', '〕'); const j = DB().NT_TOKENS.findIndex((y) => y.includes(k.trim().toLowerCase())); return j < 0 ? m : eg[j]; });
   const tip = n.when === 'return' && rb.length && !rs.length ? '<div class="sub">退回到這一站的按鈕還沒設原因選項，訊息只會有 Remark。要顯示原因，到那顆按鈕的「退回原因」新增。</div>' : '';
@@ -470,7 +471,7 @@ function notifyHTML(r, s) {
     <div data-ntw>${ntWarn(r, n)}</div>
     <div class="sub">預覽</div>
     <div data-ntp>${ntPreview(r, s, n)}</div>`}</div>`; }).join('');
-  return `<div class="sub">這一站的 SeaTalk 通知。送出後大約一分鐘內會收到；期限前和逾期的通知只在早上 9 點到晚上 8 點發。改了通知，還停在各站的單也會用新的設定（期限前、逾期已經排好的除外）。</div>
+  return `<div class="sub">這一站的 SeaTalk 通知。送出後大約一分鐘內會收到；期限前和逾期的通知只在早上 9 點到晚上 8 點發。改了通知，進行中的單也會用新的設定，已經排好的期限前、逾期提醒也會換成新的群組和內容。</div>
     ${gs.length ? '' : '<div class="warnbox">還沒有 SeaTalk 群組，先到「設定 → SeaTalk 群組」新增。</div>'}${cards || '<div class="sub">這一站還沒有通知。</div>'}
     <div class="row"><button class="btn sm" type="button" id="ntAdd">新增通知</button>${l.length ? '<button class="btn sm" type="button" id="ntCopy">複製到其他站</button>' : ''}</div>
     ${l.some((n) => n.when === 'enter') && !l.some((n) => n.when === 'return') ? '<div class="sub">沒有另外設「被退回到這一站」，退回時會用「進到這一站」的通知，標題改成「退回給你修改」。</div>' : ''}`;
