@@ -1906,7 +1906,7 @@ const ntVia = (g) => (g || {}).via || ((g || {}).gid ? 'bot' : 'hook');
 const NT_WHEN = { enter: ['進到這一站', 'Enters this step'], before: ['期限前', 'Before due'], overdue: ['逾期', 'Overdue'], return: ['被退回到這一站', 'Returned to this step'], close: ['從這一站結案', 'Closed from this step'],
   owe: ['有項目要補', 'Something to add'], daily: ['每日彙總', 'Daily summary'] };     // owe、daily 只有追蹤站能用；daily 由 Apps Script 每天整理一次，不排進 notifyQ
 // 自訂標題、內文可以插入的案件資料（12/23）：[中文, 英文]，兩種寫法都認得；實際代入在 RRACT_Notify.gs 的 fill
-const NT_TOKENS = [['單號', 'case'], ['標題', 'title'], ['專員', 'agent'], ['站名', 'step'], ['期限', 'due'], ['剩幾天', 'days left'], ['逾期幾天', 'days overdue'], ['退回原因', 'reason'], ['要補的項目', 'missing items'], ['退回說明', 'remark'], ['對象', 'subject'], ['PIC', 'pic'],
+const NT_TOKENS = [['單號', 'case'], ['標題', 'title'], ['專員', 'agent'], ['專員帳號', 'agent id'], ['專員 Email', 'agent email', '專員 email'], ['站名', 'step'], ['期限', 'due'], ['剩幾天', 'days left'], ['逾期幾天', 'days overdue'], ['退回原因', 'reason'], ['要補的項目', 'missing items'], ['退回說明', 'remark'], ['對象', 'subject'], ['PIC', 'pic'],
   ['RID', 'rid'], ['Case Type', 'case type'], ['QA', 'qa'], ['QA 完成時間', 'qa time', 'qa 完成時間'], ['扣分內容', 'qa comment'], ['案件連結', 'case link']];     // 12/24：QASA 帶入的資料，Apps Script 的 message 也要一起改
 /** 文字通知最下面要不要附案件連結（12/29）：取消勾選、或內文自己放了 {案件連結} 就不附 */
 const ntLink = (n) => n.type === 'text' && !n.noLink && !/\{\s*(案件連結|case link)\s*\}/i.test(n.text || '');
