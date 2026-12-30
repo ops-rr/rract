@@ -138,7 +138,7 @@ function memoryStore() {
 // ───────── 共用 ─────────
 const VERSION = 'RRACT-dev-2026-12-30b';
 // 2026-12-25d：案件權限照路徑設定（看全部、可以開單），功能權限照功能設定；存 config/perms
-// 2026-12-21b：RRTP 按「確認立案」直接開單（RRTP db.js 照搬 c_create／in_create，這裡改要一起改）；QUIZ_STD 範本第 5、6、8 站改 TW BPO 管理
+// 2026-12-21b：RRTP 按「確認立案」直接開單（12/31 起 RRTP 的 rractcore.js 由這個檔產生：規則改了就用 make.mjs 重產，兩邊一起上傳）；QUIZ_STD 範本第 5、6、8 站改 TW BPO 管理
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
 // 2026-12-13q：案件類型分錯誤改善／績效輔導；觀察項目可取消、觀察期與額外條件可調；達標方向；爭議與上訴
 // 2026-12-13e：Monitor 觀察項目（6 種類型、多次儲存、TW 唯讀與留言、樣本不足、延長觀察）
@@ -1873,10 +1873,19 @@ function intakeStd(x, r) {
   if (it && it.judge !== 'avg') return `立案後新考的 ${it.times || x.n} 次每次都 ≥ ${it.target}`;
   return `立案後新考的近 ${x.n} 次平均 ≥ ${x.target}`;
 }
+/** 開單前把每一站都試算一次，有違反職責分離或找不到人就擋下（RRTP 立案也用這一份） */
+function tryRoute(c, us) {
+  c.snap.steps.forEach((st) => resolveStep(st, c, us, now()));
+  // 送單的人不能處理下一站（職責分離 appeal）：先確認換人後還找得到處理的人
+  c.snap.steps.forEach((st) => (st.btns || []).forEach((bt) => {
+    const to = isStep(bt.to) ? stepOf(c, bt.to) : null;
+    if (to && sodOf(to) === 'appeal') resolveStep(st, c, us, now()).forEach((h) => resolveStep(to, Object.assign({}, c, { from: h.email }), us, now()));
+  }));
+}
 function intakeQinfo(x, r) {
   const sc = (x.scores || []).map((s) => `${mdOf(s.at)} ${s.v}`).join('、');
   const q = x.qavg || [];
-  const o = { trigger: `連續 ${x.n} 次${x.catName || '晨練'}未達標（${sc}），門檻 ${x.target}，平均 ${x.avg}`, recent: String(x.avg), std: intakeStd(x, r) };
+  const o = { trigger: `近 ${x.n} 次${x.catName || '晨練'}平均未達標（${sc}），門檻 ${x.target}，平均 ${x.avg}`, recent: String(x.avg), std: intakeStd(x, r) };
   if (q[0] != null) o.q1 = q[0] + '%';
   if (q[1] != null) o.q2 = q[1] + '%';
   return o;
@@ -2427,13 +2436,7 @@ const ACTIONS = {
       const who = [...new Set(miss1.filter((x) => x.mid !== 'case').map((x) => (us[(c.members.find((m) => m.id === x.mid) || {}).email] || {}).name))].filter(Boolean);
       fail(`還有 ${miss1.length} 個必填欄位沒填${who.length ? '（' + who.join('、') + '）' : ''} / ${miss1.length} required field(s) missing`);
     }
-    // 先把每一步都試算一次，有違反職責分離或找不到人就擋下
-    r.steps.forEach((st) => resolveStep(st, c, us, now()));
-    // 送單的人不能處理下一站（職責分離 appeal）：先確認換人後還找得到處理的人
-    r.steps.forEach((st) => (st.btns || []).forEach((bt) => {
-      const to = isStep(bt.to) ? stepOf(c, bt.to) : null;
-      if (to && sodOf(to) === 'appeal') resolveStep(st, c, us, now()).forEach((h) => resolveStep(to, Object.assign({}, c, { from: h.email }), us, now()));
-    }));
+    tryRoute(c, us);
     return c;
     };
     // 全部先檢查過（必填、處理人），沒問題才開單，避免拆單開到一半失敗
