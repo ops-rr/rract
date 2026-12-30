@@ -59,6 +59,12 @@ main { padding: 32px; gap: 24px; }
 .stat .k { font-size: 12px; color: var(--muted); font-weight: 600; }
 .stat .v { font-size: 30px; font-weight: 700; margin-top: 6px; line-height: 1.2; }
 .stat .s { font-size: 12px; color: var(--muted); margin-top: 4px; }
+/* 自動翻譯（12/31） */
+.tr-m { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; color: var(--muted); }
+.tr-m button { border: 0; background: none; padding: 0; margin-left: 6px; font: inherit; color: var(--link); text-decoration: underline; cursor: pointer; }
+.tr-o { display: block; margin-top: 6px; padding: 8px 12px; border-left: 3px solid var(--line2); background: #FAFBFC; color: var(--ink); }
+.tr-o[hidden] { display: none; }
+table.dict td { vertical-align: middle; } table.dict .in { width: 100%; min-width: 0; }
 /* 案件頁的卡片可以點（12/30） */
 button.stat { display: block; width: 100%; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 button.stat > span { display: block; }

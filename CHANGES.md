@@ -1,3 +1,10 @@
+# 2026-12-31：填寫內容自動中英翻譯（RRACT-dev-2026-12-31b）
+
+- 多行文字欄位、案件說明、Remark、留言：和介面語言不同時顯示譯文，可以看原文；還沒翻好或翻譯失敗就顯示原文。
+- 設定多一頁「翻譯字典」，只有管理員能改；沒存過就用內建的 47 個詞。
+- SeaTalk 通知用群組語言的譯文。
+- 換（順序）：`firestore.rules`（加 caseTr）→ Apps Script 新增 `RRACT_Translate.gs`、換 `RRACT_Engine.gs`、`RRACT_Notify.gs` → 網頁 `app.js`、`db.js`、`rract.css`、`index.html`。
+
 # 2026-12-31：開單前的試算抽成共用函式、立案文字（只換網頁）
 
 - 開單前逐站試算處理人抽成 `tryRoute`，RRTP 立案也用同一份；規則不變。

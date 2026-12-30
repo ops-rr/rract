@@ -136,7 +136,7 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-30b';
+const VERSION = 'RRACT-dev-2026-12-31b';
 // 2026-12-25d：案件權限照路徑設定（看全部、可以開單），功能權限照功能設定；存 config/perms
 // 2026-12-21b：RRTP 按「確認立案」直接開單（12/31 起 RRTP 的 rractcore.js 由這個檔產生：規則改了就用 make.mjs 重產，兩邊一起上傳）；QUIZ_STD 範本第 5、6、8 站改 TW BPO 管理
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
@@ -2003,6 +2003,98 @@ function quizEn(text) {
   }
   return s;
 }
+// ───────── 填寫內容的自動翻譯（12/31）─────────
+// 送出後由 Apps Script（RRACT_Translate.gs）翻好，存在 caseTr/{單號}：t＝{ 原文代碼_語言: 譯文 }、bad＝{ 同上: 失敗次數 }
+// 用原文內容當代碼，不管文字出現在哪個欄位、哪筆紀錄都找得到；原文改了代碼就不同，會重翻。案件本身不存譯文
+let TRN = {};
+const trSet = (x) => { TRN = x || {}; };
+const trClean = (s) => String(s == null ? '' : s).trim();
+/** 文字的代碼（53 位元雜湊） */
+function trHash(s) {
+  let a = 0xdeadbeef, b = 0x41c6ce57;
+  for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
+  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+  b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+  return 'h' + (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
+}
+/** 文字是中文還是英文；只有連結、數字、代號（WJ、RCA）的不用翻，回傳空白 */
+function trLang(v) {
+  const s = trClean(v).replace(/https?:\/\/\S+|\S+@\S+/g, ' '), zh = (s.match(/[\u4e00-\u9fff]/g) || []).length, la = s.match(/[A-Za-z]{2,}/g) || [];
+  if (!zh && la.every((w) => w === w.toUpperCase())) return '';
+  return zh >= la.length ? 'zh' : 'en';
+}
+const trTo = (v) => ({ zh: 'en', en: 'zh' }[trLang(v)] || '');
+const trKey = (v, to) => trHash(trClean(v)) + '_' + to;
+/** 譯文；不用翻或還沒翻好回傳空白 */
+const trText = (v, to) => (trTo(v) === to ? (TRN.t || {})[trKey(v, to)] || '' : '');
+const trBad = (v, to) => ((TRN.bad || {})[trKey(v, to)] || 0) >= 3;
+/** 紀錄裡人寫的 Remark：拿掉「→ 2：」和追蹤更新後面的筆數。系統寫的不翻 */
+const trNote = (l) => (l.by === 'rr-scheduler' || l.auto ? '' : trClean(l.act === 'mon_update' ? String(l.note || '').replace(/\s*（\d+）$/, '') : String(l.note || '').replace(/^→\s*\d+[:：]\s*/, '')));
+/** 這張單要翻的文字：多行文字欄位、案件說明、建議、每次送出的 Remark、追蹤的說明。人名、連結、單行欄位、選項不翻 */
+function trTexts(c, logs, ents) {
+  const out = [], add = (v) => { const s = trClean(v), to = trTo(s); if (to && !(to === 'en' && quizEn(s) !== s) && !out.includes(s)) out.push(s); };
+  const box = (gs) => Object.entries(gs || {}).forEach(([g, kv]) => ((FIELDS[g] || {}).fields || []).filter((f) => f.type === 'text').forEach((f) => add((kv || {})[f.key])));
+  const src = c.src || {};
+  if (!(src.from === 'qasa' && src.cmtEn && c.scenario === trClean(src.cmt))) add(c.scenario);     // QASA 的扣分內容已經有英文
+  add(c.suggest);
+  box((c.fields || {}).case); activeMembers(c).forEach((m) => box(((c.fields || {}).m || {})[m.id]));
+  (logs || []).forEach((l) => add(trNote(l)));
+  if (c.last && !c.last.auto) add(c.last.note);
+  if (c.ap) ['reason', 'decNote', 'corNote'].forEach((k) => add(c.ap[k]));
+  (ents || []).forEach((e) => { if (e.by !== 'rr-scheduler') add(e.note); });
+  return out;
+}
+/** 字典：[不要翻, 中文, English, 中文其他寫法, English other forms]，設定頁存過就用設定的 */
+const DICT_DEFAULT = [
+  [0, '平反駁回', 'Appeal rejected', '駁回平反', ''],
+  [0, '平反成立', 'Appeal upheld', '', ''],
+  [0, '平反', 'Appeal', '申訴、提出平反', ''],
+  [0, '錯誤判斷', 'Wrong Judgement', '', 'wrong judgment、misjudgement、misjudgment'],
+  [0, '真實退貨原因', 'Real Return Reason', '真實原因', 'actual return reason'],
+  [0, '有效協議', 'valid agreement', '協議成立', 'valid agreements'],
+  [0, '雙方協議', 'mutual agreement', '達成協議', 'buyer-seller agreement'],
+  [0, '補寄', 'resend', '重寄、再寄', 'resent、re-sent、reship、reshipment'],
+  [0, '缺件', 'missing item', '少件、漏寄', 'missing items、incomplete item'],
+  [0, '錯誤包裹', 'wrong item', '寄錯商品', 'wrong items、wrong parcel'],
+  [0, '套組', 'bundle', '組合商品', 'bundles'],
+  [0, '贈品', 'free gift', '', 'free gifts、freebie'],
+  [0, '證據效力', 'evidence validity', '', 'validity of evidence'],
+  [0, '放寬條件', 'relaxed rule', '', 'relaxed rules'],
+  [0, '買家分級', 'buyer tier', '', 'buyer tiers'],
+  [0, '貨態', 'parcel status', '物流狀態', 'shipment status、logistics status'],
+  [0, '退款金額', 'refund amount', '', 'refund amounts'],
+  [0, '部分退款', 'partial refund', '', 'partial refunds'],
+  [0, '工單', 'ticket', '', 'tickets'],
+  [0, '專員', 'agent', '', 'agents'],
+  [0, '晨練', 'Morning Quiz', '', 'morning quiz'],
+  [0, '陪同審件', 'side-by-side case review', '', ''],
+  [0, '一對一講解', 'one-on-one coaching', '', ''],
+  [0, '預防措施', 'preventive action', '', 'preventive actions'],
+  [0, '專員疏漏', 'agent oversight', '粗心、疏忽', 'carelessness、careless mistake'],
+  [0, '鑑賞期', 'cooling-off period', '', ''],
+  [1, 'WJ', 'WJ', '', ''],
+  [1, 'RCA', 'RCA', '', ''],
+  [1, 'RID', 'RID', '', ''],
+  [1, 'SPX', 'SPX', '', ''],
+  [1, 'SOP', 'SOP', '', ''],
+  [1, 'DMS', 'DMS', '', ''],
+  [1, 'QASA', 'QASA', '', ''],
+  [1, 'RRACT', 'RRACT', '', ''],
+  [1, 'RRTP', 'RRTP', '', ''],
+  [1, 'SeaTalk', 'SeaTalk', '', ''],
+  [1, 'BPO', 'BPO', '', ''],
+  [1, 'TL', 'TL', '', ''],
+  [1, 'QA', 'QA', '', ''],
+  [1, 'TW', 'TW', '', ''],
+  [1, 'Mall', 'Mall', '', ''],
+  [1, 'Nesting', 'Nesting', '', ''],
+  [1, 'Node', 'Node', '', ''],
+  [1, 'Flow A', 'Flow A', '', ''],
+  [1, 'Flow B', 'Flow B', '', ''],
+  [1, 'Flow C', 'Flow C', '', ''],
+  [1, 'Training', 'Training', '', ''],
+];
+const dictOf = (cf) => ((cf || {}).dict ? cf.dict : DICT_DEFAULT.map(([keep, zh, en, zh2, en2]) => ({ keep: !!keep, zh, en, zh2, en2 })));
 function ntField(c, us, g, k, zh) {
   const f = ((FIELDS[g] || {}).fields || []).find((y) => y.key === k), T = (a, b) => (zh ? a : b), nm = (e) => (us[e] || {}).name || String(e).replace(/@.*/, '');
   if (!f) return '—';
@@ -2011,7 +2103,7 @@ function ntField(c, us, g, k, zh) {
     if (f.type === 'link') { const n = linksOf(v).length; return T(`${n} 個連結或檔案`, `${n} link(s) or file(s)`); }
     if (f.type === 'person') return nm(v);
     if (f.type === 'select' || f.type === 'multi') return asList(v).map((o) => (OPT_NAME[o] ? T(OPT_NAME[o].zh, OPT_NAME[o].en || OPT_NAME[o].zh) : o)).join(T('、', ', '));
-    const s = (zh ? String(v) : quizEn(v)).trim(); return s.length > 200 ? s.slice(0, 200) + T('…（詳見案件）', '… (see the case)') : s;
+    const s = (trText(v, zh ? 'zh' : 'en') || (zh ? String(v) : quizEn(v))).trim(); return s.length > 200 ? s.slice(0, 200) + T('…（詳見案件）', '… (see the case)') : s;
   };
   if (f.lv !== 'member') return val((((c.fields || {}).case || {})[g] || {})[k]);
   const ms = activeMembers(c), one = (m) => val((((((c.fields || {}).m || {})[m.id]) || {})[g] || {})[k]);
@@ -2528,6 +2620,7 @@ const ACTIONS = {
     if (c.status === 'open') c.snap.steps.filter((s) => (isBtn(c.snap) ? s.no !== c.step && s.no !== 1 : s.no > c.step)).forEach((s) => { try { plan[s.no] = resolveStep(s, c, us, now()).map((a) => a.email); } catch (_) { plan[s.no] = []; } });
     // SeaTalk 討論串（12/24）：由 Apps Script 讀回來；專員看不到。規則還沒更新時讀不到，不影響案件頁
     const st = me.role === 'agent' ? null : await S.get('stThreads/' + b.id).catch(() => null);
+    trSet(await S.get('caseTr/' + b.id).catch(() => null));     // 譯文（12/31）；規則還沒更新時讀不到，照樣顯示原文
     const people = st && (st.old || []).concat(st.msgs || []).some((x) => !x.bot && !x.e) ? ((await S.get('config/stPeople').catch(() => null)) || {}).items || {} : {};
     return { c, log, mon, plan, st, people, mine: myAssign(c).map((a) => a.mid || '*'), canAct: canAct(c), actAs: (c.assignees || []).some((a) => a.email === me.email) ? 'own' : myAssign(c).length ? 'dep' : adm() ? 'adm' : '', actFor: (myAssign(c)[0] || {}).actingFor || '' };
   },
@@ -2645,11 +2738,11 @@ const ACTIONS = {
       try {
         const [sm, mon, log, nq] = await Promise.all([S.get('caseSummaries/' + id), S.list(`cases/${id}/mon`), S.list(`cases/${id}/log`), S.query('notifyQ', 'caseId', '==', id)]);
         const th = await S.get('stThreads/' + id).catch(() => null);
-        const shots = await S.list(`cases/${id}/shots`).catch(() => []);
+        const shots = await S.list(`cases/${id}/shots`).catch(() => []), tr = await S.get('caseTr/' + id).catch(() => null);
         // 案件和摘要排最後：中途斷線時單還在清單上，可以再刪一次
         await S.batch([{ op: 'set', path: 'delLog/' + logId(), data: { caseId: id, title: (sm || {}).title || '', by: me.email, at: now() } }]
           .concat(shots.map((x) => ({ op: 'del', path: `cases/${id}/shots/${x.id}` })), mon.map((x) => ({ op: 'del', path: `cases/${id}/mon/${x.id}` })), log.map((x) => ({ op: 'del', path: `cases/${id}/log/${x.id}` })), nq.map((x) => ({ op: 'del', path: 'notifyQ/' + x.id })),
-            th ? [{ op: 'del', path: 'stThreads/' + id }] : [], [{ op: 'del', path: 'cases/' + id }, { op: 'del', path: 'caseSummaries/' + id }]));
+            th ? [{ op: 'del', path: 'stThreads/' + id }] : [], tr ? [{ op: 'del', path: 'caseTr/' + id }] : [], [{ op: 'del', path: 'cases/' + id }, { op: 'del', path: 'caseSummaries/' + id }]));
         ok.push(id);
       } catch (e) { bad.push({ id, msg: friendly(e) }); }
     }
@@ -3241,6 +3334,27 @@ const ACTIONS = {
     CONF = null; PERMS = null; ME = null;
     return { ok: true };
   },
+  /** 翻譯字典（12/31）：整份取代。一列＝{ keep 不要翻, zh, en, zh2, en2 }，其他寫法用「、」分開 */
+  cfg_dict_save: async (b) => {
+    const me = await whoAmI();
+    if (!me.isAdmin) fail('只有管理員可以修改設定 / Admins only');
+    const forms = (v) => uniq(String(v || '').split(/[、,，;；]/).map((x) => x.trim())).join('、'), seen = {}, out = [];
+    (b.rows || []).forEach((r, i) => {
+      const keep = !!r.keep, zh = String(r.zh || '').trim(), en = String(r.en || '').trim(), x = { keep, zh: zh || (keep ? en : ''), en: en || (keep ? zh : ''), zh2: keep ? '' : forms(r.zh2), en2: keep ? '' : forms(r.en2) };
+      if (!x.zh && !x.en) return;
+      if (!x.zh || !x.en) fail(`第 ${i + 1} 列中英文都要填 / Row ${i + 1}: both languages are required`);
+      if (keep && zh && en && zh !== en) fail(`第 ${i + 1} 列是「不要翻」，中英文要一樣 / Row ${i + 1}: a term that is not translated must be the same in both columns`);
+      [['zh', [x.zh].concat(x.zh2.split('、'))], ['en', [x.en].concat(x.en2.split('、'))]].forEach(([l, ws]) => uniq(ws.map((w) => w.toLowerCase())).forEach((w) => {
+        const k = l + '|' + w; if (seen[k]) fail(`「${w}」在第 ${seen[k]} 列和第 ${i + 1} 列重複 / "${w}" appears in rows ${seen[k]} and ${i + 1}`); seen[k] = i + 1;
+      }));
+      out.push(x);
+    });
+    if (out.length > 500) fail('字典最多 500 個詞 / Up to 500 terms');
+    await S.batch([{ op: 'update', path: 'config/main', data: { dict: out } }]);
+    CONF = null;
+    return { n: out.length };
+  },
+
   /** 台灣工作天的假日表（12/18）：一行一個日期，後面寫「放假」或「補班」；整份取代 */
   cfg_holidays_save: async (b) => {
     const me = await whoAmI();
@@ -3765,6 +3879,7 @@ async function api(action, payload) {
     preview: PREVIEW,
     pv2: PV2,
     api,
+    trTo, trText, trBad, trNote, dictOf,     // 自動翻譯（12/31）
     isItem, FEATS, MENUS, permHit, SHOT_MAX, shotFrom, shotSend, canSetPic, sopPic, driveToken: () => S.auth.driveToken(), FIELDS, OPT_NAME, optSync, MON_TYPES, monStatus, monGate, scoreBlank, wjClash, ntVia, isIni: (c) => isIni(c, ME), canPickAgent: (c) => canPickAgent(c, ME), canSwap, NT_WHEN, NT_TOKENS, ntLink, NT_QA, NT_MON, NT_REF, quizRoute, quizClash, ntDec, ntEnc, linkCfg, linksOf, driveUpload, monOwe, depOf, depWord, DEP_TYPES, monWait, monAuto, monNotes, isBtn, toBtns, mainLine, orderSteps, routeProblems, endOf, fwdBtn, btnWhy, sodOf, apCfg, apLive, apCan, fieldOff, mdOf, labelsOf, termReasons, termWhoOf, closeOptsOf, PP_DEFAULT, NOFILL_DEFAULT, addDue, missingOf, badOf, roleOf, unitExt, dayKey, typeShow, KIND_DEFAULT, ntTestWhy, batchFields, batchBtn, batchNo, batchCfg, LIST_F, listOpts, listCfg, quizEn, listCells,
     signIn: async (email) => { try { await S.auth.signIn(email); } catch (e) { throw new Error(friendly(e)); } },
     override,

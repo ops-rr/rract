@@ -130,7 +130,7 @@
       sbSkip: '未經過', sbLate: '逾期', sbBrL: '未達標轉處置時', sbCreateNow: '建立（你）', monDaysS: '觀察 {n} 天',
       cfgExport: '匯出設定', cfgExportHint: '下載目前的路徑、案件類型、單位、L1/L2，給預覽模式匯入測試', cfgExported: '已下載設定檔，到預覽模式的設定頁按「匯入正式設定」', cfgImport: '匯入正式設定', cfgImported: '已匯入 {n} 條路徑', cfgImpMissing: '；這些單位沒有示範使用者，相關步驟會找不到處理人：{u}（可以在「使用者與角色」新增）',
       ct_labels: '顯示名稱', lbLead: '案件結果和清單上小標籤的文字。全系統共用；只改顯示的文字，什麼時候出現由系統判斷。', lbKind: '類別', lbWhen: '什麼時候出現', lbRes: '結果', lbTag: '標籤', lbw_res_improved: '主線結案（達標）', lbw_res_withdrawn: '平反或爭議成立，整張單撤案', lbw_res_disposed: '處置分支走完結案', lbw_res_cancelled: '按「終止案件」', lbw_tag_returned: '這一步是被退回來的（有按鈕文字時顯示按鈕文字，沒有才用這裡）', lbw_tag_extended: '在追蹤步驟且延長觀察過', lbw_tag_disp: '已轉處置、還在處置分支', lbTermLead: '終止案件時要選的原因。用過的只能停用。', lbRestore: '還原預設', lbRestoreAsk: '確定把顯示名稱和終止原因還原成預設？',
-      feMin: '最小', feMax: '最大', feUnits: '從哪些單位選', feNotMember: '不能選成員本人', feDMin: '最早', feDMax: '最晚', feDSubmit: '送出當天之後', feDToday: '今天', feDMonEnd: '追蹤期結束日', fePlanDue: '這是計畫完成日', ft_int: '整數', ft_person: '選人', ct_calendar: '假日表', calLead: '時限設成「台灣工作天」的步驟會跳過週末和這裡的放假日；補班日照常算工作天。一行一個日期，後面寫「放假」或「補班」，整份貼上後儲存（會取代原本的）。', calYear: '{y} 年放假 {n} 天', calOn: '補班 {n} 天', calNone: '還沒有假日資料，現在只跳過週末', calSaved: '已儲存：放假 {a} 天、補班 {b} 天', planSt: '計畫', plan_done: '已完成', plan_early: '提前達標，免繼續執行', plan_miss: '未完成', plan_wip: '進行中',
+      feMin: '最小', feMax: '最大', feUnits: '從哪些單位選', feNotMember: '不能選成員本人', feDMin: '最早', feDMax: '最晚', feDSubmit: '送出當天之後', feDToday: '今天', feDMonEnd: '追蹤期結束日', fePlanDue: '這是計畫完成日', ft_int: '整數', ft_person: '選人', ct_dict: '翻譯字典', ct_calendar: '假日表', calLead: '時限設成「台灣工作天」的步驟會跳過週末和這裡的放假日；補班日照常算工作天。一行一個日期，後面寫「放假」或「補班」，整份貼上後儲存（會取代原本的）。', calYear: '{y} 年放假 {n} 天', calOn: '補班 {n} 天', calNone: '還沒有假日資料，現在只跳過週末', calSaved: '已儲存：放假 {a} 天、補班 {b} 天', planSt: '計畫', plan_done: '已完成', plan_early: '提前達標，免繼續執行', plan_miss: '未完成', plan_wip: '進行中',
       judgeL: '判定方式', judge_count: '達標次數夠', judge_each: '每次都要達標', judge_avg: '近 N 次平均', judgeN: '看最近', judgeNU: '次', pMon: '追蹤站', autoCloseL: '達標就自動結案（已改善），不經過結案站', noFillLead: '「無法補齊成績」的原因選項', noFillT: '無法補齊成績', noFillHint: '例如專員離職；選原因、在上面 Remark 說明，送到下一站判斷', noFillBtn: '無法補齊，送出', coThr: '門檻：近 N 次平均 ≥', coThr2: '且比立案時高', coThr3: '分，立案時分數取自', coBasePick: '選欄位', act_nofill: '無法補齊成績',
       pickOutcome: '請先選結果', ppLeftN: '這一步還可以延期 {n} 次，每次 {d} 天', ppPick: '選延期原因', postponeBtnD: '延期 {d} 天', fwdOptL: '結果', closeNoImproved: '這條路徑的結案站沒有開放「已改善」，請用右邊的選項。', extDaysFixed: '從今天起延長 {n} 天',
       unitCal: '日曆天', unitWork: '台灣工作天', branchL: '主線或分支', pBasic: '基本', pFwd: '往下走', pFwdLead: '結果選項（純分類；不設就不用選）', pRet: '退回', pPp: '延期', ppOnL: '開放處理人自己延期', ppMax: '最多', ppMaxU: '次，每次', ppDaysU: '天', ppNoRet: '被退回重寫時不能延期', ppReasonsLead: '延期原因選項（選「其他」要寫 Remark）', pClose: '結案選項', pCloseLead: '四個動作固定；勾選要開放的，文字可以改', co_improved: '已改善', co_extend: '延長觀察', co_dispose: '轉處置', co_cancel: '終止', coMax: '延長最多', coMaxU: '次', coDays: '每次', coDaysPh: '自選', coDaysU: '天（從延長當天起算；空白＝處理人自己選結束日）', noLimit: '不限', coCancelNote: '開放「終止」時，這一站的處理人也能終止；其他可以終止的人在設定 → 顯示名稱。', delStep: '刪除這一站', ruleMoved: '延期和延長觀察次數改到每一站設定', 
@@ -274,7 +274,7 @@
       sbSkip: 'Skipped', sbLate: 'Overdue', sbBrL: 'If not met, disposition', sbCreateNow: 'Create (you)', monDaysS: 'monitor {n} days',
       cfgExport: 'Export settings', cfgExportHint: 'Download routes, case types, units and L1/L2 to import into preview mode', cfgExported: 'Settings file downloaded. In preview mode, open Settings and click Import live settings', cfgImport: 'Import live settings', cfgImported: '{n} route(s) imported', cfgImpMissing: '; no demo users in these units, so their steps have no assignee: {u} (add users under Users and roles)',
       ct_labels: 'Display names', lbLead: 'Wording for case results and the small tags in the case list. Shared by the whole system; only the text changes, the system still decides when each one appears.', lbKind: 'Kind', lbWhen: 'When it appears', lbRes: 'Result', lbTag: 'Tag', lbw_res_withdrawn: 'Appeal or dispute upheld, case withdrawn', lbw_res_improved: 'Closed on the main line (target met)', lbw_res_disposed: 'Closed after the disposition branch', lbw_res_cancelled: 'Terminate case', lbw_tag_returned: 'This step was returned (shows the button text when there is one)', lbw_tag_extended: 'In the tracking step after an extension', lbw_tag_disp: 'Referred, still in the disposition branch', lbTermLead: 'Reasons to choose when terminating a case. Used ones can only be turned off.', lbRestore: 'Restore defaults', lbRestoreAsk: 'Restore the display names and termination reasons to the defaults?',
-      feMin: 'Min', feMax: 'Max', feUnits: 'Pick from units', feNotMember: 'Not the member', feDMin: 'Earliest', feDMax: 'Latest', feDSubmit: 'From the day sent', feDToday: 'Today', feDMonEnd: 'End of tracking', fePlanDue: 'This is the plan due date', ft_int: 'Whole number', ft_person: 'Person', ct_calendar: 'Holidays', calLead: 'Steps timed in TW working days skip weekends and the days off listed here; make-up workdays count as working days. One date per line followed by 放假 (off) or 補班 (workday). Pasting replaces the whole list.', calYear: '{y}: {n} days off', calOn: '{n} make-up workdays', calNone: 'No holidays yet; only weekends are skipped', calSaved: 'Saved: {a} days off, {b} make-up workdays', planSt: 'Plan', plan_done: 'Completed', plan_early: 'Not needed, target met early', plan_miss: 'Not completed', plan_wip: 'In progress',
+      feMin: 'Min', feMax: 'Max', feUnits: 'Pick from units', feNotMember: 'Not the member', feDMin: 'Earliest', feDMax: 'Latest', feDSubmit: 'From the day sent', feDToday: 'Today', feDMonEnd: 'End of tracking', fePlanDue: 'This is the plan due date', ft_int: 'Whole number', ft_person: 'Person', ct_dict: 'Translation terms', ct_calendar: 'Holidays', calLead: 'Steps timed in TW working days skip weekends and the days off listed here; make-up workdays count as working days. One date per line followed by 放假 (off) or 補班 (workday). Pasting replaces the whole list.', calYear: '{y}: {n} days off', calOn: '{n} make-up workdays', calNone: 'No holidays yet; only weekends are skipped', calSaved: 'Saved: {a} days off, {b} make-up workdays', planSt: 'Plan', plan_done: 'Completed', plan_early: 'Not needed, target met early', plan_miss: 'Not completed', plan_wip: 'In progress',
       judgeL: 'Judge by', judge_count: 'Enough passes', judge_each: 'Every test passes', judge_avg: 'Average of last N', judgeN: 'last', judgeNU: 'tests', pMon: 'Tracking', autoCloseL: 'Close automatically (improved) when on target, skipping the close step', noFillLead: 'Reasons for "cannot complete scores"', noFillT: 'Cannot complete scores', noFillHint: 'For example the agent left. Pick a reason, explain in the Remark above, and send it to the next step', noFillBtn: 'Send without full scores', coThr: 'Threshold: last-N average ≥', coThr2: 'and up by', coThr3: 'points from the baseline in', coBasePick: 'Field', act_nofill: 'Cannot complete scores',
       pickOutcome: 'Choose an outcome first', ppLeftN: '{n} postponement(s) left for this step, {d} day(s) each', ppPick: 'Reason', postponeBtnD: 'Postpone {d} day(s)', fwdOptL: 'Outcome', closeNoImproved: 'Improved is not enabled at this close step. Use the options on the right.', extDaysFixed: 'Extends {n} day(s) from today',
       unitCal: 'calendar days', unitWork: 'TW working days', branchL: 'Main or branch', pBasic: 'Basics', pFwd: 'Forward', pFwdLead: 'Outcome options (labels only; none = nothing to pick)', pRet: 'Return', pPp: 'Postpone', ppOnL: 'Handler can postpone', ppMax: 'Up to', ppMaxU: 'time(s), each', ppDaysU: 'day(s)', ppNoRet: 'Not while rewriting a returned step', ppReasonsLead: 'Postpone reasons (Other needs a Remark)', pClose: 'Close options', pCloseLead: 'Four fixed actions: tick the ones to offer; the text can change', co_improved: 'Improved', co_extend: 'Extend', co_dispose: 'Refer', co_cancel: 'Terminate', coMax: 'Extend up to', coMaxU: 'time(s)', coDays: 'each', coDaysPh: 'pick', coDaysU: 'day(s) from the day of extension (blank = handler picks the end date)', noLimit: 'no limit', coCancelNote: 'With Terminate on, this step\'s handler can also terminate. Others who can terminate are set in Settings, Display names.', delStep: 'Delete step', ruleMoved: 'Postponing and extension limits are now set per step', 
@@ -380,6 +380,23 @@
   const resName = (s) => (s.kind === 'item' && s.status !== 'cancelled' && ITEM_RES[s.result] ? U(...ITEM_RES[s.result]) : s.status === 'cancelled' ? LB('res_cancelled') : s.result ? LB('res_' + s.result) : t('st_closed'));
   const U = (zh, en) => (lang === 'en' ? en : zh);
   const AT = (s) => (lang === 'en' ? DB().quizEn(s) : s);     // 測驗單自動組的句子，英文介面換成英文（12/28）
+  /** 人填的文字（12/31）：和介面語言不同時顯示譯文，可以看原文；還沒翻好、翻不出來就顯示原文 */
+  let trAt = 0;     // 這張單最後更新的時間：剛更新的才顯示「翻譯中」
+  const br = (s) => esc(s).replace(/\n/g, '<br>');
+  function TX(v) {
+    const s = String(v == null ? '' : v), to = lang === 'en' ? 'en' : 'zh';
+    if (DB().trTo(s) !== to || AT(s) !== s) return br(AT(s));
+    const x = DB().trText(s, to);
+    if (x) return `<span class="trx">${br(x)}<span class="tr-m">${esc(U('自動翻譯', 'Auto-translated'))} <button type="button" data-trx aria-expanded="false">${esc(U('查看原文', 'View original'))}</button></span><span class="tr-o" hidden>${br(s)}</span></span>`;
+    const st = DB().trBad(s, to) ? U('翻譯失敗，顯示原文', 'Translation failed, original shown') : Date.now() - trAt < 600000 ? U('翻譯中，先顯示原文', 'Translating, original shown') : '';
+    return br(s) + (st ? `<span class="tr-m">${esc(st)}</span>` : '');
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('[data-trx]'); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    const o = b.closest('.trx').querySelector('.tr-o'); o.hidden = !o.hidden;
+    b.setAttribute('aria-expanded', !o.hidden); b.textContent = o.hidden ? U('查看原文', 'View original') : U('收起原文', 'Hide original');
+  }, true);
   /** 狀態標籤（照原型）：逾期、輪到我、進行中、已改善、轉處置、終止 */
   function statusPill(s) {
     if (me && isAsk(s)) return `<span class="pill late">${esc(U('專員待確認', 'Confirm agent'))}</span>`;
@@ -753,7 +770,7 @@
 
   /** RR Helper 帶進來的資料（12/24）：分類、+1、截圖、AI 摘要；手動開的單沒有就不顯示 */
   function itemMore(c) {
-    const k = c.cls || {}, rep = !!k.flow, row = (n, v) => (v ? `<div class="in-row"><div class="in-k">${esc(n)}</div><div class="in-v">${v}</div></div>` : ''), id = (x) => encodeURIComponent(x), text = (v) => (v ? `<div class="in-text">${esc(v)}</div>` : '');
+    const k = c.cls || {}, rep = !!k.flow, row = (n, v) => (v ? `<div class="in-row"><div class="in-k">${esc(n)}</div><div class="in-v">${v}</div></div>` : ''), id = (x) => encodeURIComponent(x), text = (v) => (v ? `<div class="in-text">${TX(v)}</div>` : '');
     const url = /^https:\/\//.test(c.subj.url || '') ? c.subj.url : '', line = (n, v) => (v ? `<div class="cls-l"><span>${esc(n)}</span><b>${esc(v)}</b></div>` : '');
     const prio = k.prio ? `<span class="pill ${{ P1: 'red', P2: 'warn' }[k.prio] || ''}">${esc(k.prio)}</span>` : '';
     return `<section class="box"><h2>${esc(rep ? U('待修改內容', 'Change request') : t('subj'))} ${prio}</h2>`
@@ -1163,7 +1180,7 @@
     if (f.type === 'multi' || f.type === 'select') return asList(v).map((x) => esc(L(CF.opts[x]) || x)).join('、');
     if (f.type === 'person') return esc(uName(v));
     if (f.type === 'link') return linksShow(v);
-    return esc(AT(v)).replace(/\n/g, '<br>');
+    return f.type === 'text' ? TX(v) : br(AT(v));
   }
   /** 一個欄位組的區塊：可編輯（輪到我、這一步的欄位組）或唯讀 */
   /** 欄位組。all＝這位成員（或整張單）所有欄位組的值，用來判斷 showIf（依另一個欄位的值才出現，12/16） */
@@ -1218,6 +1235,7 @@
     let d;
     try { d = await api('c_get', { id }); } catch (e) { showError(e, main); return; }
     const c = d.c, step = c.snap.steps.find((s) => s.no === c.step) || {};
+    trAt = c.updatedAt || 0;
     if (c.monitor) c._monOk = c.members.filter((m) => m.status !== 'removed').every((m) => DB().monStatus(c.monitor, d.mon || [], m.id, Date.now()).ok);
     const open = c.status === 'open';
     const myTurn = open && d.canAct;
@@ -1272,7 +1290,7 @@
           ${item ? itemMore(c) : ''}
           ${item ? (caseBlock ? `<section class="box casebox"><h2>${esc(t('facts'))}</h2><div class="cb-part"><div class="case-fields" id="ff">${caseBlock}</div></div></section>` : '') : `<section class="box casebox"><h2>${esc(t('facts'))}</h2>
             <div class="cb-part"><div class="cb-h">${esc(t(c.kind === 'perf' ? 'scenPerf' : 'scenario'))}</div>
-              <p class="scen">${esc(lang === 'en' && c.src && c.src.from === 'qasa' && c.src.cmtEn && c.scenario === String(c.src.cmt).trim() ? c.src.cmtEn : AT(c.scenario)).replace(/\n/g, '<br>')}</p>
+              <p class="scen">${lang === 'en' && c.src && c.src.from === 'qasa' && c.src.cmtEn && c.scenario === String(c.src.cmt).trim() ? br(c.src.cmtEn) : TX(c.scenario)}</p>
               <div class="tagpairs">${tagPills}</div>
               ${c.sopNode ? `<div class="sub">${esc(t('sopNode'))}：${esc(c.sopNode)}</div>` : ''}
               ${caseBlock ? `<div class="case-fields">${caseBlock}</div>` : ''}</div>
@@ -1417,7 +1435,7 @@
         <div class="row"><input class="in" type="date" data-mv="${k}" data-f="date" value="${today}" style="max-width:180px"><input class="in" type="number" data-mv="${k}" data-f="value" style="max-width:140px" placeholder="${esc(t('value'))}"></div>
         ${(() => { const s2 = st.items.find((x) => x.it.id === it.id).st; return s2.missed && s2.missed.length ? `<div class="sub late-text">${esc(t('missedDays'))}${COL()}${s2.missed.map((x) => x.slice(5).replace('-', '/')).join('、')}</div>` : ''; })()}</div>`;
       if (it.type === 'report') return `<div class="mblk"><label class="fl">${esc(L(it.name))} <span class="h-sub">${esc(t('timesTarget', { n: it.target }))}</span>${missNote(it, st)}<textarea class="in" rows="2" data-mv="${k}" data-f="note" placeholder="${esc(t('reportPh'))}"></textarea></label>
-        ${mine.length ? `<div class="sub">${esc(t('lastReport'))}${COL()}${esc(mine.at(-1).note)}（${esc(fmtD(mine.at(-1).at))}）</div>` : ''}</div>`;
+        ${mine.length ? `<div class="sub">${esc(t('lastReport'))}${COL()}${TX(mine.at(-1).note)}（${esc(fmtD(mine.at(-1).at))}）</div>` : ''}</div>`;
       return '';
     }).join('');
     return `<section class="box mcard2" data-mon="${m.id}"><div class="mhead"><div><span class="mname">${esc(u.name || m.email)}</span><span class="sub"> · ${esc(t('sup'))} ${esc(uName(u.sup))}</span></div>
@@ -1489,7 +1507,7 @@
     const editing = atMon && myTurn;
     const comments = d.log.filter((l) => l.act === 'comment');
     const box = `<section class="box"><h2>${esc(t('comments'))} <span class="h-sub">${esc(t('commentsSub'))}</span></h2>
-      ${comments.map((l) => `<div class="cmt"><div class="t2">${esc(byName(l))} · ${esc(fmtDT(l.at))}</div>${esc(l.note)}</div>`).join('') || '<div class="soft small">—</div>'}
+      ${comments.map((l) => `<div class="cmt"><div class="t2">${esc(byName(l))} · ${esc(fmtDT(l.at))}</div>${logText(l)}</div>`).join('') || '<div class="soft small">—</div>'}
       ${c.status === 'open' ? `<textarea id="cmtText" class="in" rows="2" placeholder="${esc(t('writeComment'))}"></textarea><div class="row"><span class="spacer"></span><button class="btn" type="button" id="cmtBtn">${esc(t('postComment'))}</button></div>` : ''}</section>`;
     if (editing) {
       return `${monPeriod(c, d)}${stopNote(c, d)}<div class="msec">${c.members.filter((m) => m.status !== 'removed').map((m) => monEditCard(c, d, m)).join('')}</div>`
@@ -1796,10 +1814,11 @@
   }
   /** 紀錄的 Remark：系統寫的取目前語言；追蹤更新後面的筆數不顯示 */
   const logNote = (l) => (l.act === 'mon_update' && l.by !== 'rr-scheduler' ? String(l.note || '').replace(/\s*（\d+）$/, '') : l.auto ? half2(l.note || '') : l.note || '');
+  const logText = (l) => { const s = logNote(l), n = DB().trNote(l); return n && s.endsWith(n) ? esc(s.slice(0, s.length - n.length)) + TX(n) : esc(s); };
   function logList(log, snap, c) {
     if (!log.length) return '<div class="soft small">—</div>';
     return `<div class="logl">${[...log].reverse().map((l) => `<div class="li"><div class="t2">${esc(fmtDT(l.at))} · ${esc(t('stepNo'))} ${l.step}</div>
-      <div><b>${esc(l.label ? L(l.label) : t('act_' + l.act))}</b>${l.n && l.act === 'return' ? ` <span class="pill red">${esc(t('retNth', { n: l.n }))}</span>` : ''} · ${esc(byName(l))}${l.ovr ? `（${esc(U('管理員代為處理', 'admin, acting for others'))}）` : ''}${l.actingFor ? `（${esc(t('actingFor', { who: uName(l.actingFor) }))}）` : ''}${l.reasonName ? `：［${esc(L(l.reasonName))}］` : ''}${logNote(l) ? `${l.reasonName ? '' : COL()}${esc(logNote(l))}` : ''}${l.act === 'mon_update' ? chgText(l, c) : ''}${l.label && snap && l.to !== undefined ? `<div class="sub" style="margin:0">→ ${esc(goName(snap, l.to))}</div>` : ''}${/^https?:\/\//.test(l.link || '') ? `<div>${l.links && (l.links.length > 1 || l.links[0].rm || l.links[0].file) ? linksShow(l.links) : `<a href="${esc(gUrl(l.link))}" target="_blank" rel="noopener">${esc(U('連結', 'Link'))}</a>`}</div>` : ''}${c ? shotThumbs(c.id, l.shots) : ''}</div></div>`).join('')}</div>`;
+      <div><b>${esc(l.label ? L(l.label) : t('act_' + l.act))}</b>${l.n && l.act === 'return' ? ` <span class="pill red">${esc(t('retNth', { n: l.n }))}</span>` : ''} · ${esc(byName(l))}${l.ovr ? `（${esc(U('管理員代為處理', 'admin, acting for others'))}）` : ''}${l.actingFor ? `（${esc(t('actingFor', { who: uName(l.actingFor) }))}）` : ''}${l.reasonName ? `：［${esc(L(l.reasonName))}］` : ''}${logNote(l) ? `${l.reasonName ? '' : COL()}${logText(l)}` : ''}${l.act === 'mon_update' ? chgText(l, c) : ''}${l.label && snap && l.to !== undefined ? `<div class="sub" style="margin:0">→ ${esc(goName(snap, l.to))}</div>` : ''}${/^https?:\/\//.test(l.link || '') ? `<div>${l.links && (l.links.length > 1 || l.links[0].rm || l.links[0].file) ? linksShow(l.links) : `<a href="${esc(gUrl(l.link))}" target="_blank" rel="noopener">${esc(U('連結', 'Link'))}</a>`}</div>` : ''}${c ? shotThumbs(c.id, l.shots) : ''}</div></div>`).join('')}</div>`;
   }
   /** 退回原因（12/16）：只在這一步是被退回來的時候顯示；紀錄裡的「→ 2：」是給處理紀錄看的，這裡拿掉 */
   /** QASA 上的專員和單子不同（12/25）：啟案人、負責補分類的單位或管理員決定；其他人只看到提示，BPO 不顯示是誰 */
@@ -1848,14 +1867,14 @@
     const to = lr.act === 'correction' ? 1 : lr.btn ? lr.to : m ? Number(m[1]) : 0;
     if (to !== c.step || (c.stepAt && lr.at < c.stepAt - 5000)) return '';
     const why = lr.reasonName ? `${L(lr.reasonName)} · Remark${COL()}` : '';
-    return `<div class="banner warn"><b>${esc(t('returnedNote'))}</b>${esc(why)}${esc(m ? m[2] : lr.note || '')}<span class="sub" style="margin:0"> · ${esc(uName(lr.by))}${lr.n ? ' · ' + esc(t('retNth', { n: lr.n })) : ''}</span>${/^https?:\/\//.test(lr.link || '') ? `<div>${linksShow(lr.links || lr.link)}</div>` : ''}${shotThumbs(c.id, lr.shots)}</div>`;
+    return `<div class="banner warn"><b>${esc(t('returnedNote'))}</b>${esc(why)}${TX(m ? m[2] : lr.note || '')}<span class="sub" style="margin:0"> · ${esc(uName(lr.by))}${lr.n ? ' · ' + esc(t('retNth', { n: lr.n })) : ''}</span>${/^https?:\/\//.test(lr.link || '') ? `<div>${linksShow(lr.links || lr.link)}</div>` : ''}${shotThumbs(c.id, lr.shots)}</div>`;
   }
   /** 上一站交代的事（畫布版）：退回、平反、轉處置這類按鈕寫的原因、Remark、連結，讓接手的人先看到 */
   function lastBox(c) {
     const x = c.last; if (!x || x.auto || c.step === 1 || (!x.note && !x.link && !x.shots && (!x.reasonName || x.kind === 'fwd'))) return '';
     const s = c.snap.steps.find((y) => y.no === x.step);
     return `<div class="banner ${x.kind === 'fwd' ? 'info' : 'warn'}"><b>${esc(L(x.label))}</b><span class="sub" style="margin:0"> · ${esc(uName(x.by))}${s ? ` · ${s.no}. ${esc(L(s.name))}` : ''}</span>
-      ${x.reasonName ? `<div>${esc(L(x.reasonName))}</div>` : ''}${x.note ? `<div>${esc(x.note).replace(/\n/g, '<br>')}</div>` : ''}${/^https?:\/\//.test(x.link || '') ? `<div>${linksShow(x.links || x.link)}</div>` : ''}${shotThumbs(c.id, x.shots)}</div>`;
+      ${x.reasonName ? `<div>${esc(L(x.reasonName))}</div>` : ''}${x.note ? `<div>${TX(x.note)}</div>` : ''}${/^https?:\/\//.test(x.link || '') ? `<div>${linksShow(x.links || x.link)}</div>` : ''}${shotThumbs(c.id, x.shots)}</div>`;
   }
   /** 這一步實際要填的欄位組：條件欄位（showIf）對所有成員都不成立的組不算（12/16） */
   function liveGroups(c, step) {
@@ -2428,7 +2447,7 @@
     const main = shell('config', `<div class="pagehead"><div><h1>${esc(t('navConfig'))}</h1><p class="lead">${esc(me.isAdmin ? t('cfgLeadAdmin') : t('cfgLead'))}</p></div>
         <div class="row">${DB().preview ? `<label class="btn" style="display:inline-flex;align-items:center">${esc(t('cfgImport'))}<input type="file" id="cfgImp" accept=".json,application/json" hidden></label><button class="btn" id="reset" type="button">${esc(t('previewReset'))}</button>`
           : me.isAdmin ? `<button class="btn" id="cfgExp" type="button" title="${esc(t('cfgExportHint'))}">${esc(t('cfgExport'))}</button>` : ''}</div></div>
-      <div class="utabs" id="ctabs">${['routes', 'fields', 'tags', 'units', 'users', 'groups', 'labels', 'calendar', 'sop'].map((k) => `<button type="button" data-ct="${k}" class="${cfgTab === k ? 'on' : ''}">${esc(t('ct_' + k))}</button>`).join('')}</div>
+      <div class="utabs" id="ctabs">${['routes', 'fields', 'tags', 'units', 'users', 'groups', 'labels', 'dict', 'calendar', 'sop'].map((k) => `<button type="button" data-ct="${k}" class="${cfgTab === k ? 'on' : ''}">${esc(t('ct_' + k))}</button>`).join('')}</div>
       <div id="cbody" class="cbody"></div>`);
     $$('[data-ct]', main).forEach((b) => b.addEventListener('click', () => { cfgTab = b.dataset.ct; viewConfig(); }));
     if ($('#reset', main)) $('#reset', main).onclick = async () => { await api('dev_reset'); CF = await api('cfg'); toast('OK'); viewConfig(); };
@@ -2455,11 +2474,36 @@
     else if (cfgTab === 'groups') cfgGroups(body).catch((e) => showError(e, body));
     else if (cfgTab === 'units') cfgUnits(body);
     else if (cfgTab === 'labels') cfgLabels(body);
+    else if (cfgTab === 'dict') cfgDict(body);
     else if (cfgTab === 'calendar') cfgCalendar(body);
     else if (cfgTab === 'sop') cfgSop(body);
     else cfgUsers(body);
   }
   async function reloadCfg() { CF = await api('cfg'); }
+  // ───────── 翻譯字典（12/31）：自動翻譯時固定的翻法 ─────────
+  function cfgDict(body) {
+    const rows = DB().dictOf(CF.conf).map((x) => Object.assign({}, x)), ro = me.isAdmin ? '' : 'disabled';
+    body.innerHTML = `<p class="note2">${esc(U('填寫的內容送出後會自動翻成另一種語言，字典裡的詞用固定的翻法。改了之後，只影響之後送出的內容；已經翻好的不會變。', 'Text people write is translated after it is submitted. Terms listed here always use the wording below. Changes apply to text submitted afterwards only.'))}</p>
+      <div class="row" style="margin-bottom:10px"><input class="in" type="search" id="dq" style="max-width:260px" placeholder="${esc(U('搜尋中文或英文', 'Search'))}" aria-label="${esc(U('搜尋', 'Search'))}">${me.isAdmin ? `<button class="btn" type="button" id="dAdd">${esc(U('新增一列', 'Add a row'))}</button>` : ''}<span class="sub" id="dCnt" style="margin:0"></span></div>
+      <div class="tbox"><table class="t dict" style="min-width:820px"><thead><tr><th style="width:140px">${esc(U('類型', 'Type'))}</th><th>中文</th><th>${esc(U('中文其他寫法', 'Other Chinese forms'))}</th><th>English</th><th>${esc(U('英文其他寫法', 'Other English forms'))}</th>${me.isAdmin ? '<th style="width:70px"></th>' : ''}</tr></thead><tbody></tbody></table></div>
+      <div class="sub">${esc(U('適合放名詞。常用動詞（例如判斷、結案）不要放，硬換會讓句子不通順。其他寫法用「、」分開。', 'Best for nouns. Avoid common verbs, because a fixed replacement can break the sentence. Separate other forms with "、" or a comma.'))}</div>
+      ${me.isAdmin ? `<div class="row" style="margin-top:10px"><span id="dErr2" class="small err-text" role="alert"></span><span class="spacer"></span><button class="btn primary" type="button" id="dSave">${esc(t('save'))}</button></div>` : ''}`;
+    const tb = $('tbody', body), cell = (i, k, r) => `<td><input class="in" data-i="${i}" data-k="${k}" value="${esc(r[k])}" aria-label="${k}" ${ro || (r.keep && /2$/.test(k) ? 'disabled' : '')}></td>`;
+    const draw = () => {
+      const q = $('#dq', body).value.trim().toLowerCase(), l = rows.map((r, i) => [r, i]).filter(([r]) => !q || [r.zh, r.en, r.zh2, r.en2].join(' ').toLowerCase().includes(q));
+      $('#dCnt', body).textContent = U(`${l.length} 個詞`, `${l.length} terms`);
+      tb.innerHTML = l.map(([r, i]) => `<tr><td><select class="in" data-i="${i}" data-k="keep" ${ro}><option value="">${esc(U('固定翻法', 'Fixed wording'))}</option><option value="1" ${r.keep ? 'selected' : ''}>${esc(U('不要翻', 'Do not translate'))}</option></select></td>${['zh', 'zh2', 'en', 'en2'].map((k) => cell(i, k, r)).join('')}${me.isAdmin ? `<td><button class="btn sm ghost danger" type="button" data-dd="${i}">${esc(t('remove'))}</button></td>` : ''}</tr>`).join('') || `<tr><td colspan="6" class="soft">${esc(U('找不到符合的詞', 'No match'))}</td></tr>`;
+      $$('[data-k]', tb).forEach((x) => { x.onchange = () => { rows[x.dataset.i][x.dataset.k] = x.dataset.k === 'keep' ? !!x.value : x.value; if (x.dataset.k === 'keep') draw(); }; });
+      $$('[data-dd]', tb).forEach((x) => { x.onclick = () => { rows.splice(Number(x.dataset.dd), 1); draw(); }; });
+    };
+    $('#dq', body).oninput = draw; draw();
+    if (!me.isAdmin) return;
+    $('#dAdd', body).onclick = () => { rows.unshift({ keep: false, zh: '', en: '', zh2: '', en2: '' }); $('#dq', body).value = ''; draw(); $('input', tb).focus(); };
+    $('#dSave', body).onclick = async () => {
+      const b = $('#dSave', body); b.disabled = true; $('#dErr2', body).textContent = '';
+      try { await api('cfg_dict_save', { rows }); await reloadCfg(); toast(t('saved')); cfgDict(body); } catch (e) { $('#dErr2', body).textContent = half2(e.message); b.disabled = false; }
+    };
+  }
   // ───────── 假日表（12/18）：台灣工作天用；一行一個日期＋放假／補班，整份貼上取代 ─────────
   function cfgCalendar(body) {
     const h = CF.conf.holidays || { off: [], on: [] };
