@@ -627,8 +627,16 @@
         <span id="fMore"></span>
       </div>
       <div class="tbox" id="box">${spinBox()}</div>`);
-    let rows = [], tab = startTab || 'mine', del = null;   // del：刪除模式，記勾選的單號（只有管理員）
+    let rows = [], tab = startTab || 'mine', card = '', del = null;   // del：刪除模式，記勾選的單號（只有管理員）
     const TABS = { mine: (s) => isMine(s) || isAsk(s), dep: (s) => isDep(s), open: (s) => s.status === 'open', done: (s) => s.status !== 'open' };
+    // 上面四張卡片（12/30）：點了切到對應的分頁、只列那一類；數字永遠算全部，不受案件類型和搜尋影響
+    const m0 = new Date(); m0.setDate(1); m0.setHours(0, 0, 0, 0);
+    const CARDS = { mine: ['mine', TABS.mine], late: ['open', isOverdue], open: ['open', TABS.open], done: ['done', (s) => s.status === 'closed' && s.closedAt >= m0.getTime()] };
+    const pick = (k) => {
+      card = card === k ? '' : k;
+      if (card) { tab = CARDS[k][0]; $('#q', main).value = ''; $('#fType', main).value = ''; drawMore(); }
+      draw();
+    };
     // 搜尋（12/26）：清單上看得到的字都找得到，加上沒顯示的標題、成員、RID、L1／L2；空格隔開＝都要符合
     const hay = new Map(), textOf = (s) => {
       if (!hay.has(s.id)) {
@@ -650,8 +658,9 @@
       const q = $('#q', main).value.trim().toLowerCase().split(/\s+/).filter(Boolean), ty = $('#fType', main).value, more = $$('[data-fk]', main).filter((el) => el.value).map((el) => [el.dataset.fk, el.value]);
       const n = (k) => rows.filter(TABS[k]).length;
       $('#tabs', main).innerHTML = ['mine'].concat(n('dep') || tab === 'dep' ? ['dep'] : [], 'open', 'done').map((k) => `<button type="button" data-tab="${k}" class="${tab === k ? 'on' : ''}">${esc(t('tab_' + k))}${k === 'done' ? '' : ` (${n(k)})`}</button>`).join('');
-      $$('#tabs button', main).forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab; draw(); }));
-      const list = rows.filter(TABS[tab]).filter((s) => (!ty || s.type === ty) && more.every(([k, v]) => (k === 'source' ? s.source : (s.cls || {})[k]) === v))
+      $$('#tabs button', main).forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab; card = ''; draw(); }));
+      $$('[data-card]', main).forEach((b) => { b.classList.toggle('on', b.dataset.card === card); b.setAttribute('aria-pressed', b.dataset.card === card); });
+      const list = rows.filter(card ? CARDS[card][1] : TABS[tab]).filter((s) => (!ty || s.type === ty) && more.every(([k, v]) => (k === 'source' ? s.source : (s.cls || {})[k]) === v))
         .filter((s) => { const x = q.length ? textOf(s) : ''; return q.every((k) => x.includes(k)); });
       if (['mine', 'dep'].includes(tab)) list.sort((a, b) => (a.due || 9e15) - (b.due || 9e15));
       if (del) { drawDel(list); return; }
@@ -683,14 +692,13 @@
     $('#q', main).addEventListener('input', draw); $('#fType', main).addEventListener('input', () => { drawMore(); draw(); });
     try {
       rows = await api('c_list'); hay.clear(); drawMore();
-      const mine = rows.filter((s) => isMine(s) || isAsk(s)), late = rows.filter(isOverdue), open = rows.filter((s) => s.status === 'open');
-      const m0 = new Date(); m0.setDate(1); m0.setHours(0, 0, 0, 0);
-      const closedM = rows.filter((s) => s.status === 'closed' && s.closedAt >= m0.getTime());
-      const tile = (k, v, sub, cls) => `<div class="stat"><div class="k">${esc(k)}</div><div class="v ${cls || ''}">${v}</div><div class="s">${esc(sub)}</div></div>`;
-      $('#stats', main).innerHTML = tile(t('stMine'), mine.length, t('stMineSub', { n: mine.filter(isOverdue).length }))
-        + tile(t('stLate'), late.length, t('stLateSub'), late.length ? 'late-text' : '')
-        + tile(t('stOpen'), open.length, t('stOpenSub', { n: open.reduce((a, s) => a + s.members.length, 0) }))
-        + tile(t('stClosed'), closedM.length, t('stClosedSub', { n: closedM.filter((s) => s.result === 'improved').length }));
+      const [mine, late, open, closedM] = ['mine', 'late', 'open', 'done'].map((k) => rows.filter(CARDS[k][1]));
+      const tile = (id, k, v, sub, cls) => `<button type="button" class="stat" data-card="${id}" aria-pressed="false"><span class="k">${esc(k)}</span><span class="v ${cls || ''}">${v}</span><span class="s">${esc(sub)}</span></button>`;
+      $('#stats', main).innerHTML = tile('mine', t('stMine'), mine.length, t('stMineSub', { n: mine.filter(isOverdue).length }))
+        + tile('late', t('stLate'), late.length, t('stLateSub'), late.length ? 'late-text' : '')
+        + tile('open', t('stOpen'), open.length, t('stOpenSub', { n: open.reduce((a, s) => a + s.members.length, 0) }))
+        + tile('done', t('stClosed'), closedM.length, t('stClosedSub', { n: closedM.filter((s) => s.result === 'improved').length }));
+      $$('[data-card]', main).forEach((b) => b.addEventListener('click', () => pick(b.dataset.card)));
       if (tab === 'mine' && !mine.length && open.length) tab = rows.some(isDep) ? 'dep' : 'open';
       draw();
     } catch (e) { showError(e, $('#box', main)); }
