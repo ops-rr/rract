@@ -136,7 +136,7 @@ function memoryStore() {
 }
 
 // ───────── 共用 ─────────
-const VERSION = 'RRACT-dev-2026-12-29a';
+const VERSION = 'RRACT-dev-2026-12-30a';
 // 2026-12-25d：案件權限照路徑設定（看全部、可以開單），功能權限照功能設定；存 config/perms
 // 2026-12-21b：RRTP 按「確認立案」直接開單（RRTP db.js 照搬 c_create／in_create，這裡改要一起改）；QUIZ_STD 範本第 5、6、8 站改 TW BPO 管理
 // 2026-12-13r：公告（編輯、發布、版本、讀後確認題、閱讀狀況、SeaTalk 待發送）
@@ -339,8 +339,9 @@ function monItemStatus(it, entries, mon, t0) {
     const by = {}; es.forEach((e) => { by[e.rid] = e; });
     const from = mon && mon.roundAt ? dayKey(mon.roundAt + DAY) : mon && mon.startAt ? dayKey(mon.startAt) : '', to = mon && mon.endAt ? dayKey(mon.endAt - 1) : '9999';
     const ls = Object.values(by).filter((e) => e.result !== 'void' && e.date >= from && e.date <= to), rows = ls.filter((e) => e.result === 'wj');
-    const over = rows.length > it.target, end = !!(mon && mon.endAt) && t0 >= wjReadyAt(mon);
-    return { met: over || end, ok: end && !over, over, value: rows.length, sample: ls.length, wj: rows.length, rows, label: `${rows.length}` };
+    // sure（12/30）＝等平反確定才算：新的 WJ 單走到第 sure 站，排程才補一筆 sure:true；還沒確定、又會影響結果的先等（pend）
+    const wait = it.sure ? rows.filter((e) => !e.sure) : [], over = rows.length - wait.length > it.target, pend = !over && rows.length > it.target, end = !!(mon && mon.endAt) && t0 >= wjReadyAt(mon);
+    return { met: over || (end && !pend), ok: end && !over && !pend, over, pend, wait, value: rows.length, sample: ls.length, wj: rows.length, rows, label: `${rows.length}` };
   }
   if (it.type === 'report') return { met: es.length >= it.target, value: es.length, label: `${es.length} / ${it.target}` };
   if (it.type === 'evidence') return { met: !!(last && (last.link || last.note)), value: last ? 1 : 0, label: last ? 'done' : '', links: last ? linksOf(last.links || last.link) : [], note: (last && last.note) || '' };
@@ -392,6 +393,7 @@ const depOf = (it, items) => (it.dep && it.dep.item ? it.dep : it.needIf === 'mi
 /**
  * 一位成員的所有項目：{ items: [{ it, st, dep, up, res, skip, wait }], met, metN, ok, okN, total }
  * res＝這個項目的結果：ok 達標、miss 沒達標、skip 不用填、'' 還沒有結果；wait＝要等前面的項目有結果
+ * stop（12/30）＝「沒達標時直接往下，不等其他項目」的那一項；有值時這位成員就算填完了（met），但沒有達標（ok 一定是 false）
  * 沒達標什麼時候算：測驗＝考滿次數；其他＝觀察期滿；有依賴的項目沒有「沒達標」，填完才能往下
  */
 function monStatus(mon, entries, mid, t0) {
@@ -410,14 +412,22 @@ function monStatus(mon, entries, mid, t0) {
   const req = items.filter((x) => x.it.required !== false && !x.skip);
   // 12/17：metN／met＝填完了沒（能不能送出）；okN／ok＝真的達標了沒（測驗成績要看達標次數，其他項目填完就算）
   const metOf = (x) => !x.wait && x.st.met, okOf = (x) => !x.wait && (x.st.ok != null || x.it.type === 'score' ? !!x.st.ok : x.st.met);
-  return { items, metN: req.filter(metOf).length, okN: req.filter(okOf).length, ok: req.every(okOf), total: req.length, met: req.every(metOf) };
+  const stop = items.find((x) => x.it.stop && !x.skip && !x.wait && x.res === 'miss') || null;
+  return { items, metN: req.filter(metOf).length, okN: req.filter(okOf).length, ok: !stop && req.every(okOf), total: req.length, met: !!stop || req.every(metOf), stop, left: req.filter((x) => !metOf(x)) };
 }
+/** 測驗成績還有空格的成員（空格一律不能送出）；已經確定沒達標、直接往下的不用填 */
+const scoreBlank = (mon, entries, mid, t0) => { const s = monStatus(mon, entries, mid, t0); return !s.stop && s.items.some((x) => x.it.type === 'score' && !x.st.met); };
+/** 只差新的 WJ 平反結果（其他都填完了）：等待期間不算逾期 */
+const monHold = (c, ents, t) => { const l = activeMembers(c).map((m) => monStatus(c.monitor, ents, m.id, t)), p = (x) => !!x.st.pend; return l.some((s) => !s.stop && s.items.some(p)) && l.every((s) => s.met || s.left.every(p)); };
+/** 追蹤期內新的 WJ，它自己的單 c2 走到哪了：sure 確定是 WJ／void 平反成立／wait 還在平反。沒有單就沒有平反可以等，直接算 */
+const wjState = (c2, no) => (!c2 ? 'sure' : c2.result === 'withdrawn' ? 'void' : c2.status !== 'open' || c2.step === no || (c2.been || []).includes(no) || (c2.stepsAt || {})[no] ? 'sure' : 'wait');
 /** 條件成立、還沒補的項目（例如沒達標要補的複習證明）：補完才能送出 */
-const monOwe = (mon, entries, mid, t0) => monStatus(mon, entries, mid, t0).items.filter((x) => x.up && !x.skip && !x.wait && !x.st.met);
+const monOwe = (mon, entries, mid, t0) => { const s = monStatus(mon, entries, mid, t0); return s.stop ? [] : s.items.filter((x) => x.up && !x.skip && !x.wait && !x.st.met); };
 /** 依賴條件的說法：有標準的寫達標，補件類的寫填好 */
 const depWord = (x) => { const u = x.up.it, miss = x.dep.when === 'miss', f = DEP_TYPES.includes(u.type);
   return { zh: `「${u.name.zh}」${f ? (miss ? '期滿沒填好' : '填好') : miss ? '沒達標' : '達標'}`, en: `"${u.name.en}" ${f ? (miss ? 'not completed in time' : 'completed') : miss ? 'missed the target' : 'met the target'}` }; };
 const checkOwe = (c, ents) => { const x = activeMembers(c).flatMap((m) => monOwe(c.monitor, ents, m.id))[0]; if (x) fail(`${depWord(x).zh}，要先補「${x.it.name.zh}」才能送出 / ${depWord(x).en}: add "${x.it.name.en}" before submitting`); };
+const checkPend = (c, ents) => { if (activeMembers(c).some((m) => { const s = monStatus(c.monitor, ents, m.id, now()); return !s.stop && s.items.some((x) => x.st.pend); })) fail('追蹤期內有新的 WJ 還在等平反結果，確定後才能送出 / A new WJ is still waiting for its appeal result'); };
 /** 觀察期的最後期限：測驗多一天補登；要等期滿才知道沒達標的依賴，再加上補件天數 */
 function monBase(mon) {
   const all = mon.items || [], d = (it) => { const x = depOf(it, all), u = x && all.find((y) => y.id === x.item); return u && u.type !== 'score' && x.when === 'miss' ? Number(x.days ?? 2) : 0; };
@@ -435,7 +445,7 @@ function monWait(mon, entries, mid, t0) {
   const es = entries.filter((e) => e.mid === mid);
   const res = { wait: false, ext: 0, due: (mon && mon.endAt) || 0, todo: [] };
   if (!sc.length || !mon.endAt || t0 < mon.endAt) return res;
-  if (sc.every((it) => monItemStatus(it, es.filter((e) => e.item === it.id), mon, t0).met)) return res;
+  if (!scoreBlank(mon, entries, mid, t0)) return res;
   const ok = new Set(es.filter((e) => e.item === '_skip' || sc.some((it) => it.id === e.item)).map((e) => e.date));
   const first = day0(mon.endAt - 1) + DAY, today = day0(t0);
   let d = first;
@@ -1196,6 +1206,7 @@ function routeProblems(r, fields, cf) {
     gs.forEach((g) => { if (!fields[g].fields.some((f) => !f.off)) P(s, `欄位組「${fields[g].name.zh}」沒有欄位`, `field group "${fields[g].name.en}" is empty`); });
     if (s.action === 'monitor' && !(r.monitorItems || []).length) P(s, '還沒有觀察項目', 'add monitor items');
     if (s.action === 'monitor') (r.monitorItems || []).forEach((it, i) => { if (!((it.name || {}).zh || '').trim() || !((it.name || {}).en || '').trim()) P(s, `觀察項目 ${i + 1} 請填中英文名稱`, `monitor item ${i + 1}: name (zh/en) required`); });
+    if (s.action === 'monitor') (r.monitorItems || []).forEach((it) => { if (it.type === 'wjcount' && it.sure && !(it.sure > 1 && st.some((x) => x.no === it.sure))) P(s, `觀察項目「${it.name.zh}」的「新的 WJ 何時算」請重選一站`, `monitor item "${it.name.en}": choose the step again`); });
     if (s.action === 'monitor') depProblems(r.monitorItems || []).forEach((x) => P(s, x.zh, x.en));
     const bs = s.btns || [];
     if (!bs.length) P(s, '沒有按鈕，單會卡在這裡', 'no buttons');
@@ -1297,7 +1308,7 @@ function monPress(c, ents, t) {
   const sts = activeMembers(c).map((m) => monStatus(c.monitor, ents, m.id, t)), au = (step.btns || []).filter((b) => b.kind === 'fwd' && b.auto);
   if (!sts.length || !sts.every((s) => s.met)) return null;
   const ok = sts.every((s) => s.ok), b = (ok && au.find((x) => x.cond === 'allMet')) || au.find((x) => !x.cond);
-  return b ? { btn: b, ok } : null;
+  return b ? { btn: b, ok, stop: sts.some((s) => s.stop) } : null;
 }
 /** 是不是「延長觀察」：從橘框按鈕或結案站回到追蹤站。退回重寫後照順序再走到追蹤站不算 */
 const isExtend = (c, step, b) => isStep(b.to) && b.kind !== 'ret' && (b.kind === 'oth' || step.action === 'close') && (stepOf(c, b.to) || {}).action === 'monitor' && !!(c.monitor && c.monitor.startAt);
@@ -1380,9 +1391,9 @@ async function pressBtn(c, step, b0, us, cf) {
   if (isFwd && step.action === 'monitor' && c.monitor) {
     need(missingOf(c, step)); good(mids);
     if (b.cond !== 'allMet') {
-      const blank = activeMembers(c).filter((m) => c.monitor.items.some((it) => it.type === 'score' && !monItemStatus(it, ents.filter((x) => x.mid === m.id && x.item === it.id), c.monitor, now()).met));
+      const blank = activeMembers(c).filter((m) => scoreBlank(c.monitor, ents, m.id, now()));
       if (blank.length) fail(`還有 ${blank.length} 位成員的測驗成績沒填滿，不能送出 / ${blank.length} member(s) still have empty score slots`);
-      checkOwe(c, ents);
+      checkOwe(c, ents); checkPend(c, ents);
       const short = activeMembers(c).filter((m) => !monStatus(c.monitor, ents, m.id).met);
       if (short.length && now() < monGate(c.monitor)) fail(`還有 ${short.length} 位成員未達標，期滿（${dayKey(monGate(c.monitor))}）前不能送出 / ${short.length} member(s) not on target yet`);
       c.monitor.small = short.length > 0;
@@ -1732,7 +1743,7 @@ function summaryOf(c, us) {
     members: activeMembers(c).map((m) => m.email), memberNames: activeMembers(c).map((m) => (us[m.email] || {}).name || m.email),
     initiator: c.initiator, initiatorName: iniName(c, us),
     viewers: c.viewers, createdAt: c.createdAt, updatedAt: c.updatedAt, closedAt: c.closedAt || 0, result: c.result || '',
-    batch: c.batch || '', batchN: c.batchN || 0, ...(c.status === 'open' && step.action === 'monitor' && c.monitor && c.monitor.endAt ? { monEnd: monGate(c.monitor) } : {}),     // monEnd：追蹤什麼時候期滿，排程用（12/27）
+    batch: c.batch || '', batchN: c.batchN || 0, ...(c.status === 'open' && step.action === 'monitor' && c.monitor && c.monitor.endAt ? { monEnd: monGate(c.monitor), ...(c.monLook ? { monLook: true } : {}) } : {}),     // monEnd：追蹤什麼時候期滿，排程用（12/27）
     // 狀態呈現（12/18）：退回第幾次（retL＝退回的那顆按鈕的文字）、延長觀察次數、是否在處置分支、終止原因
     retN: c.status === 'open' && (c.retFlag === c.step || (c.step === 1 && c.returnedFrom && c.last && c.last.kind === 'ret')) ? ((c.retN || {})[c.step] || 1) : 0, extN: c.extN || 0, ...(c.status === 'open' && (c.retFlag === c.step || c.returnedFrom) && c.last && c.last.kind === 'ret' ? { retL: c.last.label } : {}), inBr: !!step.branch || step.tag === 'disp', termReason: c.termReason || null,
     ...(c.ap ? { ap: c.ap.st } : {}), ...(c.ridAsk ? { ridAsk: true } : {}),     // QASA 上的專員不同，等 QA 決定（12/25）
@@ -1802,7 +1813,7 @@ function swapAgent(c, us) {
   c.title = String(c.title || '').split(nm(old.email)).join(nm(k.agent));
   if (String(c.scenario || '').trim() === String((c.src || {}).cmt || '').trim() && String(x.cmt || x.cmtEn || '').trim()) c.scenario = String(x.cmt || x.cmtEn).trim();
   c.src = x; c.fields.case = f1;
-  ['ridAsk', 'ridKeep', 'returnedFrom', 'retFlag', 'retN', 'last', 'pend', 'from', 'sent', 'bN', 'ap', 'apPast', 'disputes', 'extN', 'postponed', 'ppN', 'stepsAt', 'suggest', 'via'].forEach((f) => { delete c[f]; });
+  ['ridAsk', 'ridKeep', 'returnedFrom', 'retFlag', 'retN', 'last', 'pend', 'from', 'sent', 'bN', 'ap', 'apPast', 'disputes', 'extN', 'postponed', 'ppN', 'stepsAt', 'suggest', 'via', 'been', 'monLook'].forEach((f) => { delete c[f]; });
   if (c.monitor) c.monitor = { items: c.monitor.items, days: c.monitor.days, startAt: 0, endAt: 0, small: false, autoItems: c.monitor.autoItems || [] };
   c.step = 1; c.stepAt = now(); c.done = {}; c.viewers = [];     // 原專員的 TL 不再看得到
   c.assignees = step1Who(c, us); c.due = stepDue(now(), s1);
@@ -2051,7 +2062,8 @@ function enterStep(c, no, us) {
   const step = stepOf(c, no);
   if (!step) { c.status = 'closed'; c.assignees = []; c.due = 0; return; }
   { const a = apCfg(c.snap); if (a && no > a.no) c.apPast = true; }   // 已經過了可以平反的那一站
-  c.step = no; c.stepAt = now(); c.done = {}; if (c.monitor) delete c.monitor.retDue;
+  c.step = no; c.stepAt = now(); c.done = {}; delete c.monLook; if (c.monitor) delete c.monitor.retDue;
+  if (!(c.been || []).includes(no)) c.been = (c.been || []).concat(no);     // 到過哪些站（12/30）
   c.assignees = resolveStep(step, c, us, now());
   c.due = stepDue(now(), step);
   if (step.action === 'monitor' && c.monitor) {
@@ -2882,9 +2894,9 @@ const ACTIONS = {
       const badG = badOf(c, step, activeMembers(c).map((m) => m.id));
       if (badG.length) fail(`${badG.join('；')} / Please check the field values`);
       // 測驗成績要填滿 X 格才能送出；期限到了還有空格就自動展延，不能用「樣本不足」送出（12/15）
-      const blank = activeMembers(c).filter((m) => c.monitor.items.some((it) => it.type === 'score' && !monItemStatus(it, ents.filter((e) => e.mid === m.id && e.item === it.id), c.monitor, now()).met));
+      const blank = activeMembers(c).filter((m) => scoreBlank(c.monitor, ents, m.id, now()));
       if (blank.length) fail(`還有 ${blank.length} 位成員的測驗成績沒填滿，不能送出 / ${blank.length} member(s) still have empty score slots`);
-      checkOwe(c, ents);
+      checkOwe(c, ents); checkPend(c, ents);
       const short = activeMembers(c).map((m) => ({ m, st: monStatus(c.monitor, ents, m.id) })).filter((x) => !x.st.met);
       if (short.length && now() < monGate(c.monitor)) fail(`還有 ${short.length} 位成員未達標，期滿（${dayKey(monGate(c.monitor))}）前不能送出 / ${short.length} member(s) not on target yet`);
       c.monitor.small = short.length > 0;
@@ -3117,6 +3129,8 @@ const ACTIONS = {
       if (['daily', 'rate'].includes(it.type)) x.dir = it.dir === 'le' ? 'le' : 'ge';
       if (it.type === 'caselog' && it.rec === 'rid') x.rec = 'rid';
       if (it.type === 'wjcount') { x.auto = true; x.target = Math.max(0, Math.floor(x.target)); }
+      if (it.stop) x.stop = true;
+      if (it.type === 'wjcount' && it.sure) { x.sure = Number(it.sure); if (x.sure < 2 || !steps.some((s) => s.no === x.sure)) fail(`觀察項目「${x.name.zh}」：「等平反確定」要選一個站 / choose the step`); }
       if (it.type === 'daily') x.minDays = Math.max(1, Number(it.minDays) || 1);
       if (it.type === 'rate') x.minSample = Math.max(0, Number(it.minSample) || 0);
       if (it.type === 'score') { x.times = Math.max(1, Number(it.times) || 1); x.judge = ['each', 'count', 'avg'].includes(it.judge) ? it.judge : 'count'; if (x.judge === 'avg') { x.n = Math.max(1, Math.floor(Number(it.n) || 3)); if (x.n > x.times) fail(`觀察項目 ${id}：平均次數不能多於測驗格數 / N cannot exceed slots`); } if (it.auto) x.auto = true; }
@@ -3736,7 +3750,7 @@ async function api(action, payload) {
     preview: PREVIEW,
     pv2: PV2,
     api,
-    isItem, FEATS, MENUS, permHit, SHOT_MAX, shotFrom, shotSend, canSetPic, sopPic, driveToken: () => S.auth.driveToken(), FIELDS, OPT_NAME, optSync, MON_TYPES, monStatus, monGate, wjClash, ntVia, isIni: (c) => isIni(c, ME), canPickAgent: (c) => canPickAgent(c, ME), canSwap, NT_WHEN, NT_TOKENS, ntLink, NT_QA, NT_MON, NT_REF, quizRoute, quizClash, ntDec, ntEnc, linkCfg, linksOf, driveUpload, monOwe, depOf, depWord, DEP_TYPES, monWait, monAuto, monNotes, isBtn, toBtns, mainLine, orderSteps, routeProblems, endOf, fwdBtn, btnWhy, sodOf, apCfg, apLive, apCan, fieldOff, mdOf, labelsOf, termReasons, termWhoOf, closeOptsOf, PP_DEFAULT, NOFILL_DEFAULT, addDue, missingOf, badOf, roleOf, unitExt, dayKey, typeShow, KIND_DEFAULT, ntTestWhy, batchFields, batchBtn, batchNo, batchCfg, LIST_F, listOpts, listCfg, quizEn, listCells,
+    isItem, FEATS, MENUS, permHit, SHOT_MAX, shotFrom, shotSend, canSetPic, sopPic, driveToken: () => S.auth.driveToken(), FIELDS, OPT_NAME, optSync, MON_TYPES, monStatus, monGate, scoreBlank, wjClash, ntVia, isIni: (c) => isIni(c, ME), canPickAgent: (c) => canPickAgent(c, ME), canSwap, NT_WHEN, NT_TOKENS, ntLink, NT_QA, NT_MON, NT_REF, quizRoute, quizClash, ntDec, ntEnc, linkCfg, linksOf, driveUpload, monOwe, depOf, depWord, DEP_TYPES, monWait, monAuto, monNotes, isBtn, toBtns, mainLine, orderSteps, routeProblems, endOf, fwdBtn, btnWhy, sodOf, apCfg, apLive, apCan, fieldOff, mdOf, labelsOf, termReasons, termWhoOf, closeOptsOf, PP_DEFAULT, NOFILL_DEFAULT, addDue, missingOf, badOf, roleOf, unitExt, dayKey, typeShow, KIND_DEFAULT, ntTestWhy, batchFields, batchBtn, batchNo, batchCfg, LIST_F, listOpts, listCfg, quizEn, listCells,
     signIn: async (email) => { try { await S.auth.signIn(email); } catch (e) { throw new Error(friendly(e)); } },
     override,
     signOut: () => { ME = null; ovrTill = 0; currentEmail = null; return S.auth.signOut(); },

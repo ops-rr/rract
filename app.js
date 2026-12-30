@@ -1316,7 +1316,8 @@
     return `<div><span class="pill warn">${esc(t('waitTest'))}${ext ? ' · ' + esc(t('extN', { n: ext })) : ''}</span></div>`;
   }
   /** QA 評分的 WJ 次數：標準、抽到幾件、目前能不能判定 */
-  const wjText = (it, st, mon) => {
+  const wjText = (it, st, mon, look) => {
+    if (st.pend) return `<span class="late-text">${esc(U('等平反結果：', 'Waiting for appeal result: ') + st.wait.map((e) => e.rid + ((look || {})[e.rid] ? `（${look[e.rid]}）` : '')).join(U('、', ', ')))}</span>`;
     const goal = it.target > 0 ? U(`達標：期滿時 WJ 不超過 ${it.target} 件`, `Target: at most ${it.target} WJ when the period ends`) : U('達標：期滿時 WJ 為 0 件', 'Target: 0 WJ when the period ends');
     const end = st.over || st.met ? '' : ` · ${U(`${fmtD(DB().monGate(mon))} 期滿`, `ends ${fmtD(DB().monGate(mon))}`)}`;
     return esc(goal + end) + (st.over ? ` · <span class="late-text">${esc(U('已超過', 'over the limit'))}</span>` : '');
@@ -1401,7 +1402,7 @@
               ${e ? `<span class="sv">${esc(e.date.slice(5).replace('-', '/'))} · ${e.absent ? esc(t('slotAbs')) : `${esc(e.value)}%`}</span><span class="pill ${ok ? 'done' : 'late'}">${esc(t(ok ? 'slotPass' : e.absent ? 'slotAbs' : 'slotFail'))}</span>` : ''}
               ${ro ? '' : `<input class="in" type="date" data-mv="${k}|${i + 1}" data-f="date" value="${e ? e.date : today}" style="max-width:170px"><input class="in num" type="number" min="0" max="100" data-mv="${k}|${i + 1}" data-f="value" placeholder="${esc(e ? t('scoreFix') : t('scorePh'))}" style="width:110px">`}${noteRows(d, m.id, e)}</div>`; }).join('')}</div>${ro ? `<div class="sub">${esc(t('autoNote'))}</div>` : ''}</div>`;
       }
-      if (it.type === 'wjcount') { const s2 = st.items.find((x) => x.it.id === it.id).st; return `<div class="mblk"><div class="fl">${esc(L(it.name))}</div>${s2.rows.length ? `<div>${s2.rows.map((e) => `<div class="small"><span class="mono">${esc(e.rid)}</span> · ${esc(e.date.slice(5).replace('-', '/'))} · <span class="late-text">WJ</span></div>`).join('')}</div>` : ''}<div class="sub" style="margin:0">${esc(U(`由系統從 QASA 帶入，這裡不用填。追蹤期內處理的案件，QA 已評 ${s2.sample} 件；平反成立的不算。`, `Comes from QASA; nothing to fill in. QA has scored ${s2.sample} case(s) handled within the period; upheld appeals are excluded.`))}</div></div>`; }
+      if (it.type === 'wjcount') { const s2 = st.items.find((x) => x.it.id === it.id).st; return `<div class="mblk"><div class="fl">${esc(L(it.name))}</div>${s2.rows.length ? `<div>${s2.rows.map((e) => `<div class="small"><span class="mono">${esc(e.rid)}</span> · ${esc(e.date.slice(5).replace('-', '/'))} · <span class="late-text">WJ</span>${it.sure && !e.sure ? ` · ${esc(U('等平反結果，還不算', 'waiting for appeal result, not counted yet'))}${(c.monLook || {})[e.rid] ? ` <a class="mono" href="#/case/${esc(c.monLook[e.rid])}">${esc(c.monLook[e.rid])}</a>` : ''}` : ''}</div>`).join('')}</div>` : ''}<div class="sub" style="margin:0">${esc(U(`由系統從 QASA 帶入，這裡不用填。追蹤期內處理的案件，QA 已評 ${s2.sample} 件；平反成立的不算。`, `Comes from QASA; nothing to fill in. QA has scored ${s2.sample} case(s) handled within the period; upheld appeals are excluded.`))}</div></div>`; }
       if (it.type === 'rate') return `<div class="mblk"><div class="fl">${esc(L(it.name))} <span class="h-sub">${esc(t('passAt', { op: it.dir === 'le' ? '≤' : '≥', n: it.target }))}${it.minSample ? ` · n ≥ ${it.minSample}` : ''}</span></div><div class="row"><input class="in" type="number" data-mv="${k}" data-f="value" style="max-width:140px" placeholder="%"><input class="in" type="number" data-mv="${k}" data-f="sample" style="max-width:140px" placeholder="${esc(t('sampleN'))}"></div></div>`;
       if (it.type === 'evidence') return `<div class="mblk"><div class="fl">${esc(L(it.name))}${st.items.find((x) => x.it.id === it.id).st.met ? ` <span class="pill done" style="align-self:flex-start">${esc(t('done'))}</span>` : ''}${missNote(it, st)}</div>${(() => { const s2 = st.items.find((x) => x.it.id === it.id).st; return `${linkBox(s2.links, it, `data-ev="${k}" data-f="links"`, m.id)}<input class="in" data-ev="${k}" data-f="note" data-orig="${esc(s2.note)}" value="${esc(s2.note)}" placeholder="${esc(U('整體說明（選填）', 'Overall note (optional)'))}">`; })()}</div>`;
       if (it.type === 'daily') return `<div class="mblk"><div class="fl">${esc(L(it.name))} <span class="h-sub">${esc(t('dailyRule', { op: it.dir === 'le' ? '≤' : '≥', n: it.target, m: it.minDays || 1 }))}</span></div>
@@ -1446,7 +1447,7 @@
     return `<div class="tbox"><table class="t" style="min-width:0"><thead><tr><th>${esc(t('member'))}</th>${c.monitor.items.map((it) => `<th>${esc(L(it.name))}</th>`).join('')}${showPlan ? `<th>${esc(t('planSt'))}</th>` : ''}<th>${esc(t('mLast'))}</th><th>${esc(t('targets'))}</th></tr></thead><tbody>
       ${ms.map((m) => { const st = monSt(c, d.mon, m.id); const lu = lastBy(m.id); const old = lu && (Date.now() - lu) / 86400e3 > stale;
         return `<tr><td><b>${esc(uName(m.email))}</b><div class="sub">${esc(t('sup'))} ${esc(uName((CF.users[m.email] || {}).sup))}</div></td>
-        ${st.items.map((x) => `<td>${x.skip && !x.st.met ? `<span class="soft">${esc(U('不用填', 'Not needed'))}</span>` : x.it.type === 'evidence' ? (x.st.met ? esc(t('done')) : '—') : x.it.type === 'score' ? esc(scoreText(x.it, x.st)) : x.it.type === 'wjcount' ? `${esc(U(`WJ ${x.st.value} 件`, `${x.st.value} WJ`))}<div class="small">${wjText(x.it, x.st, c.monitor)}</div>` : esc(x.st.label || '—')}${x.st.hits && x.st.hits.length ? `<div class="late-text small">${esc(U(`${x.st.hits.length} 件之後被評為 WJ：`, `${x.st.hits.length} later marked WJ: `))}${x.st.hits.map((h) => esc(h.rid)).join('、')}</div>` : ''}${x.it.type === 'caselog' && x.st.wj ? `<div class="late-text small">${esc(t('wjN', { n: x.st.wj }))}</div>` : ''}${x.st.met ? (x.it.type === 'score' || x.st.ok === false ? ` <span class="pill ${x.st.ok ? 'done' : 'warn'}">${esc(t(x.st.ok ? 'metShort' : 'filledShort'))}</span>` : ` <span class="pill done">${esc(t('metShort'))}</span>`) : ''}</td>`).join('')}
+        ${st.items.map((x) => `<td>${x.skip && !x.st.met ? `<span class="soft">${esc(U('不用填', 'Not needed'))}</span>` : x.it.type === 'evidence' ? (x.st.met ? esc(t('done')) : '—') : x.it.type === 'score' ? esc(scoreText(x.it, x.st)) : x.it.type === 'wjcount' ? `${esc(U(`WJ ${x.st.value} 件`, `${x.st.value} WJ`))}<div class="small">${wjText(x.it, x.st, c.monitor, c.monLook)}</div>` : esc(x.st.label || '—')}${x.st.hits && x.st.hits.length ? `<div class="late-text small">${esc(U(`${x.st.hits.length} 件之後被評為 WJ：`, `${x.st.hits.length} later marked WJ: `))}${x.st.hits.map((h) => esc(h.rid)).join('、')}</div>` : ''}${x.it.type === 'caselog' && x.st.wj ? `<div class="late-text small">${esc(t('wjN', { n: x.st.wj }))}</div>` : ''}${x.st.met ? (x.it.type === 'score' || x.st.ok === false ? ` <span class="pill ${x.st.ok ? 'done' : 'warn'}">${esc(t(x.st.ok ? 'metShort' : 'filledShort'))}</span>` : ` <span class="pill done">${esc(t('metShort'))}</span>`) : ''}</td>`).join('')}
         ${showPlan ? (() => { const [k, cls] = planOf(m); return `<td><span class="pill ${cls}">${esc(t('plan_' + k))}</span></td>`; })() : ''}
         <td class="${old ? 'late-text' : ''}">${lu ? esc(fmtDT(lu)) : '—'}${old ? `<div class="small">${esc(t('staleN', { n: Math.floor((Date.now() - lu) / 86400e3) }))}</div>` : ''}</td><td>${esc(t('metOf', { a: st.okN, b: st.total }))}</td></tr>`; }).join('')}
       </tbody></table></div>`;
@@ -1463,6 +1464,15 @@
         return `<div class="rosc-row"><b>${esc(uName(m.email))}</b>${Array.from({ length: it.times || 1 }, (_, i) => { const e = st.slots[i]; const ok = e && Number(e.value) >= it.target;
           return `<span class="rchip ${e ? (ok ? 'pass' : 'fail') : ''}">${esc(t('slotN', { n: i + 1 }))}${e ? ` · ${esc(e.date.slice(5).replace('-', '/'))} · ${e.absent ? esc(t('slotAbs')) : `${esc(e.value)}%`}` : ' · —'}</span>`; }).join('')}</div>`; }).join('')}</div>`).join('');
   }
+  /** 有一項沒達標、不等其他項目直接往下（12/30）：說明原因和沒填完的項目 */
+  function stopNote(c, d) {
+    const l = c.members.filter((m) => m.status !== 'removed').map((m) => ({ m, st: monSt(c, d.mon, m.id) })).filter((x) => x.st.stop);
+    return l.length ? `<div class="banner warn">${l.map(({ m, st }) => { const s = st.stop, bad = s.it.type === 'wjcount' ? s.st.rows.filter((e) => !it0(s.it, e)).map((e) => e.rid) : [];
+      const why = bad.length ? U(`追蹤期內出現 WJ（RID ${bad.join('、')}）`, `New WJ within the period (RID ${bad.join(', ')})`) : U(`「${L(s.it.name)}」沒達標`, `"${L(s.it.name)}" missed the target`);
+      const left = st.left.filter((x) => x !== s).map((x) => `${L(x.it.name)} ${x.st.label || U('還沒填', 'not filled')}`).join(U('、', ', '));
+      return `<div><b>${esc(uName(m.email))}</b>${COL()}${esc(why + (c.status === 'open' && (c.snap.steps.find((x) => x.no === c.step) || {}).action === 'monitor' ? U('，不等其他項目，可以直接往下', '; can move on without the other items') : U('，提早結束追蹤', '; tracking ended early')) + (left ? U(`。還沒填完：${left}`, `. Not completed: ${left}`) : ''))}</div>`; }).join('')}</div>` : '';
+  }
+  const it0 = (it, e) => it.sure && !e.sure;
   function monSection(c, d, step, myTurn) {
     if (!c.monitor) return '';
     const atMon = c.status === 'open' && step.action === 'monitor';
@@ -1474,14 +1484,14 @@
       ${comments.map((l) => `<div class="cmt"><div class="t2">${esc(byName(l))} · ${esc(fmtDT(l.at))}</div>${esc(l.note)}</div>`).join('') || '<div class="soft small">—</div>'}
       ${c.status === 'open' ? `<textarea id="cmtText" class="in" rows="2" placeholder="${esc(t('writeComment'))}"></textarea><div class="row"><span class="spacer"></span><button class="btn" type="button" id="cmtBtn">${esc(t('postComment'))}</button></div>` : ''}</section>`;
     if (editing) {
-      return `${monPeriod(c, d)}<div class="msec">${c.members.filter((m) => m.status !== 'removed').map((m) => monEditCard(c, d, m)).join('')}</div>`
+      return `${monPeriod(c, d)}${stopNote(c, d)}<div class="msec">${c.members.filter((m) => m.status !== 'removed').map((m) => monEditCard(c, d, m)).join('')}</div>`
         + `<div class="monfoot box"><div class="sub" style="margin:0" id="monMissing">${monMissing(c, d)}</div><textarea id="monNote" class="in" rows="2" placeholder="${esc(t('updNote'))}"></textarea>
           <div class="row"><span id="merr2" class="small err-text"></span><span class="spacer"></span><button class="btn" type="button" id="monSave">${esc(t('saveUpdate'))}</button>${DB().isBtn(c.snap) ? '' : `<button class="btn primary" type="button" id="monSend" ${monCanSend(c, d) ? '' : 'disabled'}>${esc(t('sendTW'))}</button>`}</div></div>`
         + (DB().isBtn(c.snap) ? yourStep(c, step, null, true, d) : '') + box;
     }
-    return `<section class="box"><h2>${esc(t('monTitle'))} ${atMon ? `<span class="h-sub">${esc(t('monRO'))}</span>` : ''}</h2>${atMon ? monPeriod(c, d).replace('class="box period"', 'class="period flat"') : ''}${c.monitor.small && !c.monitor.noFill ? `<div class="banner warn">${esc(t('smallSampleNote'))}</div>` : ''}${c.monitor.noFill ? `<div class="banner warn">${esc(t('noFillBanner', { r: L(c.monitor.noFill) }))}</div>` : ''}${monTable(c, d)}${monScoresRO(c, d)}</section>` + (atMon ? box : '');
+    return `<section class="box"><h2>${esc(t('monTitle'))} ${atMon ? `<span class="h-sub">${esc(t('monRO'))}</span>` : ''}</h2>${atMon ? monPeriod(c, d).replace('class="box period"', 'class="period flat"') : ''}${c.monitor.small && !c.monitor.noFill ? `<div class="banner warn">${esc(t('smallSampleNote'))}</div>` : ''}${c.monitor.noFill ? `<div class="banner warn">${esc(t('noFillBanner', { r: L(c.monitor.noFill) }))}</div>` : ''}${stopNote(c, d)}${monTable(c, d)}${monScoresRO(c, d)}</section>` + (atMon ? box : '');
   }
-  const scoreBlanks = (c, d) => c.members.filter((m) => m.status !== 'removed').map((m) => ({ m, st: monSt(c, d.mon, m.id) })).filter((x) => x.st.items.some((y) => y.it.type === 'score' && !y.st.met));
+  const scoreBlanks = (c, d) => c.members.filter((m) => m.status !== 'removed').map((m) => ({ m, st: monSt(c, d.mon, m.id) })).filter((x) => !x.st.stop && x.st.items.some((y) => y.it.type === 'score' && !y.st.met));
   /** 有依賴的項目：現在要不要填 */
   function missNote(it, st) {
     const x = st.items.find((y) => y.it.id === it.id); if (!x.dep || x.st.met) return '';
@@ -1496,7 +1506,9 @@
     const owe = oweOf(c, d);
     if (owe.length) return esc(U('補完才能送出：', 'Add before submitting: ') + owe.map((x) => `${uName(x.m.email)}${COL()}${L(x.it.name)}（${L(DB().depWord(x.x))}）`).join('；'));
     const short = c.members.filter((m) => m.status !== 'removed').map((m) => ({ m, st: monSt(c, d.mon, m.id) })).filter((x) => !x.st.met);
-    if (!short.length) return esc(t('allMet'));
+    if (!short.length) return esc(c.members.some((m) => m.status !== 'removed' && monSt(c, d.mon, m.id).stop) ? U('已經確定沒達標，不用等其他項目，可以送出', 'Target missed; you can submit without the other items') : t('allMet'));
+    const pd = short.filter((x) => x.st.items.some((y) => y.st.pend));
+    if (pd.length) return esc(U('有新的 WJ 還在等平反結果，確定後才能送出。', 'A new WJ is waiting for its appeal result; submit after it is settled. ')) + pd.map((x) => `${esc(uName(x.m.email))}${COL()}${esc(x.st.items.flatMap((y) => (y.st.pend ? y.st.wait : [])).map((e) => e.rid).join('、'))}`).join('；');
     const cv = !!((c.snap.steps.find((x) => x.no === c.step) || {}).btns || []).length;   // 畫布版：沒填完不能送
     return esc(t(cv ? 'monNeed' : 'sendLocked')) + short.map((x) => `${esc(uName(x.m.email))}${COL()}${x.st.items.filter((y) => (!y.st.met || y.wait) && !y.skip && y.it.required !== false).map((y) => esc(L(y.it.name))).join('、')}`).join('；') + esc(t(cv ? 'monAfter' : 'afterEnd', { d: fmtD(DB().monGate(c.monitor)) }));
   }
@@ -2534,12 +2546,18 @@
       if (cur && !os.some(([v]) => v === cur)) os.push([cur, '原本依賴的項目不在前面，請重選']);
       return `<div class="mirow"><span class="lab">什麼時候要填</span><select class="in" data-k="dep" style="width:auto;max-width:100%"><option value="">一直要填</option>${os.map(([v, n]) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>${dp ? `<span class="sent">有結果後 ${nIn('depDays', dp.days ?? 2)} 天內補完</span>` : ''}</div>`;
     };
+    // 沒達標時要不要等其他項目；WJ 次數另外選什麼時候才算（12/30）
+    const missRow = (it) => {
+      const no1 = (r.steps || []).findIndex((s) => s.action === 'create') + 1, ss = (r.steps || []).map((s, i) => ({ no: i + 1, id: s.id || i + 1, n: L(s.name) })).filter((s) => s.no !== no1);
+      return `<div class="mirow"><span class="lab">${esc(U('沒達標時', 'If missed'))}</span><select class="in" data-k="stop" style="width:auto;max-width:100%"><option value="">${esc(U('等其他項目都填完才往下', 'Wait until the other items are filled'))}</option><option value="1" ${it.stop ? 'selected' : ''}>${esc(U('直接往下，不等其他項目', 'Move on without the other items'))}</option></select>${it.stop ? `<span class="sub" style="margin:0">${esc(U('要自動往下，追蹤站的送出按鈕要勾「系統自動按」', 'To move on automatically, tick auto-press on the submit button'))}</span>` : ''}</div>`
+        + (it.type === 'wjcount' ? `<div class="mirow"><span class="lab">${esc(U('新的 WJ 何時算', 'Count a new WJ'))}</span><select class="in" data-k="sure" style="width:auto;max-width:100%"><option value="">${esc(U('QA 評完就算', 'As soon as QA scores it'))}</option>${ss.map((s) => `<option value="${s.id}" ${String(it.sure) === String(s.id) ? 'selected' : ''}>${esc(U(`等平反確定：新的單走到第 ${s.no} 站「${s.n}」才算`, `After appeal: when its own case reaches step ${s.no} "${s.n}"`))}</option>`).join('')}${it.sure && !ss.some((s) => String(s.id) === String(it.sure)) ? `<option value="${esc(it.sure)}" selected>${esc(U('原本選的站不在了，請重選', 'The step was removed; choose again'))}</option>` : ''}</select></div>` : '');
+    };
     const miCards = mItems.map((it, i) => `<div class="micard" data-mi2="${i}"><input type="hidden" data-k="id" value="${esc(it.id)}">
         <div class="mihead"><b>${esc(t('itemN', { n: i + 1 }))}</b><input class="in" data-k="zh" value="${esc(it.name.zh)}" placeholder="${esc(t('nameZh'))}"><input class="in" data-k="en" value="${esc(it.name.en)}" placeholder="${esc(t('nameEn'))}">
           <label class="ck" title="${esc(t('mustHint'))}"><input type="checkbox" data-k="req" ${it.required !== false ? 'checked' : ''}> ${esc(t('mustWatch'))}</label><button class="btn sm ghost" type="button" data-mmv="-1" ${i ? '' : 'disabled'}>${esc(t('moveUp'))}</button><button class="btn sm ghost" type="button" data-mmv="1" ${i < mItems.length - 1 ? '' : 'disabled'}>${esc(t('moveDown'))}</button><button class="btn sm ghost danger" type="button" data-mdel>${esc(t('remove'))}</button></div>
         <div class="mirow"><span class="lab">${esc(t('itemType'))}</span><select class="in" data-k="type" style="width:auto">${typeOpts(it.type)}</select><span class="sub" style="margin:0">${esc(t('th_' + it.type))}</span></div>
         <div class="mirow"><span class="lab">${esc(t('r_rule'))}</span><span class="sent">${ruleLine(it)}</span></div>
-        ${depRow(it, i)}
+        ${depRow(it, i)}${missRow(it)}
         <div class="mirow"><span class="lab">${esc(t('r_adj'))}</span><span class="sent">${adjLine(it)}</span></div></div>`).join('');
     return `${periodRow}${miCards || `<div class="soft small">${esc(t('noItems'))}</div>`}
       <div class="row"><button class="btn sm" type="button" id="addItem">${esc(t('addItem'))}</button></div>
@@ -2555,6 +2573,8 @@
       if (g('dep') && g('dep').value) { const [item, when] = g('dep').value.split('|'); x.dep = { item, when, days: g('depDays') && g('depDays').value !== '' ? Number(g('depDays').value) : 2 }; }
       if (type === 'caselog' && g('rec') && g('rec').value === 'rid') x.rec = 'rid';
       if (type === 'wjcount') x.auto = true;
+      if (g('stop') && g('stop').value) x.stop = true;
+      if (type === 'wjcount' && g('sure') && g('sure').value) x.sure = g('sure').value;
       if (type === 'daily') x.minDays = g('extra') ? Number(g('extra').value) || 1 : 1;
       if (type === 'rate') x.minSample = g('extra') ? Number(g('extra').value) || 0 : 0;
       if (type === 'score') { x.times = g('extra') ? Number(g('extra').value) || 1 : 1; x.judge = g('judge') ? g('judge').value : 'count'; if (g('n')) x.n = Number(g('n').value) || 3; else if (x.judge === 'avg') x.n = 3; x.auto = !!(g('auto') && g('auto').checked); }

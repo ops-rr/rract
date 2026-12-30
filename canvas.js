@@ -61,7 +61,7 @@ function load(r0) {
     if (s.postpone) (s.postpone.reasons || []).forEach((o) => { o.old = true; });
     if (s.action === 'monitor') { if (!(s.noFill || []).length) s.noFill = clone(DB().NOFILL_DEFAULT); s.noFill.forEach((o) => { o.old = true; }); }
   });
-  (r.monitorItems || []).forEach((it) => { const d = DB().depOf(it, r.monitorItems); if (d) it.dep = Object.assign({}, d); delete it.needIf; });
+  (r.monitorItems || []).forEach((it) => { const d = DB().depOf(it, r.monitorItems); if (d) it.dep = Object.assign({}, d); delete it.needIf; if (it.sure) it.sure = id(it.sure); });
   r.ends = r.ends || [];
   if (r.steps.some((s) => !s.pos) || r.ends.some((e) => !e.pos)) layout(r);
   return r;
@@ -82,6 +82,7 @@ function renumber(r) {
 function outRoute() {
   const r = R(), x = clone(r), no = (to) => { const i = r.steps.findIndex((s) => s.id === to); return i >= 0 ? i + 1 : (r.ends || []).some((e) => e.id === to) ? to : ''; };
   x.steps = x.steps.map((s, i) => { delete s.id; s.no = i + 1; s.btns = (s.btns || []).map((b) => Object.assign(b, { to: no(b.to) })); return s; });
+  (x.monitorItems || []).forEach((it) => { if (it.sure) it.sure = no(it.sure) || -1; });     // -1＝那一站刪掉了，檢查會提醒重選
   return x;
 }
 function outGroup(g) {
@@ -781,7 +782,7 @@ panel.addEventListener('change', (ev) => {
     else if (k === 'avgMin' || k === 'gainMin') { b2.thr = b2.thr || {}; b2.thr[k] = el.value === '' ? null : Number(el.value); }
     U.hl = U.phl = b2.id; changed(); return;
   }
-  if (el.closest('.mitems')) { push(); X.readMonItems(panel, r); save(); if (['type', 'judge', 'dep', 'many'].includes(el.dataset.k)) changed(); else renderCanvas(); return; }
+  if (el.closest('.mitems')) { push(); X.readMonItems(panel, r); save(); if (['type', 'judge', 'dep', 'many', 'stop'].includes(el.dataset.k)) changed(); else renderCanvas(); return; }
   const fed = el.closest('.fed');
   if (fed) {
     push(); const g = fed.dataset.fg, f = fieldsOf(g).find((x) => x.key === fed.dataset.fk);
@@ -959,14 +960,14 @@ function monNow() {
   all.forEach((it) => {
     const v = val(it), n = Math.max(1, Number(it.target) || 1);
     if (it.type === 'score' && v) for (let k = 0; k < (it.times || 1); k++) add(it, { slot: k + 1, value: it.target + off[k % 3] });
-    if (v !== 'ok' && it.type === 'wjcount' && v) { for (let k = 0; k <= it.target; k++) add(it, { rid: 'R' + k, result: 'wj', date: DB().dayKey(now - 10 * DAY) }); return; }
+    if (v !== 'ok' && it.type === 'wjcount' && v) { for (let k = 0; k <= it.target; k++) add(it, { rid: 'R' + k, result: 'wj', sure: true, date: DB().dayKey(now - 10 * DAY) }); return; }
     if (v !== 'ok') return;
     if (it.type === 'evidence') add(it); else if (it.type === 'rate') add(it, { value: it.target, sample: it.minSample || 1 }); else if (it.type === 'wjcount') add(it, { rid: 'R1', result: 'ok', date: DB().dayKey(now - 10 * DAY) });
     else for (let k = 0; k < (it.type === 'daily' ? it.minDays || 1 : n); k++) add(it, { value: it.target, date: 'd' + k, rid: 'R' + k });
   });
   const picked = all.length > 0 && all.every((it) => DB().depOf(it, all) || val(it));
   const st = DB().monStatus({ items: all, startAt: now - 30 * DAY, endAt: picked ? now - (all.some((it) => it.type === 'wjcount') ? 5 * DAY : 1) : now + DAY }, ents, 't', now);
-  return { st, val, picked, owe: st.items.filter((x) => x.up && !x.skip && !x.wait && !x.st.met), done: picked && st.items.every((x) => x.res) };
+  return { st, val, picked, owe: st.items.filter((x) => x.up && !x.skip && !x.wait && !x.st.met), done: !!st.stop || (picked && st.items.every((x) => x.res)) };
 }
 /** 這顆按鈕現在能不能按；不能就回傳原因 */
 function blocked(s, b) {
